@@ -12,6 +12,22 @@
 > Le risque existe dès aujourd'hui avec l'attaque *« Harvest Now, Decrypt Later »* : des données chiffrées volées maintenant pourront être déchiffrées plus tard.
 > Le NIST a publié en 2024 les standards **FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)** et **FIPS 205 (SLH-DSA)**. Les banques et les administrations doivent maintenant faire l'inventaire de leur cryptographie puis migrer.
 
+## 🇫🇷 Classement réel (27/11/2026)
+
+35 sites français scannés avec `pqc tls --file samples/classement_fr.txt` : **25 sur 35 (71 %) protègent déjà leur trafic** avec l'échange hybride X25519MLKEM768.
+
+| Catégorie | Protégés |
+|---|---|
+| Banques traditionnelles | 6 / 10 |
+| Banques en ligne | 4 / 5 |
+| Services publics | 7 / 10 |
+| Services du quotidien | 4 / 5 |
+| Géants de la tech | 4 / 5 |
+
+- **Encore en TLS 1.2** : Crédit Agricole, Crédit Mutuel, CIC. Ce sont les seuls de la liste.
+- **TLS 1.3 sans post-quantique** : Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
+- **Détail, méthode et limites** : [site du projet](https://gabriel-esilv.github.io/pqc-readiness/#classement) · [données brutes](docs/data/classement_2026-11-27.json)
+
 ## Installation
 
 ```bash

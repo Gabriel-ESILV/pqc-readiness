@@ -1,0 +1,1296 @@
+[
+  {
+    "target": "mabanque.bnpparibas:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=mabanque.bnpparibas,O=BNP Paribas SA,L=Montreuil,C=FR,2.5.4.5=662 042 449,2.5.4.15=Private Organization,1.3.6.1.4.1.311.60.2.1.1=Paris,1.3.6.1.4.1.311.60.2.1.2=Île-de-France,1.3.6.1.4.1.311.60.2.1.3=FR",
+      "cert_issuer": "CN=DigiCert Global G3 TLS ECC SHA384 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-05-02",
+      "cert_days_left": 156
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.societegenerale.fr:443",
+    "score": 60,
+    "grade": "C",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige secp256r1",
+      "version": "TLS 1.3",
+      "selected": "secp256r1"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=particuliers.societegenerale.fr,O=SOCIETE GENERALE SA,L=Paris,ST=Île-de-France,C=FR",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-03-12",
+      "cert_days_left": 105
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige secp256r1). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.credit-agricole.fr:443",
+    "score": 40,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-CHACHA20-POLY1305",
+      "cipher_bits": 256,
+      "cert_subject": "CN=credit-agricole.fr,O=Credit Agricole SA,ST=Île-de-France,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 4096,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-19",
+      "cert_days_left": 173
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "ÉLEVÉ",
+        "TLSv1.2 négocié : TLS 1.3 requis pour le post-quantique"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 4096 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.lcl.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": false,
+      "cert_error": "unable to get local issuer certificate",
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.lcl.fr,O=CREDIT LYONNAIS SA,ST=Auvergne-Rhône-Alpes,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-19",
+      "cert_days_left": 53
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Chaîne de certificats non vérifiable par un client standard (unable to get local issuer certificate). Les navigateurs la complètent souvent : à vérifier côté serveur."
+      ]
+    ]
+  },
+  {
+    "target": "www.labanquepostale.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": false,
+      "cert_error": "self-signed certificate in certificate chain",
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.labanquepostale.fr,O=LA BANQUE POSTALE SA,L=Ivry-sur-Seine,ST=Val-de-Marne,C=FR",
+      "cert_issuer": "CN=GlobalSign GCC E46 OV TLS CA 2025,O=GlobalSign nv-sa,C=BE",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-04-29",
+      "cert_days_left": 152
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Chaîne de certificats non vérifiable par un client standard (self-signed certificate in certificate chain). Les navigateurs la complètent souvent : à vérifier côté serveur."
+      ]
+    ]
+  },
+  {
+    "target": "www.caisse-epargne.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.caisse-epargne.fr,O=BPCE,L=Paris,C=FR",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-04-08",
+      "cert_days_left": 132
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.banquepopulaire.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.banquepopulaire.fr,O=BPCE,L=Paris,C=FR",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-03-06",
+      "cert_days_left": 99
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.creditmutuel.fr:443",
+    "score": 40,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.creditmutuel.fr,O=CAISSE FEDERALE DE CREDIT MUTUEL Société coopérative,STREET=4 rue Frédéric-Guillaume Raiffeisen,L=Strasbourg,ST=Grand Est,C=FR,1.3.6.1.4.1.311.60.2.1.3=FR,2.5.4.5=588 505 354,2.5.4.15=Private Organization",
+      "cert_issuer": "CN=GlobalSign GCC R3 EV TLS CA 2025,O=GlobalSign nv-sa,C=BE",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-16",
+      "cert_days_left": 49
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "ÉLEVÉ",
+        "TLSv1.2 négocié : TLS 1.3 requis pour le post-quantique"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.cic.fr:443",
+    "score": 40,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.2",
+      "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.cic.fr,O=Crédit Industriel et Commercial SA,STREET=6 avenue de Provence,L=Paris,ST=Île-de-France,C=FR,1.3.6.1.4.1.311.60.2.1.3=FR,2.5.4.5=542 016 381,2.5.4.15=Private Organization",
+      "cert_issuer": "CN=GlobalSign GCC R46 EV TLS CA 2025,O=GlobalSign nv-sa,C=BE",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-05-23",
+      "cert_days_left": 176
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "ÉLEVÉ",
+        "TLSv1.2 négocié : TLS 1.3 requis pour le post-quantique"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.hellobank.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.hellobank.fr,O=BNP Paribas SA,L=Montreuil,C=FR,2.5.4.5=662 042 449,2.5.4.15=Private Organization,1.3.6.1.4.1.311.60.2.1.1=Paris,1.3.6.1.4.1.311.60.2.1.2=Île-de-France,1.3.6.1.4.1.311.60.2.1.3=FR",
+      "cert_issuer": "CN=DigiCert Global G3 TLS ECC SHA384 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-05-02",
+      "cert_days_left": 156
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.boursobank.com:443",
+    "score": 60,
+    "grade": "C",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige X25519",
+      "version": "TLS 1.3",
+      "selected": "X25519"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=*.boursobank.com,O=Boursorama SA,L=Boulogne-Billancourt,C=FR",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-04-03",
+      "cert_days_left": 127
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.fortuneo.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.fortuneo.fr",
+      "cert_issuer": "CN=Amazon RSA 2048 M01,O=Amazon,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-14",
+      "cert_days_left": 79
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "qonto.com:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=qonto.com",
+      "cert_issuer": "CN=Amazon RSA 2048 M04,O=Amazon,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-04-26",
+      "cert_days_left": 150
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "n26.com:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=n26.com",
+      "cert_issuer": "CN=Amazon RSA 2048 M04,O=Amazon,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-25",
+      "cert_days_left": 90
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.revolut.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=*.revolut.com,O=Revolut Ltd,L=London,C=GB",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-14",
+      "cert_days_left": 79
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.impots.gouv.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.impots.gouv.fr,O=Direction Generale des finances publiques,ST=Paris,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-04-03",
+      "cert_days_left": 127
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.service-public.gouv.fr:443",
+    "score": 55,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige secp256r1",
+      "version": "TLS 1.3",
+      "selected": "secp256r1"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=service-public.gouv.fr,O=Direction de l’information légale et administrative,ST=Ile-de-France,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-03-04",
+      "cert_days_left": 97
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige secp256r1). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.ameli.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=ameli.fr,O=CAISSE NATIONALE DE L'ASSURANCE MALADIE,ST=Ile-de-France,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-12",
+      "cert_days_left": 166
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "franceconnect.gouv.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=franceconnect.gouv.fr",
+      "cert_issuer": "CN=GlobalSign Atlas R46 DV TLS CA 2026 Q4,O=GlobalSign nv-sa,C=BE",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-24",
+      "cert_days_left": 88
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.legifrance.gouv.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.legifrance.gouv.fr,2.5.4.97=NTRFR-130 009 186,O=Direction de l'information légale et administrative,ST=Ile-de-France,C=FR,2.5.4.15=Government Entity,1.3.6.1.4.1.311.60.2.1.3=FR,2.5.4.5=130 009 186",
+      "cert_issuer": "CN=Sectigo Qualified Website Authentication CA R39,O=Sectigo (Europe) SL,C=ES",
+      "cert_key": "RSA",
+      "cert_key_bits": 3072,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-03-06",
+      "cert_days_left": 99
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 3072 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.caf.fr:443",
+    "score": 60,
+    "grade": "C",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige X25519",
+      "version": "TLS 1.3",
+      "selected": "X25519"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=caf.fr,O=CAISSE NATIONALE DES ALLOCATIONS FAMILIALES,ST=Île-de-France,C=FR",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA OV R36,O=Sectigo Limited,C=GB",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-08",
+      "cert_days_left": 162
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.urssaf.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=urssaf.fr,O=Agence Centrale Des Organismes De Sécurité Sociale,L=Montreuil,ST=Île-de-France,C=FR",
+      "cert_issuer": "CN=GeoTrust TLS RSA CA G1,OU=www.digicert.com,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-04-16",
+      "cert_days_left": 140
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "ants.gouv.fr:443",
+    "score": 60,
+    "grade": "C",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige X25519",
+      "version": "TLS 1.3",
+      "selected": "X25519"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=ants.gouv.fr,O=AGENCE NATIONALE DES TITRES SECURISES,L=Charleville-Mézières,ST=Grand Est,C=FR",
+      "cert_issuer": "CN=GlobalSign Atlas R3 OV TLS CA 2026 Q2,O=GlobalSign nv-sa,C=BE",
+      "cert_key": "RSA",
+      "cert_key_bits": 3072,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-11",
+      "cert_days_left": 44
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 3072 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "cyber.gouv.fr:443",
+    "score": 90,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": false,
+      "cert_error": "unable to get local issuer certificate",
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.cyber.gouv.fr,2.5.4.97=NTRFR-12000102900012,O=Secrétariat Général de la Défense et de la Sécurité Nationale,L=Paris,C=FR",
+      "cert_issuer": "CN=HARICA Qualified Web Authentication Certificates ECC,OU=Hellenic Academic and Research Institutions CA,2.5.4.97=VATGR-099028220,O=Greek Universities Network (GUnet),C=GR",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-05-31",
+      "cert_days_left": 184
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ],
+      [
+        "MOYEN",
+        "Chaîne de certificats non vérifiable par un client standard (unable to get local issuer certificate). Les navigateurs la complètent souvent : à vérifier côté serveur."
+      ]
+    ]
+  },
+  {
+    "target": "www.elysee.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.elysee.fr,2.5.4.97=NTRFR-100 000 017,O=REPUBLIQUE FRANCAISE PRESIDENCE,ST=Ile-de-France,C=FR,2.5.4.15=Government Entity,1.3.6.1.4.1.311.60.2.1.3=FR,2.5.4.5=100 000 017",
+      "cert_issuer": "CN=Sectigo Qualified Website Authentication CA R39,O=Sectigo (Europe) SL,C=ES",
+      "cert_key": "RSA",
+      "cert_key_bits": 4096,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-08",
+      "cert_days_left": 42
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 4096 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.doctolib.fr:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=doctolib.fr",
+      "cert_issuer": "CN=WE1,O=Google Trust Services,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-23",
+      "cert_days_left": 87
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.sncf-connect.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.sncf-connect.com",
+      "cert_issuer": "CN=WE1,O=Google Trust Services,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-03",
+      "cert_days_left": 36
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.leboncoin.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=*.leboncoin.fr",
+      "cert_issuer": "CN=Amazon RSA 2048 S19,O=Amazon,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-30",
+      "cert_days_left": 184
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.orange.fr:443",
+    "score": 55,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige secp256r1",
+      "version": "TLS 1.3",
+      "selected": "secp256r1"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.orange.fr,O=Orange SA,L=Issy-Les-Moulineaux,C=FR",
+      "cert_issuer": "CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1,O=DigiCert Inc,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-09",
+      "cert_days_left": 43
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige secp256r1). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.amazon.fr:443",
+    "score": 95,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=www.amazon.fr",
+      "cert_issuer": "CN=Amazon RSA 2048 M04,O=Amazon,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-25",
+      "cert_days_left": 179
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.google.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.google.com",
+      "cert_issuer": "CN=WE2,O=Google Trust Services,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-26",
+      "cert_days_left": 59
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.cloudflare.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.cloudflare.com",
+      "cert_issuer": "CN=WE1,O=Google Trust Services,C=US",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-02-14",
+      "cert_days_left": 79
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "github.com:443",
+    "score": 55,
+    "grade": "D",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": false,
+      "detail": "HelloRetryRequest : le serveur exige X25519",
+      "version": "TLS 1.3",
+      "selected": "X25519"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_128_GCM_SHA256",
+      "cipher_bits": 128,
+      "cert_subject": "CN=github.com",
+      "cert_issuer": "CN=Sectigo Public Server Authentication CA DV E36,O=Sectigo Limited,C=GB",
+      "cert_key": "ECDSA secp256r1",
+      "cert_key_bits": 256,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-01-27",
+      "cert_days_left": 61
+    },
+    "findings": [
+      [
+        "CRITIQUE",
+        "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."
+      ],
+      [
+        "INFO",
+        "Certificat ECDSA secp256r1 256 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ],
+      [
+        "MOYEN",
+        "Suite TLS_AES_128_GCM_SHA256 (128 bits) : AES-256 conseillé face à Grover"
+      ]
+    ]
+  },
+  {
+    "target": "www.microsoft.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.microsoft.com,O=Microsoft Corporation,L=Redmond,ST=WA,C=US",
+      "cert_issuer": "CN=Microsoft TLS G2 RSA CA OCSP 04,O=Microsoft Corporation,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha384",
+      "cert_not_after": "2027-01-17",
+      "cert_days_left": 51
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  },
+  {
+    "target": "www.apple.com:443",
+    "score": 100,
+    "grade": "A",
+    "pq_probe": {
+      "offered": "X25519MLKEM768",
+      "supported": true,
+      "detail": "le serveur a accepté X25519MLKEM768",
+      "version": "TLS 1.3",
+      "selected": "X25519MLKEM768"
+    },
+    "config": {
+      "cert_valid": true,
+      "tls_version": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "cipher_bits": 256,
+      "cert_subject": "CN=www.apple.com,O=Apple Inc.,L=Cupertino,ST=California,C=US,2.5.4.5=C0806592,1.3.6.1.4.1.311.60.2.1.2=California,1.3.6.1.4.1.311.60.2.1.3=US,2.5.4.15=Private Organization",
+      "cert_issuer": "CN=Apple Public EV Server RSA CA 1 - G1,O=Apple Inc.,C=US",
+      "cert_key": "RSA",
+      "cert_key_bits": 2048,
+      "cert_sig_hash": "sha256",
+      "cert_not_after": "2027-05-13",
+      "cert_days_left": 167
+    },
+    "findings": [
+      [
+        "OK",
+        "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"
+      ],
+      [
+        "INFO",
+        "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."
+      ]
+    ]
+  }
+]

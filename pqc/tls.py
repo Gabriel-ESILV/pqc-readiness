@@ -236,8 +236,17 @@ def assess(pq: dict, cfg: dict):
         score -= 5
         findings.append(["MOYEN", f"Suite {cfg.get('cipher')} ({cfg.get('cipher_bits')} bits) : AES-256 conseillé face à Grover"])
     if cfg.get("cert_valid") is False:
-        score -= 10
-        findings.append(["ÉLEVÉ", f"Certificat non valide : {cfg.get('cert_error')}"])
+        err = cfg.get("cert_error") or ""
+        if ("expired" in err or "hostname" in err.lower() or "mismatch" in err.lower()
+                or err.strip() == "self-signed certificate"):
+            score -= 10
+            findings.append(["ÉLEVÉ", f"Certificat non valide : {err}"])
+        else:
+            # Chaîne incomplète ou racine absente du magasin local : les navigateurs complètent souvent
+            # la chaîne eux-mêmes (AIA), pas les clients standards (Python, curl, applications).
+            score -= 5
+            findings.append(["MOYEN", f"Chaîne de certificats non vérifiable par un client standard ({err}). "
+                                      "Les navigateurs la complètent souvent : à vérifier côté serveur."])
     elif (cfg.get("cert_days_left") or 99) < 15:
         score -= 5
         findings.append(["MOYEN", f"Certificat expire dans {cfg['cert_days_left']} jours"])
@@ -249,6 +258,10 @@ def scan_domain(target: str) -> dict:
     port = int(port or 443)
     pq = probe_group(host, port)
     cfg = tls_config(host, port)
+    # Une alerte en réponse à un ClientHello TLS 1.3 alors que le serveur négocie TLS 1.2 :
+    # la vraie cause est l'absence de TLS 1.3, pas un groupe refusé.
+    if not pq.get("supported") and pq.get("detail", "").startswith("alerte") and cfg.get("tls_version") == "TLSv1.2":
+        pq["detail"] = "le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible"
     score, findings = assess(pq, cfg)
     return {"target": f"{host}:{port}", "score": score, "grade": grade(score), "pq_probe": pq, "config": cfg, "findings": findings}
 

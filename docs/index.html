@@ -182,6 +182,25 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 
 .refs { columns: 2 360px; column-gap: 40px; padding-left: 20px; font-size: 15px; }
 .refs li { margin-bottom: 8px; break-inside: avoid; }
+
+/* Classement */
+.cat-bars { display: grid; gap: 12px; margin: 26px 0 8px; max-width: 760px; }
+.cat-row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 14px; align-items: center; font-size: 15px; }
+.cat-row .track { display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--amber-wash); }
+.cat-row .track div { height: 100%; }
+.cat-row .ok { background: var(--teal); }
+.cat-row .ko { background: var(--amber); }
+.cat-row .frac { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.legend-inline { display: flex; gap: 18px; font-size: 14px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+.legend-inline span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-inline i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.rank-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 10px; }
+.rank-filters button { font: 500 14px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.rank-filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+tr.group td { background: var(--paper); font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.findings-list { max-width: 72ch; padding-left: 20px; }
+.findings-list li { margin-bottom: 10px; }
+@media (max-width: 600px) { .cat-row { grid-template-columns: 1fr 48px; } .cat-row .name { grid-column: 1 / -1; margin-bottom: -6px; } }
 footer { border-top: 1px solid var(--rule); padding: 36px 0 60px; margin-top: 60px; font-size: 15px; color: var(--ink-2); }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .note { font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--rule); padding-left: 12px; max-width: 75ch; }
@@ -206,6 +225,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <li><a href="#reponse">La réponse</a></li>
       <li><a href="#outil">L'outil</a></li>
       <li><a href="#essayer">Essayer</a></li>
+      <li><a href="#classement">Classement</a></li>
       <li><a href="#resultats">Résultats</a></li>
       <li><a href="#methode">Méthode</a></li>
     </ul>
@@ -529,11 +549,48 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   </div>
 </section>
 
+<!-- ===================================================== CLASSEMENT -->
+<section class="chapter" id="classement">
+  <div class="wrap">
+    <p class="kicker">Classement réel</p>
+    <h2>35 sites français passés au scanner</h2>
+    <div class="prose">
+      <p>Le 27 novembre 2026, <code>pqc tls</code> a interrogé 35 sites que les Français utilisent tous les jours : banques, néobanques, services publics, grands services en ligne, plus cinq géants de la tech en référence. Pour chacun, une seule poignée de main TLS, exactement comme un navigateur. La question posée : <b>le trafic est-il déjà protégé contre « récolter maintenant, déchiffrer plus tard » ?</b></p>
+      <p><b>25 sites sur 35 le sont, soit 71 %.</b></p>
+    </div>
+
+    <div class="cat-bars" id="catBars" role="img" aria-label="Part des sites protégés par catégorie"></div>
+    <div class="legend-inline"><span><i style="background:var(--teal)"></i>Échange post-quantique X25519MLKEM768</span><span><i style="background:var(--amber)"></i>Échange classique uniquement</span></div>
+
+    <h3>Ce qui ressort</h3>
+    <ul class="findings-list">
+      <li><b>Les trois seuls sites encore bloqués en TLS 1.2 sont des grandes banques</b> : Crédit Agricole, Crédit Mutuel et CIC. Sans TLS 1.3, aucun échange post-quantique n'est possible. Crédit Mutuel et CIC, du même groupe, présentent exactement la même configuration.</li>
+      <li><b>Dans un même groupe, la cohérence varie.</b> BNP Paribas (espace client et Hello bank!) et BPCE (Caisse d'Épargne et Banque Populaire) sont entièrement protégés. LCL l'est aussi, alors que le site de sa maison mère, credit-agricole.fr, ne l'est pas.</li>
+      <li><b>Les néobanques sont en avance</b> : Qonto, N26, Revolut et Fortuneo sont protégées. BoursoBank fait exception : TLS 1.3, mais avec X25519 seul.</li>
+      <li><b>Services publics : 7 sur 10.</b> impots.gouv.fr, ameli, FranceConnect, Légifrance, Urssaf, l'Élysée et le site de l'ANSSI sont protégés. L'ANTS, qui délivre passeports et permis, la CAF et Service-Public.gouv.fr ne le sont pas encore.</li>
+      <li><b>L'hébergement fait souvent le travail.</b> Les 5 sites dont le certificat est émis par Amazon et les 4 dont il est émis par Google Trust Services sont tous protégés : chez les grands fournisseurs cloud et CDN, la migration arrive souvent sans action du client. C'est un indice, pas une preuve, car l'émetteur du certificat ne dit pas tout de l'infrastructure.</li>
+      <li><b>Même GitHub n'y est pas encore</b> : TLS 1.3 avec X25519 seul.</li>
+      <li><b>Aucun site n'a de certificat post-quantique</b>, et c'est normal : aucun navigateur ne les accepte encore. Ce classement porte uniquement sur l'échange de clés, la partie qui compte pour les données interceptées aujourd'hui.</li>
+    </ul>
+
+    <h3>Le détail, site par site</h3>
+    <div class="rank-filters" id="rankFilters" role="group" aria-label="Filtrer par catégorie"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Site</th><th>Trafic protégé</th><th>Échange de clés négocié</th><th>Version</th><th class="num">Score</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+
+    <p class="note" style="margin-top:18px">Mesure ponctuelle du 27/11/2026, depuis une connexion en France. Un seul domaine par organisation : un espace client peut être configuré différemment du site vitrine. Les résultats peuvent varier selon le point d'accès d'un CDN. Ne pas être protégé n'est pas une faille exploitable aujourd'hui : c'est une exposition future pour le trafic enregistré. Pour 3 sites (LCL, La Banque Postale, ANSSI), la chaîne de certificats n'a pas pu être vérifiée par un client standard alors qu'un navigateur la complète : cela compte pour −5, pas pour une invalidité. <a href="data/classement_2026-11-27.json">Données brutes (JSON)</a> · <a href="classement.html">Dashboard interactif</a></p>
+  </div>
+</section>
+
 <!-- ===================================================== RESULTATS -->
 <section class="chapter" id="resultats">
   <div class="wrap">
     <p class="kicker">Résultats</p>
-    <h2>Où en est l'écosystème</h2>
+    <h2>Navigateurs, validation et démo</h2>
 
     <h3 style="margin-top:8px">Côté navigateurs, c'est déjà fait</h3>
     <div class="table-wrap figure">
@@ -924,6 +981,37 @@ key = AESGCM.generate_key(bit_length=256)
   let deb; codeEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(run, 150); });
   langEl.addEventListener("change", run);
   langEl.value = "py"; codeEl.value = SAMPLES.py[1]; run();
+
+
+  /* ---------------------------------------------------------- Classement réel */
+  const RANK = [["Banques traditionnelles", "mabanque.bnpparibas", "BNP Paribas (espace client)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Banques traditionnelles", "www.societegenerale.fr", "Société Générale", 0, "TLS 1.3", "P-256 seul", 60, "C"], ["Banques traditionnelles", "www.credit-agricole.fr", "Crédit Agricole", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.lcl.fr", "LCL", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.labanquepostale.fr", "La Banque Postale", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.caisse-epargne.fr", "Caisse d'Épargne", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.banquepopulaire.fr", "Banque Populaire", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.creditmutuel.fr", "Crédit Mutuel", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.cic.fr", "CIC", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.hellobank.fr", "Hello bank!", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Banques en ligne", "www.boursobank.com", "BoursoBank", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Banques en ligne", "www.fortuneo.fr", "Fortuneo", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "qonto.com", "Qonto", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "n26.com", "N26", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "www.revolut.com", "Revolut", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.impots.gouv.fr", "impots.gouv.fr", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.service-public.gouv.fr", "Service-Public.gouv.fr", 0, "TLS 1.3", "P-256 seul", 55, "D"], ["Services publics", "www.ameli.fr", "ameli (Assurance maladie)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "franceconnect.gouv.fr", "FranceConnect", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Services publics", "www.legifrance.gouv.fr", "Légifrance", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.caf.fr", "CAF", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Services publics", "www.urssaf.fr", "Urssaf", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "ants.gouv.fr", "ANTS (titres sécurisés)", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Services publics", "cyber.gouv.fr", "ANSSI (cyber.gouv.fr)", 1, "TLS 1.3", "X25519MLKEM768", 90, "A"], ["Services publics", "www.elysee.fr", "Élysée", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.doctolib.fr", "Doctolib", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.sncf-connect.com", "SNCF Connect", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.leboncoin.fr", "leboncoin", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Services du quotidien", "www.orange.fr", "Orange", 0, "TLS 1.3", "P-256 seul", 55, "D"], ["Services du quotidien", "www.amazon.fr", "Amazon.fr", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Géants de la tech", "www.google.com", "Google", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "www.cloudflare.com", "Cloudflare", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "github.com", "GitHub", 0, "TLS 1.3", "X25519 seul", 55, "D"], ["Géants de la tech", "www.microsoft.com", "Microsoft", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "www.apple.com", "Apple", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"]];
+  const CATS = [...new Set(RANK.map((r) => r[0]))];
+  const bars = document.getElementById("catBars");
+  bars.innerHTML = CATS.map((c) => {
+    const rows = RANK.filter((r) => r[0] === c), ok = rows.filter((r) => r[3]).length;
+    return `<div class="cat-row"><span class="name">${c}</span><div class="track"><div class="ok" style="width:${(ok / rows.length) * 100}%"></div><div class="ko" style="width:${((rows.length - ok) / rows.length) * 100}%"></div></div><span class="frac">${ok} / ${rows.length}</span></div>`;
+  }).join("");
+  const filt = document.getElementById("rankFilters");
+  let active = "Toutes";
+  function drawRank() {
+    const body = document.getElementById("rankBody");
+    let html = "";
+    CATS.filter((c) => active === "Toutes" || c === active).forEach((c) => {
+      html += `<tr class="group"><td colspan="5">${c}</td></tr>`;
+      RANK.filter((r) => r[0] === c).sort((a, b) => b[6] - a[6] || a[2].localeCompare(b[2], "fr")).forEach((r) => {
+        const tag = r[3] ? `<span class="tag safe">Oui</span>` : (r[4] === "TLS 1.2" ? `<span class="tag crit">Non, TLS 1.2</span>` : `<span class="tag vuln">Non</span>`);
+        html += `<tr><td><b>${r[2]}</b><br><span class="small muted">${r[1]}</span></td><td>${tag}</td><td>${r[5]}</td><td>${r[4]}</td><td class="num">${r[6]} / ${r[7]}</td></tr>`;
+      });
+    });
+    body.innerHTML = html;
+  }
+  filt.innerHTML = ["Toutes", ...CATS].map((c) => `<button type="button" aria-pressed="${c === active}" data-c="${c}">${c}</button>`).join("");
+  filt.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    active = b.dataset.c;
+    filt.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    drawRank();
+  }));
+  drawRank();
 
   /* ---------------------------------------------------------- Nav : section courante */
   const links = [...document.querySelectorAll("nav.top li a")];

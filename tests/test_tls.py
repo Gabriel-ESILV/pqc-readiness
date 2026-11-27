@@ -97,3 +97,12 @@ def test_perfect_config_scores_100():
            "cert_key": "ECDSA secp256r1", "cert_key_bits": 256, "cert_sig_hash": "sha256",
            "cert_valid": True, "cert_days_left": 60}
     assert assess(pq, cfg)[0] == 100
+
+
+def test_incomplete_chain_is_not_treated_as_invalid():
+    pq = {"supported": True, "detail": "ok"}
+    base = {"tls_version": "TLSv1.3", "cipher_bits": 256, "cert_key": "RSA", "cert_key_bits": 2048,
+            "cert_sig_hash": "sha256", "cert_days_left": 60, "cert_valid": False}
+    chain = assess(pq, {**base, "cert_error": "unable to get local issuer certificate"})
+    selfsigned = assess(pq, {**base, "cert_error": "self-signed certificate"})
+    assert chain[0] == 95 and selfsigned[0] == 90
