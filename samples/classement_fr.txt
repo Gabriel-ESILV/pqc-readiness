@@ -1,0 +1,47 @@
+# Classement post-quantique : banques et services publics français (+ références)
+# Une ligne par domaine. Les lignes qui commencent par # sont ignorées.
+
+# --- Banques traditionnelles
+mabanque.bnpparibas
+www.societegenerale.fr
+www.credit-agricole.fr
+www.lcl.fr
+www.labanquepostale.fr
+www.caisse-epargne.fr
+www.banquepopulaire.fr
+www.creditmutuel.fr
+www.cic.fr
+www.hellobank.fr
+
+# --- Banques en ligne et néobanques
+www.boursobank.com
+www.fortuneo.fr
+qonto.com
+n26.com
+www.revolut.com
+
+# --- Services publics
+www.impots.gouv.fr
+www.service-public.gouv.fr
+www.ameli.fr
+franceconnect.gouv.fr
+www.legifrance.gouv.fr
+www.caf.fr
+www.urssaf.fr
+ants.gouv.fr
+cyber.gouv.fr
+www.elysee.fr
+
+# --- Grands services utilisés au quotidien
+www.doctolib.fr
+www.sncf-connect.com
+www.leboncoin.fr
+www.orange.fr
+www.amazon.fr
+
+# --- Références (géants de la tech)
+www.google.com
+www.cloudflare.com
+github.com
+www.microsoft.com
+www.apple.com
