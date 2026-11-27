@@ -3,354 +3,938 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pqc-readiness — Dashboard de maturité post-quantique</title>
+<title>pqc-readiness — préparer le code et les serveurs à l'ordinateur quantique</title>
+<meta name="description" content="Pourquoi l'ordinateur quantique menace le chiffrement actuel, ce que disent les standards, et un outil open source pour auditer du code et des serveurs TLS. Scanner interactif inclus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-.viz-root {
-  color-scheme: light;
-  --page: #f9f9f9; --surface-1: #ffffff;
-  --text-primary: #191919; --text-secondary: #666666;
-  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --series-1: #257de0;
-  --critical: #dc3c3d; --serious: #f18a59; --warning: #fbb315; --good: #0aac23; --info: #9c9c9c;
-  --good-text: #006c10; --wash: rgba(37,125,224,0.08);
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface-1: #191919;
-    --text-primary: #efefef; --text-secondary: #9c9c9c;
-    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
-  }
-}
-:root[data-theme="dark"] .viz-root {
-  color-scheme: dark;
-  --page: #0b0b0b; --surface-1: #191919;
-  --text-primary: #efefef; --text-secondary: #9c9c9c;
-  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-  --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+:root {
+  --paper: #F3F5F7;
+  --surface: #FFFFFF;
+  --ink: #13233A;
+  --ink-2: #4E5D74;
+  --rule: #D3DAE3;
+  --amber: #C9780F;
+  --amber-wash: #FBF0DF;
+  --teal: #0F7C6C;
+  --teal-wash: #DDF1EC;
+  --red: #B8323A;
+  --red-wash: #F8E3E4;
+  --focus: #2B66D9;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --measure: 66ch;
+  --wide: 1080px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
-.viz-root {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--page); color: var(--text-primary);
-  min-height: 100vh; padding: 24px 16px 48px;
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.62 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
-.wrap { max-width: 1080px; margin: 0 auto; }
-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-h2 { font-size: 16px; margin: 0 0 2px; }
-.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
-button.toggle {
-  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
-  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+a { color: var(--ink); text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--teal); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--cond); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; margin: 0; }
+h2 { font-size: clamp(30px, 4.2vw, 46px); margin-bottom: 18px; }
+h3 { font-size: 22px; margin: 36px 0 10px; }
+p { margin: 0 0 16px; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
+.prose { max-width: var(--measure); }
+.lede { font-size: 20px; line-height: 1.55; color: var(--ink); max-width: 60ch; }
+.muted { color: var(--ink-2); }
+small, .small { font-size: 14px; }
+
+/* ---------- Navigation */
+nav.top {
+  position: sticky; top: 0; z-index: 20; background: rgba(243,245,247,0.94);
+  backdrop-filter: saturate(1.4) blur(6px); border-bottom: 1px solid var(--rule);
 }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.tile .label { font-size: 13px; color: var(--text-secondary); }
-.tile .value { font-size: 32px; font-weight: 650; margin-top: 4px; }
-.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
-.tile .hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
-.card { margin-bottom: 16px; }
-.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.chart { position: relative; width: 100%; }
-svg text { font-family: inherit; }
-.tip {
-  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 320px;
-  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+nav.top .brand { font-family: var(--cond); font-weight: 700; font-size: 19px; text-decoration: none; white-space: nowrap; }
+nav.top ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1 1 auto; }
+nav.top ul::-webkit-scrollbar { display: none; }
+nav.top li a { font-size: 15px; text-decoration: none; color: var(--ink-2); white-space: nowrap; padding: 4px 0; }
+nav.top li a:hover, nav.top li a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--teal); }
+nav.top .gh { margin-left: auto; font-size: 15px; white-space: nowrap; }
+
+/* ---------- Hero */
+.hero { padding: 72px 0 56px; }
+.hero h1 { font-size: clamp(40px, 7.4vw, 88px); font-weight: 700; max-width: 14ch; letter-spacing: -0.02em; }
+.hero .lede { margin-top: 26px; }
+.intercept {
+  margin-top: 44px; background: var(--ink); color: #E8EDF4; border-radius: 6px;
+  padding: 22px 24px 20px; font-family: var(--mono); position: relative; overflow: hidden;
 }
-.tip b { font-weight: 650; }
-.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.chip {
-  font: inherit; font-size: 12px; border: 1px solid var(--border); background: var(--surface-1);
-  color: var(--text-primary); border-radius: 999px; padding: 4px 10px; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
+.intercept .meta { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: #9FB0C7; margin-bottom: 14px; flex-wrap: wrap; }
+.intercept .year { font-family: var(--cond); font-size: 15px; font-weight: 600; color: #fff; }
+.intercept .year b { font-size: 30px; font-weight: 700; margin-left: 6px; color: #F2B254; transition: color .4s; }
+.intercept .year.broken b { color: #6FD3BE; }
+.intercept .payload { font-size: clamp(14px, 1.9vw, 19px); line-height: 1.7; word-break: break-all; min-height: 3.4em; }
+.intercept .payload .plain { color: #6FD3BE; }
+.intercept .payload .ct { color: #F2B254; }
+.intercept .caption { margin-top: 16px; font-family: var(--sans); font-size: 14px; color: #B8C5D6; max-width: 70ch; }
+.intercept button {
+  position: absolute; right: 16px; bottom: 14px; font: 500 13px var(--sans); color: #E8EDF4;
+  background: transparent; border: 1px solid #4A5D79; border-radius: 4px; padding: 5px 10px; cursor: pointer;
 }
-.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
-input.search {
-  font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--surface-1); color: var(--text-primary); min-width: 200px; flex: 1; max-width: 320px;
+.intercept button:hover { border-color: #9FB0C7; }
+.hero .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+.btn {
+  display: inline-block; font: 600 16px var(--sans); text-decoration: none; padding: 11px 18px; border-radius: 5px;
+  border: 2px solid var(--ink); color: var(--ink); background: transparent; cursor: pointer;
 }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
-td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top; }
-td.num { font-variant-numeric: tabular-nums; text-align: right; }
-code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
-.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
-.ok { color: var(--good-text); }
-.empty { color: var(--text-secondary); font-size: 13px; padding: 8px 0; }
-.findings li { margin: 4px 0; font-size: 13px; }
-details summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
-footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn:hover { color: var(--teal); border-color: var(--teal); }
+
+/* ---------- Sections */
+section.chapter { padding: 76px 0 40px; border-top: 1px solid var(--rule); }
+.kicker { font-family: var(--cond); font-weight: 600; font-size: 17px; color: var(--teal); margin-bottom: 10px; }
+.figure { margin: 34px 0; }
+.figure figcaption { font-size: 14px; color: var(--ink-2); margin-top: 10px; max-width: 80ch; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 22px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+svg { max-width: 100%; height: auto; display: block; }
+svg text { font-family: var(--sans); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 14px; padding: 10px 14px; border-bottom: 1px solid var(--ink-2); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
+.tag.vuln { background: var(--amber-wash); color: #7A4706; }
+.tag.safe { background: var(--teal-wash); color: #0A5549; }
+.tag.crit { background: var(--red-wash); color: #8A1F26; }
+
+/* Timeline */
+.timeline { list-style: none; margin: 30px 0 0; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 86px; top: 6px; bottom: 6px; width: 2px; background: var(--rule); }
+.timeline li { display: grid; grid-template-columns: 70px 1fr; gap: 34px; padding: 0 0 22px; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: 81px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-2); }
+.timeline li.key::before { background: var(--amber); border-color: var(--amber); }
+.timeline li.done::before { background: var(--teal); border-color: var(--teal); }
+.timeline .when { font-family: var(--cond); font-weight: 700; font-size: 22px; text-align: right; line-height: 1.2; }
+.timeline .what { max-width: 62ch; }
+.timeline .what b { font-weight: 600; }
+.timeline .src { font-size: 13px; color: var(--ink-2); }
+
+/* Mosca */
+.mosca { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 30px; }
+@media (max-width: 860px) { .mosca { grid-template-columns: minmax(0, 1fr); } }
+.field { margin-bottom: 20px; }
+.field label { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.field label output { font-variant-numeric: tabular-nums; color: var(--ink); }
+.field .hint { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+input[type=range] { width: 100%; accent-color: var(--ink); }
+.verdict { border-left: 4px solid var(--ink-2); padding: 4px 0 4px 18px; }
+.verdict.bad { border-color: var(--red); }
+.verdict.warn { border-color: var(--amber); }
+.verdict.ok { border-color: var(--teal); }
+.verdict .big { font-family: var(--cond); font-weight: 700; font-size: 30px; line-height: 1.15; margin-bottom: 8px; }
+.bar-years { display: flex; height: 30px; border-radius: 4px; overflow: hidden; margin: 18px 0 6px; font-size: 13px; font-weight: 600; }
+.bar-years div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; color: #fff; min-width: 0; }
+.bar-years .x { background: var(--ink); }
+.bar-years .y { background: var(--ink-2); }
+.bar-years .rest { background: transparent; }
+.scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Scanner */
+.scanner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 22px; }
+@media (max-width: 900px) { .scanner { grid-template-columns: minmax(0, 1fr); } }
+.scanner textarea {
+  width: 100%; min-height: 330px; resize: vertical; font: 13.5px/1.55 var(--mono); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px; tab-size: 4;
+}
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.toolbar select, .toolbar button {
+  font: 500 14px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 5px; padding: 6px 10px; cursor: pointer;
+}
+.toolbar button:hover, .toolbar select:hover { border-color: var(--ink-2); }
+.score-line { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.score-line .grade { font-family: var(--cond); font-weight: 700; font-size: 64px; line-height: 1; }
+.score-line .score { font-family: var(--cond); font-weight: 600; font-size: 26px; }
+.findings { list-style: none; margin: 0; padding: 0; }
+.findings li { border-top: 1px solid var(--rule); padding: 10px 0; }
+.findings li:first-child { border-top: 0; }
+.findings .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.findings .line { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.findings .fix { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.findings code.snip { display: block; font-size: 12.5px; color: var(--ink); background: var(--paper); padding: 4px 8px; border-radius: 3px; margin-top: 6px; overflow-x: auto; white-space: pre; }
+.empty { color: var(--ink-2); font-size: 15px; padding: 8px 0; }
+
+/* Bytes */
+.bytes { display: flex; height: 38px; border-radius: 4px; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; margin: 8px 0 4px; }
+.bytes div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 6px; }
+.bytes .hd { background: var(--ink-2); }
+.bytes .kem { background: var(--teal); }
+.bytes .x { background: var(--amber); }
+
+.refs { columns: 2 360px; column-gap: 40px; padding-left: 20px; font-size: 15px; }
+.refs li { margin-bottom: 8px; break-inside: avoid; }
+footer { border-top: 1px solid var(--rule); padding: 36px 0 60px; margin-top: 60px; font-size: 15px; color: var(--ink-2); }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.note { font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--rule); padding-left: 12px; max-width: 75ch; }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .timeline::before { left: 62px; }
+  .timeline li { grid-template-columns: 48px 1fr; gap: 30px; }
+  .timeline li::before { left: 57px; }
+  .timeline .when { font-size: 18px; }
+  nav.top .gh { display: none; }
+}
 </style>
 </head>
 <body>
-<div class="viz-root">
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Maturité post-quantique</h1>
-      <p class="sub" id="gen"></p>
+
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">pqc-readiness</a>
+    <ul>
+      <li><a href="#menace">La menace</a></li>
+      <li><a href="#calendrier">Le calendrier</a></li>
+      <li><a href="#reponse">La réponse</a></li>
+      <li><a href="#outil">L'outil</a></li>
+      <li><a href="#essayer">Essayer</a></li>
+      <li><a href="#resultats">Résultats</a></li>
+      <li><a href="#methode">Méthode</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/Gabriel-ESILV/pqc-readiness">Code sur GitHub</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Ce qui est chiffré aujourd'hui pourra être lu demain.</h1>
+    <p class="lede">Un ordinateur quantique assez puissant casserait RSA et les courbes elliptiques, qui protègent presque tout Internet. Des données interceptées dès maintenant pourront alors être déchiffrées. pqc-readiness repère ce qui doit migrer, dans le code comme sur les serveurs.</p>
+
+    <div class="intercept" aria-label="Illustration : un message intercepté en 2026 devient lisible au fil des années">
+      <div class="meta">
+        <span>Trafic intercepté le 27/11/2026, chiffré avec ECDHE (X25519) + AES-256-GCM</span>
+        <span class="year" id="yearBox">Année <b id="year">2026</b></span>
+      </div>
+      <div class="payload" id="payload" aria-live="off"></div>
+      <p class="caption" id="caption">L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend.</p>
+      <button type="button" id="replay">Rejouer</button>
     </div>
-    <button class="toggle" id="themeBtn" type="button">Thème</button>
-  </header>
 
-  <section class="tiles" id="tiles"></section>
-
-  <section class="card" id="tlsCard">
-    <div class="card-head">
-      <div><h2>Score TLS par domaine</h2><p class="sub">Sur 100. ✅ = échange hybride X25519MLKEM768 accepté</p></div>
+    <div class="actions">
+      <a class="btn primary" href="#essayer">Analyser un extrait de code</a>
+      <a class="btn" href="#menace">Comprendre la menace</a>
     </div>
-    <div class="chart" id="tlsChart"></div>
-    <details><summary>Voir le tableau détaillé</summary>
-      <div class="table-wrap"><table id="tlsTable"></table></div>
-    </details>
-  </section>
+  </div>
+</header>
 
-  <section class="card" id="codeCard">
-    <div class="card-head">
-      <div><h2>Inventaire cryptographique du code</h2><p class="sub" id="codeSub"></p></div>
-      <div class="legend" id="riskLegend"></div>
+<main>
+
+<!-- ===================================================== LA MENACE -->
+<section class="chapter" id="menace">
+  <div class="wrap">
+    <p class="kicker">La menace</p>
+    <h2>Pourquoi le quantique casse le chiffrement actuel</h2>
+    <div class="prose">
+      <p>Quand votre navigateur se connecte à votre banque, il commence par se mettre d'accord avec le serveur sur une clé secrète, sans jamais l'envoyer sur le réseau. Cette étape repose sur la <b>cryptographie asymétrique</b> : RSA, ou l'échange Diffie-Hellman sur courbes elliptiques (ECDH). Toute sa sécurité tient à un problème mathématique que les ordinateurs classiques mettent des milliards d'années à résoudre : factoriser un grand nombre, ou calculer un logarithme discret.</p>
+      <p>En 1994, Peter Shor a montré qu'un ordinateur quantique résout ces deux problèmes en temps polynomial. Pas un peu plus vite : <b>exponentiellement</b> plus vite. Les algorithmes symétriques (AES) et les fonctions de hachage (SHA-2) résistent bien mieux : l'algorithme de Grover ne fait que diviser leur sécurité par deux, et il suffit de doubler la taille de la clé.</p>
     </div>
-    <div class="chart" id="riskBar"></div>
-    <h2 style="margin-top:18px">Occurrences par algorithme</h2>
-    <p class="sub" style="margin-bottom:8px">Couleur = niveau de risque</p>
-    <div class="chart" id="algoChart"></div>
-    <h2 style="margin-top:18px">Constats</h2>
-    <div class="filters" id="riskFilters"></div>
-    <div class="table-wrap"><table id="codeTable"></table></div>
-  </section>
 
-  <footer>Généré par pqc-readiness · Standards de référence : NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)</footer>
-</div>
-<div class="tip" id="tip" role="tooltip"></div>
-</div>
+    <div class="table-wrap figure">
+      <table>
+        <thead><tr><th>Famille</th><th>Exemples</th><th>Attaque quantique</th><th>Conséquence</th><th>Parade</th></tr></thead>
+        <tbody>
+          <tr><td>Échange de clés</td><td>RSA, ECDH, X25519, DH</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-KEM (FIPS 203), en hybride</td></tr>
+          <tr><td>Signature</td><td>RSA, ECDSA, Ed25519, DSA</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
+          <tr><td>Chiffrement symétrique</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Affaibli : 64 bits effectifs</span></td><td>AES-256</td></tr>
+          <tr><td>Hachage</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Suffisant</span></td><td>SHA-384 pour plus de marge</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>« Récolter maintenant, déchiffrer plus tard »</h3>
+    <div class="prose">
+      <p>La menace commence avant que la machine existe. Un acteur capable d'enregistrer du trafic chiffré aujourd'hui (un État, un opérateur compromis) peut le stocker pendant des années. Le jour où il dispose d'un ordinateur quantique suffisant, il casse l'échange de clés enregistré, retrouve la clé de session, et lit tout. C'est pour cela que <b>l'échange de clés</b> est la priorité : les signatures, elles, ne peuvent pas être falsifiées rétroactivement.</p>
+    </div>
+
+    <h3>Combien de qubits pour casser RSA-2048 ?</h3>
+    <div class="split">
+      <div class="prose">
+        <p>Les estimations ont fondu à mesure que les algorithmes et la correction d'erreurs progressaient. En mai 2025, Craig Gidney (Google Quantum AI) a estimé qu'une clé RSA de 2048 bits pourrait être factorisée en moins d'une semaine avec <b>moins d'un million de qubits bruités</b>. Il en fallait 20 millions dans l'estimation de 2019, et un milliard dans celle de 2012.</p>
+        <p>Les plus grosses machines actuelles en comptent quelques centaines. J'ai moi-même fait tourner un modèle sur <b>ibm_kingston, 156 qubits</b> (voir <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a>) : il en faudrait environ 6 400 fois plus. L'écart reste immense, mais il se réduit des deux côtés à la fois.</p>
+      </div>
+      <figure class="figure" style="margin-top:0">
+        <svg id="qubitChart" viewBox="0 0 520 330" role="img" aria-label="Estimations du nombre de qubits physiques nécessaires pour casser RSA-2048 : un milliard en 2012, 20 millions en 2019, moins d'un million en 2025, contre 156 qubits pour le processeur IBM Kingston utilisé en 2026."></svg>
+        <figcaption>Échelle logarithmique. Estimations à hypothèses physiques comparables (taux d'erreur de 0,1 %). Sources : Google Quantum AI (2025), Gidney (arXiv:2505.15917).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== CALENDRIER -->
+<section class="chapter" id="calendrier">
+  <div class="wrap">
+    <p class="kicker">Le calendrier</p>
+    <h2>Les dates sont déjà fixées</h2>
+    <div class="prose">
+      <p>Personne ne sait quand un ordinateur quantique capable de casser RSA existera. Les régulateurs n'attendent pas de le savoir : ils ont fixé des échéances de migration, parce qu'un changement de cryptographie prend des années dans une grande organisation.</p>
+    </div>
+
+    <ol class="timeline">
+      <li class="done"><span class="when">2024</span><div class="what"><b>Le NIST publie les trois premiers standards post-quantiques</b> : ML-KEM (FIPS 203), ML-DSA (FIPS 204) et SLH-DSA (FIPS 205). Chrome et Firefox activent par défaut l'échange hybride X25519MLKEM768.<div class="src">NIST · Chromium · Mozilla</div></div></li>
+      <li class="done"><span class="when">2025</span><div class="what"><b>L'UE adopte une feuille de route coordonnée</b> (juin). En octobre, Cloudflare annonce que la majorité du trafic humain qui le traverse est déjà protégé par chiffrement post-quantique.<div class="src">Commission européenne · Cloudflare</div></div></li>
+      <li class="key"><span class="when">2026</span><div class="what"><b>Fin 2026 : tous les États membres de l'UE doivent avoir commencé la transition</b>, avec un plan national. En octobre, le NIST finalise son rapport IR 8547.<div class="src">Feuille de route UE · NIST IR 8547</div></div></li>
+      <li class="key"><span class="when">2030</span><div class="what"><b>RSA, ECDSA, ECDH et DH deviennent « dépréciés » pour le NIST</b>, quelle que soit la taille de clé. Les infrastructures critiques européennes doivent avoir migré. Pour l'ANSSI, il ne sera plus raisonnable d'acheter un produit sans cryptographie post-quantique.<div class="src">NIST IR 8547 · Feuille de route UE · ANSSI</div></div></li>
+      <li class="key"><span class="when">2035</span><div class="what"><b>Ces algorithmes sont « interdits » dans les standards du NIST</b>. Migration complète attendue pour les autres systèmes européens.<div class="src">NIST IR 8547 · Feuille de route UE</div></div></li>
+    </ol>
+
+    <h3>Êtes-vous déjà en retard ? Le théorème de Mosca</h3>
+    <div class="prose">
+      <p>Michele Mosca résume le problème en une inégalité. Si <b>x</b> est le nombre d'années pendant lesquelles vos données doivent rester secrètes, <b>y</b> le temps qu'il vous faut pour migrer, et <b>z</b> le temps avant qu'un ordinateur quantique ne casse RSA, alors vous êtes en danger dès que <b>x + y &gt; z</b>. Réglez les curseurs pour votre cas.</p>
+    </div>
+
+    <div class="panel mosca figure">
+      <div>
+        <div class="field">
+          <label for="mx">Durée de confidentialité des données (x) <output id="mxo">10 ans</output></label>
+          <input type="range" id="mx" min="0" max="30" value="10">
+          <div class="hint">Dossier médical : toute une vie. Secret bancaire : 10 ans. Code de session : quelques minutes.</div>
+        </div>
+        <div class="field">
+          <label for="my">Durée de la migration (y) <output id="myo">5 ans</output></label>
+          <input type="range" id="my" min="0" max="15" value="5">
+          <div class="hint">Une grande banque compte souvent 5 à 10 ans : inventaire, fournisseurs, HSM, cartes, terminaux.</div>
+        </div>
+        <div class="bar-years" aria-hidden="true"><div class="x" id="bx">x</div><div class="y" id="by">y</div><div class="rest"></div></div>
+        <div class="scale" aria-hidden="true"><span>2026</span><span>2041</span><span>2056</span><span>2071</span></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== REPONSE -->
+<section class="chapter" id="reponse">
+  <div class="wrap">
+    <p class="kicker">La réponse</p>
+    <h2>De nouveaux algorithmes, et une transition en douceur</h2>
+    <div class="prose">
+      <p>La cryptographie post-quantique ne nécessite <b>aucun</b> ordinateur quantique. Ce sont des algorithmes classiques, qui tournent sur un processeur ordinaire, mais dont la sécurité repose sur des problèmes que l'on pense difficiles même pour une machine quantique. ML-KEM et ML-DSA s'appuient sur les <b>réseaux euclidiens</b> : retrouver un point d'une grille à des dizaines de dimensions à partir d'une version légèrement bruitée.</p>
+    </div>
+
+    <div class="table-wrap figure">
+      <table>
+        <thead><tr><th>Standard</th><th>Nom</th><th>Rôle</th><th>Remplace</th><th>Fondement</th></tr></thead>
+        <tbody>
+          <tr><td>FIPS 203</td><td><b>ML-KEM</b> (ex-Kyber)</td><td>Établissement de clés</td><td>RSA, ECDH, DH</td><td>Réseaux euclidiens (module-LWE)</td></tr>
+          <tr><td>FIPS 204</td><td><b>ML-DSA</b> (ex-Dilithium)</td><td>Signature</td><td>RSA, ECDSA, EdDSA</td><td>Réseaux euclidiens</td></tr>
+          <tr><td>FIPS 205</td><td><b>SLH-DSA</b> (ex-SPHINCS+)</td><td>Signature (prudente)</td><td>Idem</td><td>Fonctions de hachage uniquement</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split">
+      <div>
+        <h3 style="margin-top:0">Le vrai coût : la taille</h3>
+        <div class="prose">
+          <p>Ces algorithmes sont rapides, mais <b>volumineux</b>. Une signature ML-DSA pèse environ 47 fois plus qu'une signature ECDSA. Sur le Web, c'est absorbable. Sur une carte à puce, un capteur industriel ou une chaîne de certificats, ça change l'architecture.</p>
+        </div>
+      </div>
+      <figure class="figure" style="margin-top:0">
+        <svg id="sizeChart" viewBox="0 0 520 262" role="img" aria-label="Tailles en octets : X25519 32, RSA-3072 384, ML-KEM-768 1088 pour le chiffré ; ECDSA P-256 70, ML-DSA-65 3309 pour la signature."></svg>
+        <figcaption>Taille du message échangé, mesurée avec <code>pqc bench</code>. Ambre : classique, vulnérable. Bleu-vert : post-quantique.</figcaption>
+      </figure>
+    </div>
+
+    <h3>L'hybridation : ceinture et bretelles</h3>
+    <div class="split">
+      <div class="prose">
+        <p>Les algorithmes post-quantiques sont jeunes. Et s'ils avaient une faille inconnue ? L'ANSSI recommande donc de les <b>combiner</b> à un algorithme classique éprouvé. On fait les deux échanges de clés en parallèle et on mélange les deux secrets avec une fonction de dérivation (HKDF). Pour retrouver la clé, un attaquant doit casser <b>les deux</b>.</p>
+        <p>C'est exactement ce que fait <code>X25519MLKEM768</code>, le mécanisme déjà activé par défaut dans Chrome, Edge, Firefox et Safari. Le module <code>pqc hybrid</code> du projet en contient une implémentation de démonstration.</p>
+      </div>
+      <figure class="figure" style="margin-top:0">
+        <svg viewBox="0 0 500 250" role="img" aria-label="Schéma de l'échange hybride : le secret X25519 et le secret ML-KEM entrent dans HKDF-SHA256, qui produit la clé de session.">
+          <rect x="10" y="22" width="190" height="62" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
+          <text x="105" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="#13233A">X25519</text>
+          <text x="105" y="69" text-anchor="middle" font-size="13" fill="#4E5D74">32 octets · classique</text>
+          <rect x="10" y="150" width="190" height="62" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
+          <text x="105" y="176" text-anchor="middle" font-size="15" font-weight="600" fill="#13233A">ML-KEM-768</text>
+          <text x="105" y="197" text-anchor="middle" font-size="13" fill="#4E5D74">32 octets · post-quantique</text>
+          <path d="M200 53 C 250 53, 250 117, 282 117" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
+          <path d="M200 181 C 250 181, 250 117, 282 117" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
+          <rect x="286" y="92" width="96" height="50" rx="5" fill="#13233A"/>
+          <text x="334" y="114" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">HKDF</text>
+          <text x="334" y="131" text-anchor="middle" font-size="11" fill="#B8C5D6">SHA-256</text>
+          <path d="M382 117 L 404 117" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
+          <rect x="408" y="92" width="86" height="50" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+          <text x="451" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">Clé de</text>
+          <text x="451" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">session</text>
+          <text x="250" y="240" text-anchor="middle" font-size="13" fill="#4E5D74">Il faut casser les deux pour retrouver la clé.</text>
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
+        </svg>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== OUTIL -->
+<section class="chapter" id="outil">
+  <div class="wrap">
+    <p class="kicker">L'outil</p>
+    <h2>Ce que fait pqc-readiness</h2>
+    <div class="prose">
+      <p>Une migration commence toujours par un <b>inventaire</b> : savoir où se trouve la cryptographie vulnérable. pqc-readiness l'automatise sur deux fronts, le code source et les serveurs exposés, puis assemble le tout dans un tableau de bord.</p>
+    </div>
+
+    <figure class="figure">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture : un dépôt de code passe par l'analyse AST Python ou les motifs multi-langages puis par 10 règles, ce qui produit un inventaire avec un score A à F ; un nom de domaine passe par un ClientHello TLS 1.3 forgé dont la réponse est analysée, ce qui produit un score TLS ; les deux rapports JSON alimentent le dashboard HTML.">
+        <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
+        <g font-size="14">
+          <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Entrée</text>
+          <text x="232" y="20" font-weight="600" fill="#4E5D74" font-size="13">Analyse</text>
+          <text x="532" y="20" font-weight="600" fill="#4E5D74" font-size="13">Résultat</text>
+          <text x="812" y="20" font-weight="600" fill="#4E5D74" font-size="13">Restitution</text>
+          <!-- code -->
+          <rect x="10" y="40" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+          <text x="100" y="78" text-anchor="middle" font-weight="600" fill="#13233A">Dépôt de code</text>
+          <text x="100" y="100" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python, Java, JS/TS, Go,</text>
+          <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">C/C++, C#, YAML…</text>
+          <rect x="232" y="40" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
+          <text x="357" y="66" text-anchor="middle" font-weight="600" fill="#13233A">pqc scan</text>
+          <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python : arbre syntaxique (AST)</text>
+          <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Autres : motifs, sans commentaires</text>
+          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">10 règles · 1 constat par ligne et famille</text>
+          <rect x="532" y="40" width="230" height="96" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
+          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventaire (CBOM)</text>
+          <text x="647" y="94" text-anchor="middle" font-size="12.5" fill="#4E5D74">algorithme · risque · ligne</text>
+          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">migration · score A–F</text>
+          <!-- tls -->
+          <rect x="10" y="176" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+          <text x="100" y="214" text-anchor="middle" font-weight="600" fill="#13233A">Nom de domaine</text>
+          <text x="100" y="236" text-anchor="middle" font-size="12.5" fill="#4E5D74">banque.fr:443</text>
+          <rect x="232" y="176" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
+          <text x="357" y="202" text-anchor="middle" font-weight="600" fill="#13233A">pqc tls</text>
+          <text x="357" y="224" text-anchor="middle" font-size="12.5" fill="#4E5D74">ClientHello TLS 1.3 forgé octet</text>
+          <text x="357" y="241" text-anchor="middle" font-size="12.5" fill="#4E5D74">par octet + vraie clé ML-KEM</text>
+          <text x="357" y="258" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ certificat, version, suite</text>
+          <rect x="532" y="176" width="230" height="96" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
+          <text x="647" y="208" text-anchor="middle" font-weight="600" fill="#13233A">Score TLS /100</text>
+          <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantique : oui / non</text>
+          <text x="647" y="247" text-anchor="middle" font-size="12.5" fill="#4E5D74">constats par gravité</text>
+          <!-- dashboard -->
+          <rect x="812" y="108" width="178" height="96" rx="5" fill="#13233A"/>
+          <text x="901" y="146" text-anchor="middle" font-weight="600" fill="#fff">pqc dashboard</text>
+          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 fichier HTML</text>
+          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">hors ligne, partageable</text>
+          <g stroke="#4E5D74" stroke-width="1.6" fill="none">
+            <path d="M190 88 L228 88" marker-end="url(#a2)"/>
+            <path d="M482 88 L528 88" marker-end="url(#a2)"/>
+            <path d="M190 224 L228 224" marker-end="url(#a2)"/>
+            <path d="M482 224 L528 224" marker-end="url(#a2)"/>
+            <path d="M762 88 C 790 88, 785 140, 808 146" marker-end="url(#a2)"/>
+            <path d="M762 224 C 790 224, 785 172, 808 166" marker-end="url(#a2)"/>
+          </g>
+        </g>
+      </svg>
+    </figure>
+
+    <h3>Sous le capot : comment savoir si un serveur est protégé</h3>
+    <div class="split">
+      <div class="prose">
+        <p>Les bibliothèques TLS installées sur une machine ne savent pas toujours négocier ML-KEM : avec OpenSSL 3.0, impossible. Plutôt que d'en dépendre, <code>pqc tls</code> <b>fabrique lui-même</b> le premier message de la poignée de main TLS 1.3, octet par octet. Il y place une vraie clé publique ML-KEM-768 et une vraie clé X25519, puis lit la réponse du serveur.</p>
+        <p>Trois réponses sont possibles :</p>
+        <ul>
+          <li>le serveur choisit <code>0x11EC</code> : il est protégé ;</li>
+          <li>il renvoie un <b>HelloRetryRequest</b> qui réclame X25519 seul : TLS 1.3 classique ;</li>
+          <li>il répond par une alerte <code>protocol_version</code> : il ne parle même pas TLS 1.3.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin-top:0">
+        <svg viewBox="0 0 500 330" role="img" aria-label="Diagramme de séquence : le client envoie un ClientHello avec key_share X25519MLKEM768 de 1216 octets ; le serveur répond soit par un ServerHello avec 0x11EC (protégé), soit par un HelloRetryRequest X25519 (non protégé), soit par une alerte protocol_version.">
+          <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13233A"/></marker></defs>
+          <text x="60" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">pqc tls</text>
+          <text x="440" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">Serveur</text>
+          <line x1="60" y1="30" x2="60" y2="320" stroke="#D3DAE3" stroke-width="2"/>
+          <line x1="440" y1="30" x2="440" y2="320" stroke="#D3DAE3" stroke-width="2"/>
+          <path d="M62 66 L436 66" stroke="#13233A" stroke-width="1.6" marker-end="url(#a3)"/>
+          <text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="600" fill="#13233A">ClientHello · TLS 1.3</text>
+          <text x="250" y="86" text-anchor="middle" font-size="12" fill="#4E5D74">groupes proposés : 0x11EC, X25519, P-256</text>
+          <text x="250" y="102" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC : 1 216 octets</text>
+          <g font-size="12.5">
+            <path d="M438 146 L64 146" stroke="#0F7C6C" stroke-width="1.6" marker-end="url(#a3)"/>
+            <text x="250" y="138" text-anchor="middle" font-weight="600" fill="#0F7C6C">ServerHello · groupe 0x11EC</text>
+            <text x="250" y="163" text-anchor="middle" fill="#4E5D74">1 120 octets (chiffré ML-KEM + X25519) : protégé</text>
+            <path d="M438 214 L64 214" stroke="#C9780F" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="5 4"/>
+            <text x="250" y="206" text-anchor="middle" font-weight="600" fill="#9A5A06">HelloRetryRequest · X25519</text>
+            <text x="250" y="231" text-anchor="middle" fill="#4E5D74">TLS 1.3 sans post-quantique</text>
+            <path d="M438 282 L64 282" stroke="#B8323A" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="2 4"/>
+            <text x="250" y="274" text-anchor="middle" font-weight="600" fill="#B8323A">Alerte protocol_version</text>
+            <text x="250" y="299" text-anchor="middle" fill="#4E5D74">pas de TLS 1.3 : configuration ancienne</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+
+    <p class="small muted" style="margin-bottom:6px">Contenu du key_share envoyé (1 216 octets) :</p>
+    <div class="bytes" role="img" aria-label="1216 octets : 1184 octets de clé publique ML-KEM-768 suivis de 32 octets de clé publique X25519">
+      <div class="kem" style="flex:1184">clé publique ML-KEM-768 · 1 184 octets</div>
+      <div class="x" style="flex:32;min-width:96px">X25519 · 32 o</div>
+    </div>
+    <p class="small muted">À comparer aux 32 octets d'un échange X25519 seul : 38 fois plus de données, pour une protection qui dure.</p>
+  </div>
+</section>
+
+<!-- ===================================================== ESSAYER -->
+<section class="chapter" id="essayer">
+  <div class="wrap">
+    <p class="kicker">Essayer</p>
+    <h2>Analysez un extrait de code</h2>
+    <div class="prose">
+      <p>Collez du code ou choisissez un exemple. L'analyse se fait entièrement dans votre navigateur : rien n'est envoyé. Elle applique les mêmes règles et le même calcul de score que <code>pqc scan</code>. L'outil en ligne de commande va plus loin sur Python : il lit l'arbre syntaxique au lieu de chercher des motifs.</p>
+    </div>
+
+    <div class="scanner figure">
+      <div>
+        <div class="toolbar">
+          <label for="lang" class="small">Langage</label>
+          <select id="lang">
+            <option value="py">Python</option>
+            <option value="java">Java</option>
+            <option value="js">JavaScript / TypeScript</option>
+            <option value="go">Go</option>
+          </select>
+          <button type="button" data-sample="py">Exemple : API bancaire</button>
+          <button type="button" data-sample="java">Exemple : paiement Java</button>
+          <button type="button" data-sample="clean">Exemple : code déjà migré</button>
+        </div>
+        <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code à analyser</label>
+        <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
+        <p class="small muted" style="margin-top:8px">Astuce : ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé.</p>
+      </div>
+      <div class="panel" aria-live="polite">
+        <div class="score-line">
+          <span class="grade" id="grade">–</span>
+          <div><div class="score" id="score">–/100</div><div class="small muted" id="summary"></div></div>
+        </div>
+        <ul class="findings" id="findings"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== RESULTATS -->
+<section class="chapter" id="resultats">
+  <div class="wrap">
+    <p class="kicker">Résultats</p>
+    <h2>Où en est l'écosystème</h2>
+
+    <h3 style="margin-top:8px">Côté navigateurs, c'est déjà fait</h3>
+    <div class="table-wrap figure">
+      <table>
+        <thead><tr><th>Navigateur</th><th>Échange X25519MLKEM768 par défaut</th><th>Signatures post-quantiques</th></tr></thead>
+        <tbody>
+          <tr><td>Chrome, Edge, Opera, Brave</td><td><span class="tag safe">Depuis la version 131 (fin 2024)</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
+          <tr><td>Firefox</td><td><span class="tag safe">Depuis 132 sur ordinateur, 145 sur Android</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
+          <tr><td>Safari</td><td><span class="tag safe">Depuis 26 (iOS et macOS 26)</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue.</p>
+      <p>Les <b>signatures</b> (certificats) sont l'étape suivante, et la plus difficile : aucun navigateur ne les gère encore, et Chrome explore une autre architecture de certificats plutôt que d'ajouter des certificats ML-DSA classiques. Le scanner signale donc le type de certificat, sans le pénaliser.</p>
+    </div>
+
+    <h3>Validation de l'outil</h3>
+    <div class="table-wrap figure">
+      <table>
+        <thead><tr><th>Serveur de test</th><th>Réponse observée</th><th>Verdict</th><th class="num">Score</th></tr></thead>
+        <tbody>
+          <tr><td>OpenSSL 3.5, TLS 1.3</td><td>ServerHello, groupe 0x11EC</td><td><span class="tag safe">Protégé</span></td><td class="num">90 / A</td></tr>
+          <tr><td>OpenSSL 3.0, TLS 1.3</td><td>HelloRetryRequest vers X25519</td><td><span class="tag vuln">Non protégé</span></td><td class="num">50 / D</td></tr>
+          <tr><td>Serveur limité à TLS 1.2</td><td>Alerte protocol_version</td><td><span class="tag crit">Ancienne configuration</span></td><td class="num">30 / E</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Les 10 points manquants du serveur « protégé » viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
+
+    <h3>Une application bancaire « legacy »</h3>
+    <div class="prose">
+      <p>Le dépôt contient une petite application de démonstration volontairement mal protégée : JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
+      <p><a href="dashboard.html">Ouvrir le dashboard généré pour cette démo</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== METHODE -->
+<section class="chapter" id="methode">
+  <div class="wrap">
+    <p class="kicker">Méthode</p>
+    <h2>Comment les scores sont calculés</h2>
+    <div class="split">
+      <div class="prose">
+        <h3 style="margin-top:0">Score du code</h3>
+        <p>Ce qui compte, c'est <b>quels</b> algorithmes vulnérables sont utilisés, pas combien de lignes les appellent : un gros projet ne doit pas être puni pour sa taille. Chaque algorithme distinct coûte un poids selon son risque (critique 20, élevé 8, moyen 4), majoré au plus de 2× selon l'étendue de son usage :</p>
+        <p style="font-family:var(--mono);font-size:15px;background:var(--surface);border:1px solid var(--rule);border-radius:5px;padding:12px 14px">pénalité = poids × (1 + min(1, log₂(n) / 6))<br>score = 100 − Σ pénalités</p>
+        <p>RSA utilisé une fois coûte 20 points. RSA utilisé 64 fois ou plus en coûte 40, jamais davantage. La note va de A (≥ 90) à F (&lt; 20).</p>
+      </div>
+      <div class="prose">
+        <h3 style="margin-top:0">Score TLS</h3>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><td>Pas d'échange post-quantique</td><td class="num">−40</td></tr>
+              <tr><td>Version inférieure à TLS 1.3</td><td class="num">−20</td></tr>
+              <tr><td>Clé RSA de moins de 2048 bits</td><td class="num">−20</td></tr>
+              <tr><td>Certificat signé en SHA-1 ou MD5</td><td class="num">−20</td></tr>
+              <tr><td>Certificat invalide</td><td class="num">−10</td></tr>
+              <tr><td>Suite de chiffrement de moins de 256 bits</td><td class="num">−5</td></tr>
+              <tr><td>Certificat proche de l'expiration</td><td class="num">−5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>Limites assumées</h3>
+    <div class="prose">
+      <ul>
+        <li>Hors Python, la détection repose sur des motifs : un nom d'algorithme dans une chaîne de caractères peut déclencher un faux positif.</li>
+        <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code.</li>
+        <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
+      </ul>
+    </div>
+
+    <h3>Utiliser l'outil</h3>
+    <pre style="font-family:var(--mono);font-size:14px;background:var(--ink);color:#E8EDF4;border-radius:6px;padding:18px;overflow-x:auto;line-height:1.6">git clone https://github.com/Gabriel-ESILV/pqc-readiness
+cd pqc-readiness && pip install -e .
+
+pqc scan mon_projet --out rapport              # inventaire du code
+pqc tls banque.fr impots.gouv.fr --out tls     # audit des serveurs
+pqc dashboard --code rapport.json --tls tls.json
+pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
+  </div>
+</section>
+
+<section class="chapter" id="sources">
+  <div class="wrap">
+    <h2>Sources</h2>
+    <ol class="refs">
+      <li>NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 (ML-KEM)</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 (ML-DSA)</a>, <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 (SLH-DSA)</a>, 2024.</li>
+      <li>NIST, <a href="https://csrc.nist.gov/pubs/ir/8547/ipd">IR 8547, Transition to Post-Quantum Cryptography Standards</a>, version finale octobre 2026.</li>
+      <li>Commission européenne, <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">A Coordinated Implementation Roadmap for the Transition to PQC</a>, juin 2025.</li>
+      <li>ANSSI, <a href="https://cyber.gouv.fr/cryptographie-post-quantique-faq">FAQ sur la cryptographie post-quantique</a>, octobre 2025.</li>
+      <li>C. Gidney, <a href="https://arxiv.org/abs/2505.15917">How to factor 2048 bit RSA integers with less than a million noisy qubits</a>, 2025.</li>
+      <li>Global Risk Institute, <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Quantum Threat Timeline Report 2025</a> (M. Mosca, M. Piani).</li>
+      <li>Cloudflare, <a href="https://blog.cloudflare.com/pq-2025">State of the post-quantum Internet in 2025</a>, octobre 2025.</li>
+      <li>Cloudflare, <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/">Post-quantum support in browsers and libraries</a>.</li>
+      <li>P. Shor, Algorithms for quantum computation: discrete logarithms and factoring, FOCS 1994.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Conçu par Gabriel Mendes, élève-ingénieur Data &amp; IA à l'ESILV. Licence MIT.</span>
+    <span><a href="https://github.com/Gabriel-ESILV/pqc-readiness">pqc-readiness</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a></span>
+  </div>
+</footer>
 
 <script>
-const DATA = {"generated": "27/11/2026 13:01", "code": {"target": "samples/legacy_bank_app", "files_scanned": 3, "score": 3, "grade": "F", "findings": [{"rule": "RSA", "algorithm": "RSA", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");"}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation).", "file": "Payment.java", "line": 7, "snippet": "KeyAgreement ka = KeyAgreement.getInstance(\"ECDH\");"}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "auth.py", "line": 5, "snippet": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"}, {"rule": "ECDSA", "algorithm": "ECDSA / EdDSA", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée.", "file": "auth.py", "line": 6, "snippet": "signing_key = ec.generate_private_key(ec.SECP256R1())  # ECDSA pour les reçus"}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "auth.py", "line": 12, "snippet": "return jwt.encode({\"sub\": user}, private_key, algorithm=\"RS256\")"}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITIQUE", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation).", "file": "server.js", "line": 2, "snippet": "const ecdh = crypto.createECDH('prime256v1');"}, {"rule": "DES", "algorithm": "DES / 3DES", "risk": "ÉLEVÉ", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "AES-256-GCM.", "file": "Payment.java", "line": 5, "snippet": "Cipher c = Cipher.getInstance(\"DESede/CBC/PKCS5Padding\");"}, {"rule": "SHA1", "algorithm": "SHA-1", "risk": "ÉLEVÉ", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "SHA-256 minimum, SHA-384 pour la marge quantique.", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");"}, {"rule": "MD5", "algorithm": "MD5", "risk": "ÉLEVÉ", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "SHA-256 minimum, SHA3-256 / SHA-384 conseillés.", "file": "auth.py", "line": 9, "snippet": "return hashlib.md5(pwd.encode()).hexdigest()  # legacy !"}, {"rule": "AES128", "algorithm": "AES-128", "risk": "MOYEN", "threat": "Grover : sécurité effective divisée par 2 (en bits)", "recommendation": "AES-256 (sécurité ~128 bits face à Grover).", "file": "server.js", "line": 4, "snippet": "const cipher = crypto.createCipheriv('aes-128-gcm', key, iv);"}]}, "tls": [{"target": "127.0.0.1:14431", "score": 90, "grade": "A", "pq_probe": {"offered": "X25519MLKEM768", "supported": true, "detail": "le serveur a accepté X25519MLKEM768", "version": "TLS 1.3", "selected": "X25519MLKEM768"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.3", "cipher": "TLS_AES_256_GCM_SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["OK", "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["ÉLEVÉ", "Certificat non valide : self-signed certificate"]]}, {"target": "127.0.0.1:14433", "score": 50, "grade": "D", "pq_probe": {"offered": "X25519MLKEM768", "supported": false, "detail": "HelloRetryRequest : le serveur exige X25519", "version": "TLS 1.3", "selected": "X25519"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.3", "cipher": "TLS_AES_256_GCM_SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["CRITIQUE", "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["ÉLEVÉ", "Certificat non valide : self-signed certificate"]]}, {"target": "127.0.0.1:14432", "score": 30, "grade": "E", "pq_probe": {"offered": "X25519MLKEM768", "supported": false, "detail": "alerte protocol_version : le serveur ne parle pas TLS 1.3, donc pas de post-quantique"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.2", "cipher": "ECDHE-RSA-AES256-GCM-SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["CRITIQUE", "Pas d'échange de clés post-quantique (alerte protocol_version : le serveur ne parle pas TLS 1.3, donc pas de post-quantique). Le trafic enregistré aujourd'hui pourra être déchiffré demain."], ["ÉLEVÉ", "TLSv1.2 négocié : TLS 1.3 requis pour le post-quantique"], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["ÉLEVÉ", "Certificat non valide : self-signed certificate"]]}]};
+(() => {
+  "use strict";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const RISKS = [
-  { key: "CRITIQUE", label: "Critique", css: "--critical", icon: "⛔" },
-  { key: "ÉLEVÉ",    label: "Élevé",    css: "--serious",  icon: "▲" },
-  { key: "MOYEN",    label: "Moyen",    css: "--warning",  icon: "●" },
-  { key: "INFO",     label: "Info",     css: "--info",     icon: "ℹ" },
-];
-const RISK = Object.fromEntries(RISKS.map(r => [r.key, r]));
-const cssVar = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const NS = "http://www.w3.org/2000/svg";
-function el(tag, attrs = {}, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-// Barre horizontale : coin arrondi (4px) uniquement côté extrémité de la donnée.
-function hbarPath(x, y, w, h, r = 4) {
-  r = Math.min(r, w, h / 2);
-  if (w <= 0) return "";
-  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
-}
-function badge(riskKey) {
-  const r = RISK[riskKey] || { label: riskKey, css: "--good", icon: "✓" };
-  return `<span class="badge"><span class="dot" style="background:var(${r.css})"></span>${r.icon} ${esc(r.label)}</span>`;
-}
-
-// ---------------- Tooltip
-const tip = document.getElementById("tip");
-function showTip(html, evt) {
-  tip.innerHTML = html; tip.style.display = "block";
-  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = evt.clientX + pad, y = evt.clientY + pad;
-  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
-  if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
-  tip.style.left = x + "px"; tip.style.top = y + "px";
-}
-const hideTip = () => { tip.style.display = "none"; };
-
-// ---------------- Thème
-const themeBtn = document.getElementById("themeBtn");
-function currentDark() {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-}
-function setThemeLabel() { themeBtn.textContent = currentDark() ? "☀︎ Thème clair" : "☾ Thème sombre"; }
-themeBtn.onclick = () => {
-  document.documentElement.dataset.theme = currentDark() ? "light" : "dark";
-  try { localStorage.setItem("pqc-theme", document.documentElement.dataset.theme); } catch (e) {}
-  setThemeLabel(); renderCharts();
-};
-try { const t = localStorage.getItem("pqc-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-setThemeLabel();
-
-// ---------------- KPI
-const tls = DATA.tls || [];
-const code = DATA.code;
-document.getElementById("gen").textContent = `Rapport généré le ${DATA.generated}`;
-
-function renderTiles() {
-  const tiles = [];
-  if (tls.length) {
-    const avg = Math.round(tls.reduce((s, r) => s + r.score, 0) / tls.length);
-    const pq = tls.filter(r => r.pq_probe.supported).length;
-    tiles.push({ label: "Score TLS moyen", value: `${avg}<small>/100</small>`, hint: `${tls.length} domaine(s) analysé(s)` });
-    tiles.push({ label: "Domaines prêts pour le post-quantique", value: `${pq}<small>/${tls.length}</small>`, hint: `${Math.round(100 * pq / tls.length)} % supportent X25519MLKEM768` });
+  /* ---------------------------------------------------------- Hero : interception */
+  const PLAIN = "VIREMENT 48 250,00 EUR · IBAN FR76 3000 4000 0312 3456 7890 143 · MOTIF : ACQUISITION CONFIDENTIELLE";
+  const HEX = "0123456789abcdef";
+  const payload = document.getElementById("payload");
+  const yearEl = document.getElementById("year");
+  const yearBox = document.getElementById("yearBox");
+  const caption = document.getElementById("caption");
+  const cipher = Array.from(PLAIN, (c) => (c === " " ? " " : HEX[(Math.random() * 16) | 0]));
+  const CAPTIONS = [
+    [2026, "L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend."],
+    [2030, "Les années passent, les données restent stockées. RSA et ECDH deviennent « dépréciés » pour le NIST."],
+    [2034, "Un ordinateur quantique suffisant apparaît. L'échange de clés enregistré est cassé avec l'algorithme de Shor."],
+    [2035, "Le message de 2026 est lu en clair. Un échange hybride ML-KEM l'aurait protégé dès le premier jour."],
+  ];
+  function render(revealed) {
+    const plain = PLAIN.slice(0, revealed);
+    const rest = cipher.slice(revealed).map((c) => (c === " " ? " " : HEX[(Math.random() * 16) | 0])).join("");
+    payload.innerHTML = `<span class="plain">${plain}</span><span class="ct">${rest}</span>`;
   }
-  if (code) {
-    const crit = code.findings.filter(f => f.risk === "CRITIQUE").length;
-    tiles.push({ label: "Score du code", value: `${code.score}<small>/100</small>`, hint: `Note ${code.grade || "?"} · ${code.files_scanned} fichiers analysés` });
-    tiles.push({ label: "Usages critiques (Shor)", value: `${crit}`, hint: "RSA, ECDSA, ECDH, DH, DSA à migrer" });
+  let timer = null;
+  function play() {
+    clearInterval(timer);
+    yearBox.classList.remove("broken");
+    if (reduce) {
+      yearEl.textContent = "2035"; yearBox.classList.add("broken");
+      render(PLAIN.length); caption.textContent = CAPTIONS[3][1];
+      return;
+    }
+    let t = 0;                                   // 0 → 1
+    const total = 9000, step = 60;
+    timer = setInterval(() => {
+      t += step / total;
+      const year = Math.min(2035, 2026 + Math.floor(t * 9.999));
+      yearEl.textContent = year;
+      caption.textContent = CAPTIONS.filter((c) => c[0] <= year).pop()[1];
+      const reveal = t < 0.8 ? 0 : Math.floor(((t - 0.8) / 0.2) * PLAIN.length);
+      render(Math.min(PLAIN.length, reveal));
+      if (t >= 1) { clearInterval(timer); yearBox.classList.add("broken"); render(PLAIN.length); }
+    }, step);
   }
-  document.getElementById("tiles").innerHTML = tiles.map(t =>
-    `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="hint">${t.hint}</div></div>`).join("");
-}
+  document.getElementById("replay").addEventListener("click", play);
+  render(0); play();
 
-// ---------------- TLS : barres horizontales
-function renderTls() {
-  const card = document.getElementById("tlsCard");
-  if (!tls.length) { card.style.display = "none"; return; }
-  const box = document.getElementById("tlsChart");
-  box.innerHTML = "";
-  const rows = [...tls].sort((a, b) => b.score - a.score);
-  const W = box.clientWidth || 700, rowH = 30, barH = 14, left = Math.min(240, W * 0.38), right = 44, top = 4, bottom = 24;
-  const H = top + rows.length * rowH + bottom;
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
-    "aria-label": "Score TLS par domaine, sur 100" }, box);
-  const x = v => left + (W - left - right) * v / 100;
-  for (const t of [0, 25, 50, 75, 100]) {
-    el("line", { x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, svg);
-    el("text", { x: x(t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, svg).textContent = t;
+  /* ---------------------------------------------------------- SVG helpers */
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const C = { ink: "#13233A", ink2: "#4E5D74", rule: "#D3DAE3", amber: "#C9780F", teal: "#0F7C6C", grid: "#E4E9EF" };
+
+  /* ---------------------------------------------------------- Qubits (log) */
+  (function qubitChart() {
+    const svg = document.getElementById("qubitChart");
+    const L = 70, R = 500, T = 44, B = 296;
+    const ymin = 2, ymax = 9.3;                         // log10
+    const y = (v) => B - ((Math.log10(v) - ymin) / (ymax - ymin)) * (B - T);
+    const x = (yr) => L + ((yr - 2010) / (2028 - 2010)) * (R - L);
+    for (let p = 2; p <= 9; p++) {
+      el("line", { x1: L, x2: R, y1: y(10 ** p), y2: y(10 ** p), stroke: p === 2 ? C.rule : C.grid }, svg);
+      const lab = { 2: "100", 3: "1 000", 4: "10 000", 5: "100 000", 6: "1 million", 7: "10 millions", 8: "100 millions", 9: "1 milliard" }[p];
+      el("text", { x: L - 8, y: y(10 ** p) + 4, "text-anchor": "end", "font-size": 11, fill: C.ink2 }, svg, lab);
+    }
+    [2012, 2016, 2020, 2024, 2028].forEach((yr) => el("text", { x: x(yr), y: B + 18, "text-anchor": "middle", "font-size": 11, fill: C.ink2 }, svg, yr));
+    const est = [[2012, 1e9, "2012 : ~1 milliard"], [2019, 2e7, "2019 : 20 millions"], [2025, 9e5, "2025 : < 1 million"]];
+    el("polyline", { points: est.map((d) => `${x(d[0])},${y(d[1])}`).join(" "), fill: "none", stroke: C.amber, "stroke-width": 2.5 }, svg);
+    est.forEach((d, i) => {
+      el("circle", { cx: x(d[0]), cy: y(d[1]), r: 6, fill: C.amber, stroke: "#fff", "stroke-width": 2 }, svg);
+      el("text", { x: x(d[0]) + (i === 2 ? -10 : 12), y: y(d[1]) + (i === 0 ? 4 : -10), "text-anchor": i === 2 ? "end" : "start", "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, d[2]);
+    });
+    el("circle", { cx: x(2026), cy: y(156), r: 6, fill: C.teal, stroke: "#fff", "stroke-width": 2 }, svg);
+    el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston : 156 qubits");
+    el("line", { x1: x(2026), x2: x(2026), y1: y(9e5) + 10, y2: y(156) - 22, stroke: C.ink2, "stroke-dasharray": "3 4" }, svg);
+    el("text", { x: x(2026) + 8, y: (y(9e5) + y(156)) / 2, "font-size": 12, fill: C.ink2 }, svg, "× 6 400");
+    el("text", { x: 0, y: 14, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "Qubits physiques nécessaires pour casser RSA-2048");
+  })();
+
+  /* ---------------------------------------------------------- Tailles */
+  (function sizeChart() {
+    const svg = document.getElementById("sizeChart");
+    const rows = [
+      ["Échange de clés", null], ["X25519", 32, 0], ["RSA-3072", 384, 0], ["ML-KEM-768", 1088, 1],
+      ["Signature", null], ["ECDSA P-256", 70, 0], ["ML-DSA-65", 3309, 1],
+    ];
+    const L = 112, R = 452, max = 3309;
+    let yy = 14;
+    rows.forEach(([name, v, pq]) => {
+      if (v == null) { el("text", { x: 0, y: yy + 14, "font-size": 12.5, "font-weight": 600, fill: C.ink2 }, svg, name); yy += 26; return; }
+      el("text", { x: L - 10, y: yy + 15, "text-anchor": "end", "font-size": 13, fill: C.ink }, svg, name);
+      const w = Math.max(3, ((R - L) * v) / max);
+      el("rect", { x: L, y: yy + 3, width: w, height: 18, rx: 3, fill: pq ? C.teal : C.amber }, svg);
+      el("text", { x: L + w + 8, y: yy + 16, "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, `${v.toLocaleString("fr-FR")} o`);
+      yy += 34;
+    });
+  })();
+
+  /* ---------------------------------------------------------- Mosca */
+  const mx = document.getElementById("mx"), my = document.getElementById("my");
+  function mosca() {
+    const x = +mx.value, y = +my.value, s = x + y;
+    document.getElementById("mxo").textContent = `${x} an${x > 1 ? "s" : ""}`;
+    document.getElementById("myo").textContent = `${y} an${y > 1 ? "s" : ""}`;
+    const bx = document.getElementById("bx"), by = document.getElementById("by");
+    bx.style.flex = `0 0 ${(x / 45) * 100}%`; by.style.flex = `0 0 ${(y / 45) * 100}%`;
+    bx.textContent = x >= 3 ? `x = ${x}` : ""; by.textContent = y >= 3 ? `y = ${y}` : "";
+    const end = 2026 + s;
+    let cls, big, txt;
+    if (s <= 5) {
+      cls = "ok"; big = `Exposition jusqu'en ${end}`;
+      txt = "Horizon court. Les experts interrogés par le Global Risk Institute estimaient en 2024 à environ 14 % la probabilité d'une telle machine sous 5 ans : risque faible, mais pas nul.";
+    } else if (s <= 10) {
+      cls = "warn"; big = `Exposition jusqu'en ${end}`;
+      txt = "Selon le Global Risk Institute (2025), la probabilité qu'un ordinateur quantique casse RSA-2048 d'ici 10 ans se situe entre 28 % et 49 %. Une chance sur trois à une sur deux : commencez l'inventaire maintenant.";
+    } else if (s <= 15) {
+      cls = "bad"; big = `Exposition jusqu'en ${end}`;
+      txt = "Les experts jugent une telle machine probable (51 à 70 %) d'ici 15 ans. Si vos données doivent rester secrètes aussi longtemps, une partie de ce que vous chiffrez aujourd'hui est déjà en danger.";
+    } else {
+      cls = "bad"; big = `Exposition jusqu'en ${end} : vous êtes déjà en retard`;
+      txt = "Au-delà de 15 ans, vous dépassez l'horizon où la menace est jugée probable par une majorité d'experts. Pour vous, x + y > z est très probablement déjà vrai : ce qui est chiffré avec RSA ou ECDH aujourd'hui doit être considéré comme exposé.";
+    }
+    const v = document.getElementById("verdict");
+    v.className = `verdict ${cls}`;
+    v.innerHTML = `<div class="big">${big}</div><p>${txt}</p><p class="small muted">x + y = ${s} ans. Probabilités : Global Risk Institute, Quantum Threat Timeline Report 2024 et 2025.</p>`;
   }
-  rows.forEach((r, i) => {
-    const cy = top + i * rowH + rowH / 2;
-    const g = el("g", {}, svg);
-    const name = el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
-    name.textContent = `${r.pq_probe.supported ? "✅" : "❌"} ${r.target.replace(/:443$/, "")}${r.grade ? " · " + r.grade : ""}`;
-    el("path", { d: hbarPath(x(0), cy - barH / 2, x(r.score) - x(0), barH), fill: cssVar("--series-1") }, g);
-    el("text", { x: x(r.score) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = r.score;
-    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
-    const c = r.config || {};
-    const html = `<b>${esc(r.target)}</b> — ${r.score}/100<br>` +
-      `Post-quantique : ${r.pq_probe.supported ? "<span class='ok'>✅ oui</span>" : "❌ non"}<br>` +
-      `<span style="color:var(--text-secondary)">${esc(r.pq_probe.detail)}</span><br>` +
-      `TLS : ${esc(c.tls_version || "?")} · ${esc(c.cipher || "")}<br>` +
-      `Certificat : ${esc(c.cert_key || "?")} ${esc(c.cert_key_bits || "")} bits, expire le ${esc(c.cert_not_after || "?")}`;
-    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
-    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
-  });
+  mx.addEventListener("input", mosca); my.addEventListener("input", mosca); mosca();
 
-  document.getElementById("tlsTable").innerHTML =
-    `<thead><tr><th>Domaine</th><th>Score</th><th>Post-quantique</th><th>TLS</th><th>Suite</th><th>Certificat</th><th>Expiration</th><th>Constats</th></tr></thead><tbody>` +
-    rows.map(r => {
-      const c = r.config || {};
-      return `<tr><td><code>${esc(r.target)}</code></td><td class="num">${r.score}</td>` +
-        `<td>${r.pq_probe.supported ? "<span class='badge ok'>✅ Oui</span>" : "<span class='badge'>❌ Non</span>"}</td>` +
-        `<td>${esc(c.tls_version || "?")}</td><td><code>${esc(c.cipher || "")}</code></td>` +
-        `<td>${esc(c.cert_key || "?")} ${esc(c.cert_key_bits || "")}</td><td>${esc(c.cert_not_after || "?")}</td>` +
-        `<td><ul class="findings" style="margin:0;padding-left:16px">${r.findings.filter(f => f[0] !== "OK" && f[0] !== "INFO")
-          .map(f => `<li>${badge(f[0])} ${esc(f[1])}</li>`).join("") || "<li>RAS</li>"}</ul></td></tr>`;
-    }).join("") + "</tbody>";
-}
+  /* ---------------------------------------------------------- Scanner (port JS de pqc.scanner) */
+  const SHOR = "Shor : cassé par un ordinateur quantique";
+  const RULES = [
+    ["RSA", "RSA", "CRITIQUE", SHOR, "Échange de clés : ML-KEM-768 (hybride X25519). Signature : ML-DSA-65.",
+      /\bRSA\b|withRSA|rsa\.generate_private_key|RSA\/ECB|RSAPublicKey|RSA_PKCS1|PKCS1_OAEP|"RS256"|'RS256'/i],
+    ["ECDH", "ECDH / X25519", "CRITIQUE", SHOR, "Passer en hybride X25519 + ML-KEM-768.",
+      /\bECDH\b|X25519|ec\.ECDH|KeyAgreement\.getInstance\("EC|createECDH/i],
+    ["DH", "Diffie-Hellman", "CRITIQUE", SHOR, "ML-KEM-768 en mode hybride.",
+      /\bDiffie.?Hellman\b|\bdh\.generate_parameters|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\("DH/i],
+    ["ECDSA", "ECDSA / EdDSA", "CRITIQUE", SHOR, "ML-DSA-65 (FIPS 204), ou SLH-DSA pour la signature longue durée.",
+      /\bECDSA\b|ec\.ECDSA|Ed25519|SHA256withECDSA|"ES256"|'ES256'|secp256[kr]1|prime256v1/i],
+    ["DSA", "DSA", "CRITIQUE", SHOR, "ML-DSA-65 (FIPS 204).",
+      /\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b/i],
+    ["MD5", "MD5", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "SHA-256 minimum, SHA3-256 ou SHA-384 conseillés.",
+      /\bmd5\b|MessageDigest\.getInstance\("MD5/i],
+    ["SHA1", "SHA-1", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "SHA-256 minimum.",
+      /\bsha1\b|SHA-1\b|"SHA1"|SHA1withRSA/i],
+    ["DES", "DES / 3DES", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "AES-256-GCM.",
+      /\b(3|Triple)?DES(ede)?\b|DESede|TripleDES/i],
+    ["AES128", "AES-128", "MOYEN", "Grover : 64 bits de sécurité effective", "AES-256.",
+      /AES-?128|aes128|key_size\s*=\s*128|AES\/.*\/.*128|algorithms\.AES\(os\.urandom\(16\)/i],
+    ["PQC", "ML-KEM / ML-DSA / SLH-DSA", "INFO", "Résistant au quantique", "Rien à faire : vérifier la conformité FIPS de l'implémentation.",
+      /ML[-_]KEM|ML[-_]DSA|SLH[-_]DSA|Kyber|Dilithium|SPHINCS/i],
+  ];
+  const FAMILY = { RSA: "asym", ECDH: "asym", DH: "asym", ECDSA: "asym", DSA: "asym" };
+  const WEIGHT = { "CRITIQUE": 20, "ÉLEVÉ": 8, "MOYEN": 4, "INFO": 0 };
+  const TAG = { "CRITIQUE": "crit", "ÉLEVÉ": "vuln", "MOYEN": "vuln", "INFO": "safe" };
+  const IMPORT = /^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s|#include\s|use\s)/;
 
-// ---------------- Code : barre segmentée + barres par algorithme + tableau filtrable
-let activeRisks = new Set(RISKS.map(r => r.key));
-let query = "";
-
-function renderCode() {
-  const card = document.getElementById("codeCard");
-  if (!code) { card.style.display = "none"; return; }
-  const F = code.findings;
-  document.getElementById("codeSub").textContent =
-    `${code.target} · ${code.files_scanned} fichiers · ${F.length} constats · score ${code.score}/100`;
-  const counts = RISKS.map(r => ({ ...r, n: F.filter(f => f.risk === r.key).length })).filter(r => r.n);
-  document.getElementById("riskLegend").innerHTML = RISKS.map(r =>
-    `<span><span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</span>`).join("");
-
-  // Barre segmentée (part de chaque niveau de risque)
-  const box = document.getElementById("riskBar"); box.innerHTML = "";
-  const W = box.clientWidth || 700, H = 52, bh = 22, gap = 2;
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Répartition des constats par niveau de risque" }, box);
-  const total = F.length || 1;
-  let cx = 0;
-  counts.forEach((r, i) => {
-    const w = (W - gap * (counts.length - 1)) * r.n / total;
-    const last = i === counts.length - 1;
-    const d = last ? hbarPath(cx, 0, w, bh) : `M${cx},0h${w}v${bh}h${-w}Z`;
-    const p = el("path", { d, fill: cssVar(r.css) }, svg);
-    if (w > 70) el("text", { x: cx + 8, y: bh + 18, "font-size": 12, fill: cssVar("--text-secondary") }, svg)
-      .textContent = `${r.icon} ${r.label} · ${r.n}`;
-    const html = `<b>${r.icon} ${r.label}</b><br>${r.n} constat(s) · ${Math.round(100 * r.n / total)} %`;
-    p.addEventListener("mousemove", e => showTip(html, e));
-    p.addEventListener("mouseleave", hideTip);
-    cx += w + gap;
-  });
-
-  // Barres par algorithme
-  const byAlgo = {};
-  F.forEach(f => { (byAlgo[f.algorithm] ??= { algo: f.algorithm, risk: f.risk, n: 0, rec: f.recommendation, threat: f.threat }).n++; });
-  const algos = Object.values(byAlgo).sort((a, b) => b.n - a.n);
-  const ab = document.getElementById("algoChart"); ab.innerHTML = "";
-  const AW = ab.clientWidth || 700, rowH = 28, barH = 14, left = Math.min(200, AW * 0.34), right = 36, bottom = 22;
-  const AH = algos.length * rowH + bottom;
-  const max = Math.max(...algos.map(a => a.n), 1);
-  const s2 = el("svg", { viewBox: `0 0 ${AW} ${AH}`, width: AW, height: AH, role: "img", "aria-label": "Occurrences par algorithme" }, ab);
-  const x = v => left + (AW - left - right) * v / max;
-  const step = max <= 5 ? 1 : Math.ceil(max / 5);
-  for (let t = 0; t <= max; t += step) {
-    el("line", { x1: x(t), x2: x(t), y1: 0, y2: AH - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, s2);
-    el("text", { x: x(t), y: AH - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, s2).textContent = t;
+  function stripComment(line, lang, inBlock) {
+    let out = "", q = null;
+    const hash = lang === "py", slash = lang !== "py";
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i], n = line[i + 1];
+      if (inBlock) { if (c === "*" && n === "/") { inBlock = false; i++; } continue; }
+      if (q) { out += c; if (c === "\\") { out += n || ""; i++; continue; } if (c === q) q = null; continue; }
+      if (c === '"' || c === "'" || c === "`") { q = c; out += c; continue; }
+      if (slash && c === "/" && n === "/") break;
+      if (slash && c === "/" && n === "*") { inBlock = true; i++; continue; }
+      if (hash && c === "#") break;
+      out += c;
+    }
+    return [out, inBlock];
   }
-  algos.forEach((a, i) => {
-    const cy = i * rowH + rowH / 2;
-    const g = el("g", {}, s2);
-    el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g).textContent = a.algo;
-    el("path", { d: hbarPath(x(0), cy - barH / 2, x(a.n) - x(0), barH), fill: cssVar(RISK[a.risk].css) }, g);
-    el("text", { x: x(a.n) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = a.n;
-    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: AW, height: rowH, fill: "transparent" }, g);
-    const html = `<b>${esc(a.algo)}</b> — ${a.n} occurrence(s)<br>${RISK[a.risk].icon} ${RISK[a.risk].label} · ${esc(a.threat)}<br><b>Migration :</b> ${esc(a.rec)}`;
-    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
-    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
-  });
-}
 
-function renderFilters() {
-  if (!code) return;
-  const box = document.getElementById("riskFilters");
-  box.innerHTML = RISKS.map(r => `<button class="chip" type="button" data-risk="${r.key}" aria-pressed="${activeRisks.has(r.key)}">` +
-    `<span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</button>`).join("") +
-    `<input class="search" type="search" placeholder="Filtrer : fichier, algorithme…" value="${esc(query)}">`;
-  box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
-    const k = b.dataset.risk;
-    activeRisks.has(k) ? activeRisks.delete(k) : activeRisks.add(k);
-    b.setAttribute("aria-pressed", activeRisks.has(k)); renderCodeTable();
-  });
-  box.querySelector(".search").oninput = e => { query = e.target.value; renderCodeTable(); };
-}
+  function scan(text, lang) {
+    const lines = text.split("\n");
+    const hits = [], seen = new Set();
+    let inBlock = false, inDoc = false;
+    lines.forEach((raw, idx) => {
+      if (lang === "py") {                              // docstrings triples guillemets
+        const n = (raw.match(/"""|'''/g) || []).length;
+        if (inDoc || (n === 1 && /^\s*("""|''')/.test(raw)) || (n >= 2 && /^\s*("""|''')/.test(raw))) {
+          if (n % 2 === 1) inDoc = !inDoc;
+          return;
+        }
+      }
+      let code; [code, inBlock] = stripComment(raw, lang, inBlock);
+      if (!code.trim() || IMPORT.test(code) || /pqc:\s*ignore/i.test(raw)) return;
+      for (const r of RULES) {
+        if (!r[5].test(code)) continue;
+        const key = `${idx}|${FAMILY[r[0]] || r[0]}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        hits.push({ id: r[0], algo: r[1], risk: r[2], threat: r[3], fix: r[4], line: idx + 1, snip: raw.trim().slice(0, 140) });
+      }
+    });
+    const per = {};
+    hits.forEach((h) => { const k = h.id; per[k] = per[k] || { risk: h.risk, n: 0 }; per[k].n++; });
+    let pen = 0;
+    for (const k in per) pen += WEIGHT[per[k].risk] * (1 + Math.min(1, Math.log2(per[k].n) / 6));
+    const score = Math.max(0, Math.round(100 - pen));
+    const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : score >= 20 ? "E" : "F";
+    const order = { "CRITIQUE": 0, "ÉLEVÉ": 1, "MOYEN": 2, "INFO": 3 };
+    hits.sort((a, b) => order[a.risk] - order[b.risk] || a.line - b.line);
+    return { hits, score, grade };
+  }
 
-function renderCodeTable() {
-  if (!code) return;
-  const q = query.toLowerCase();
-  const rows = code.findings.filter(f => activeRisks.has(f.risk) &&
-    (!q || `${f.file} ${f.algorithm} ${f.snippet}`.toLowerCase().includes(q)));
-  document.getElementById("codeTable").innerHTML =
-    `<thead><tr><th>Risque</th><th>Algorithme</th><th>Emplacement</th><th>Code</th><th>Migration</th></tr></thead><tbody>` +
-    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td>` +
-      `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
-      `<tr><td colspan="5" class="empty">Aucun constat pour ces filtres.</td></tr>`) + "</tbody>";
-}
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const codeEl = document.getElementById("code"), langEl = document.getElementById("lang");
+  function run() {
+    const { hits, score, grade } = scan(codeEl.value, langEl.value);
+    const gEl = document.getElementById("grade");
+    gEl.textContent = codeEl.value.trim() ? grade : "–";
+    gEl.style.color = !codeEl.value.trim() ? "" : score >= 75 ? "var(--teal)" : score >= 40 ? "var(--amber)" : "var(--red)";
+    document.getElementById("score").textContent = codeEl.value.trim() ? `${score}/100` : "–/100";
+    const crit = hits.filter((h) => h.risk === "CRITIQUE").length;
+    document.getElementById("summary").textContent = codeEl.value.trim()
+      ? `${hits.length} constat${hits.length > 1 ? "s" : ""}, dont ${crit} critique${crit > 1 ? "s" : ""}` : "";
+    const ul = document.getElementById("findings");
+    if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Collez du code ou choisissez un exemple pour lancer l'analyse.</li>`; return; }
+    if (!hits.length) { ul.innerHTML = `<li class="empty">Aucun usage cryptographique vulnérable détecté dans cet extrait.</li>`; return; }
+    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantique" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers : " + h.fix)}</div><code class="snip">${esc(h.snip)}</code></li>`).join("");
+  }
 
-function renderCharts() { renderTls(); renderCode(); }
-renderTiles(); renderCharts(); renderFilters(); renderCodeTable();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
+  const SAMPLES = {
+    py: ["py", `"""API d'authentification et de reçus — application legacy."""
+import hashlib
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa, ec
+
+private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+signing_key = ec.generate_private_key(ec.SECP256R1())   # reçus signés en ECDSA
+
+def hash_password(pwd):
+    return hashlib.md5(pwd.encode()).hexdigest()
+
+def make_token(user):
+    return jwt.encode({"sub": user}, private_key, algorithm="RS256")
+
+def file_checksum(data):
+    return hashlib.md5(data).hexdigest()  # pqc: ignore (empreinte non sécuritaire)
+`],
+    java: ["java", `import javax.crypto.*;
+import java.security.*;
+
+public class Payment {
+    // Ancien chiffrement des ordres de virement
+    Cipher c = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+    Signature s = Signature.getInstance("SHA1withRSA");
+    KeyAgreement ka = KeyAgreement.getInstance("ECDH");
+    MessageDigest md = MessageDigest.getInstance("SHA-256");
+    /* TODO : migrer vers AES-256 et ML-KEM */
+}
+`],
+    clean: ["py", `from kyber_py.ml_kem import ML_KEM_768
+from dilithium_py.ml_dsa import ML_DSA_65
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+ek, dk = ML_KEM_768.keygen()
+shared_key, ciphertext = ML_KEM_768.encaps(ek)
+pk, sk = ML_DSA_65.keygen()
+key = AESGCM.generate_key(bit_length=256)
+`],
+  };
+  document.querySelectorAll("[data-sample]").forEach((b) => b.addEventListener("click", () => {
+    const [lang, code] = SAMPLES[b.dataset.sample];
+    langEl.value = lang; codeEl.value = code; run();
+  }));
+  let deb; codeEl.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(run, 150); });
+  langEl.addEventListener("change", run);
+  langEl.value = "py"; codeEl.value = SAMPLES.py[1]; run();
+
+  /* ---------------------------------------------------------- Nav : section courante */
+  const links = [...document.querySelectorAll("nav.top li a")];
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === `#${e.target.id}` ? "true" : "false"));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section.chapter").forEach((s) => obs.observe(s));
+})();
 </script>
 </body>
 </html>
