@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+pqc_report.*
+bench_results.csv
+.venv/

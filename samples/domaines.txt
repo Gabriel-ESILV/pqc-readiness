@@ -1,0 +1,9 @@
+# Un domaine par ligne
+google.com
+cloudflare.com
+github.com
+www.impots.gouv.fr
+www.labanquepostale.fr
+www.societegenerale.com
+www.bnpparibas
+www.credit-agricole.fr

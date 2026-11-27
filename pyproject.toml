@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-readiness"
+version = "0.6.0"
+description = "Audit de maturité post-quantique : inventaire crypto du code, audit TLS (X25519MLKEM768), benchmark et dashboard"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Gabriel Mendes" }]
+keywords = ["post-quantum", "cryptography", "pqc", "ml-kem", "ml-dsa", "tls", "cbom", "security"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security :: Cryptography",
+  "Environment :: Console",
+]
+dependencies = ["cryptography>=42", "kyber-py>=1.0", "dilithium-py>=1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+pqc = "pqc.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Gabriel-ESILV/pqc-readiness"
+
+[tool.setuptools]
+packages = ["pqc"]
+
+[tool.setuptools.package-data]
+pqc = ["dashboard_template.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

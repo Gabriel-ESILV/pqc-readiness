@@ -1,0 +1,201 @@
+"""Scanner PQC : inventaire cryptographique (CBOM) d'un dépôt de code.
+
+Usage :
+    pqc scan chemin/du/projet --out rapport        (ou : python -m pqc.scanner ...)
+Produit rapport.json (machine) et rapport.md (lisible) avec un score de maturité et une note A-F.
+
+Fiabilité :
+  - fichiers Python : analyse AST (appels réels, alias résolus, commentaires/imports ignorés) ;
+  - autres langages : regex, après retrait des commentaires et des lignes d'import ;
+  - un seul constat par ligne et par famille (ex. `createECDH('prime256v1')` = 1 constat ECDH) ;
+  - `# pqc: ignore` ou `// pqc: ignore` en fin de ligne pour écarter un faux positif assumé.
+"""
+import argparse
+import json
+import math
+import os
+import re
+from collections import Counter
+from datetime import date
+
+from .rules import RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .pyast import python_hits
+
+EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
+              ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties"}
+SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
+HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties"}
+SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php"}
+IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s|#include\s|use\s)")
+SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
+
+
+# ---------------------------------------------------------------- Lecture
+def iter_files(root, include_tests=False):
+    skip = SKIP_DIRS - ({"tests", "test"} if include_tests else set())
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        for name in filenames:
+            if os.path.splitext(name)[1].lower() in EXTENSIONS:
+                yield os.path.join(dirpath, name)
+
+
+def strip_comment(line: str, ext: str, in_block: bool):
+    """Retire les commentaires d'une ligne (en respectant les chaînes). Renvoie (code, in_block)."""
+    out, i, quote = [], 0, None
+    while i < len(line):
+        c, nxt = line[i], line[i + 1: i + 2]
+        if in_block:
+            if c == "*" and nxt == "/":
+                in_block, i = False, i + 2
+                continue
+            i += 1
+            continue
+        if quote:
+            out.append(c)
+            if c == "\\":
+                out.append(nxt); i += 2; continue
+            if c == quote:
+                quote = None
+        elif c in "\"'`":
+            quote = c; out.append(c)
+        elif ext in SLASH_COMMENT and c == "/" and nxt == "/":
+            break
+        elif ext in SLASH_COMMENT and c == "/" and nxt == "*":
+            in_block, i = True, i + 2
+            continue
+        elif ext in HASH_COMMENT and c == "#":
+            break
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out), in_block
+
+
+def _finding(rule_id, rel, lineno, raw_line):
+    r = RULES_BY_ID[rule_id]
+    return {"rule": r.id, "algorithm": r.algorithm, "risk": r.risk, "threat": r.threat,
+            "recommendation": r.recommendation, "file": rel, "line": lineno,
+            "snippet": raw_line.strip()[:160]}
+
+
+def scan_file(path, root):
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            text = f.read()
+    except OSError:
+        return []
+    rel = os.path.relpath(path, root)
+    lines = text.splitlines()
+    ext = os.path.splitext(path)[1].lower()
+
+    hits = python_hits(text) if ext == ".py" else None
+    if hits is None:                      # regex (autres langages ou Python invalide)
+        hits, in_block = [], False
+        for lineno, raw in enumerate(lines, 1):
+            code, in_block = strip_comment(raw, ext, in_block)
+            if not code.strip() or IMPORT_LINE.match(code):
+                continue
+            hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
+
+    findings, seen = [], set()
+    order = {r.id: i for i, r in enumerate(RULES)}
+    for rule_id, lineno in sorted(hits, key=lambda h: (h[1], order[h[0]])):
+        raw = lines[lineno - 1] if 0 < lineno <= len(lines) else ""
+        key = (lineno, family(rule_id))
+        if key in seen or SUPPRESS.search(raw):
+            continue
+        seen.add(key)
+        findings.append(_finding(rule_id, rel, lineno, raw))
+    return findings
+
+
+def scan(root, include_tests=False):
+    findings, n_files = [], 0
+    for path in iter_files(root, include_tests):
+        n_files += 1
+        findings.extend(scan_file(path, root))
+    findings.sort(key=lambda f: (RISK_ORDER[f["risk"]], f["file"], f["line"]))
+    return n_files, findings
+
+
+# ---------------------------------------------------------------- Score
+WEIGHT = {CRITICAL: 20, HIGH: 8, MEDIUM: 4, INFO: 0}
+
+
+def readiness_score(findings):
+    """Score 0-100 indépendant de la taille du projet.
+
+    Ce qui compte, c'est QUELS algorithmes vulnérables sont utilisés, pas combien de lignes
+    les appellent. Chaque algorithme distinct coûte son poids de risque, majoré au plus
+    de x2 selon l'étendue de son usage (log2 du nombre d'occurrences, plafonné).
+      ex. RSA utilisé 1 fois  -> -20 ; RSA utilisé 64 fois -> -40 (pas -1280).
+    """
+    per_algo = Counter((f["rule"], f["risk"]) for f in findings)
+    penalty = sum(WEIGHT[risk] * (1 + min(1.0, math.log2(n) / 6)) for (_, risk), n in per_algo.items())
+    return max(0, round(100 - penalty))
+
+
+def grade(score):
+    return "A" if score >= 90 else "B" if score >= 75 else "C" if score >= 60 else "D" if score >= 40 else "E" if score >= 20 else "F"
+
+
+# ---------------------------------------------------------------- Rapport
+def to_markdown(root, n_files, findings, score):
+    counts = Counter(f["risk"] for f in findings)
+    out = [
+        f"# Rapport de maturité post-quantique — `{os.path.basename(os.path.abspath(root))}`",
+        f"_Généré le {date.today().isoformat()} — {n_files} fichiers analysés_\n",
+        f"## Score de maturité PQC : **{score}/100 (note {grade(score)})**\n",
+        "| Risque | Occurrences |", "|---|---|",
+    ]
+    for risk in (CRITICAL, HIGH, MEDIUM, INFO):
+        out.append(f"| {risk} | {counts.get(risk, 0)} |")
+    out.append("\n## Plan de migration par algorithme\n")
+    by_algo = {}
+    for f in findings:
+        by_algo.setdefault((f["risk"], f["algorithm"]), []).append(f)
+    for (risk, algo), items in sorted(by_algo.items(), key=lambda kv: RISK_ORDER[kv[0][0]]):
+        out.append(f"### [{risk}] {algo} — {len(items)} occurrence(s)")
+        out.append(f"- **Menace :** {items[0]['threat']}")
+        out.append(f"- **Migration :** {items[0]['recommendation']}")
+        for it in items[:10]:
+            out.append(f"  - `{it['file']}:{it['line']}` → `{it['snippet']}`")
+        if len(items) > 10:
+            out.append(f"  - … et {len(items) - 10} autre(s)")
+        out.append("")
+    return "\n".join(out)
+
+
+def run(path, out, include_tests=False):
+    n_files, findings = scan(path, include_tests)
+    score = readiness_score(findings)
+    with open(out + ".json", "w", encoding="utf-8") as f:
+        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": grade(score),
+                   "findings": findings}, f, ensure_ascii=False, indent=2)
+    with open(out + ".md", "w", encoding="utf-8") as f:
+        f.write(to_markdown(path, n_files, findings, score))
+    print(f"{n_files} fichiers | {len(findings)} constats | score PQC {score}/100 (note {grade(score)})")
+    print(f"-> {out}.json / {out}.md")
+    return score
+
+
+def add_args(p):
+    p.add_argument("path", help="Dossier à analyser")
+    p.add_argument("--out", default="pqc_report", help="Préfixe des fichiers de sortie")
+    p.add_argument("--include-tests", action="store_true", help="Analyser aussi les dossiers tests/")
+    p.add_argument("--min-score", type=int, default=None,
+                   help="Code de sortie 1 si le score est inférieur (utile en CI)")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Scanner de maturité post-quantique (CBOM)")
+    add_args(p)
+    a = p.parse_args(argv)
+    score = run(a.path, a.out, a.include_tests)
+    if a.min_score is not None and score < a.min_score:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
