@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%86%92%203.13-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 
-🔗 **[Voir le dashboard de démo en ligne](https://gabriel-esilv.github.io/pqc-readiness/)**
+🔗 **[Voir le site du projet](https://gabriel-esilv.github.io/pqc-readiness/)** : l'algorithme de Shor y casse en direct une clé RSA miniature (simulation exacte), pendant qu'un vrai échange ML-KEM-768 s'exécute dans le navigateur. ML-KEM est écrit de zéro en JavaScript et identique octet par octet à l'implémentation de référence. On y trouve aussi le classement de 35 sites français.
 
 **Outil d'audit de maturité post-quantique** : il inventorie la cryptographie d'un code source, teste si un site TLS est protégé, mesure ce que coûte la migration et présente le tout dans un dashboard.
 

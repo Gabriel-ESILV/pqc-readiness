@@ -183,6 +183,51 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .refs { columns: 2 360px; column-gap: 40px; padding-left: 20px; font-size: 15px; }
 .refs li { margin-bottom: 8px; break-inside: avoid; }
 
+
+/* ---------- Duel Shor / ML-KEM */
+.duel { margin-top: 42px; background: var(--ink); color: #E8EDF4; border-radius: 10px; overflow: hidden; box-shadow: 0 40px 90px -40px rgba(19,35,58,0.55); }
+.duel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 18px 24px; border-bottom: 1px solid #2A3B55; font-size: 14px; color: #9FB0C7; }
+.duel-head b { font-family: var(--cond); font-size: 18px; color: #fff; font-weight: 600; }
+.duel-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+@media (max-width: 920px) { .duel-grid { grid-template-columns: minmax(0, 1fr); } }
+.side { padding: 22px 24px 24px; min-width: 0; }
+.side + .side { border-left: 1px solid #2A3B55; }
+@media (max-width: 920px) { .side + .side { border-left: 0; border-top: 1px solid #2A3B55; } }
+.side h3 { margin: 0 0 4px; font-family: var(--cond); font-size: 24px; color: #fff; }
+.side .sub { font-size: 14px; color: #9FB0C7; margin: 0 0 14px; }
+.side.atk h3 span { color: #F2B254; } .side.def h3 span { color: #6FD3BE; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 13px; color: #9FB0C7; }
+.chips button { font: 600 13px var(--sans); color: #E8EDF4; background: transparent; border: 1px solid #3B4D69; border-radius: 99px; padding: 3px 11px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: #F2B254; border-color: #F2B254; color: var(--ink); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin-bottom: 12px; }
+.kv dt { color: #9FB0C7; } .kv dd { margin: 0; font-family: var(--mono); color: #E8EDF4; }
+.kv dd b { color: #fff; }
+#shorHist { width: 100%; height: 170px; display: block; background: rgba(255,255,255,0.03); border-radius: 6px; }
+.qinfo { font-size: 12.5px; color: #9FB0C7; margin: 6px 0 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.steps { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.5; min-height: 190px; }
+.steps li { padding: 5px 0 5px 22px; position: relative; border-top: 1px solid rgba(255,255,255,0.06); }
+.steps li::before { content: "›"; position: absolute; left: 4px; color: #9FB0C7; }
+.steps li.ok::before { content: "✓"; color: #6FD3BE; } .steps li.bad::before { content: "✕"; color: #FF8A8F; }
+.steps li.dim { color: #8A9AB3; }
+.steps code { background: rgba(255,255,255,0.07); border: 0; color: #E8EDF4; }
+.plainbox { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #2A3B55; }
+.plainbox span { font-size: 14px; color: #9FB0C7; }
+.plain { font-family: var(--mono); font-size: 30px; font-weight: 500; letter-spacing: 0.2em; color: #5B6B85; }
+.plain.broken { color: #F2B254; }
+.dbtn { font: 600 14px var(--sans); color: var(--ink); background: #E8EDF4; border: 0; border-radius: 5px; padding: 8px 14px; cursor: pointer; }
+.dbtn:hover { background: #fff; } .dbtn:disabled { opacity: 0.5; cursor: default; }
+.kem-step { border-top: 1px solid rgba(255,255,255,0.06); padding: 9px 0; }
+.kem-step .h { display: flex; justify-content: space-between; font-size: 14px; }
+.kem-step .h b { color: #fff; font-weight: 600; }
+.kem-step .h em { font-style: normal; font-family: var(--mono); color: #6FD3BE; font-size: 13px; }
+.hexbox { font-family: var(--mono); font-size: 12px; line-height: 1.55; color: #A9E6D8; word-break: break-all; margin-top: 4px; min-height: 2.9em; max-height: 4.7em; overflow: hidden; }
+.hexbox.k { color: #fff; min-height: 1.5em; }
+.hexmeta { font-size: 12px; color: #8A9AB3; }
+.verdict-line { margin-top: 10px; font-size: 15px; font-weight: 600; min-height: 1.5em; }
+.verdict-line.good { color: #6FD3BE; } .verdict-line.bad { color: #FF8A8F; }
+.duel-foot { padding: 14px 24px 18px; border-top: 1px solid #2A3B55; font-size: 14px; color: #B8C5D6; }
+.duel-foot b { color: #fff; }
+
 /* Classement */
 .cat-bars { display: grid; gap: 12px; margin: 26px 0 8px; max-width: 760px; }
 .cat-row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 14px; align-items: center; font-size: 15px; }
@@ -238,18 +283,38 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h1>Ce qui est chiffré aujourd'hui pourra être lu demain.</h1>
     <p class="lede">Un ordinateur quantique assez puissant casserait RSA et les courbes elliptiques, qui protègent presque tout Internet. Des données interceptées dès maintenant pourront alors être déchiffrées. pqc-readiness repère ce qui doit migrer, dans le code comme sur les serveurs.</p>
 
-    <div class="intercept" aria-label="Illustration : un message intercepté en 2026 devient lisible au fil des années">
-      <div class="meta">
-        <span>Trafic intercepté le 27/11/2026, chiffré avec ECDHE (X25519) + AES-256-GCM</span>
-        <span class="year" id="yearBox">Année <b id="year">2026</b></span>
+    <section class="duel" id="duel" aria-label="Démonstration en direct : l'algorithme de Shor contre RSA, et ML-KEM-768">
+      <div class="duel-head"><b>En direct dans votre navigateur</b><span>Rien n'est préenregistré : chaque nombre ci-dessous est calculé à l'instant.</span></div>
+      <div class="duel-grid">
+        <div class="side atk">
+          <h3><span>Attaque.</span> Shor casse RSA</h3>
+          <p class="sub">Simulation exacte de l'algorithme de Shor contre une clé RSA miniature.</p>
+          <div class="chips" id="shorN" role="group" aria-label="Taille de la clé"><span>Clé N =</span>
+            <button type="button" data-n="91" aria-pressed="false">91</button><button type="button" data-n="143" aria-pressed="false">143</button><button type="button" data-n="187" aria-pressed="false">187</button><button type="button" data-n="221" aria-pressed="true">221</button><button type="button" data-n="247" aria-pressed="false">247</button>
+          </div>
+          <dl class="kv"><dt>Clé publique</dt><dd id="shorPub">N = 221 · e = 5</dd><dt>Message intercepté</dt><dd id="shorCt">–</dd></dl>
+          <canvas id="shorHist" aria-label="Histogramme des mesures du registre quantique : des pics réguliers apparaissent, espacés de Q divisé par la période."></canvas>
+          <div class="qinfo"><span id="shorQubits"></span><span>En gris : probabilités exactes · en ambre : mesures tirées</span></div>
+          <ol class="steps" id="shorLog" aria-live="polite"></ol>
+          <div class="plainbox"><span>Message en clair</span><b class="plain" id="shorPlain">???</b><button type="button" class="dbtn" id="shorRun" style="margin-left:auto">Relancer l'attaque</button></div>
+        </div>
+        <div class="side def">
+          <h3><span>Défense.</span> ML-KEM-768 tient</h3>
+          <p class="sub">Un vrai échange de clés FIPS 203, identique octet par octet à l'implémentation de référence.</p>
+          <div class="kem-step"><div class="h"><b>1. Alice génère sa paire de clés</b><em id="kemT1"></em></div><div class="hexbox" id="kemEk"></div><div class="hexmeta">clé publique : 1 184 octets</div></div>
+          <div class="kem-step"><div class="h"><b>2. Bob encapsule un secret</b><em id="kemT2"></em></div><div class="hexbox" id="kemC"></div><div class="hexmeta">chiffré envoyé à Alice : 1 088 octets</div>
+            <div class="hexmeta" style="margin-top:6px">secret de Bob</div><div class="hexbox k" id="kemKb"></div></div>
+          <div class="kem-step"><div class="h"><b>3. Alice décapsule</b><em id="kemT3"></em></div><div class="hexmeta">secret retrouvé par Alice</div><div class="hexbox k" id="kemKa"></div></div>
+          <div class="verdict-line" id="kemVerdict" aria-live="polite"></div>
+          <button type="button" class="dbtn" id="kemRun" style="margin-top:10px">Nouvel échange de clés</button>
+        </div>
       </div>
-      <div class="payload" id="payload" aria-live="off"></div>
-      <p class="caption" id="caption">L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend.</p>
-      <button type="button" id="replay">Rejouer</button>
-    </div>
+      <div class="duel-foot">Ici, Shor n'a besoin que de 14 à 16 qubits. Pour une vraie clé <b>RSA-2048</b>, il en faudrait environ <b>un million</b> (Gidney, 2025). Les plus grosses machines en ont quelques centaines : la question est <i>quand</i>, pas <i>si</i>. ML-KEM, lui, ne repose sur aucune période : sa sécurité vient d'un problème de réseau euclidien en 768 dimensions.</div>
+    </section>
 
     <div class="actions">
       <a class="btn primary" href="#essayer">Analyser un extrait de code</a>
+      <a class="btn" href="#classement">Voir le classement des banques</a>
       <a class="btn" href="#menace">Comprendre la menace</a>
     </div>
   </div>
@@ -282,6 +347,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>« Récolter maintenant, déchiffrer plus tard »</h3>
     <div class="prose">
       <p>La menace commence avant que la machine existe. Un acteur capable d'enregistrer du trafic chiffré aujourd'hui (un État, un opérateur compromis) peut le stocker pendant des années. Le jour où il dispose d'un ordinateur quantique suffisant, il casse l'échange de clés enregistré, retrouve la clé de session, et lit tout. C'est pour cela que <b>l'échange de clés</b> est la priorité : les signatures, elles, ne peuvent pas être falsifiées rétroactivement.</p>
+    </div>
+
+    <div class="intercept" style="margin:24px 0 10px" aria-label="Illustration : un message intercepté en 2026 devient lisible au fil des années">
+      <div class="meta">
+        <span>Trafic intercepté le 27/11/2026, chiffré avec ECDHE (X25519) + AES-256-GCM</span>
+        <span class="year" id="yearBox">Année <b id="year">2026</b></span>
+      </div>
+      <div class="payload" id="payload" aria-live="off"></div>
+      <p class="caption" id="caption">L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend.</p>
+      <button type="button" id="replay">Rejouer</button>
     </div>
 
     <h3>Combien de qubits pour casser RSA-2048 ?</h3>
@@ -1024,5 +1099,8 @@ key = AESGCM.generate_key(bit_length=256)
   document.querySelectorAll("section.chapter").forEach((s) => obs.observe(s));
 })();
 </script>
+<script src="shor.js"></script>
+<script src="mlkem.js"></script>
+<script src="lab.js"></script>
 </body>
 </html>
