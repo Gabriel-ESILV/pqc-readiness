@@ -4,7 +4,37 @@
   const S = window.Shor, M = window.MLKEM, $ = (id) => document.getElementById(id);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
-  const fmt = (n) => n.toLocaleString("fr-FR");
+  const EN = document.documentElement.lang === "en";
+  const fmt = (n) => n.toLocaleString(EN ? "en-US" : "fr-FR");
+  const T = EN ? {
+    peaks: (v) => `peaks every Q / r ≈ ${v}`,
+    qubits: (t) => `${t} qubits in the measurement register`,
+    sup: (Q, a, N) => `Superposition of all ${Q} values of x, computing <code>${a}<sup>x</sup> mod ${N}</code> in a single pass.`,
+    qft: "Quantum Fourier transform, then measurement of the register.",
+    meas: (i, y, Q, a, b) => `Measurement #${i}: y = ${y} → ${y} / ${Q} ≈ <b>${a} / ${b}</b> (continued fractions)`,
+    period: (pre, r, a, N) => `Period ${pre}<b>${r}</b>, verified: ${a}<sup>${r}</sup> ≡ 1 (mod ${N}).`,
+    measBad: (i, y, note) => `Measurement #${i}: y = ${y}. ${note}`,
+    none: "No usable measurement this time: retrying with another base.",
+    gcd: (a, h, N, p, q) => `gcd(${a}<sup>${h}</sup> − 1, ${N}) = <b>${p}</b> and gcd(${a}<sup>${h}</sup> + 1, ${N}) = <b>${q}</b>: N = ${p} × ${q}.`,
+    priv: (d) => `Private key rebuilt: d = <b>${d}</b>.`,
+    done: "Message decrypted. The RSA key is broken.",
+    same: "Both secrets are identical. There is no period to find: Shor has nothing to grab.",
+    diff: "Error: the secrets differ.",
+  } : {
+    peaks: (v) => `pics tous les Q / r ≈ ${v}`,
+    qubits: (t) => `${t} qubits pour le registre de mesure`,
+    sup: (Q, a, N) => `Superposition des ${Q} valeurs de x, calcul de <code>${a}<sup>x</sup> mod ${N}</code> en une seule passe.`,
+    qft: "Transformée de Fourier quantique, puis mesure du registre.",
+    meas: (i, y, Q, a, b) => `Mesure n°${i} : y = ${y} → ${y} / ${Q} ≈ <b>${a} / ${b}</b> (fractions continues)`,
+    period: (pre, r, a, N) => `Période ${pre}<b>${r}</b>, vérifiée : ${a}<sup>${r}</sup> ≡ 1 (mod ${N}).`,
+    measBad: (i, y, note) => `Mesure n°${i} : y = ${y}. ${note}`,
+    none: "Aucune mesure exploitable cette fois : on relance avec une autre base.",
+    gcd: (a, h, N, p, q) => `pgcd(${a}<sup>${h}</sup> − 1, ${N}) = <b>${p}</b> et pgcd(${a}<sup>${h}</sup> + 1, ${N}) = <b>${q}</b> : N = ${p} × ${q}.`,
+    priv: (d) => `Clé privée reconstruite : d = <b>${d}</b>.`,
+    done: "Message déchiffré. La clé RSA est cassée.",
+    same: "Les deux secrets sont identiques. Aucune période à chercher : Shor n'a aucune prise.",
+    diff: "Erreur : secrets différents.",
+  };
   const hex = (b, n) => Array.from(b.slice(0, n), (x) => x.toString(16).padStart(2, "0")).join(" ");
   const KEYS = { 91: [7, 13], 143: [11, 13], 187: [11, 17], 221: [13, 17], 247: [13, 19] };
   const MSG = "PQC", msg = Array.from(MSG, (c) => c.charCodeAt(0));
@@ -35,7 +65,7 @@
       ctx.fillStyle = "#6FD3BE"; ctx.font = `${Math.round(Hh / 15)}px "IBM Plex Sans", sans-serif`; ctx.textAlign = "center";
       const step = D.Q / D.r, every = Math.max(1, Math.ceil(D.r / 12));
       for (let k = 0; k < D.r; k += every) { const x = ((k * step) / D.Q) * W; ctx.fillRect(x - 0.5, base + 2, Math.max(1, W / 600), pad * 0.5); }
-      ctx.textAlign = "right"; ctx.fillText(`pics tous les Q / r ≈ ${fmt(Math.round(step))}`, W - 8, pad * 0.9);
+      ctx.textAlign = "right"; ctx.fillText(T.peaks(fmt(Math.round(step))), W - 8, pad * 0.9);
     }
   }
   const log = $("shorLog");
@@ -47,11 +77,11 @@
     $("shorPub").innerHTML = `N = <b>${N}</b> · e = <b>${key.e}</b>`;
     $("shorCt").textContent = ct.join(" · ");
     const a = S.pickBase(N), D = S.distribution(N, a), draw = S.sampler(D.P);
-    $("shorQubits").textContent = `${D.t} qubits pour le registre de mesure`;
+    $("shorQubits").textContent = T.qubits(D.t);
     const counts = new Array(BINS).fill(0); drawHist(D, counts, false);
-    line(`Superposition des ${fmt(D.Q)} valeurs de x, calcul de <code>${a}<sup>x</sup> mod ${N}</code> en une seule passe.`);
+    line(T.sup(fmt(D.Q), a, N));
     await sleep(500); if (my !== token) return;
-    line(`Transformée de Fourier quantique, puis mesure du registre.`);
+    line(T.qft);
     let found = null; const shots = reduce ? 60 : 60;
     for (let s = 0; s < shots; s++) {
       const y = draw(); counts[Math.floor((y * BINS) / D.Q)]++;
@@ -59,26 +89,26 @@
         const res = S.tryMeasurement(y, D.Q, N, a);
         if (res.r) {
           found = res;
-          line(`Mesure n°${s + 1} : y = ${fmt(y)} → ${fmt(y)} / ${fmt(D.Q)} ≈ <b>${res.frac[0]} / ${res.frac[1]}</b> (fractions continues)`);
-          line(`Période ${res.mult > 1 ? `r = ${res.mult} × ${res.frac[1]} = ` : "r = "}<b>${res.r}</b>, vérifiée : ${a}<sup>${res.r}</sup> ≡ 1 (mod ${N}).`, "ok");
-        } else if (s < 4) line(`Mesure n°${s + 1} : y = ${fmt(y)}. ${res.note}`, "dim");
+          line(T.meas(s + 1, fmt(y), fmt(D.Q), res.frac[0], res.frac[1]));
+          line(T.period(res.mult > 1 ? `r = ${res.mult} × ${res.frac[1]} = ` : "r = ", res.r, a, N), "ok");
+        } else if (s < 4) line(T.measBad(s + 1, fmt(y), res.note), "dim");
       }
       drawHist(D, counts, false);
       await sleep(45); if (my !== token) return;
     }
-    if (!found) { line("Aucune mesure exploitable cette fois : on relance avec une autre base.", "dim"); busy = false; $("shorRun").disabled = false; return; }
+    if (!found) { line(T.none, "dim"); busy = false; $("shorRun").disabled = false; return; }
     drawHist(D, counts, true);
     const f = S.factorFromPeriod(a, found.r, N);
     await sleep(300);
     if (!f.ok) { line(f.why, "dim"); busy = false; $("shorRun").disabled = false; return; }
-    line(`pgcd(${a}<sup>${found.r / 2}</sup> − 1, ${N}) = <b>${f.p}</b> et pgcd(${a}<sup>${found.r / 2}</sup> + 1, ${N}) = <b>${f.q}</b> : N = ${f.p} × ${f.q}.`, "ok");
+    line(T.gcd(a, found.r / 2, N, f.p, f.q), "ok");
     await sleep(500); if (my !== token) return;
     const d = S.modinv(key.e, (f.p - 1) * (f.q - 1));
-    line(`Clé privée reconstruite : d = <b>${d}</b>.`, "ok");
+    line(T.priv(d), "ok");
     await sleep(500); if (my !== token) return;
     const dec = ct.map((c) => S.decrypt(c, d, N));
     $("shorPlain").textContent = String.fromCharCode(...dec); $("shorPlain").className = "plain broken";
-    line(`Message déchiffré. La clé RSA est cassée.`, "bad");
+    line(T.done, "bad");
     busy = false; $("shorRun").disabled = false;
   }
 
@@ -104,7 +134,7 @@
     await sleep(350);
     $("kemKa").textContent = hex(K2, 32);
     const same = K2.every((b, i) => b === en.K[i]);
-    $("kemVerdict").innerHTML = same ? "Les deux secrets sont identiques. Aucune période à chercher : Shor n'a aucune prise." : "Erreur : secrets différents.";
+    $("kemVerdict").innerHTML = same ? T.same : T.diff;
     $("kemVerdict").className = "verdict-line " + (same ? "good" : "bad");
     $("kemRun").disabled = false;
   }

@@ -1,141 +1,145 @@
 # pqc-readiness 🔐⚛️
 
+**English** · [Français](README.fr.md)
+
 [![CI](https://github.com/Gabriel-ESILV/pqc-readiness/actions/workflows/ci.yml/badge.svg)](https://github.com/Gabriel-ESILV/pqc-readiness/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%86%92%203.13-blue)
-![Licence](https://img.shields.io/badge/licence-MIT-green)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-🔗 **[Voir le site du projet](https://gabriel-esilv.github.io/pqc-readiness/)** : l'algorithme de Shor y casse en direct une clé RSA miniature (simulation exacte), pendant qu'un vrai échange ML-KEM-768 s'exécute dans le navigateur. ML-KEM est écrit de zéro en JavaScript et identique octet par octet à l'implémentation de référence. On y trouve aussi le classement de 35 sites français.
+🔗 **[See the project website](https://gabriel-esilv.github.io/pqc-readiness/)**: Shor's algorithm breaks a miniature RSA key live (exact simulation) while a real ML-KEM-768 key exchange runs in your browser. ML-KEM is written from scratch in JavaScript and matches the reference implementation byte for byte. The site also hosts a ranking of 35 French websites.
 
-**Outil d'audit de maturité post-quantique** : il inventorie la cryptographie d'un code source, teste si un site TLS est protégé, mesure ce que coûte la migration et présente le tout dans un dashboard.
+**A post-quantum readiness audit tool**: it inventories the cryptography in a codebase, tests whether a TLS server is protected, measures what migration costs, and presents everything in a dashboard.
 
-> Un ordinateur quantique suffisamment puissant casserait RSA, ECDSA et Diffie-Hellman grâce à l'algorithme de Shor.
-> Le risque existe dès aujourd'hui avec l'attaque *« Harvest Now, Decrypt Later »* : des données chiffrées volées maintenant pourront être déchiffrées plus tard.
-> Le NIST a publié en 2024 les standards **FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)** et **FIPS 205 (SLH-DSA)**. Les banques et les administrations doivent maintenant faire l'inventaire de leur cryptographie puis migrer.
+> A large enough quantum computer would break RSA, ECDSA and Diffie-Hellman with Shor's algorithm.
+> The risk already exists today through *“Harvest Now, Decrypt Later”*: encrypted data stolen now can be decrypted later.
+> In 2024 NIST published **FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)** and **FIPS 205 (SLH-DSA)**. Banks and public bodies now have to inventory their cryptography and migrate.
 
-## 🇫🇷 Classement réel (27/11/2026)
+## 🇫🇷 Real-world ranking (27 Nov 2026)
 
-35 sites français scannés avec `pqc tls --file samples/classement_fr.txt` : **25 sur 35 (71 %) protègent déjà leur trafic** avec l'échange hybride X25519MLKEM768.
+35 French websites scanned with `pqc tls --file samples/classement_fr.txt`: **25 out of 35 (71%) already protect their traffic** with the X25519MLKEM768 hybrid exchange.
 
-| Catégorie | Protégés |
+| Category | Protected |
 |---|---|
-| Banques traditionnelles | 6 / 10 |
-| Banques en ligne | 4 / 5 |
-| Services publics | 7 / 10 |
-| Services du quotidien | 4 / 5 |
-| Géants de la tech | 4 / 5 |
+| Traditional banks | 6 / 10 |
+| Online banks | 4 / 5 |
+| Public services | 7 / 10 |
+| Everyday services | 4 / 5 |
+| Tech giants | 4 / 5 |
 
-- **Encore en TLS 1.2** : Crédit Agricole, Crédit Mutuel, CIC. Ce sont les seuls de la liste.
-- **TLS 1.3 sans post-quantique** : Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
-- **Détail, méthode et limites** : [site du projet](https://gabriel-esilv.github.io/pqc-readiness/#classement) · [données brutes](docs/data/classement_2026-11-27.json)
+- **Still on TLS 1.2**: Crédit Agricole, Crédit Mutuel, CIC. The only ones in the list.
+- **TLS 1.3 without post-quantum**: Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
+- **Details, method and limits**: [project website](https://gabriel-esilv.github.io/pqc-readiness/#classement) · [raw data](docs/data/classement_2026-11-27.json)
 
 ## Installation
 
 ```bash
 git clone https://github.com/Gabriel-ESILV/pqc-readiness && cd pqc-readiness
-python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest -q
 ```
 
-## Commandes
+## Commands
 
-| Commande | Rôle |
+| Command | What it does |
 |---|---|
-| `pqc scan <dossier>` | Inventaire crypto (CBOM) : risque, recommandation de migration, score /100 et note A–F |
-| `pqc tls <domaines…>` | Audit TLS : support de **X25519MLKEM768**, version TLS, certificat, score /100 |
-| `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, thème clair/sombre) |
-| `pqc bench` | Comparaison RSA / ECDSA / X25519 face à ML-KEM / ML-DSA (temps et tailles) |
-| `pqc hybrid` | Démo d'échange de clés hybride **X25519 + ML-KEM-768** combiné par HKDF |
+| `pqc scan <folder>` | Crypto inventory (CBOM): risk, migration advice, score /100 and A–F grade |
+| `pqc tls <domains…>` | TLS audit: **X25519MLKEM768** support, TLS version, certificate, score /100 |
+| `pqc dashboard --code … --tls …` | Self-contained HTML dashboard (KPIs, interactive charts, filterable findings, light/dark theme) |
+| `pqc bench` | RSA / ECDSA / X25519 vs ML-KEM / ML-DSA (time and sizes) |
+| `pqc hybrid` | Demo of a **X25519 + ML-KEM-768** hybrid key exchange combined with HKDF |
 
 ```bash
-pqc scan samples/legacy_bank_app --out rapport
+pqc scan samples/legacy_bank_app --out report
 pqc tls --file samples/domaines.txt --out tls_report
-pqc dashboard --code rapport.json --tls tls_report.json --out dashboard.html
+pqc dashboard --code report.json --tls tls_report.json --out dashboard.html
 ```
 
-`python -m pqc.scanner …` (et équivalents) fonctionne aussi sans installation.
+`python -m pqc.scanner …` (and equivalents) also works without installing.
 
-## Scanner de code
+> Note: the CLI output and generated dashboards are currently in French.
 
-**Comment il évite les faux positifs :**
-- **Python, analyse AST.** L'outil repère les *appels* réels (`rsa.generate_private_key()`, `hashlib.md5()`…) et résout les alias (`from hashlib import md5 as h`). Les commentaires, docstrings et simples `import` sont ignorés.
-- **Autres langages (Java, JS/TS, Go, C/C++, C#…), regex.** Elles s'appliquent après retrait des commentaires (`//`, `/* */`, `#`) et des lignes d'import.
-- **Un seul constat par ligne et par famille.** `createECDH('prime256v1')` compte une seule fois, en ECDH. `SHA1withRSA` compte deux fois (RSA et SHA-1), car ce sont deux problèmes distincts.
-- **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier.
-- **Tests exclus.** Les dossiers `tests/` sont ignorés par défaut ; `--include-tests` les réintègre.
+## Code scanner
 
-**Calcul du score (indépendant de la taille du projet) :**
-- Chaque algorithme vulnérable *distinct* coûte son poids de risque : critique 20, élevé 8, moyen 4.
-- Ce coût est majoré au plus ×2 selon l'étendue de l'usage, sur une échelle logarithmique.
-- Exemple : RSA utilisé une fois donne 80/100 ; RSA utilisé 500 fois donne 60/100 (plancher atteint dès 64 usages), et non 0.
-- La note va de **A** (≥ 90) à **F** (< 20).
+**How it avoids false positives:**
+- **Python: AST analysis.** The tool detects real *calls* (`rsa.generate_private_key()`, `hashlib.md5()`…) and resolves aliases (`from hashlib import md5 as h`). Comments, docstrings and bare `import`s are ignored.
+- **Other languages (Java, JS/TS, Go, C/C++, C#…): regex**, applied after stripping comments (`//`, `/* */`, `#`) and import lines.
+- **One finding per line and family.** `createECDH('prime256v1')` counts once, as ECDH. `SHA1withRSA` counts twice (RSA and SHA-1), since those are two separate problems.
+- **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum.
+- **Tests excluded.** `tests/` folders are skipped by default; `--include-tests` brings them back.
 
-**En CI :** `pqc scan . --min-score 60` renvoie le code de sortie 1 si le score passe sous le seuil, ce qui fait échouer le build.
+**Scoring (independent of project size):**
+- Each *distinct* vulnerable algorithm costs its risk weight: critical 20, high 8, medium 4.
+- That cost is increased by at most ×2 depending on how widely it is used, on a log scale.
+- Example: RSA used once gives 80/100; RSA used 500 times gives 60/100 (floor reached at 64 uses), not 0.
+- Grades go from **A** (≥ 90) to **F** (< 20).
 
-Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et donne **3/100, note F**. On y trouve RSA (JWT RS256, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 et AES-128 : c'est volontairement un mauvais élève.
+**In CI:** `pqc scan . --min-score 60` exits with code 1 when the score drops below the threshold, failing the build.
 
-## Scanner TLS
+On the sample “legacy” banking app, the scanner reports 10 findings and gives **3/100, grade F**: RSA (RS256 JWT, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 and AES-128. It is a deliberately bad student.
 
-**Fonctionnement :** l'outil construit lui-même un ClientHello TLS 1.3 qui propose en premier le groupe hybride `X25519MLKEM768` (0x11EC), avec une vraie clé ML-KEM-768 et une vraie clé X25519. Il lit ensuite la réponse du serveur :
-- un ServerHello qui retient 0x11EC → ✅ post-quantique ;
-- un **HelloRetryRequest** vers X25519 → ❌ TLS 1.3 classique ;
-- une alerte `protocol_version` ou un ServerHello en TLS 1.2 → ❌ ancienne configuration.
+## TLS scanner
 
-Le test ne dépend pas de la version d'OpenSSL de ta machine.
+**How it works:** the tool builds its own TLS 1.3 ClientHello offering the `X25519MLKEM768` hybrid group (0x11EC) first, with a real ML-KEM-768 key and a real X25519 key. It then reads the server's answer:
+- a ServerHello selecting 0x11EC → ✅ post-quantum;
+- a **HelloRetryRequest** asking for X25519 → ❌ classical TLS 1.3;
+- a `protocol_version` alert or a TLS 1.2 ServerHello → ❌ outdated configuration.
 
-**Calcul du score :**
+The test does not depend on your machine's OpenSSL version.
 
-| Point vérifié | Pénalité |
+**Scoring:**
+
+| Check | Penalty |
 |---|---|
-| Pas d'échange post-quantique | −40 |
-| Version inférieure à TLS 1.3 | −20 |
-| Clé RSA < 2048 bits | −20 |
-| Certificat signé en SHA-1 ou MD5 | −20 |
-| Certificat invalide | −10 |
-| Suite de chiffrement < 256 bits | −5 |
-| Certificat proche de l'expiration | −5 |
+| No post-quantum key exchange | −40 |
+| Version below TLS 1.3 | −20 |
+| RSA key < 2048 bits | −20 |
+| Certificate signed with SHA-1 or MD5 | −20 |
+| Invalid certificate | −10 |
+| Cipher suite < 256 bits | −5 |
+| Certificate close to expiry | −5 |
 
-Le certificat RSA ou ECDSA est signalé mais **non pénalisé** : les certificats ML-DSA ne sont pas encore déployés dans la PKI web. Un site bien configuré peut donc atteindre 100/100.
+RSA or ECDSA certificates are reported but **not penalized**: ML-DSA certificates are not deployed in the web PKI yet. A well-configured site can therefore reach 100/100.
 
 ## Benchmark
 
-| Algorithme | Post-quantique | Clé publique | Chiffré / signature |
+| Algorithm | Post-quantum | Public key | Ciphertext / signature |
 |---|---|---|---|
-| X25519 | ❌ | 32 o | 32 o |
-| RSA-3072 | ❌ | 422 o | 384 o |
-| **ML-KEM-768** | ✅ | **1 184 o** | **1 088 o** |
-| ECDSA P-256 | ❌ | 65 o | ~70 o |
-| **ML-DSA-65** | ✅ | **1 952 o** | **3 309 o** |
+| X25519 | ❌ | 32 B | 32 B |
+| RSA-3072 | ❌ | 422 B | 384 B |
+| **ML-KEM-768** | ✅ | **1,184 B** | **1,088 B** |
+| ECDSA P-256 | ❌ | 65 B | ~70 B |
+| **ML-DSA-65** | ✅ | **1,952 B** | **3,309 B** |
 
-**Ce qu'on en retient :** le post-quantique n'est pas forcément lent, mais il est **lourd**. Les signatures sont environ 47 fois plus grosses qu'avec ECDSA, ce qui pèse sur les certificats, TLS, l'IoT et les cartes à puce.
-⚠️ Les temps viennent d'implémentations en Python pur (`kyber-py`, `dilithium-py`), qui servent à apprendre. Les tailles, elles, sont exactes.
+**Takeaway:** post-quantum is not necessarily slow, but it is **heavy**. Signatures are about 47 times larger than ECDSA, which weighs on certificates, TLS, IoT and smart cards.
+⚠️ Timings come from pure-Python implementations (`kyber-py`, `dilithium-py`), meant for learning. Sizes are exact.
 
-## Classification des risques
+## Risk levels
 
-- **CRITIQUE**, cassé par Shor : RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → passer à ML-KEM / ML-DSA, en hybride
-- **ÉLEVÉ**, déjà faible sans quantique : MD5, SHA-1, DES/3DES
-- **MOYEN**, affaibli par Grover : AES-128 → AES-256
-- **INFO** : algorithme déjà post-quantique, inventorié sans pénalité
+- **CRITICAL**, broken by Shor: RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → move to ML-KEM / ML-DSA, in hybrid mode
+- **HIGH**, already weak without quantum: MD5, SHA-1, DES/3DES
+- **MEDIUM**, weakened by Grover: AES-128 → AES-256
+- **INFO**: already post-quantum, inventoried without penalty
 
-## Feuille de route
+## Roadmap
 
-- [x] v0.1 : scanner multi-langages, benchmark, démo hybride, tests
-- [x] v0.2 : scanner TLS (sonde `X25519MLKEM768` par ClientHello forgé à la main)
-- [x] v0.5 : dashboard HTML
-- [x] v0.6 : analyse AST Python, déduplication, `pqc: ignore`, scores recalibrés, CLI `pqc`, CI GitHub
-- [ ] Export CBOM au format **CycloneDX 1.6**
-- [ ] GitHub Action réutilisable (rapport sur chaque pull request)
-- [ ] Analyse des dépendances (`requirements.txt`, `pom.xml`, `package.json`) et des certificats X.509
-- [ ] Priorisation par **théorème de Mosca** (durée de vie de la donnée + temps de migration > délai avant la menace quantique ?)
-- [ ] Benchmark avec `liboqs` (C) pour des temps réalistes
+- [x] v0.1: multi-language scanner, benchmark, hybrid demo, tests
+- [x] v0.2: TLS scanner (`X25519MLKEM768` probe via a handcrafted ClientHello)
+- [x] v0.5: HTML dashboard
+- [x] v0.6: Python AST analysis, deduplication, `pqc: ignore`, recalibrated scores, `pqc` CLI, GitHub CI
+- [ ] CBOM export in **CycloneDX 1.6** format
+- [ ] Reusable GitHub Action (report on every pull request)
+- [ ] Dependency analysis (`requirements.txt`, `pom.xml`, `package.json`) and X.509 certificates
+- [ ] Prioritization with **Mosca's theorem** (data lifetime + migration time > time until the quantum threat?)
+- [ ] Benchmark with `liboqs` (C) for realistic timings
 
-## Limites
+## Limitations
 
-- Hors Python, la détection reste à base de regex : un nom d'algorithme dans une chaîne de caractères peut encore déclencher un constat.
-- La crypto cachée dans des binaires, des bibliothèques tierces ou des services externes n'est pas visible.
+- Outside Python, detection is regex-based: an algorithm name inside a string can still trigger a finding.
+- Crypto hidden in binaries, third-party libraries or external services is not visible.
 
-C'est un outil de **premier inventaire**, pas un audit de conformité.
+It is a **first-pass inventory** tool, not a compliance audit.
 
-## Licence
+## License
 
 MIT

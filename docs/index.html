@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pqc-readiness — préparer le code et les serveurs à l'ordinateur quantique</title>
-<meta name="description" content="Pourquoi l'ordinateur quantique menace le chiffrement actuel, ce que disent les standards, et un outil open source pour auditer du code et des serveurs TLS. Scanner interactif inclus.">
+<title>pqc-readiness — getting code and servers ready for the quantum computer</title>
+<meta name="description" content="Why quantum computers threaten today's encryption, what the standards say, and an open-source tool to audit code and TLS servers. Live Shor vs ML-KEM demo and interactive scanner included.">
+<link rel="alternate" hreflang="en" href="https://gabriel-esilv.github.io/pqc-readiness/">
+<link rel="alternate" hreflang="fr" href="https://gabriel-esilv.github.io/pqc-readiness/fr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -62,6 +64,9 @@ nav.top ul::-webkit-scrollbar { display: none; }
 nav.top li a { font-size: 15px; text-decoration: none; color: var(--ink-2); white-space: nowrap; padding: 4px 0; }
 nav.top li a:hover, nav.top li a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--teal); }
 nav.top .gh { margin-left: auto; font-size: 15px; white-space: nowrap; }
+
+nav.top .lang { font: 600 13px var(--sans); text-decoration: none; border: 1.5px solid var(--ink); border-radius: 4px; padding: 2px 7px; margin-left: 10px; white-space: nowrap; }
+nav.top .lang:hover { background: var(--ink); color: #fff; }
 
 /* ---------- Hero */
 .hero { padding: 72px 0 56px; }
@@ -265,57 +270,58 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   <div class="wrap">
     <a class="brand" href="#top">pqc-readiness</a>
     <ul>
-      <li><a href="#menace">La menace</a></li>
-      <li><a href="#calendrier">Le calendrier</a></li>
-      <li><a href="#reponse">La réponse</a></li>
-      <li><a href="#outil">L'outil</a></li>
-      <li><a href="#essayer">Essayer</a></li>
-      <li><a href="#classement">Classement</a></li>
-      <li><a href="#resultats">Résultats</a></li>
-      <li><a href="#methode">Méthode</a></li>
+      <li><a href="#menace">The threat</a></li>
+      <li><a href="#calendrier">Timeline</a></li>
+      <li><a href="#reponse">The answer</a></li>
+      <li><a href="#outil">The tool</a></li>
+      <li><a href="#essayer">Try it</a></li>
+      <li><a href="#classement">Ranking</a></li>
+      <li><a href="#resultats">Results</a></li>
+      <li><a href="#methode">Method</a></li>
     </ul>
-    <a class="gh" href="https://github.com/Gabriel-ESILV/pqc-readiness">Code sur GitHub</a>
+    <a class="gh" href="https://github.com/Gabriel-ESILV/pqc-readiness">Code on GitHub</a>
+    <a class="lang" href="fr/" hreflang="fr" lang="fr" title="Lire en français">FR</a>
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="wrap">
-    <h1>Ce qui est chiffré aujourd'hui pourra être lu demain.</h1>
-    <p class="lede">Un ordinateur quantique assez puissant casserait RSA et les courbes elliptiques, qui protègent presque tout Internet. Des données interceptées dès maintenant pourront alors être déchiffrées. pqc-readiness repère ce qui doit migrer, dans le code comme sur les serveurs.</p>
+    <h1>What is encrypted today can be read tomorrow.</h1>
+    <p class="lede">A large enough quantum computer would break RSA and elliptic curves, which protect almost the entire Internet. Data intercepted today could then be decrypted. pqc-readiness finds what needs to migrate, in code and on servers.</p>
 
-    <section class="duel" id="duel" aria-label="Démonstration en direct : l'algorithme de Shor contre RSA, et ML-KEM-768">
-      <div class="duel-head"><b>En direct dans votre navigateur</b><span>Rien n'est préenregistré : chaque nombre ci-dessous est calculé à l'instant.</span></div>
+    <section class="duel" id="duel" aria-label="Live demo: Shor's algorithm against RSA, and ML-KEM-768">
+      <div class="duel-head"><b>Live in your browser</b><span>Nothing is pre-recorded: every number below is computed right now.</span></div>
       <div class="duel-grid">
         <div class="side atk">
-          <h3><span>Attaque.</span> Shor casse RSA</h3>
-          <p class="sub">Simulation exacte de l'algorithme de Shor contre une clé RSA miniature.</p>
-          <div class="chips" id="shorN" role="group" aria-label="Taille de la clé"><span>Clé N =</span>
+          <h3><span>Attack.</span> Shor breaks RSA</h3>
+          <p class="sub">An exact simulation of Shor's algorithm against a miniature RSA key.</p>
+          <div class="chips" id="shorN" role="group" aria-label="Key size"><span>Key N =</span>
             <button type="button" data-n="91" aria-pressed="false">91</button><button type="button" data-n="143" aria-pressed="false">143</button><button type="button" data-n="187" aria-pressed="false">187</button><button type="button" data-n="221" aria-pressed="true">221</button><button type="button" data-n="247" aria-pressed="false">247</button>
           </div>
-          <dl class="kv"><dt>Clé publique</dt><dd id="shorPub">N = 221 · e = 5</dd><dt>Message intercepté</dt><dd id="shorCt">–</dd></dl>
-          <canvas id="shorHist" aria-label="Histogramme des mesures du registre quantique : des pics réguliers apparaissent, espacés de Q divisé par la période."></canvas>
-          <div class="qinfo"><span id="shorQubits"></span><span>En gris : probabilités exactes · en ambre : mesures tirées</span></div>
+          <dl class="kv"><dt>Public key</dt><dd id="shorPub">N = 221 · e = 5</dd><dt>Intercepted message</dt><dd id="shorCt">–</dd></dl>
+          <canvas id="shorHist" aria-label="Histogram of the quantum register measurements: regular peaks appear, spaced by Q divided by the period."></canvas>
+          <div class="qinfo"><span id="shorQubits"></span><span>Grey: exact probabilities · amber: sampled measurements</span></div>
           <ol class="steps" id="shorLog" aria-live="polite"></ol>
-          <div class="plainbox"><span>Message en clair</span><b class="plain" id="shorPlain">???</b><button type="button" class="dbtn" id="shorRun" style="margin-left:auto">Relancer l'attaque</button></div>
+          <div class="plainbox"><span>Plaintext</span><b class="plain" id="shorPlain">???</b><button type="button" class="dbtn" id="shorRun" style="margin-left:auto">Run the attack again</button></div>
         </div>
         <div class="side def">
-          <h3><span>Défense.</span> ML-KEM-768 tient</h3>
-          <p class="sub">Un vrai échange de clés FIPS 203, identique octet par octet à l'implémentation de référence.</p>
-          <div class="kem-step"><div class="h"><b>1. Alice génère sa paire de clés</b><em id="kemT1"></em></div><div class="hexbox" id="kemEk"></div><div class="hexmeta">clé publique : 1 184 octets</div></div>
-          <div class="kem-step"><div class="h"><b>2. Bob encapsule un secret</b><em id="kemT2"></em></div><div class="hexbox" id="kemC"></div><div class="hexmeta">chiffré envoyé à Alice : 1 088 octets</div>
-            <div class="hexmeta" style="margin-top:6px">secret de Bob</div><div class="hexbox k" id="kemKb"></div></div>
-          <div class="kem-step"><div class="h"><b>3. Alice décapsule</b><em id="kemT3"></em></div><div class="hexmeta">secret retrouvé par Alice</div><div class="hexbox k" id="kemKa"></div></div>
+          <h3><span>Defense.</span> ML-KEM-768 holds</h3>
+          <p class="sub">A real FIPS 203 key exchange, byte-for-byte identical to the reference implementation.</p>
+          <div class="kem-step"><div class="h"><b>1. Alice generates her key pair</b><em id="kemT1"></em></div><div class="hexbox" id="kemEk"></div><div class="hexmeta">public key: 1,184 bytes</div></div>
+          <div class="kem-step"><div class="h"><b>2. Bob encapsulates a secret</b><em id="kemT2"></em></div><div class="hexbox" id="kemC"></div><div class="hexmeta">ciphertext sent to Alice: 1,088 bytes</div>
+            <div class="hexmeta" style="margin-top:6px">Bob's secret</div><div class="hexbox k" id="kemKb"></div></div>
+          <div class="kem-step"><div class="h"><b>3. Alice decapsulates</b><em id="kemT3"></em></div><div class="hexmeta">secret recovered by Alice</div><div class="hexbox k" id="kemKa"></div></div>
           <div class="verdict-line" id="kemVerdict" aria-live="polite"></div>
-          <button type="button" class="dbtn" id="kemRun" style="margin-top:10px">Nouvel échange de clés</button>
+          <button type="button" class="dbtn" id="kemRun" style="margin-top:10px">New key exchange</button>
         </div>
       </div>
-      <div class="duel-foot">Ici, Shor n'a besoin que de 14 à 16 qubits. Pour une vraie clé <b>RSA-2048</b>, il en faudrait environ <b>un million</b> (Gidney, 2025). Les plus grosses machines en ont quelques centaines : la question est <i>quand</i>, pas <i>si</i>. ML-KEM, lui, ne repose sur aucune période : sa sécurité vient d'un problème de réseau euclidien en 768 dimensions.</div>
+      <div class="duel-foot">Here, Shor only needs 14 to 16 qubits. A real <b>RSA-2048</b> key would take about <b>one million</b> (Gidney, 2025). The largest machines have a few hundred: the question is <i>when</i>, not <i>if</i>. ML-KEM has no period to find: its security comes from a lattice problem in 768 dimensions.</div>
     </section>
 
     <div class="actions">
-      <a class="btn primary" href="#essayer">Analyser un extrait de code</a>
-      <a class="btn" href="#classement">Voir le classement des banques</a>
-      <a class="btn" href="#menace">Comprendre la menace</a>
+      <a class="btn primary" href="#essayer">Scan a code snippet</a>
+      <a class="btn" href="#classement">See the bank ranking</a>
+      <a class="btn" href="#menace">Understand the threat</a>
     </div>
   </div>
 </header>
@@ -325,49 +331,49 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== LA MENACE -->
 <section class="chapter" id="menace">
   <div class="wrap">
-    <p class="kicker">La menace</p>
-    <h2>Pourquoi le quantique casse le chiffrement actuel</h2>
+    <p class="kicker">The threat</p>
+    <h2>Why quantum computing breaks today's encryption</h2>
     <div class="prose">
-      <p>Quand votre navigateur se connecte à votre banque, il commence par se mettre d'accord avec le serveur sur une clé secrète, sans jamais l'envoyer sur le réseau. Cette étape repose sur la <b>cryptographie asymétrique</b> : RSA, ou l'échange Diffie-Hellman sur courbes elliptiques (ECDH). Toute sa sécurité tient à un problème mathématique que les ordinateurs classiques mettent des milliards d'années à résoudre : factoriser un grand nombre, ou calculer un logarithme discret.</p>
-      <p>En 1994, Peter Shor a montré qu'un ordinateur quantique résout ces deux problèmes en temps polynomial. Pas un peu plus vite : <b>exponentiellement</b> plus vite. Les algorithmes symétriques (AES) et les fonctions de hachage (SHA-2) résistent bien mieux : l'algorithme de Grover ne fait que diviser leur sécurité par deux, et il suffit de doubler la taille de la clé.</p>
+      <p>When your browser connects to your bank, it first agrees with the server on a secret key, without ever sending it over the network. That step relies on <b>public-key cryptography</b>: RSA, or elliptic-curve Diffie-Hellman (ECDH). Its whole security rests on a mathematical problem that classical computers would need billions of years to solve: factoring a large number, or computing a discrete logarithm.</p>
+      <p>In 1994, Peter Shor showed that a quantum computer solves both problems in polynomial time. Not a bit faster: <b>exponentially</b> faster. Symmetric algorithms (AES) and hash functions (SHA-2) hold up much better: Grover's algorithm only halves their security, and doubling the key size is enough.</p>
     </div>
 
     <div class="table-wrap figure">
       <table>
-        <thead><tr><th>Famille</th><th>Exemples</th><th>Attaque quantique</th><th>Conséquence</th><th>Parade</th></tr></thead>
+        <thead><tr><th>Family</th><th>Examples</th><th>Quantum attack</th><th>Consequence</th><th>Fix</th></tr></thead>
         <tbody>
-          <tr><td>Échange de clés</td><td>RSA, ECDH, X25519, DH</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-KEM (FIPS 203), en hybride</td></tr>
-          <tr><td>Signature</td><td>RSA, ECDSA, Ed25519, DSA</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
-          <tr><td>Chiffrement symétrique</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Affaibli : 64 bits effectifs</span></td><td>AES-256</td></tr>
-          <tr><td>Hachage</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Suffisant</span></td><td>SHA-384 pour plus de marge</td></tr>
+          <tr><td>Key exchange</td><td>RSA, ECDH, X25519, DH</td><td>Shor</td><td><span class="tag crit">Broken</span></td><td>ML-KEM (FIPS 203), hybrid</td></tr>
+          <tr><td>Signature</td><td>RSA, ECDSA, Ed25519, DSA</td><td>Shor</td><td><span class="tag crit">Broken</span></td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
+          <tr><td>Symmetric encryption</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Weakened: 64 effective bits</span></td><td>AES-256</td></tr>
+          <tr><td>Hashing</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Sufficient</span></td><td>SHA-384 for extra margin</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>« Récolter maintenant, déchiffrer plus tard »</h3>
+    <h3>“Harvest now, decrypt later”</h3>
     <div class="prose">
-      <p>La menace commence avant que la machine existe. Un acteur capable d'enregistrer du trafic chiffré aujourd'hui (un État, un opérateur compromis) peut le stocker pendant des années. Le jour où il dispose d'un ordinateur quantique suffisant, il casse l'échange de clés enregistré, retrouve la clé de session, et lit tout. C'est pour cela que <b>l'échange de clés</b> est la priorité : les signatures, elles, ne peuvent pas être falsifiées rétroactivement.</p>
+      <p>The threat starts before the machine exists. Anyone able to record encrypted traffic today (a state, a compromised carrier) can store it for years. The day they own a large enough quantum computer, they break the recorded key exchange, recover the session key, and read everything. That is why <b>key exchange</b> comes first: signatures, on the other hand, cannot be forged retroactively.</p>
     </div>
 
-    <div class="intercept" style="margin:24px 0 10px" aria-label="Illustration : un message intercepté en 2026 devient lisible au fil des années">
+    <div class="intercept" style="margin:24px 0 10px" aria-label="Illustration: a message intercepted in 2026 becomes readable over the years">
       <div class="meta">
-        <span>Trafic intercepté le 27/11/2026, chiffré avec ECDHE (X25519) + AES-256-GCM</span>
-        <span class="year" id="yearBox">Année <b id="year">2026</b></span>
+        <span>Traffic intercepted on 27 Nov 2026, encrypted with ECDHE (X25519) + AES-256-GCM</span>
+        <span class="year" id="yearBox">Year <b id="year">2026</b></span>
       </div>
       <div class="payload" id="payload" aria-live="off"></div>
-      <p class="caption" id="caption">L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend.</p>
-      <button type="button" id="replay">Rejouer</button>
+      <p class="caption" id="caption">The attacker doesn't need to break the encryption today. They record the traffic and wait.</p>
+      <button type="button" id="replay">Replay</button>
     </div>
 
-    <h3>Combien de qubits pour casser RSA-2048 ?</h3>
+    <h3>How many qubits to break RSA-2048?</h3>
     <div class="split">
       <div class="prose">
-        <p>Les estimations ont fondu à mesure que les algorithmes et la correction d'erreurs progressaient. En mai 2025, Craig Gidney (Google Quantum AI) a estimé qu'une clé RSA de 2048 bits pourrait être factorisée en moins d'une semaine avec <b>moins d'un million de qubits bruités</b>. Il en fallait 20 millions dans l'estimation de 2019, et un milliard dans celle de 2012.</p>
-        <p>Les plus grosses machines actuelles en comptent quelques centaines. J'ai moi-même fait tourner un modèle sur <b>ibm_kingston, 156 qubits</b> (voir <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a>) : il en faudrait environ 6 400 fois plus. L'écart reste immense, mais il se réduit des deux côtés à la fois.</p>
+        <p>Estimates have collapsed as algorithms and error correction improved. In May 2025, Craig Gidney (Google Quantum AI) estimated that a 2048-bit RSA key could be factored in under a week with <b>fewer than one million noisy qubits</b>. The 2019 estimate needed 20 million, and the 2012 one a billion.</p>
+        <p>Today's largest machines have a few hundred. I ran a model myself on <b>ibm_kingston, 156 qubits</b> (see <a href="https://gabriel-esilv.github.io/qml-arena/">qml-arena</a>): about 6,400 times more would be needed. The gap is still huge, but it is closing from both sides.</p>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg id="qubitChart" viewBox="0 0 520 330" role="img" aria-label="Estimations du nombre de qubits physiques nécessaires pour casser RSA-2048 : un milliard en 2012, 20 millions en 2019, moins d'un million en 2025, contre 156 qubits pour le processeur IBM Kingston utilisé en 2026."></svg>
-        <figcaption>Échelle logarithmique. Estimations à hypothèses physiques comparables (taux d'erreur de 0,1 %). Sources : Google Quantum AI (2025), Gidney (arXiv:2505.15917).</figcaption>
+        <svg id="qubitChart" viewBox="0 0 520 330" role="img" aria-label="Estimated physical qubits needed to break RSA-2048: one billion in 2012, 20 million in 2019, under one million in 2025, versus 156 qubits for the IBM Kingston processor used in 2026."></svg>
+        <figcaption>Log scale. Estimates under comparable physical assumptions (0.1% error rate). Sources: Google Quantum AI (2025), Gidney (arXiv:2505.15917).</figcaption>
       </figure>
     </div>
   </div>
@@ -376,36 +382,36 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== CALENDRIER -->
 <section class="chapter" id="calendrier">
   <div class="wrap">
-    <p class="kicker">Le calendrier</p>
-    <h2>Les dates sont déjà fixées</h2>
+    <p class="kicker">Timeline</p>
+    <h2>The deadlines are already set</h2>
     <div class="prose">
-      <p>Personne ne sait quand un ordinateur quantique capable de casser RSA existera. Les régulateurs n'attendent pas de le savoir : ils ont fixé des échéances de migration, parce qu'un changement de cryptographie prend des années dans une grande organisation.</p>
+      <p>Nobody knows when a quantum computer able to break RSA will exist. Regulators are not waiting to find out: they have set migration deadlines, because changing cryptography takes years in a large organization.</p>
     </div>
 
     <ol class="timeline">
-      <li class="done"><span class="when">2024</span><div class="what"><b>Le NIST publie les trois premiers standards post-quantiques</b> : ML-KEM (FIPS 203), ML-DSA (FIPS 204) et SLH-DSA (FIPS 205). Chrome et Firefox activent par défaut l'échange hybride X25519MLKEM768.<div class="src">NIST · Chromium · Mozilla</div></div></li>
-      <li class="done"><span class="when">2025</span><div class="what"><b>L'UE adopte une feuille de route coordonnée</b> (juin). En octobre, Cloudflare annonce que la majorité du trafic humain qui le traverse est déjà protégé par chiffrement post-quantique.<div class="src">Commission européenne · Cloudflare</div></div></li>
-      <li class="key"><span class="when">2026</span><div class="what"><b>Fin 2026 : tous les États membres de l'UE doivent avoir commencé la transition</b>, avec un plan national. En octobre, le NIST finalise son rapport IR 8547.<div class="src">Feuille de route UE · NIST IR 8547</div></div></li>
-      <li class="key"><span class="when">2030</span><div class="what"><b>RSA, ECDSA, ECDH et DH deviennent « dépréciés » pour le NIST</b>, quelle que soit la taille de clé. Les infrastructures critiques européennes doivent avoir migré. Pour l'ANSSI, il ne sera plus raisonnable d'acheter un produit sans cryptographie post-quantique.<div class="src">NIST IR 8547 · Feuille de route UE · ANSSI</div></div></li>
-      <li class="key"><span class="when">2035</span><div class="what"><b>Ces algorithmes sont « interdits » dans les standards du NIST</b>. Migration complète attendue pour les autres systèmes européens.<div class="src">NIST IR 8547 · Feuille de route UE</div></div></li>
+      <li class="done"><span class="when">2024</span><div class="what"><b>NIST publishes the first three post-quantum standards</b>: ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Chrome and Firefox enable the X25519MLKEM768 hybrid exchange by default.<div class="src">NIST · Chromium · Mozilla</div></div></li>
+      <li class="done"><span class="when">2025</span><div class="what"><b>The EU adopts a coordinated roadmap</b> (June). In October, Cloudflare reports that most of the human traffic it carries is already protected by post-quantum encryption.<div class="src">European Commission · Cloudflare</div></div></li>
+      <li class="key"><span class="when">2026</span><div class="what"><b>End of 2026: every EU member state must have started the transition</b>, with a national plan. In October, NIST finalizes its IR 8547 report.<div class="src">EU roadmap · NIST IR 8547</div></div></li>
+      <li class="key"><span class="when">2030</span><div class="what"><b>RSA, ECDSA, ECDH and DH become “deprecated” for NIST</b>, whatever the key size. European critical infrastructure must have migrated. For ANSSI (France's cybersecurity agency), buying a product without post-quantum cryptography will no longer be reasonable.<div class="src">NIST IR 8547 · EU roadmap · ANSSI</div></div></li>
+      <li class="key"><span class="when">2035</span><div class="what"><b>These algorithms are “disallowed” in NIST standards</b>. Full migration expected for the remaining European systems.<div class="src">NIST IR 8547 · EU roadmap</div></div></li>
     </ol>
 
-    <h3>Êtes-vous déjà en retard ? Le théorème de Mosca</h3>
+    <h3>Are you already late? Mosca's theorem</h3>
     <div class="prose">
-      <p>Michele Mosca résume le problème en une inégalité. Si <b>x</b> est le nombre d'années pendant lesquelles vos données doivent rester secrètes, <b>y</b> le temps qu'il vous faut pour migrer, et <b>z</b> le temps avant qu'un ordinateur quantique ne casse RSA, alors vous êtes en danger dès que <b>x + y &gt; z</b>. Réglez les curseurs pour votre cas.</p>
+      <p>Michele Mosca sums up the problem in one inequality. If <b>x</b> is how many years your data must stay secret, <b>y</b> how long you need to migrate, and <b>z</b> the time until a quantum computer breaks RSA, you are at risk as soon as <b>x + y &gt; z</b>. Set the sliders for your case.</p>
     </div>
 
     <div class="panel mosca figure">
       <div>
         <div class="field">
-          <label for="mx">Durée de confidentialité des données (x) <output id="mxo">10 ans</output></label>
+          <label for="mx">How long data must stay secret (x) <output id="mxo">10 years</output></label>
           <input type="range" id="mx" min="0" max="30" value="10">
-          <div class="hint">Dossier médical : toute une vie. Secret bancaire : 10 ans. Code de session : quelques minutes.</div>
+          <div class="hint">Medical record: a lifetime. Banking secrecy: 10 years. Session code: a few minutes.</div>
         </div>
         <div class="field">
-          <label for="my">Durée de la migration (y) <output id="myo">5 ans</output></label>
+          <label for="my">Time to migrate (y) <output id="myo">5 years</output></label>
           <input type="range" id="my" min="0" max="15" value="5">
-          <div class="hint">Une grande banque compte souvent 5 à 10 ans : inventaire, fournisseurs, HSM, cartes, terminaux.</div>
+          <div class="hint">A large bank often needs 5 to 10 years: inventory, vendors, HSMs, cards, terminals.</div>
         </div>
         <div class="bar-years" aria-hidden="true"><div class="x" id="bx">x</div><div class="y" id="by">y</div><div class="rest"></div></div>
         <div class="scale" aria-hidden="true"><span>2026</span><span>2041</span><span>2056</span><span>2071</span></div>
@@ -418,50 +424,50 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== REPONSE -->
 <section class="chapter" id="reponse">
   <div class="wrap">
-    <p class="kicker">La réponse</p>
-    <h2>De nouveaux algorithmes, et une transition en douceur</h2>
+    <p class="kicker">The answer</p>
+    <h2>New algorithms, and a smooth transition</h2>
     <div class="prose">
-      <p>La cryptographie post-quantique ne nécessite <b>aucun</b> ordinateur quantique. Ce sont des algorithmes classiques, qui tournent sur un processeur ordinaire, mais dont la sécurité repose sur des problèmes que l'on pense difficiles même pour une machine quantique. ML-KEM et ML-DSA s'appuient sur les <b>réseaux euclidiens</b> : retrouver un point d'une grille à des dizaines de dimensions à partir d'une version légèrement bruitée.</p>
+      <p>Post-quantum cryptography needs <b>no</b> quantum computer. These are classical algorithms that run on an ordinary processor, but whose security rests on problems believed to be hard even for a quantum machine. ML-KEM and ML-DSA rely on <b>lattices</b>: recovering a point of a grid in hundreds of dimensions from a slightly noisy version of it.</p>
     </div>
 
     <div class="table-wrap figure">
       <table>
-        <thead><tr><th>Standard</th><th>Nom</th><th>Rôle</th><th>Remplace</th><th>Fondement</th></tr></thead>
+        <thead><tr><th>Standard</th><th>Name</th><th>Role</th><th>Replaces</th><th>Based on</th></tr></thead>
         <tbody>
-          <tr><td>FIPS 203</td><td><b>ML-KEM</b> (ex-Kyber)</td><td>Établissement de clés</td><td>RSA, ECDH, DH</td><td>Réseaux euclidiens (module-LWE)</td></tr>
-          <tr><td>FIPS 204</td><td><b>ML-DSA</b> (ex-Dilithium)</td><td>Signature</td><td>RSA, ECDSA, EdDSA</td><td>Réseaux euclidiens</td></tr>
-          <tr><td>FIPS 205</td><td><b>SLH-DSA</b> (ex-SPHINCS+)</td><td>Signature (prudente)</td><td>Idem</td><td>Fonctions de hachage uniquement</td></tr>
+          <tr><td>FIPS 203</td><td><b>ML-KEM</b> (ex-Kyber)</td><td>Key establishment</td><td>RSA, ECDH, DH</td><td>Lattices (module-LWE)</td></tr>
+          <tr><td>FIPS 204</td><td><b>ML-DSA</b> (ex-Dilithium)</td><td>Signature</td><td>RSA, ECDSA, EdDSA</td><td>Lattices</td></tr>
+          <tr><td>FIPS 205</td><td><b>SLH-DSA</b> (ex-SPHINCS+)</td><td>Signature (conservative)</td><td>Same</td><td>Hash functions only</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="split">
       <div>
-        <h3 style="margin-top:0">Le vrai coût : la taille</h3>
+        <h3 style="margin-top:0">The real cost: size</h3>
         <div class="prose">
-          <p>Ces algorithmes sont rapides, mais <b>volumineux</b>. Une signature ML-DSA pèse environ 47 fois plus qu'une signature ECDSA. Sur le Web, c'est absorbable. Sur une carte à puce, un capteur industriel ou une chaîne de certificats, ça change l'architecture.</p>
+          <p>These algorithms are fast, but <b>bulky</b>. An ML-DSA signature is about 47 times larger than an ECDSA one. On the Web, that is manageable. On a smart card, an industrial sensor or a certificate chain, it changes the architecture.</p>
         </div>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg id="sizeChart" viewBox="0 0 520 262" role="img" aria-label="Tailles en octets : X25519 32, RSA-3072 384, ML-KEM-768 1088 pour le chiffré ; ECDSA P-256 70, ML-DSA-65 3309 pour la signature."></svg>
-        <figcaption>Taille du message échangé, mesurée avec <code>pqc bench</code>. Ambre : classique, vulnérable. Bleu-vert : post-quantique.</figcaption>
+        <svg id="sizeChart" viewBox="0 0 520 262" role="img" aria-label="Sizes in bytes: X25519 32, RSA-3072 384, ML-KEM-768 1088 for the ciphertext; ECDSA P-256 70, ML-DSA-65 3309 for the signature."></svg>
+        <figcaption>Size of the exchanged message, measured with <code>pqc bench</code>. Amber: classical, vulnerable. Teal: post-quantum.</figcaption>
       </figure>
     </div>
 
-    <h3>L'hybridation : ceinture et bretelles</h3>
+    <h3>Hybrid mode: belt and braces</h3>
     <div class="split">
       <div class="prose">
-        <p>Les algorithmes post-quantiques sont jeunes. Et s'ils avaient une faille inconnue ? L'ANSSI recommande donc de les <b>combiner</b> à un algorithme classique éprouvé. On fait les deux échanges de clés en parallèle et on mélange les deux secrets avec une fonction de dérivation (HKDF). Pour retrouver la clé, un attaquant doit casser <b>les deux</b>.</p>
-        <p>C'est exactement ce que fait <code>X25519MLKEM768</code>, le mécanisme déjà activé par défaut dans Chrome, Edge, Firefox et Safari. Le module <code>pqc hybrid</code> du projet en contient une implémentation de démonstration.</p>
+        <p>Post-quantum algorithms are young. What if they had an unknown flaw? ANSSI therefore recommends <b>combining</b> them with a proven classical algorithm. Both key exchanges run in parallel and the two secrets are mixed with a key derivation function (HKDF). To recover the key, an attacker must break <b>both</b>.</p>
+        <p>That is exactly what <code>X25519MLKEM768</code> does, the mechanism already enabled by default in Chrome, Edge, Firefox and Safari. The project's <code>pqc hybrid</code> module contains a demonstration implementation.</p>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg viewBox="0 0 500 250" role="img" aria-label="Schéma de l'échange hybride : le secret X25519 et le secret ML-KEM entrent dans HKDF-SHA256, qui produit la clé de session.">
+        <svg viewBox="0 0 500 250" role="img" aria-label="Hybrid exchange diagram: the X25519 secret and the ML-KEM secret go into HKDF-SHA256, which produces the session key.">
           <rect x="10" y="22" width="190" height="62" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
           <text x="105" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="#13233A">X25519</text>
-          <text x="105" y="69" text-anchor="middle" font-size="13" fill="#4E5D74">32 octets · classique</text>
+          <text x="105" y="69" text-anchor="middle" font-size="13" fill="#4E5D74">32 bytes · classical</text>
           <rect x="10" y="150" width="190" height="62" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
           <text x="105" y="176" text-anchor="middle" font-size="15" font-weight="600" fill="#13233A">ML-KEM-768</text>
-          <text x="105" y="197" text-anchor="middle" font-size="13" fill="#4E5D74">32 octets · post-quantique</text>
+          <text x="105" y="197" text-anchor="middle" font-size="13" fill="#4E5D74">32 bytes · post-quantum</text>
           <path d="M200 53 C 250 53, 250 117, 282 117" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
           <path d="M200 181 C 250 181, 250 117, 282 117" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
           <rect x="286" y="92" width="96" height="50" rx="5" fill="#13233A"/>
@@ -469,9 +475,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <text x="334" y="131" text-anchor="middle" font-size="11" fill="#B8C5D6">SHA-256</text>
           <path d="M382 117 L 404 117" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#arr)"/>
           <rect x="408" y="92" width="86" height="50" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
-          <text x="451" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">Clé de</text>
-          <text x="451" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">session</text>
-          <text x="250" y="240" text-anchor="middle" font-size="13" fill="#4E5D74">Il faut casser les deux pour retrouver la clé.</text>
+          <text x="451" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">Session</text>
+          <text x="451" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#13233A">key</text>
+          <text x="250" y="240" text-anchor="middle" font-size="13" fill="#4E5D74">Both must be broken to recover the key.</text>
           <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
         </svg>
       </figure>
@@ -482,52 +488,52 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== OUTIL -->
 <section class="chapter" id="outil">
   <div class="wrap">
-    <p class="kicker">L'outil</p>
-    <h2>Ce que fait pqc-readiness</h2>
+    <p class="kicker">The tool</p>
+    <h2>What pqc-readiness does</h2>
     <div class="prose">
-      <p>Une migration commence toujours par un <b>inventaire</b> : savoir où se trouve la cryptographie vulnérable. pqc-readiness l'automatise sur deux fronts, le code source et les serveurs exposés, puis assemble le tout dans un tableau de bord.</p>
+      <p>A migration always starts with an <b>inventory</b>: knowing where the vulnerable cryptography is. pqc-readiness automates it on two fronts, source code and exposed servers, and brings everything together in a dashboard.</p>
     </div>
 
     <figure class="figure">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture : un dépôt de code passe par l'analyse AST Python ou les motifs multi-langages puis par 10 règles, ce qui produit un inventaire avec un score A à F ; un nom de domaine passe par un ClientHello TLS 1.3 forgé dont la réponse est analysée, ce qui produit un score TLS ; les deux rapports JSON alimentent le dashboard HTML.">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard.">
         <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
         <g font-size="14">
-          <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Entrée</text>
-          <text x="232" y="20" font-weight="600" fill="#4E5D74" font-size="13">Analyse</text>
-          <text x="532" y="20" font-weight="600" fill="#4E5D74" font-size="13">Résultat</text>
-          <text x="812" y="20" font-weight="600" fill="#4E5D74" font-size="13">Restitution</text>
+          <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Input</text>
+          <text x="232" y="20" font-weight="600" fill="#4E5D74" font-size="13">Analysis</text>
+          <text x="532" y="20" font-weight="600" fill="#4E5D74" font-size="13">Result</text>
+          <text x="812" y="20" font-weight="600" fill="#4E5D74" font-size="13">Output</text>
           <!-- code -->
           <rect x="10" y="40" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
-          <text x="100" y="78" text-anchor="middle" font-weight="600" fill="#13233A">Dépôt de code</text>
+          <text x="100" y="78" text-anchor="middle" font-weight="600" fill="#13233A">Code repository</text>
           <text x="100" y="100" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python, Java, JS/TS, Go,</text>
           <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">C/C++, C#, YAML…</text>
           <rect x="232" y="40" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
           <text x="357" y="66" text-anchor="middle" font-weight="600" fill="#13233A">pqc scan</text>
-          <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python : arbre syntaxique (AST)</text>
-          <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Autres : motifs, sans commentaires</text>
-          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">10 règles · 1 constat par ligne et famille</text>
+          <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python: syntax tree (AST)</text>
+          <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Others: patterns, comments removed</text>
+          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">10 rules · 1 finding per line and family</text>
           <rect x="532" y="40" width="230" height="96" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
-          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventaire (CBOM)</text>
-          <text x="647" y="94" text-anchor="middle" font-size="12.5" fill="#4E5D74">algorithme · risque · ligne</text>
-          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">migration · score A–F</text>
+          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventory (CBOM)</text>
+          <text x="647" y="94" text-anchor="middle" font-size="12.5" fill="#4E5D74">algorithm · risk · line</text>
+          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">migration · A–F grade</text>
           <!-- tls -->
           <rect x="10" y="176" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
-          <text x="100" y="214" text-anchor="middle" font-weight="600" fill="#13233A">Nom de domaine</text>
-          <text x="100" y="236" text-anchor="middle" font-size="12.5" fill="#4E5D74">banque.fr:443</text>
+          <text x="100" y="214" text-anchor="middle" font-weight="600" fill="#13233A">Domain name</text>
+          <text x="100" y="236" text-anchor="middle" font-size="12.5" fill="#4E5D74">bank.com:443</text>
           <rect x="232" y="176" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
           <text x="357" y="202" text-anchor="middle" font-weight="600" fill="#13233A">pqc tls</text>
-          <text x="357" y="224" text-anchor="middle" font-size="12.5" fill="#4E5D74">ClientHello TLS 1.3 forgé octet</text>
-          <text x="357" y="241" text-anchor="middle" font-size="12.5" fill="#4E5D74">par octet + vraie clé ML-KEM</text>
-          <text x="357" y="258" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ certificat, version, suite</text>
+          <text x="357" y="224" text-anchor="middle" font-size="12.5" fill="#4E5D74">TLS 1.3 ClientHello built byte</text>
+          <text x="357" y="241" text-anchor="middle" font-size="12.5" fill="#4E5D74">by byte + real ML-KEM key</text>
+          <text x="357" y="258" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ certificate, version, suite</text>
           <rect x="532" y="176" width="230" height="96" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
           <text x="647" y="208" text-anchor="middle" font-weight="600" fill="#13233A">Score TLS /100</text>
-          <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantique : oui / non</text>
-          <text x="647" y="247" text-anchor="middle" font-size="12.5" fill="#4E5D74">constats par gravité</text>
+          <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantum: yes / no</text>
+          <text x="647" y="247" text-anchor="middle" font-size="12.5" fill="#4E5D74">findings by severity</text>
           <!-- dashboard -->
           <rect x="812" y="108" width="178" height="96" rx="5" fill="#13233A"/>
           <text x="901" y="146" text-anchor="middle" font-weight="600" fill="#fff">pqc dashboard</text>
-          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 fichier HTML</text>
-          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">hors ligne, partageable</text>
+          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 HTML file</text>
+          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">offline, shareable</text>
           <g stroke="#4E5D74" stroke-width="1.6" fill="none">
             <path d="M190 88 L228 88" marker-end="url(#a2)"/>
             <path d="M482 88 L528 88" marker-end="url(#a2)"/>
@@ -540,78 +546,78 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </svg>
     </figure>
 
-    <h3>Sous le capot : comment savoir si un serveur est protégé</h3>
+    <h3>Under the hood: how to tell whether a server is protected</h3>
     <div class="split">
       <div class="prose">
-        <p>Les bibliothèques TLS installées sur une machine ne savent pas toujours négocier ML-KEM : avec OpenSSL 3.0, impossible. Plutôt que d'en dépendre, <code>pqc tls</code> <b>fabrique lui-même</b> le premier message de la poignée de main TLS 1.3, octet par octet. Il y place une vraie clé publique ML-KEM-768 et une vraie clé X25519, puis lit la réponse du serveur.</p>
-        <p>Trois réponses sont possibles :</p>
+        <p>The TLS libraries installed on a machine cannot always negotiate ML-KEM: with OpenSSL 3.0, it is impossible. Rather than depend on them, <code>pqc tls</code> <b>builds</b> the first message of the TLS 1.3 handshake itself, byte by byte. It puts a real ML-KEM-768 public key and a real X25519 key inside, then reads the server's answer.</p>
+        <p>Three answers are possible:</p>
         <ul>
-          <li>le serveur choisit <code>0x11EC</code> : il est protégé ;</li>
-          <li>il renvoie un <b>HelloRetryRequest</b> qui réclame X25519 seul : TLS 1.3 classique ;</li>
-          <li>il répond par une alerte <code>protocol_version</code> : il ne parle même pas TLS 1.3.</li>
+          <li>the server picks <code>0x11EC</code>: it is protected;</li>
+          <li>it sends a <b>HelloRetryRequest</b> asking for X25519 alone: classical TLS 1.3;</li>
+          <li>it answers with a <code>protocol_version</code> alert: it does not even speak TLS 1.3.</li>
         </ul>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg viewBox="0 0 500 330" role="img" aria-label="Diagramme de séquence : le client envoie un ClientHello avec key_share X25519MLKEM768 de 1216 octets ; le serveur répond soit par un ServerHello avec 0x11EC (protégé), soit par un HelloRetryRequest X25519 (non protégé), soit par une alerte protocol_version.">
+        <svg viewBox="0 0 500 330" role="img" aria-label="Sequence diagram: the client sends a ClientHello with a 1216-byte X25519MLKEM768 key_share; the server answers with a ServerHello choosing 0x11EC (protected), a HelloRetryRequest for X25519 (not protected), or a protocol_version alert.">
           <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13233A"/></marker></defs>
           <text x="60" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">pqc tls</text>
-          <text x="440" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">Serveur</text>
+          <text x="440" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">Server</text>
           <line x1="60" y1="30" x2="60" y2="320" stroke="#D3DAE3" stroke-width="2"/>
           <line x1="440" y1="30" x2="440" y2="320" stroke="#D3DAE3" stroke-width="2"/>
           <path d="M62 66 L436 66" stroke="#13233A" stroke-width="1.6" marker-end="url(#a3)"/>
           <text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="600" fill="#13233A">ClientHello · TLS 1.3</text>
-          <text x="250" y="86" text-anchor="middle" font-size="12" fill="#4E5D74">groupes proposés : 0x11EC, X25519, P-256</text>
-          <text x="250" y="102" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC : 1 216 octets</text>
+          <text x="250" y="86" text-anchor="middle" font-size="12" fill="#4E5D74">offered groups: 0x11EC, X25519, P-256</text>
+          <text x="250" y="102" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC: 1,216 bytes</text>
           <g font-size="12.5">
             <path d="M438 146 L64 146" stroke="#0F7C6C" stroke-width="1.6" marker-end="url(#a3)"/>
-            <text x="250" y="138" text-anchor="middle" font-weight="600" fill="#0F7C6C">ServerHello · groupe 0x11EC</text>
-            <text x="250" y="163" text-anchor="middle" fill="#4E5D74">1 120 octets (chiffré ML-KEM + X25519) : protégé</text>
+            <text x="250" y="138" text-anchor="middle" font-weight="600" fill="#0F7C6C">ServerHello · group 0x11EC</text>
+            <text x="250" y="163" text-anchor="middle" fill="#4E5D74">1,120 bytes (ML-KEM ciphertext + X25519): protected</text>
             <path d="M438 214 L64 214" stroke="#C9780F" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="5 4"/>
             <text x="250" y="206" text-anchor="middle" font-weight="600" fill="#9A5A06">HelloRetryRequest · X25519</text>
-            <text x="250" y="231" text-anchor="middle" fill="#4E5D74">TLS 1.3 sans post-quantique</text>
+            <text x="250" y="231" text-anchor="middle" fill="#4E5D74">TLS 1.3 without post-quantum</text>
             <path d="M438 282 L64 282" stroke="#B8323A" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="2 4"/>
-            <text x="250" y="274" text-anchor="middle" font-weight="600" fill="#B8323A">Alerte protocol_version</text>
-            <text x="250" y="299" text-anchor="middle" fill="#4E5D74">pas de TLS 1.3 : configuration ancienne</text>
+            <text x="250" y="274" text-anchor="middle" font-weight="600" fill="#B8323A">protocol_version alert</text>
+            <text x="250" y="299" text-anchor="middle" fill="#4E5D74">no TLS 1.3: outdated configuration</text>
           </g>
         </svg>
       </figure>
     </div>
 
-    <p class="small muted" style="margin-bottom:6px">Contenu du key_share envoyé (1 216 octets) :</p>
-    <div class="bytes" role="img" aria-label="1216 octets : 1184 octets de clé publique ML-KEM-768 suivis de 32 octets de clé publique X25519">
-      <div class="kem" style="flex:1184">clé publique ML-KEM-768 · 1 184 octets</div>
-      <div class="x" style="flex:32;min-width:96px">X25519 · 32 o</div>
+    <p class="small muted" style="margin-bottom:6px">Content of the key_share sent (1,216 bytes):</p>
+    <div class="bytes" role="img" aria-label="1216 bytes: 1184 bytes of ML-KEM-768 public key followed by 32 bytes of X25519 public key">
+      <div class="kem" style="flex:1184">ML-KEM-768 public key · 1,184 bytes</div>
+      <div class="x" style="flex:32;min-width:96px">X25519 · 32 B</div>
     </div>
-    <p class="small muted">À comparer aux 32 octets d'un échange X25519 seul : 38 fois plus de données, pour une protection qui dure.</p>
+    <p class="small muted">Compare with 32 bytes for X25519 alone: 38 times more data, for protection that lasts.</p>
   </div>
 </section>
 
 <!-- ===================================================== ESSAYER -->
 <section class="chapter" id="essayer">
   <div class="wrap">
-    <p class="kicker">Essayer</p>
-    <h2>Analysez un extrait de code</h2>
+    <p class="kicker">Try it</p>
+    <h2>Scan a code snippet</h2>
     <div class="prose">
-      <p>Collez du code ou choisissez un exemple. L'analyse se fait entièrement dans votre navigateur : rien n'est envoyé. Elle applique les mêmes règles et le même calcul de score que <code>pqc scan</code>. L'outil en ligne de commande va plus loin sur Python : il lit l'arbre syntaxique au lieu de chercher des motifs.</p>
+      <p>Paste code or pick an example. The analysis runs entirely in your browser: nothing is sent anywhere. It applies the same rules and the same scoring as <code>pqc scan</code>. The command-line tool goes further on Python: it reads the syntax tree instead of matching patterns.</p>
     </div>
 
     <div class="scanner figure">
       <div>
         <div class="toolbar">
-          <label for="lang" class="small">Langage</label>
+          <label for="lang" class="small">Language</label>
           <select id="lang">
             <option value="py">Python</option>
             <option value="java">Java</option>
             <option value="js">JavaScript / TypeScript</option>
             <option value="go">Go</option>
           </select>
-          <button type="button" data-sample="py">Exemple : API bancaire</button>
-          <button type="button" data-sample="java">Exemple : paiement Java</button>
-          <button type="button" data-sample="clean">Exemple : code déjà migré</button>
+          <button type="button" data-sample="py">Example: banking API</button>
+          <button type="button" data-sample="java">Example: Java payment</button>
+          <button type="button" data-sample="clean">Example: migrated code</button>
         </div>
-        <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code à analyser</label>
+        <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code to scan</label>
         <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
-        <p class="small muted" style="margin-top:8px">Astuce : ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé.</p>
+        <p class="small muted" style="margin-top:8px">Tip: add <code># pqc: ignore</code> (or <code>// pqc: ignore</code>) at the end of a line to dismiss an accepted use.</p>
       </div>
       <div class="panel" aria-live="polite">
         <div class="score-line">
@@ -627,79 +633,79 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== CLASSEMENT -->
 <section class="chapter" id="classement">
   <div class="wrap">
-    <p class="kicker">Classement réel</p>
-    <h2>35 sites français passés au scanner</h2>
+    <p class="kicker">Real-world ranking</p>
+    <h2>35 French websites put through the scanner</h2>
     <div class="prose">
-      <p>Le 27 novembre 2026, <code>pqc tls</code> a interrogé 35 sites que les Français utilisent tous les jours : banques, néobanques, services publics, grands services en ligne, plus cinq géants de la tech en référence. Pour chacun, une seule poignée de main TLS, exactement comme un navigateur. La question posée : <b>le trafic est-il déjà protégé contre « récolter maintenant, déchiffrer plus tard » ?</b></p>
-      <p><b>25 sites sur 35 le sont, soit 71 %.</b></p>
+      <p>On 27 November 2026, <code>pqc tls</code> queried 35 websites French people use every day: banks, neobanks, public services, major online services, plus five tech giants as a reference. One TLS handshake per site, exactly like a browser. The question: <b>is the traffic already protected against “harvest now, decrypt later”?</b></p>
+      <p><b>25 out of 35 are, i.e. 71%.</b></p>
     </div>
 
-    <div class="cat-bars" id="catBars" role="img" aria-label="Part des sites protégés par catégorie"></div>
-    <div class="legend-inline"><span><i style="background:var(--teal)"></i>Échange post-quantique X25519MLKEM768</span><span><i style="background:var(--amber)"></i>Échange classique uniquement</span></div>
+    <div class="cat-bars" id="catBars" role="img" aria-label="Share of protected sites by category"></div>
+    <div class="legend-inline"><span><i style="background:var(--teal)"></i>Post-quantum exchange X25519MLKEM768</span><span><i style="background:var(--amber)"></i>Classical exchange only</span></div>
 
-    <h3>Ce qui ressort</h3>
+    <h3>Key findings</h3>
     <ul class="findings-list">
-      <li><b>Les trois seuls sites encore bloqués en TLS 1.2 sont des grandes banques</b> : Crédit Agricole, Crédit Mutuel et CIC. Sans TLS 1.3, aucun échange post-quantique n'est possible. Crédit Mutuel et CIC, du même groupe, présentent exactement la même configuration.</li>
-      <li><b>Dans un même groupe, la cohérence varie.</b> BNP Paribas (espace client et Hello bank!) et BPCE (Caisse d'Épargne et Banque Populaire) sont entièrement protégés. LCL l'est aussi, alors que le site de sa maison mère, credit-agricole.fr, ne l'est pas.</li>
-      <li><b>Les néobanques sont en avance</b> : Qonto, N26, Revolut et Fortuneo sont protégées. BoursoBank fait exception : TLS 1.3, mais avec X25519 seul.</li>
-      <li><b>Services publics : 7 sur 10.</b> impots.gouv.fr, ameli, FranceConnect, Légifrance, Urssaf, l'Élysée et le site de l'ANSSI sont protégés. L'ANTS, qui délivre passeports et permis, la CAF et Service-Public.gouv.fr ne le sont pas encore.</li>
-      <li><b>L'hébergement fait souvent le travail.</b> Les 5 sites dont le certificat est émis par Amazon et les 4 dont il est émis par Google Trust Services sont tous protégés : chez les grands fournisseurs cloud et CDN, la migration arrive souvent sans action du client. C'est un indice, pas une preuve, car l'émetteur du certificat ne dit pas tout de l'infrastructure.</li>
-      <li><b>Même GitHub n'y est pas encore</b> : TLS 1.3 avec X25519 seul.</li>
-      <li><b>Aucun site n'a de certificat post-quantique</b>, et c'est normal : aucun navigateur ne les accepte encore. Ce classement porte uniquement sur l'échange de clés, la partie qui compte pour les données interceptées aujourd'hui.</li>
+      <li><b>The only three sites still stuck on TLS 1.2 are major banks</b>: Crédit Agricole, Crédit Mutuel and CIC. Without TLS 1.3, no post-quantum exchange is possible. Crédit Mutuel and CIC, from the same group, show exactly the same configuration.</li>
+      <li><b>Consistency varies within a group.</b> BNP Paribas (customer area and Hello bank!) and BPCE (Caisse d'Épargne and Banque Populaire) are fully protected. So is LCL, while its parent company's site, credit-agricole.fr, is not.</li>
+      <li><b>Neobanks are ahead</b>: Qonto, N26, Revolut and Fortuneo are protected. BoursoBank is the exception: TLS 1.3, but with X25519 alone.</li>
+      <li><b>Public services: 7 out of 10.</b> impots.gouv.fr (tax), ameli (health insurance), FranceConnect, Légifrance, Urssaf, the Élysée and the ANSSI site are protected. ANTS, which issues passports and driving licences, CAF (family benefits) and Service-Public.gouv.fr are not yet.</li>
+      <li><b>Hosting often does the job.</b> The 5 sites whose certificate is issued by Amazon and the 4 issued by Google Trust Services are all protected: with large cloud and CDN providers, the migration often arrives without any action from the customer. That is a hint, not proof, since the certificate issuer does not reveal the whole infrastructure.</li>
+      <li><b>Even GitHub is not there yet</b>: TLS 1.3 with X25519 alone.</li>
+      <li><b>No site has a post-quantum certificate</b>, which is expected: no browser accepts them yet. This ranking only covers the key exchange, the part that matters for data intercepted today.</li>
     </ul>
 
-    <h3>Le détail, site par site</h3>
-    <div class="rank-filters" id="rankFilters" role="group" aria-label="Filtrer par catégorie"></div>
+    <h3>Site by site</h3>
+    <div class="rank-filters" id="rankFilters" role="group" aria-label="Filter by category"></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Site</th><th>Trafic protégé</th><th>Échange de clés négocié</th><th>Version</th><th class="num">Score</th></tr></thead>
+        <thead><tr><th>Site</th><th>Traffic protected</th><th>Negotiated key exchange</th><th>Version</th><th class="num">Score</th></tr></thead>
         <tbody id="rankBody"></tbody>
       </table>
     </div>
 
-    <p class="note" style="margin-top:18px">Mesure ponctuelle du 27/11/2026, depuis une connexion en France. Un seul domaine par organisation : un espace client peut être configuré différemment du site vitrine. Les résultats peuvent varier selon le point d'accès d'un CDN. Ne pas être protégé n'est pas une faille exploitable aujourd'hui : c'est une exposition future pour le trafic enregistré. Pour 3 sites (LCL, La Banque Postale, ANSSI), la chaîne de certificats n'a pas pu être vérifiée par un client standard alors qu'un navigateur la complète : cela compte pour −5, pas pour une invalidité. <a href="data/classement_2026-11-27.json">Données brutes (JSON)</a> · <a href="classement.html">Dashboard interactif</a></p>
+    <p class="note" style="margin-top:18px">Single measurement on 27 Nov 2026, from a connection in France. One domain per organization: a customer area may be configured differently from the public site. Results can vary with the CDN edge reached. Not being protected is not an exploitable flaw today: it is a future exposure for recorded traffic. For 3 sites (LCL, La Banque Postale, ANSSI), a standard client could not verify the certificate chain, while a browser completes it: this counts as −5, not as invalid. <a href="data/classement_2026-11-27.json">Raw data (JSON)</a> · <a href="classement.html">Interactive dashboard (FR)</a></p>
   </div>
 </section>
 
 <!-- ===================================================== RESULTATS -->
 <section class="chapter" id="resultats">
   <div class="wrap">
-    <p class="kicker">Résultats</p>
-    <h2>Navigateurs, validation et démo</h2>
+    <p class="kicker">Results</p>
+    <h2>Browsers, validation and demo</h2>
 
-    <h3 style="margin-top:8px">Côté navigateurs, c'est déjà fait</h3>
+    <h3 style="margin-top:8px">On the browser side, it's done</h3>
     <div class="table-wrap figure">
       <table>
-        <thead><tr><th>Navigateur</th><th>Échange X25519MLKEM768 par défaut</th><th>Signatures post-quantiques</th></tr></thead>
+        <thead><tr><th>Browser</th><th>X25519MLKEM768 exchange by default</th><th>Post-quantum signatures</th></tr></thead>
         <tbody>
-          <tr><td>Chrome, Edge, Opera, Brave</td><td><span class="tag safe">Depuis la version 131 (fin 2024)</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
-          <tr><td>Firefox</td><td><span class="tag safe">Depuis 132 sur ordinateur, 145 sur Android</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
-          <tr><td>Safari</td><td><span class="tag safe">Depuis 26 (iOS et macOS 26)</span></td><td><span class="tag vuln">Pas encore</span></td></tr>
+          <tr><td>Chrome, Edge, Opera, Brave</td><td><span class="tag safe">Since version 131 (late 2024)</span></td><td><span class="tag vuln">Not yet</span></td></tr>
+          <tr><td>Firefox</td><td><span class="tag safe">Since 132 on desktop, 145 on Android</span></td><td><span class="tag vuln">Not yet</span></td></tr>
+          <tr><td>Safari</td><td><span class="tag safe">Since 26 (iOS and macOS 26)</span></td><td><span class="tag vuln">Not yet</span></td></tr>
         </tbody>
       </table>
     </div>
     <div class="prose">
-      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue.</p>
-      <p>Les <b>signatures</b> (certificats) sont l'étape suivante, et la plus difficile : aucun navigateur ne les gère encore, et Chrome explore une autre architecture de certificats plutôt que d'ajouter des certificats ML-DSA classiques. Le scanner signale donc le type de certificat, sans le pénaliser.</p>
+      <p>Post-quantum encryption therefore depends only on the <b>server</b>. A site behind a modern CDN is often protected without knowing it. An internal server on OpenSSL 3.0, an old load balancer or enterprise network gear is not. That is exactly what <code>pqc tls</code> tells apart.</p>
+      <p><b>Signatures</b> (certificates) are the next and hardest step: no browser supports them yet, and Chrome is exploring a different certificate architecture rather than adding plain ML-DSA certificates. The scanner therefore reports the certificate type without penalizing it.</p>
     </div>
 
-    <h3>Validation de l'outil</h3>
+    <h3>Validating the tool</h3>
     <div class="table-wrap figure">
       <table>
-        <thead><tr><th>Serveur de test</th><th>Réponse observée</th><th>Verdict</th><th class="num">Score</th></tr></thead>
+        <thead><tr><th>Test server</th><th>Observed answer</th><th>Verdict</th><th class="num">Score</th></tr></thead>
         <tbody>
-          <tr><td>OpenSSL 3.5, TLS 1.3</td><td>ServerHello, groupe 0x11EC</td><td><span class="tag safe">Protégé</span></td><td class="num">90 / A</td></tr>
-          <tr><td>OpenSSL 3.0, TLS 1.3</td><td>HelloRetryRequest vers X25519</td><td><span class="tag vuln">Non protégé</span></td><td class="num">50 / D</td></tr>
-          <tr><td>Serveur limité à TLS 1.2</td><td>Alerte protocol_version</td><td><span class="tag crit">Ancienne configuration</span></td><td class="num">30 / E</td></tr>
+          <tr><td>OpenSSL 3.5, TLS 1.3</td><td>ServerHello, group 0x11EC</td><td><span class="tag safe">Protected</span></td><td class="num">90 / A</td></tr>
+          <tr><td>OpenSSL 3.0, TLS 1.3</td><td>HelloRetryRequest for X25519</td><td><span class="tag vuln">Not protected</span></td><td class="num">50 / D</td></tr>
+          <tr><td>TLS 1.2-only server</td><td>protocol_version alert</td><td><span class="tag crit">Outdated configuration</span></td><td class="num">30 / E</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">Les 10 points manquants du serveur « protégé » viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
+    <p class="note">The 10 points missing for the “protected” server come from its self-signed test certificate. A well-configured public site reaches 100. All three cases are replayed automatically on every code change (GitHub Actions).</p>
 
-    <h3>Une application bancaire « legacy »</h3>
+    <h3>A “legacy” banking application</h3>
     <div class="prose">
-      <p>Le dépôt contient une petite application de démonstration volontairement mal protégée : JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
-      <p><a href="dashboard.html">Ouvrir le dashboard généré pour cette démo</a></p>
+      <p>The repository contains a small, deliberately badly protected demo application: RS256-signed JWTs, SHA1withRSA signatures, 3DES, MD5 for passwords, ECDH on P-256, AES-128. The scanner reports <b>10 findings</b>, 6 of them critical, for a score of <b>3/100 (grade F)</b>.</p>
+      <p><a href="dashboard.html">Open the dashboard generated for this demo (FR)</a></p>
     </div>
   </div>
 </section>
@@ -707,50 +713,50 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <!-- ===================================================== METHODE -->
 <section class="chapter" id="methode">
   <div class="wrap">
-    <p class="kicker">Méthode</p>
-    <h2>Comment les scores sont calculés</h2>
+    <p class="kicker">Method</p>
+    <h2>How scores are computed</h2>
     <div class="split">
       <div class="prose">
-        <h3 style="margin-top:0">Score du code</h3>
-        <p>Ce qui compte, c'est <b>quels</b> algorithmes vulnérables sont utilisés, pas combien de lignes les appellent : un gros projet ne doit pas être puni pour sa taille. Chaque algorithme distinct coûte un poids selon son risque (critique 20, élevé 8, moyen 4), majoré au plus de 2× selon l'étendue de son usage :</p>
-        <p style="font-family:var(--mono);font-size:15px;background:var(--surface);border:1px solid var(--rule);border-radius:5px;padding:12px 14px">pénalité = poids × (1 + min(1, log₂(n) / 6))<br>score = 100 − Σ pénalités</p>
-        <p>RSA utilisé une fois coûte 20 points. RSA utilisé 64 fois ou plus en coûte 40, jamais davantage. La note va de A (≥ 90) à F (&lt; 20).</p>
+        <h3 style="margin-top:0">Code score</h3>
+        <p>What matters is <b>which</b> vulnerable algorithms are used, not how many lines call them: a large project should not be punished for its size. Each distinct algorithm costs a weight based on its risk (critical 20, high 8, medium 4), increased by at most 2× depending on how widely it is used:</p>
+        <p style="font-family:var(--mono);font-size:15px;background:var(--surface);border:1px solid var(--rule);border-radius:5px;padding:12px 14px">penalty = weight × (1 + min(1, log₂(n) / 6))<br>score = 100 − Σ penalties</p>
+        <p>RSA used once costs 20 points. RSA used 64 times or more costs 40, never more. Grades go from A (≥ 90) to F (&lt; 20).</p>
       </div>
       <div class="prose">
-        <h3 style="margin-top:0">Score TLS</h3>
+        <h3 style="margin-top:0">TLS score</h3>
         <div class="table-wrap">
           <table>
             <tbody>
-              <tr><td>Pas d'échange post-quantique</td><td class="num">−40</td></tr>
-              <tr><td>Version inférieure à TLS 1.3</td><td class="num">−20</td></tr>
-              <tr><td>Clé RSA de moins de 2048 bits</td><td class="num">−20</td></tr>
-              <tr><td>Certificat signé en SHA-1 ou MD5</td><td class="num">−20</td></tr>
-              <tr><td>Certificat invalide</td><td class="num">−10</td></tr>
-              <tr><td>Suite de chiffrement de moins de 256 bits</td><td class="num">−5</td></tr>
-              <tr><td>Certificat proche de l'expiration</td><td class="num">−5</td></tr>
+              <tr><td>No post-quantum exchange</td><td class="num">−40</td></tr>
+              <tr><td>Version below TLS 1.3</td><td class="num">−20</td></tr>
+              <tr><td>RSA key under 2048 bits</td><td class="num">−20</td></tr>
+              <tr><td>Certificate signed with SHA-1 or MD5</td><td class="num">−20</td></tr>
+              <tr><td>Invalid certificate</td><td class="num">−10</td></tr>
+              <tr><td>Cipher suite under 256 bits</td><td class="num">−5</td></tr>
+              <tr><td>Certificate close to expiry</td><td class="num">−5</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <h3>Limites assumées</h3>
+    <h3>Known limitations</h3>
     <div class="prose">
       <ul>
-        <li>Hors Python, la détection repose sur des motifs : un nom d'algorithme dans une chaîne de caractères peut déclencher un faux positif.</li>
-        <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code.</li>
-        <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
+        <li>Outside Python, detection relies on patterns: an algorithm name inside a string can trigger a false positive.</li>
+        <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code.</li>
+        <li>It is a <b>first-pass inventory</b> tool, not a compliance audit.</li>
       </ul>
     </div>
 
-    <h3>Utiliser l'outil</h3>
+    <h3>Using the tool</h3>
     <pre style="font-family:var(--mono);font-size:14px;background:var(--ink);color:#E8EDF4;border-radius:6px;padding:18px;overflow-x:auto;line-height:1.6">git clone https://github.com/Gabriel-ESILV/pqc-readiness
 cd pqc-readiness && pip install -e .
 
-pqc scan mon_projet --out rapport              # inventaire du code
-pqc tls banque.fr impots.gouv.fr --out tls     # audit des serveurs
-pqc dashboard --code rapport.json --tls tls.json
-pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
+pqc scan my_project --out report              # code inventory
+pqc tls bank.com example.org --out tls         # server audit
+pqc dashboard --code report.json --tls tls.json
+pqc scan . --min-score 60                      # in CI: fails below 60</pre>
   </div>
 </section>
 
@@ -759,12 +765,12 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
     <h2>Sources</h2>
     <ol class="refs">
       <li>NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 (ML-KEM)</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 (ML-DSA)</a>, <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 (SLH-DSA)</a>, 2024.</li>
-      <li>NIST, <a href="https://csrc.nist.gov/pubs/ir/8547/ipd">IR 8547, Transition to Post-Quantum Cryptography Standards</a>, version finale octobre 2026.</li>
-      <li>Commission européenne, <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">A Coordinated Implementation Roadmap for the Transition to PQC</a>, juin 2025.</li>
-      <li>ANSSI, <a href="https://cyber.gouv.fr/cryptographie-post-quantique-faq">FAQ sur la cryptographie post-quantique</a>, octobre 2025.</li>
+      <li>NIST, <a href="https://csrc.nist.gov/pubs/ir/8547/ipd">IR 8547, Transition to Post-Quantum Cryptography Standards</a>, final version October 2026.</li>
+      <li>European Commission, <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">A Coordinated Implementation Roadmap for the Transition to PQC</a>, June 2025.</li>
+      <li>ANSSI, <a href="https://cyber.gouv.fr/cryptographie-post-quantique-faq">FAQ on post-quantum cryptography</a> (in French), October 2025.</li>
       <li>C. Gidney, <a href="https://arxiv.org/abs/2505.15917">How to factor 2048 bit RSA integers with less than a million noisy qubits</a>, 2025.</li>
       <li>Global Risk Institute, <a href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">Quantum Threat Timeline Report 2025</a> (M. Mosca, M. Piani).</li>
-      <li>Cloudflare, <a href="https://blog.cloudflare.com/pq-2025">State of the post-quantum Internet in 2025</a>, octobre 2025.</li>
+      <li>Cloudflare, <a href="https://blog.cloudflare.com/pq-2025">State of the post-quantum Internet in 2025</a>, October 2025.</li>
       <li>Cloudflare, <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/">Post-quantum support in browsers and libraries</a>.</li>
       <li>P. Shor, Algorithms for quantum computation: discrete logarithms and factoring, FOCS 1994.</li>
     </ol>
@@ -775,7 +781,7 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
 
 <footer>
   <div class="wrap">
-    <span>Conçu par Gabriel Mendes, élève-ingénieur Data &amp; IA à l'ESILV. Licence MIT.</span>
+    <span>Built by Gabriel Mendes, Data &amp; AI engineering student at ESILV (Paris). MIT License.</span>
     <span><a href="https://github.com/Gabriel-ESILV/pqc-readiness">pqc-readiness</a> · <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a></span>
   </div>
 </footer>
@@ -786,7 +792,7 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------------------------------------------------- Hero : interception */
-  const PLAIN = "VIREMENT 48 250,00 EUR · IBAN FR76 3000 4000 0312 3456 7890 143 · MOTIF : ACQUISITION CONFIDENTIELLE";
+  const PLAIN = "WIRE TRANSFER EUR 48,250.00 · IBAN FR76 3000 4000 0312 3456 7890 143 · REF: CONFIDENTIAL ACQUISITION";
   const HEX = "0123456789abcdef";
   const payload = document.getElementById("payload");
   const yearEl = document.getElementById("year");
@@ -794,10 +800,10 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
   const caption = document.getElementById("caption");
   const cipher = Array.from(PLAIN, (c) => (c === " " ? " " : HEX[(Math.random() * 16) | 0]));
   const CAPTIONS = [
-    [2026, "L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend."],
-    [2030, "Les années passent, les données restent stockées. RSA et ECDH deviennent « dépréciés » pour le NIST."],
-    [2034, "Un ordinateur quantique suffisant apparaît. L'échange de clés enregistré est cassé avec l'algorithme de Shor."],
-    [2035, "Le message de 2026 est lu en clair. Un échange hybride ML-KEM l'aurait protégé dès le premier jour."],
+    [2026, "The attacker doesn't need to break the encryption today. They record the traffic and wait."],
+    [2030, "Years go by, the data stays stored. RSA and ECDH become “deprecated” for NIST."],
+    [2034, "A large enough quantum computer appears. The recorded key exchange is broken with Shor's algorithm."],
+    [2035, "The 2026 message is read in clear. A hybrid ML-KEM exchange would have protected it from day one."],
   ];
   function render(revealed) {
     const plain = PLAIN.slice(0, revealed);
@@ -848,28 +854,28 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
     const x = (yr) => L + ((yr - 2010) / (2028 - 2010)) * (R - L);
     for (let p = 2; p <= 9; p++) {
       el("line", { x1: L, x2: R, y1: y(10 ** p), y2: y(10 ** p), stroke: p === 2 ? C.rule : C.grid }, svg);
-      const lab = { 2: "100", 3: "1 000", 4: "10 000", 5: "100 000", 6: "1 million", 7: "10 millions", 8: "100 millions", 9: "1 milliard" }[p];
+      const lab = { 2: "100", 3: "1,000", 4: "10,000", 5: "100,000", 6: "1 million", 7: "10 million", 8: "100 million", 9: "1 billion" }[p];
       el("text", { x: L - 8, y: y(10 ** p) + 4, "text-anchor": "end", "font-size": 11, fill: C.ink2 }, svg, lab);
     }
     [2012, 2016, 2020, 2024, 2028].forEach((yr) => el("text", { x: x(yr), y: B + 18, "text-anchor": "middle", "font-size": 11, fill: C.ink2 }, svg, yr));
-    const est = [[2012, 1e9, "2012 : ~1 milliard"], [2019, 2e7, "2019 : 20 millions"], [2025, 9e5, "2025 : < 1 million"]];
+    const est = [[2012, 1e9, "2012: ~1 billion"], [2019, 2e7, "2019: 20 million"], [2025, 9e5, "2025: < 1 million"]];
     el("polyline", { points: est.map((d) => `${x(d[0])},${y(d[1])}`).join(" "), fill: "none", stroke: C.amber, "stroke-width": 2.5 }, svg);
     est.forEach((d, i) => {
       el("circle", { cx: x(d[0]), cy: y(d[1]), r: 6, fill: C.amber, stroke: "#fff", "stroke-width": 2 }, svg);
       el("text", { x: x(d[0]) + (i === 2 ? -10 : 12), y: y(d[1]) + (i === 0 ? 4 : -10), "text-anchor": i === 2 ? "end" : "start", "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, d[2]);
     });
     el("circle", { cx: x(2026), cy: y(156), r: 6, fill: C.teal, stroke: "#fff", "stroke-width": 2 }, svg);
-    el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston : 156 qubits");
+    el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston: 156 qubits");
     el("line", { x1: x(2026), x2: x(2026), y1: y(9e5) + 10, y2: y(156) - 22, stroke: C.ink2, "stroke-dasharray": "3 4" }, svg);
-    el("text", { x: x(2026) + 8, y: (y(9e5) + y(156)) / 2, "font-size": 12, fill: C.ink2 }, svg, "× 6 400");
-    el("text", { x: 0, y: 14, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "Qubits physiques nécessaires pour casser RSA-2048");
+    el("text", { x: x(2026) + 8, y: (y(9e5) + y(156)) / 2, "font-size": 12, fill: C.ink2 }, svg, "× 6,400");
+    el("text", { x: 0, y: 14, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "Physical qubits needed to break RSA-2048");
   })();
 
   /* ---------------------------------------------------------- Tailles */
   (function sizeChart() {
     const svg = document.getElementById("sizeChart");
     const rows = [
-      ["Échange de clés", null], ["X25519", 32, 0], ["RSA-3072", 384, 0], ["ML-KEM-768", 1088, 1],
+      ["Key exchange", null], ["X25519", 32, 0], ["RSA-3072", 384, 0], ["ML-KEM-768", 1088, 1],
       ["Signature", null], ["ECDSA P-256", 70, 0], ["ML-DSA-65", 3309, 1],
     ];
     const L = 112, R = 452, max = 3309;
@@ -879,7 +885,7 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
       el("text", { x: L - 10, y: yy + 15, "text-anchor": "end", "font-size": 13, fill: C.ink }, svg, name);
       const w = Math.max(3, ((R - L) * v) / max);
       el("rect", { x: L, y: yy + 3, width: w, height: 18, rx: 3, fill: pq ? C.teal : C.amber }, svg);
-      el("text", { x: L + w + 8, y: yy + 16, "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, `${v.toLocaleString("fr-FR")} o`);
+      el("text", { x: L + w + 8, y: yy + 16, "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, `${v.toLocaleString("en-US")} B`);
       yy += 34;
     });
   })();
@@ -888,59 +894,59 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
   const mx = document.getElementById("mx"), my = document.getElementById("my");
   function mosca() {
     const x = +mx.value, y = +my.value, s = x + y;
-    document.getElementById("mxo").textContent = `${x} an${x > 1 ? "s" : ""}`;
-    document.getElementById("myo").textContent = `${y} an${y > 1 ? "s" : ""}`;
+    document.getElementById("mxo").textContent = `${x} year${x !== 1 ? "s" : ""}`;
+    document.getElementById("myo").textContent = `${y} year${y !== 1 ? "s" : ""}`;
     const bx = document.getElementById("bx"), by = document.getElementById("by");
     bx.style.flex = `0 0 ${(x / 45) * 100}%`; by.style.flex = `0 0 ${(y / 45) * 100}%`;
     bx.textContent = x >= 3 ? `x = ${x}` : ""; by.textContent = y >= 3 ? `y = ${y}` : "";
     const end = 2026 + s;
     let cls, big, txt;
     if (s <= 5) {
-      cls = "ok"; big = `Exposition jusqu'en ${end}`;
-      txt = "Horizon court. Les experts interrogés par le Global Risk Institute estimaient en 2024 à environ 14 % la probabilité d'une telle machine sous 5 ans : risque faible, mais pas nul.";
+      cls = "ok"; big = `Exposed until ${end}`;
+      txt = "Short horizon. Experts surveyed by the Global Risk Institute put the probability of such a machine within 5 years at about 14% in 2024: low risk, but not zero.";
     } else if (s <= 10) {
-      cls = "warn"; big = `Exposition jusqu'en ${end}`;
-      txt = "Selon le Global Risk Institute (2025), la probabilité qu'un ordinateur quantique casse RSA-2048 d'ici 10 ans se situe entre 28 % et 49 %. Une chance sur trois à une sur deux : commencez l'inventaire maintenant.";
+      cls = "warn"; big = `Exposed until ${end}`;
+      txt = "According to the Global Risk Institute (2025), the probability that a quantum computer breaks RSA-2048 within 10 years is between 28% and 49%. One chance in three to one in two: start your inventory now.";
     } else if (s <= 15) {
-      cls = "bad"; big = `Exposition jusqu'en ${end}`;
-      txt = "Les experts jugent une telle machine probable (51 à 70 %) d'ici 15 ans. Si vos données doivent rester secrètes aussi longtemps, une partie de ce que vous chiffrez aujourd'hui est déjà en danger.";
+      cls = "bad"; big = `Exposed until ${end}`;
+      txt = "Experts consider such a machine likely (51 to 70%) within 15 years. If your data must stay secret that long, part of what you encrypt today is already at risk.";
     } else {
-      cls = "bad"; big = `Exposition jusqu'en ${end} : vous êtes déjà en retard`;
-      txt = "Au-delà de 15 ans, vous dépassez l'horizon où la menace est jugée probable par une majorité d'experts. Pour vous, x + y > z est très probablement déjà vrai : ce qui est chiffré avec RSA ou ECDH aujourd'hui doit être considéré comme exposé.";
+      cls = "bad"; big = `Exposed until ${end}: you are already late`;
+      txt = "Beyond 15 years, you go past the horizon where most experts consider the threat likely. For you, x + y > z is very probably already true: anything encrypted with RSA or ECDH today should be treated as exposed.";
     }
     const v = document.getElementById("verdict");
     v.className = `verdict ${cls}`;
-    v.innerHTML = `<div class="big">${big}</div><p>${txt}</p><p class="small muted">x + y = ${s} ans. Probabilités : Global Risk Institute, Quantum Threat Timeline Report 2024 et 2025.</p>`;
+    v.innerHTML = `<div class="big">${big}</div><p>${txt}</p><p class="small muted">x + y = ${s} years. Probabilities: Global Risk Institute, Quantum Threat Timeline Report 2024 and 2025.</p>`;
   }
   mx.addEventListener("input", mosca); my.addEventListener("input", mosca); mosca();
 
   /* ---------------------------------------------------------- Scanner (port JS de pqc.scanner) */
-  const SHOR = "Shor : cassé par un ordinateur quantique";
+  const SHOR = "Shor: broken by a quantum computer";
   const RULES = [
-    ["RSA", "RSA", "CRITIQUE", SHOR, "Échange de clés : ML-KEM-768 (hybride X25519). Signature : ML-DSA-65.",
+    ["RSA", "RSA", "CRITICAL", SHOR, "Key exchange: ML-KEM-768 (hybrid with X25519). Signature: ML-DSA-65.",
       /\bRSA\b|withRSA|rsa\.generate_private_key|RSA\/ECB|RSAPublicKey|RSA_PKCS1|PKCS1_OAEP|"RS256"|'RS256'/i],
-    ["ECDH", "ECDH / X25519", "CRITIQUE", SHOR, "Passer en hybride X25519 + ML-KEM-768.",
+    ["ECDH", "ECDH / X25519", "CRITICAL", SHOR, "Switch to hybrid X25519 + ML-KEM-768.",
       /\bECDH\b|X25519|ec\.ECDH|KeyAgreement\.getInstance\("EC|createECDH/i],
-    ["DH", "Diffie-Hellman", "CRITIQUE", SHOR, "ML-KEM-768 en mode hybride.",
+    ["DH", "Diffie-Hellman", "CRITICAL", SHOR, "ML-KEM-768 in hybrid mode.",
       /\bDiffie.?Hellman\b|\bdh\.generate_parameters|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\("DH/i],
-    ["ECDSA", "ECDSA / EdDSA", "CRITIQUE", SHOR, "ML-DSA-65 (FIPS 204), ou SLH-DSA pour la signature longue durée.",
+    ["ECDSA", "ECDSA / EdDSA", "CRITICAL", SHOR, "ML-DSA-65 (FIPS 204), or SLH-DSA for long-term signatures.",
       /\bECDSA\b|ec\.ECDSA|Ed25519|SHA256withECDSA|"ES256"|'ES256'|secp256[kr]1|prime256v1/i],
-    ["DSA", "DSA", "CRITIQUE", SHOR, "ML-DSA-65 (FIPS 204).",
+    ["DSA", "DSA", "CRITICAL", SHOR, "ML-DSA-65 (FIPS 204).",
       /\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b/i],
-    ["MD5", "MD5", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "SHA-256 minimum, SHA3-256 ou SHA-384 conseillés.",
+    ["MD5", "MD5", "HIGH", "Already broken without a quantum computer", "SHA-256 minimum, SHA3-256 or SHA-384 recommended.",
       /\bmd5\b|MessageDigest\.getInstance\("MD5/i],
-    ["SHA1", "SHA-1", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "SHA-256 minimum.",
+    ["SHA1", "SHA-1", "HIGH", "Already broken without a quantum computer", "SHA-256 minimum.",
       /\bsha1\b|SHA-1\b|"SHA1"|SHA1withRSA/i],
-    ["DES", "DES / 3DES", "ÉLEVÉ", "Déjà cassé sans ordinateur quantique", "AES-256-GCM.",
+    ["DES", "DES / 3DES", "HIGH", "Already broken without a quantum computer", "AES-256-GCM.",
       /\b(3|Triple)?DES(ede)?\b|DESede|TripleDES/i],
-    ["AES128", "AES-128", "MOYEN", "Grover : 64 bits de sécurité effective", "AES-256.",
+    ["AES128", "AES-128", "MEDIUM", "Grover: 64 bits of effective security", "AES-256.",
       /AES-?128|aes128|key_size\s*=\s*128|AES\/.*\/.*128|algorithms\.AES\(os\.urandom\(16\)/i],
-    ["PQC", "ML-KEM / ML-DSA / SLH-DSA", "INFO", "Résistant au quantique", "Rien à faire : vérifier la conformité FIPS de l'implémentation.",
+    ["PQC", "ML-KEM / ML-DSA / SLH-DSA", "INFO", "Quantum-resistant", "Nothing to do: check the implementation's FIPS compliance.",
       /ML[-_]KEM|ML[-_]DSA|SLH[-_]DSA|Kyber|Dilithium|SPHINCS/i],
   ];
   const FAMILY = { RSA: "asym", ECDH: "asym", DH: "asym", ECDSA: "asym", DSA: "asym" };
-  const WEIGHT = { "CRITIQUE": 20, "ÉLEVÉ": 8, "MOYEN": 4, "INFO": 0 };
-  const TAG = { "CRITIQUE": "crit", "ÉLEVÉ": "vuln", "MOYEN": "vuln", "INFO": "safe" };
+  const WEIGHT = { "CRITICAL": 20, "HIGH": 8, "MEDIUM": 4, "INFO": 0 };
+  const TAG = { "CRITICAL": "crit", "HIGH": "vuln", "MEDIUM": "vuln", "INFO": "safe" };
   const IMPORT = /^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s|#include\s|use\s)/;
 
   function stripComment(line, lang, inBlock) {
@@ -987,7 +993,7 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
     for (const k in per) pen += WEIGHT[per[k].risk] * (1 + Math.min(1, Math.log2(per[k].n) / 6));
     const score = Math.max(0, Math.round(100 - pen));
     const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : score >= 20 ? "E" : "F";
-    const order = { "CRITIQUE": 0, "ÉLEVÉ": 1, "MOYEN": 2, "INFO": 3 };
+    const order = { "CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "INFO": 3 };
     hits.sort((a, b) => order[a.risk] - order[b.risk] || a.line - b.line);
     return { hits, score, grade };
   }
@@ -1000,23 +1006,23 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
     gEl.textContent = codeEl.value.trim() ? grade : "–";
     gEl.style.color = !codeEl.value.trim() ? "" : score >= 75 ? "var(--teal)" : score >= 40 ? "var(--amber)" : "var(--red)";
     document.getElementById("score").textContent = codeEl.value.trim() ? `${score}/100` : "–/100";
-    const crit = hits.filter((h) => h.risk === "CRITIQUE").length;
+    const crit = hits.filter((h) => h.risk === "CRITICAL").length;
     document.getElementById("summary").textContent = codeEl.value.trim()
-      ? `${hits.length} constat${hits.length > 1 ? "s" : ""}, dont ${crit} critique${crit > 1 ? "s" : ""}` : "";
+      ? `${hits.length} finding${hits.length !== 1 ? "s" : ""}, ${crit} critical` : "";
     const ul = document.getElementById("findings");
-    if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Collez du code ou choisissez un exemple pour lancer l'analyse.</li>`; return; }
-    if (!hits.length) { ul.innerHTML = `<li class="empty">Aucun usage cryptographique vulnérable détecté dans cet extrait.</li>`; return; }
-    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantique" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers : " + h.fix)}</div><code class="snip">${esc(h.snip)}</code></li>`).join("");
+    if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Paste code or pick an example to start the scan.</li>`; return; }
+    if (!hits.length) { ul.innerHTML = `<li class="empty">No vulnerable cryptography found in this snippet.</li>`; return; }
+    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantum" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">line ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrate to: " + h.fix)}</div><code class="snip">${esc(h.snip)}</code></li>`).join("");
   }
 
   const SAMPLES = {
-    py: ["py", `"""API d'authentification et de reçus — application legacy."""
+    py: ["py", `"""Authentication and receipts API — legacy application."""
 import hashlib
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa, ec
 
 private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-signing_key = ec.generate_private_key(ec.SECP256R1())   # reçus signés en ECDSA
+signing_key = ec.generate_private_key(ec.SECP256R1())   # receipts signed with ECDSA
 
 def hash_password(pwd):
     return hashlib.md5(pwd.encode()).hexdigest()
@@ -1025,18 +1031,18 @@ def make_token(user):
     return jwt.encode({"sub": user}, private_key, algorithm="RS256")
 
 def file_checksum(data):
-    return hashlib.md5(data).hexdigest()  # pqc: ignore (empreinte non sécuritaire)
+    return hashlib.md5(data).hexdigest()  # pqc: ignore (non-security checksum)
 `],
     java: ["java", `import javax.crypto.*;
 import java.security.*;
 
 public class Payment {
-    // Ancien chiffrement des ordres de virement
+    // Legacy encryption of wire transfer orders
     Cipher c = Cipher.getInstance("DESede/CBC/PKCS5Padding");
     Signature s = Signature.getInstance("SHA1withRSA");
     KeyAgreement ka = KeyAgreement.getInstance("ECDH");
     MessageDigest md = MessageDigest.getInstance("SHA-256");
-    /* TODO : migrer vers AES-256 et ML-KEM */
+    /* TODO: migrate to AES-256 and ML-KEM */
 }
 `],
     clean: ["py", `from kyber_py.ml_kem import ML_KEM_768
@@ -1059,7 +1065,7 @@ key = AESGCM.generate_key(bit_length=256)
 
 
   /* ---------------------------------------------------------- Classement réel */
-  const RANK = [["Banques traditionnelles", "mabanque.bnpparibas", "BNP Paribas (espace client)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Banques traditionnelles", "www.societegenerale.fr", "Société Générale", 0, "TLS 1.3", "P-256 seul", 60, "C"], ["Banques traditionnelles", "www.credit-agricole.fr", "Crédit Agricole", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.lcl.fr", "LCL", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.labanquepostale.fr", "La Banque Postale", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.caisse-epargne.fr", "Caisse d'Épargne", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.banquepopulaire.fr", "Banque Populaire", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques traditionnelles", "www.creditmutuel.fr", "Crédit Mutuel", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.cic.fr", "CIC", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Banques traditionnelles", "www.hellobank.fr", "Hello bank!", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Banques en ligne", "www.boursobank.com", "BoursoBank", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Banques en ligne", "www.fortuneo.fr", "Fortuneo", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "qonto.com", "Qonto", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "n26.com", "N26", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Banques en ligne", "www.revolut.com", "Revolut", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.impots.gouv.fr", "impots.gouv.fr", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.service-public.gouv.fr", "Service-Public.gouv.fr", 0, "TLS 1.3", "P-256 seul", 55, "D"], ["Services publics", "www.ameli.fr", "ameli (Assurance maladie)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "franceconnect.gouv.fr", "FranceConnect", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Services publics", "www.legifrance.gouv.fr", "Légifrance", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "www.caf.fr", "CAF", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Services publics", "www.urssaf.fr", "Urssaf", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services publics", "ants.gouv.fr", "ANTS (titres sécurisés)", 0, "TLS 1.3", "X25519 seul", 60, "C"], ["Services publics", "cyber.gouv.fr", "ANSSI (cyber.gouv.fr)", 1, "TLS 1.3", "X25519MLKEM768", 90, "A"], ["Services publics", "www.elysee.fr", "Élysée", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.doctolib.fr", "Doctolib", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.sncf-connect.com", "SNCF Connect", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Services du quotidien", "www.leboncoin.fr", "leboncoin", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Services du quotidien", "www.orange.fr", "Orange", 0, "TLS 1.3", "P-256 seul", 55, "D"], ["Services du quotidien", "www.amazon.fr", "Amazon.fr", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Géants de la tech", "www.google.com", "Google", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "www.cloudflare.com", "Cloudflare", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "github.com", "GitHub", 0, "TLS 1.3", "X25519 seul", 55, "D"], ["Géants de la tech", "www.microsoft.com", "Microsoft", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Géants de la tech", "www.apple.com", "Apple", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"]];
+  const RANK = [["Traditional banks", "mabanque.bnpparibas", "BNP Paribas (customer area)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Traditional banks", "www.societegenerale.fr", "Société Générale", 0, "TLS 1.3", "P-256 only", 60, "C"], ["Traditional banks", "www.credit-agricole.fr", "Crédit Agricole", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Traditional banks", "www.lcl.fr", "LCL", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Traditional banks", "www.labanquepostale.fr", "La Banque Postale", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Traditional banks", "www.caisse-epargne.fr", "Caisse d'Épargne", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Traditional banks", "www.banquepopulaire.fr", "Banque Populaire", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Traditional banks", "www.creditmutuel.fr", "Crédit Mutuel", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Traditional banks", "www.cic.fr", "CIC", 0, "TLS 1.2", "TLS 1.2 (ECDHE)", 40, "D"], ["Traditional banks", "www.hellobank.fr", "Hello bank!", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Online banks", "www.boursobank.com", "BoursoBank", 0, "TLS 1.3", "X25519 only", 60, "C"], ["Online banks", "www.fortuneo.fr", "Fortuneo", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Online banks", "qonto.com", "Qonto", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Online banks", "n26.com", "N26", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Online banks", "www.revolut.com", "Revolut", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Public services", "www.impots.gouv.fr", "impots.gouv.fr (tax)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Public services", "www.service-public.gouv.fr", "Service-Public.gouv.fr", 0, "TLS 1.3", "P-256 only", 55, "D"], ["Public services", "www.ameli.fr", "ameli (health insurance)", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Public services", "franceconnect.gouv.fr", "FranceConnect", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Public services", "www.legifrance.gouv.fr", "Légifrance", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Public services", "www.caf.fr", "CAF (family benefits)", 0, "TLS 1.3", "X25519 only", 60, "C"], ["Public services", "www.urssaf.fr", "Urssaf", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Public services", "ants.gouv.fr", "ANTS (passports, licences)", 0, "TLS 1.3", "X25519 only", 60, "C"], ["Public services", "cyber.gouv.fr", "ANSSI (cyber.gouv.fr)", 1, "TLS 1.3", "X25519MLKEM768", 90, "A"], ["Public services", "www.elysee.fr", "Élysée", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Everyday services", "www.doctolib.fr", "Doctolib", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Everyday services", "www.sncf-connect.com", "SNCF Connect", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Everyday services", "www.leboncoin.fr", "leboncoin", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Everyday services", "www.orange.fr", "Orange", 0, "TLS 1.3", "P-256 only", 55, "D"], ["Everyday services", "www.amazon.fr", "Amazon.fr", 1, "TLS 1.3", "X25519MLKEM768", 95, "A"], ["Tech giants", "www.google.com", "Google", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Tech giants", "www.cloudflare.com", "Cloudflare", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Tech giants", "github.com", "GitHub", 0, "TLS 1.3", "X25519 only", 55, "D"], ["Tech giants", "www.microsoft.com", "Microsoft", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"], ["Tech giants", "www.apple.com", "Apple", 1, "TLS 1.3", "X25519MLKEM768", 100, "A"]];
   const CATS = [...new Set(RANK.map((r) => r[0]))];
   const bars = document.getElementById("catBars");
   bars.innerHTML = CATS.map((c) => {
@@ -1067,20 +1073,20 @@ key = AESGCM.generate_key(bit_length=256)
     return `<div class="cat-row"><span class="name">${c}</span><div class="track"><div class="ok" style="width:${(ok / rows.length) * 100}%"></div><div class="ko" style="width:${((rows.length - ok) / rows.length) * 100}%"></div></div><span class="frac">${ok} / ${rows.length}</span></div>`;
   }).join("");
   const filt = document.getElementById("rankFilters");
-  let active = "Toutes";
+  let active = "All";
   function drawRank() {
     const body = document.getElementById("rankBody");
     let html = "";
-    CATS.filter((c) => active === "Toutes" || c === active).forEach((c) => {
+    CATS.filter((c) => active === "All" || c === active).forEach((c) => {
       html += `<tr class="group"><td colspan="5">${c}</td></tr>`;
-      RANK.filter((r) => r[0] === c).sort((a, b) => b[6] - a[6] || a[2].localeCompare(b[2], "fr")).forEach((r) => {
-        const tag = r[3] ? `<span class="tag safe">Oui</span>` : (r[4] === "TLS 1.2" ? `<span class="tag crit">Non, TLS 1.2</span>` : `<span class="tag vuln">Non</span>`);
+      RANK.filter((r) => r[0] === c).sort((a, b) => b[6] - a[6] || a[2].localeCompare(b[2], "en")).forEach((r) => {
+        const tag = r[3] ? `<span class="tag safe">Yes</span>` : (r[4] === "TLS 1.2" ? `<span class="tag crit">No, TLS 1.2</span>` : `<span class="tag vuln">No</span>`);
         html += `<tr><td><b>${r[2]}</b><br><span class="small muted">${r[1]}</span></td><td>${tag}</td><td>${r[5]}</td><td>${r[4]}</td><td class="num">${r[6]} / ${r[7]}</td></tr>`;
       });
     });
     body.innerHTML = html;
   }
-  filt.innerHTML = ["Toutes", ...CATS].map((c) => `<button type="button" aria-pressed="${c === active}" data-c="${c}">${c}</button>`).join("");
+  filt.innerHTML = ["All", ...CATS].map((c) => `<button type="button" aria-pressed="${c === active}" data-c="${c}">${c}</button>`).join("");
   filt.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     active = b.dataset.c;
     filt.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
