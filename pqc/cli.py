@@ -9,6 +9,7 @@ COMMANDS = {
     "dashboard": ("pqc.dashboard", "Génère le dashboard HTML à partir des rapports JSON"),
     "bench": ("pqc.bench", "Benchmark classique vs post-quantique (temps, tailles)"),
     "hybrid": ("pqc.hybrid", "Démo d'échange de clés hybride X25519 + ML-KEM-768"),
+    "lattice": ("pqc.lattice", "Attaque par réseaux sur des ML-KEM miniatures + estimation de sécurité"),
 }
 
 USAGE = "usage : pqc <commande> [options]\n\nCommandes :\n" + "\n".join(

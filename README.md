@@ -6,7 +6,11 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%86%92%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-🔗 **[See the project website](https://gabriel-esilv.github.io/pqc-readiness/)**: Shor's algorithm breaks a miniature RSA key live (exact simulation) while a real ML-KEM-768 key exchange runs in your browser. ML-KEM is written from scratch in JavaScript and matches the reference implementation byte for byte. The site also hosts a ranking of 35 French websites.
+🔗 **[See the project website](https://gabriel-esilv.github.io/pqc-readiness/)**. Everything runs live in your browser, from scratch in JavaScript, and is checked against reference implementations:
+- **Shor vs ML-KEM**: Shor's algorithm breaks a miniature RSA key (exact simulation) while a real ML-KEM-768 key exchange runs, byte for byte identical to the reference.
+- **Attack ML-KEM yourself**: the primal lattice attack (LLL, then BKZ with enumeration) on miniature ML-KEM keys. Watch the Gram–Schmidt profile collapse until the secret pops out, then make the key bigger.
+- **Grover vs real AES-128**: 16 unknown key bits, an exact 65,536-amplitude simulation racing brute force with the same oracle budget (201 calls vs 32,768).
+- A ranking of 35 French websites and an in-browser code scanner.
 
 **A post-quantum readiness audit tool**: it inventories the cryptography in a codebase, tests whether a TLS server is protected, measures what migration costs, and presents everything in a dashboard.
 
@@ -30,6 +34,41 @@
 - **TLS 1.3 without post-quantum**: Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
 - **Details, method and limits**: [project website](https://gabriel-esilv.github.io/pqc-readiness/#classement) · [raw data](docs/data/classement_2026-11-27.json)
 
+## 🆕 Breaking ML-KEM: measured, then extrapolated
+
+![The wall](docs/img/lattice_wall.png)
+
+`pqc lattice` attacks miniature ML-KEM public keys (q = 3329, η = 2, m = n samples) with the primal uSVP attack, using [fpylll](https://github.com/fplll/fpylll), and implements the “2016 estimate” used by NIST submissions to size their parameters.
+
+**1. The estimator reproduces the official numbers** (within one bit):
+
+| | β | core-SVP cost | Kyber specification |
+|---|---|---|---|
+| ML-KEM-512 | 406 | 2¹¹⁹ | 2¹¹⁸ |
+| ML-KEM-768 | 623 | 2¹⁸² | 2¹⁸³ |
+| ML-KEM-1024 | 873 | 2²⁵⁵ | 2²⁵⁶ |
+
+**2. Real attacks need a bit more than predicted.** Smallest BKZ block size that revealed the secret (progressive BKZ-10, 12, 14…, 4 tours each, 4 keys per size):
+
+| Secret size n | β predicted | β measured (mean) | Gap | Time per key |
+|---|---|---|---|---|
+| 90 | 7 | 15 | +8 | ≈ 9 s |
+| 100 | 14 | 21.5 | +7.5 | ≈ 22 s |
+| 110 | 22 | 28 | +6 | ≈ 1 min |
+| 120 | 29 | 36.5 | +7.5 | ≈ 3 min |
+
+The estimate is **conservative**: it assumes a slightly stronger attacker than a real one, which is what a formula sizing a security standard should do.
+
+**3. Extrapolated, the wall is absolute:** ML-KEM-768 needs about 2¹⁸² operations; on an exascale supercomputer that is ≈ 2 × 10²⁹ years.
+
+```bash
+pip install -e ".[attack]"          # fpylll + cysignals
+pqc lattice estimate                 # β and cost for ML-KEM-512/768/1024
+pqc lattice demo --n 100 --beta 30   # break one miniature key
+pqc lattice study                    # the full measurement (≈ 30 min on 2 cores) -> results/lattice_thresholds.csv
+```
+One key at n = 120 hit a numerical abort in fplll (“infinite loop in Babai”), unrelated to its hardness; it was replaced by a fresh random key.
+
 ## Installation
 
 ```bash
@@ -48,6 +87,7 @@ pytest -q
 | `pqc dashboard --code … --tls …` | Self-contained HTML dashboard (KPIs, interactive charts, filterable findings, light/dark theme) |
 | `pqc bench` | RSA / ECDSA / X25519 vs ML-KEM / ML-DSA (time and sizes) |
 | `pqc hybrid` | Demo of a **X25519 + ML-KEM-768** hybrid key exchange combined with HKDF |
+| `pqc lattice` | Lattice attack on miniature ML-KEM keys and security estimate for the real ones |
 
 ```bash
 pqc scan samples/legacy_bank_app --out report

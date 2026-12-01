@@ -3,3 +3,4 @@ __pycache__/
 pqc_report.*
 bench_results.csv
 .venv/
+cysignals_crash_logs/

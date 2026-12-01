@@ -6,7 +6,11 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%E2%86%92%203.13-blue)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 
-🔗 **[Voir le site du projet](https://gabriel-esilv.github.io/pqc-readiness/fr/)** : l'algorithme de Shor y casse en direct une clé RSA miniature (simulation exacte), pendant qu'un vrai échange ML-KEM-768 s'exécute dans le navigateur. ML-KEM est écrit de zéro en JavaScript et identique octet par octet à l'implémentation de référence. On y trouve aussi le classement de 35 sites français.
+🔗 **[Voir le site du projet](https://gabriel-esilv.github.io/pqc-readiness/fr/)**. Tout tourne en direct dans le navigateur, écrit de zéro en JavaScript et vérifié contre des implémentations de référence :
+- **Shor contre ML-KEM** : l'algorithme de Shor casse une clé RSA miniature (simulation exacte) pendant qu'un vrai échange ML-KEM-768 s'exécute, identique octet par octet à la référence.
+- **Attaquez ML-KEM vous-même** : l'attaque primale par réseaux (LLL, puis BKZ avec énumération) sur des clés ML-KEM miniatures. Le profil de Gram–Schmidt s'effondre jusqu'à faire sortir le secret ; agrandissez ensuite la clé.
+- **Grover contre un vrai AES-128** : 16 bits de clé inconnus, une simulation exacte à 65 536 amplitudes qui fait la course avec la force brute à budget d'oracle égal (201 appels contre 32 768).
+- Le classement de 35 sites français et un scanner de code dans le navigateur.
 
 **Outil d'audit de maturité post-quantique** : il inventorie la cryptographie d'un code source, teste si un site TLS est protégé, mesure ce que coûte la migration et présente le tout dans un dashboard.
 
@@ -30,6 +34,41 @@
 - **TLS 1.3 sans post-quantique** : Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
 - **Détail, méthode et limites** : [site du projet](https://gabriel-esilv.github.io/pqc-readiness/fr/#classement) · [données brutes](docs/data/classement_2026-11-27.json)
 
+## 🆕 Casser ML-KEM : mesuré, puis extrapolé
+
+![Le mur](docs/img/lattice_wall_fr.png)
+
+`pqc lattice` attaque des clés publiques ML-KEM miniatures (q = 3329, η = 2, m = n échantillons) avec l'attaque primale uSVP, grâce à [fpylll](https://github.com/fplll/fpylll), et implémente « l'estimation de 2016 » qu'utilisent les candidats au NIST pour dimensionner leurs paramètres.
+
+**1. L'estimateur retrouve les chiffres officiels** (à un bit près) :
+
+| | β | Coût core-SVP | Spécification Kyber |
+|---|---|---|---|
+| ML-KEM-512 | 406 | 2¹¹⁹ | 2¹¹⁸ |
+| ML-KEM-768 | 623 | 2¹⁸² | 2¹⁸³ |
+| ML-KEM-1024 | 873 | 2²⁵⁵ | 2²⁵⁶ |
+
+**2. Les vraies attaques demandent un peu plus que prévu.** Plus petite taille de bloc BKZ qui a révélé le secret (BKZ progressif 10, 12, 14…, 4 tours chacun, 4 clés par taille) :
+
+| Taille du secret n | β prédit | β mesuré (moyenne) | Écart | Temps par clé |
+|---|---|---|---|---|
+| 90 | 7 | 15 | +8 | ≈ 9 s |
+| 100 | 14 | 21,5 | +7,5 | ≈ 22 s |
+| 110 | 22 | 28 | +6 | ≈ 1 min |
+| 120 | 29 | 36,5 | +7,5 | ≈ 3 min |
+
+L'estimation est **prudente** : elle suppose un attaquant un peu plus fort qu'un attaquant réel, ce qu'on attend d'une formule qui dimensionne un standard de sécurité.
+
+**3. Extrapolé, le mur est absolu :** ML-KEM-768 demande environ 2¹⁸² opérations ; sur un supercalculateur exascale, cela fait ≈ 2 × 10²⁹ ans.
+
+```bash
+pip install -e ".[attack]"          # fpylll + cysignals
+pqc lattice estimate                 # β et coût pour ML-KEM-512/768/1024
+pqc lattice demo --n 100 --beta 30   # casser une clé miniature
+pqc lattice study                    # la mesure complète (≈ 30 min sur 2 cœurs) -> results/lattice_thresholds.csv
+```
+Une clé à n = 120 a provoqué un arrêt numérique de fplll (« infinite loop in Babai »), sans rapport avec sa difficulté ; elle a été remplacée par une nouvelle clé aléatoire.
+
 ## Installation
 
 ```bash
@@ -48,6 +87,7 @@ pytest -q
 | `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, thème clair/sombre) |
 | `pqc bench` | Comparaison RSA / ECDSA / X25519 face à ML-KEM / ML-DSA (temps et tailles) |
 | `pqc hybrid` | Démo d'échange de clés hybride **X25519 + ML-KEM-768** combiné par HKDF |
+| `pqc lattice` | Attaque par réseaux sur des clés ML-KEM miniatures et estimation de sécurité des vraies |
 
 ```bash
 pqc scan samples/legacy_bank_app --out rapport

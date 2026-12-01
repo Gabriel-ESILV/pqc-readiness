@@ -77,3 +77,31 @@ console.log(JSON.stringify(out));
     r = run_node(script, {})
     assert r["err"] < 1e-12
     assert all(ok >= 19 for ok in r["keys"])
+
+
+def test_aes_js_matches_cryptography():
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    script = """
+const A = require(process.argv[1] + "/aes.js"), cases = JSON.parse(process.argv[2]);
+console.log(JSON.stringify(cases.map(([k, p]) => A.hex(A.encrypt(A.fromHex(k), A.fromHex(p))))));
+"""
+    rng = __import__("random").Random(7)
+    cases = [[bytes(rng.randrange(256) for _ in range(16)).hex(), bytes(rng.randrange(256) for _ in range(16)).hex()] for _ in range(20)]
+    out = run_node(script, cases)
+    for (k, p), c in zip(cases, out):
+        enc = Cipher(algorithms.AES(bytes.fromhex(k)), modes.ECB()).encryptor()
+        assert enc.update(bytes.fromhex(p)) + enc.finalize() == bytes.fromhex(c)
+
+
+def test_lattice_js_estimate_and_attack():
+    from pqc.lattice import predicted_beta
+    script = """
+const L = require(process.argv[1] + "/lattice.js"), ns = JSON.parse(process.argv[2]);
+const est = ns.map((n) => L.predictedBeta(n));
+const atk = [20, 35].map((n) => { const r = L.run(L.instance(n, 5), 10); return r.ok; });
+console.log(JSON.stringify({est, atk}));
+"""
+    ns = [60, 90, 120, 200, 512, 768]
+    out = run_node(script, ns)
+    assert out["est"] == [predicted_beta(n, n, best_m=False) for n in ns]
+    assert all(out["atk"])

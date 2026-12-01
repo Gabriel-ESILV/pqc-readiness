@@ -233,6 +233,47 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .duel-foot { padding: 14px 24px 18px; border-top: 1px solid #2A3B55; font-size: 14px; color: #B8C5D6; }
 .duel-foot b { color: #fff; }
 
+/* ---------- Grover lab */
+.gr-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+@media (max-width: 920px) { .gr-grid { grid-template-columns: minmax(0, 1fr); } }
+.gr-grid > div { padding: 22px 24px 24px; min-width: 0; }
+.gr-grid > div + div { border-left: 1px solid #2A3B55; }
+@media (max-width: 920px) { .gr-grid > div + div { border-left: 0; border-top: 1px solid #2A3B55; } }
+#grField { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; image-rendering: pixelated; }
+#grCurve { display: block; width: 100%; height: 170px; background: rgba(255,255,255,0.03); border-radius: 6px; }
+.race { display: grid; gap: 10px; margin: 14px 0; }
+.lane { display: grid; grid-template-columns: 120px minmax(0, 1fr) 90px; gap: 12px; align-items: center; font-size: 14px; color: #B8C5D6; }
+.lane .tr { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.lane .tr i { display: block; height: 100%; width: 0; }
+.lane.q .tr i { background: #F2B254; } .lane.c .tr i { background: #8FB3E8; }
+.lane b { font: 600 15px var(--mono); color: #fff; text-align: right; }
+@media (max-width: 520px) { .lane { grid-template-columns: 90px minmax(0, 1fr) 70px; } }
+
+/* ---------- Lattice attack lab */
+.lab-panel { margin-top: 30px; background: var(--ink); color: #E8EDF4; border-radius: 10px; overflow: hidden; box-shadow: 0 40px 90px -40px rgba(19,35,58,0.55); }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+@media (max-width: 920px) { .lab-grid { grid-template-columns: minmax(0, 1fr); } }
+.lab-grid > div { padding: 22px 24px 24px; min-width: 0; }
+.lab-grid > div + div { border-left: 1px solid #2A3B55; }
+@media (max-width: 920px) { .lab-grid > div + div { border-left: 0; border-top: 1px solid #2A3B55; } }
+.lab-panel h3 { margin: 0 0 4px; font-family: var(--cond); font-size: 24px; color: #fff; }
+.lab-panel .sub { font-size: 14px; color: #9FB0C7; margin: 0 0 14px; }
+.lat-ctl label { display: flex; justify-content: space-between; font-size: 14px; color: #B8C5D6; margin-bottom: 4px; }
+.lat-ctl label b { color: #fff; font-family: var(--mono); }
+.lat-ctl input[type=range] { width: 100%; accent-color: #F2B254; }
+#latKey { display: block; width: 100%; height: 150px; border-radius: 6px; margin: 12px 0 6px; image-rendering: pixelated; }
+.keycap { display: flex; justify-content: space-between; font-size: 12px; color: #8A9AB3; }
+#latChips { display: flex; flex-wrap: wrap; gap: 3px; margin: 12px 0 4px; min-height: 26px; }
+#latChips i { font: 500 11px var(--mono); font-style: normal; width: 26px; height: 22px; display: grid; place-items: center; border-radius: 3px; background: rgba(255,255,255,0.06); color: #8A9AB3; }
+#latChips i.ok { background: rgba(255,138,143,0.18); color: #FFB3B6; animation: pop .35s both; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #latChips i.ok { animation: none; } }
+#latProfile { display: block; width: 100%; height: 290px; background: rgba(255,255,255,0.03); border-radius: 6px; }
+.lat-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; font-size: 13px; color: #9FB0C7; }
+.lat-stats b { display: block; font: 600 18px var(--mono); color: #fff; }
+#latNote { font-size: 13px; color: #9FB0C7; margin: 10px 0 0; min-height: 2.6em; }
+.wall-fig svg { width: 100%; height: auto; display: block; }
+
 /* Classement */
 .cat-bars { display: grid; gap: 12px; margin: 26px 0 8px; max-width: 760px; }
 .cat-row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 14px; align-items: center; font-size: 15px; }
@@ -273,6 +314,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <li><a href="#menace">La menace</a></li>
       <li><a href="#calendrier">Le calendrier</a></li>
       <li><a href="#reponse">La réponse</a></li>
+      <li><a href="#attaque">Casser</a></li>
       <li><a href="#outil">L'outil</a></li>
       <li><a href="#essayer">Essayer</a></li>
       <li><a href="#classement">Classement</a></li>
@@ -348,6 +390,32 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <tr><td>Hachage</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Suffisant</span></td><td>SHA-384 pour plus de marge</td></tr>
         </tbody>
       </table>
+    </div>
+
+
+    <div class="lab-panel" id="grLab">
+      <div class="duel-head"><b>Grover contre un vrai AES-128</b><span>Simulation exacte d'un registre de 16 qubits : 65 536 amplitudes.</span></div>
+      <div class="gr-grid">
+        <div>
+          <h3>Le décor</h3>
+          <p class="sub">L'attaquant connaît un message chiffré et 112 des 128 bits de la clé. Il manque 16 bits : 65 536 clés candidates, une case chacune.</p>
+          <canvas id="grField" role="img" aria-label="65 536 clés candidates en grille de 256 sur 256. Au fil des itérations de Grover, le fond s'assombrit et la bonne clé s'allume."></canvas>
+          <dl class="kv" style="margin-top:12px"><dt>Clé connue</dt><dd id="grKnown"></dd><dt>Chiffré</dt><dd id="grCipher"></dd></dl>
+        </div>
+        <div>
+          <h3>La course</h3>
+          <p class="sub">Même budget des deux côtés : un appel à l'oracle par étape. La recherche classique essaie une clé par appel ; Grover amplifie un peu la bonne à chaque appel.</p>
+          <div class="race">
+            <div class="lane q"><span>Grover</span><div class="tr"><i id="grQbar"></i></div><b id="grQ">0</b></div>
+            <div class="lane c"><span>Force brute</span><div class="tr"><i id="grCbar"></i></div><b id="grC">0</b></div>
+          </div>
+          <canvas id="grCurve" role="img" aria-label="Probabilité de mesurer la bonne clé selon les itérations de Grover : une courbe en sinus carré qui culmine à 201 itérations."></canvas>
+          <div class="qinfo"><span>Probabilité de mesurer la bonne clé : <b id="grP" style="color:#fff"></b></span><span>pointillés : théorie sin²((2t+1)θ)</span></div>
+          <div class="plainbox"><span>Message</span><span class="plain" id="grPlain" style="font-size:22px;letter-spacing:.08em">????????????????</span></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button type="button" class="dbtn" id="grRun">Lancer la course</button><span class="verdict-line" id="grVerdict" aria-live="polite" style="margin:0"></span></div>
+        </div>
+      </div>
+      <div class="duel-foot">Grover a besoin de <b>201</b> appels à l'oracle là où la force brute en demande 32 768 en moyenne : une accélération en <b>racine carrée</b>, pas exponentielle. Pour une clé AES-128 complète, cela fait encore 2<sup>64</sup> appels, l'un après l'autre, chacun étant un circuit AES complet sur une machine tolérante aux fautes. À un million d'appels par seconde, ce qui est optimiste : <b>585 000 ans</b>. AES-256 pousse à 2<sup>128</sup>. Voilà pourquoi le chiffrement symétrique survit avec des clés plus longues, alors que RSA ne survit pas du tout.</div>
     </div>
 
     <h3>« Récolter maintenant, déchiffrer plus tard »</h3>
@@ -486,6 +554,62 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </section>
 
 <!-- ===================================================== OUTIL -->
+
+<section class="chapter" id="attaque">
+  <div class="wrap">
+    <p class="kicker">Essayez de le casser</p>
+    <h2>Attaquez ML-KEM vous-même</h2>
+    <div class="prose">
+      <p>Une clé publique ML-KEM est un système d'équations bruitées : <b>b = A·s + e (mod 3329)</b>, où le secret s et le bruit e ont de toutes petites coordonnées (entre −2 et 2). Sans le bruit, un pivot de Gauss retrouverait s. Avec lui, la meilleure attaque connue est géométrique.</p>
+      <p>L'attaquant construit un <b>réseau euclidien</b>, une grille régulière de points en centaines de dimensions, dans laquelle le secret apparaît comme un vecteur anormalement court. Puis la <b>réduction de réseau</b> (l'algorithme LLL, puis BKZ avec une taille de bloc β) cherche à le trouver. Ci-dessous, cette attaque tourne pour de vrai sur des clés ML-KEM miniatures. Agrandissez la clé et regardez la difficulté monter.</p>
+    </div>
+
+    <div class="lab-panel" id="latLab">
+      <div class="duel-head"><b>L'attaque primale par réseaux, en direct</b><span>Même module et même bruit que ML-KEM, dimension réduite. Rien n'est précalculé.</span></div>
+      <div class="lab-grid">
+        <div>
+          <h3>La clé</h3>
+          <p class="sub">Une clé publique ML-KEM miniature tirée au hasard, avec n coordonnées secrètes.</p>
+          <div class="lat-ctl"><label for="latN">Taille du secret n <b id="latNV">30</b></label><input type="range" id="latN" min="10" max="90" step="5" value="30"></div>
+          <canvas id="latKey" aria-label="La clé publique : la matrice A en texture de bruit, et le vecteur b en ambre."></canvas>
+          <div class="keycap"><span>matrice A (n × n, valeurs mod 3329)</span><span>b</span></div>
+          <div class="keycap" style="margin-top:12px"><span>le secret s, caché</span><span>dimension du réseau <b id="latDim" style="color:#fff">61</b></span></div>
+          <div id="latChips" aria-live="polite"></div>
+          <p id="latNote"></p>
+        </div>
+        <div>
+          <h3>La réduction</h3>
+          <p class="sub">Longueur de chaque vecteur de la base après Gram–Schmidt (échelle log). La réduction fait descendre la ligne ; l'attaque gagne quand le premier vecteur atteint la ligne pointillée : le secret.</p>
+          <canvas id="latProfile" role="img" aria-label="Profil de Gram–Schmidt de la base du réseau pendant l'attaque."></canvas>
+          <div class="lat-stats"><div>Algorithme<b id="latPhase">Prêt</b></div><div>Temps<b id="latTime">0,0 s</b></div><div>Travail<b id="latOps" style="font-size:13px;line-height:1.9"></b></div></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button type="button" class="dbtn" id="latRun">Attaquer</button><span class="verdict-line" id="latVerdict" aria-live="polite" style="margin:0"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Nouveau résultat : le mur, mesuré puis extrapolé</h3>
+    <div class="prose">
+      <p>Quelle taille de bloc β faut-il ? Les candidats au NIST répondent avec une formule, « l'estimation de 2016 » (Alkim, Ducas, Pöppelmann et Schwabe, affinée par Albrecht et al. en 2017). Je l'ai implémentée : elle donne <b>β = 406, 623 et 873</b> pour ML-KEM-512, 768 et 1024, soit 2<sup>119</sup>, 2<sup>182</sup> et 2<sup>255</sup> opérations, à un bit près des chiffres officiels de la spécification Kyber (2<sup>118</sup>, 2<sup>183</sup>, 2<sup>256</sup>).</p>
+      <p>Puis je l'ai confrontée à la réalité. Avec <code>fpylll</code>, la bibliothèque de référence de la recherche sur les réseaux, j'ai attaqué des clés miniatures de taille croissante, quatre clés par taille, avec un BKZ progressif (β = 10, 12, 14…), et noté le plus petit β qui révélait le secret.</p>
+    </div>
+    <figure class="figure wall-fig">
+      <svg id="wallFig" viewBox="0 0 760 380" role="img" aria-label="Taille de bloc nécessaire selon la dimension du secret : les points mesurés aux petites tailles sont environ 6 à 8 au-dessus de l'estimation ; l'estimation est extrapolée à ML-KEM-512, 768 et 1024."></svg>
+      <figcaption id="wallCap"><b>Le mur.</b> Taille de bloc β nécessaire pour retrouver le secret, selon la dimension du secret (q = 3329, η = 2, autant d'échantillons que de coordonnées secrètes). Ambre : chaque clé mesurée (points) et la moyenne par taille (traits). Ligne sombre : l'estimation de 2016. Rouge : les vrais jeux de paramètres (ML-KEM-512 utilise un bruit plus large, η = 3, ce qui le rend plus difficile et le place un peu au-dessus de la ligne η = 2). Bande verte : ce que le BKZ de cette page peut atteindre.</figcaption>
+    </figure>
+    <div class="prose" id="wallText">
+      <div class="table-wrap"><table><thead><tr><th>Taille du secret n</th><th class="num">β prédit</th><th class="num">β mesuré (moyenne de 4 clés)</th><th class="num">Écart</th><th class="num">Temps par clé</th></tr></thead><tbody>
+        <tr><td>90</td><td class="num">7</td><td class="num">15</td><td class="num">+8</td><td class="num">≈ 9 s</td></tr>
+        <tr><td>100</td><td class="num">14</td><td class="num">21,5</td><td class="num">+7,5</td><td class="num">≈ 22 s</td></tr>
+        <tr><td>110</td><td class="num">22</td><td class="num">28</td><td class="num">+6</td><td class="num">≈ 1 min</td></tr>
+        <tr><td>120</td><td class="num">29</td><td class="num">36,5</td><td class="num">+7,5</td><td class="num">≈ 3 min</td></tr>
+      </tbody></table></div>
+      <p><b>L'estimation est prudente.</b> À chaque taille, l'attaque a eu besoin d'une taille de bloc supérieure de 6 à 8 à la prédiction : la formule suppose un attaquant un peu plus fort que le mien (BKZ progressif, 4 tours par taille de bloc). C'est ce qu'on attend d'une formule qui sert à dimensionner un standard de sécurité : si elle se trompe, c'est en faveur du défenseur. À n = 80, LLL seul suffisait presque ; mon protocole démarre BKZ à β = 10, cette taille n'est donc pas comptée.</p>
+      <p><b>L'extrapolation est brutale.</b> Chaque +15 sur β a multiplié le temps par clé par environ 8. ML-KEM-768 demande β ≈ 623, soit environ 2<sup>182</sup> opérations élémentaires. Sur un supercalculateur exascale (10<sup>18</sup> opérations par seconde), cela fait environ 2 × 10<sup>29</sup> ans, dix milliards de milliards de fois l'âge de l'univers. Et aucun algorithme quantique connu ne fait fondamentalement mieux sur ces réseaux : c'est tout l'intérêt de ML-KEM.</p>
+      <p class="small muted">Méthode : <code>python -m pqc.lattice study</code> (fpylll 0.6, LLL puis BKZ-10, 12, 14… avec 4 tours chacun, succès quand ±(e, −s, 1) apparaît parmi les premiers vecteurs de la base). Une clé à n = 120 a provoqué un arrêt numérique de fplll (« infinite loop in Babai »), sans rapport avec sa difficulté : elle a été remplacée par une nouvelle clé aléatoire. Données brutes : <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/results/lattice_thresholds.csv">lattice_thresholds.csv</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="chapter" id="outil">
   <div class="wrap">
     <p class="kicker">L'outil</p>
@@ -1108,5 +1232,10 @@ key = AESGCM.generate_key(bit_length=256)
 <script src="../shor.js"></script>
 <script src="../mlkem.js"></script>
 <script src="../lab.js"></script>
+<script src="../lattice.js"></script>
+<script id="wallData">window.WALL = {"measured": [[80, 10], [80, 10], [80, 12], [80, 10], [90, 14], [90, 16], [90, 16], [90, 14], [100, 20], [100, 22], [100, 22], [100, 22], [110, 30], [110, 30], [110, 28], [110, 24], [120, 34], [120, 34], [120, 40], [120, 38]], "mlkem": [["ML-KEM-512", 512, 406, 119], ["ML-KEM-768", 768, 623, 182], ["ML-KEM-1024", 1024, 873, 255]]};</script>
+<script src="../lattice-lab.js"></script>
+<script src="../aes.js"></script>
+<script src="../grover-lab.js"></script>
 </body>
 </html>
