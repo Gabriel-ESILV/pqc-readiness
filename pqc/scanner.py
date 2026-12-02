@@ -167,7 +167,7 @@ def to_markdown(root, n_files, findings, score):
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False):
+def run(path, out, include_tests=False, cbom=False):
     n_files, findings = scan(path, include_tests)
     score = readiness_score(findings)
     with open(out + ".json", "w", encoding="utf-8") as f:
@@ -175,8 +175,11 @@ def run(path, out, include_tests=False):
                    "findings": findings}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
         f.write(to_markdown(path, n_files, findings, score))
+    if cbom:
+        from .cbom import write as write_cbom
+        write_cbom(out + ".cdx.json", path, findings, score, grade(score))
     print(f"{n_files} fichiers | {len(findings)} constats | score PQC {score}/100 (note {grade(score)})")
-    print(f"-> {out}.json / {out}.md")
+    print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else ""))
     return score
 
 
@@ -184,6 +187,7 @@ def add_args(p):
     p.add_argument("path", help="Dossier à analyser")
     p.add_argument("--out", default="pqc_report", help="Préfixe des fichiers de sortie")
     p.add_argument("--include-tests", action="store_true", help="Analyser aussi les dossiers tests/")
+    p.add_argument("--cbom", action="store_true", help="Exporter aussi un CBOM CycloneDX 1.6 (<out>.cdx.json)")
     p.add_argument("--min-score", type=int, default=None,
                    help="Code de sortie 1 si le score est inférieur (utile en CI)")
 
@@ -192,7 +196,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Scanner de maturité post-quantique (CBOM)")
     add_args(p)
     a = p.parse_args(argv)
-    score = run(a.path, a.out, a.include_tests)
+    score = run(a.path, a.out, a.include_tests, a.cbom)
     if a.min_score is not None and score < a.min_score:
         raise SystemExit(1)
 

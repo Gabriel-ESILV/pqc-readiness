@@ -92,6 +92,7 @@ pytest -q
 | `pqc bench` | RSA / ECDSA / X25519 vs ML-KEM / ML-DSA (time and sizes) |
 | `pqc hybrid` | Demo of a **X25519 + ML-KEM-768** hybrid key exchange combined with HKDF |
 | `pqc lattice` | Lattice attack on miniature ML-KEM keys and security estimate for the real ones |
+| `pqc scan <folder> --cbom` | Also exports a **CycloneDX 1.6 CBOM** (`<out>.cdx.json`), the standard Cryptography Bill of Materials: one cryptographic-asset per algorithm, primitive, NIST quantum security level and every occurrence; validated against the official schema |
 
 ```bash
 pqc scan samples/legacy_bank_app --out report

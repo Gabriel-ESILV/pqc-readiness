@@ -20,10 +20,10 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ### Q1 · Dec–Feb — The observatory
 - [x] **Monthly automated scan** in GitHub Actions (v1: 475 French domains; the Tranco top 10,000 reference is still to do) (scheduled workflow, runners have internet access): ~500 French domains in sectors (banks, insurers, ministries and public services, hospitals, universities, telecoms, e-commerce, media) + the Tranco top 10,000 worldwide as a reference. One polite handshake per domain per month; method and opt-out published.
 - [x] Results committed as `data/observatory/YYYY-MM.json`; the site shows adoption **over time** per sector, “who moved this month”, and the French vs world gap.
-- [ ] Measured result: **cost of the hybrid handshake** in the wild (ServerHello size, extra round trips from HelloRetryRequest, handshake latency X25519MLKEM768 vs X25519) across thousands of servers.
+- [x] Measured result: **cost of the hybrid handshake** in the wild (2026-12-02, monthly from now on) (ServerHello size, extra round trips from HelloRetryRequest, handshake latency X25519MLKEM768 vs X25519) across thousands of servers.
 
 ### Q2 · Mar–May — Tooling people adopt
-- [ ] **CycloneDX 1.6 CBOM** export (`pqc scan --cbom`), the format regulators and large companies ask for.
+- [x] **CycloneDX 1.6 CBOM** export (`pqc scan --cbom`), validated against the official schema (2026-12-02).
 - [ ] Reusable **GitHub Action** on the Marketplace (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
 - [ ] Publish on **PyPI** (`pip install pqc-readiness`).
 - [ ] Dependency analysis (requirements.txt, pom.xml, package.json) and X.509 certificate inventory.
@@ -38,8 +38,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Hybrid handshake cost measurement (ServerHello size, HelloRetryRequest rate, latency) in the same workflow; follow the 84 sites whose two names differ.
-2. CycloneDX CBOM export, then the reusable GitHub Action.
+1. Reusable GitHub Action (`uses: Gabriel-ESILV/pqc-readiness@v1`) that comments the crypto inventory and attaches the CBOM on every pull request; then PyPI.
+2. Follow the 84 sites whose two names differ.
 3. Dashboards and CLI messages in English.
 
 ## Waiting for resources
