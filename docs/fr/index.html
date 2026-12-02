@@ -300,6 +300,13 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 #obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
 #obsRoot > .note { margin-top: 28px; }
 .obs-world { max-width: 760px; }
+.cost-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+@media (max-width: 920px) { .cost-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cost-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
+.cost-card span { display: block; font-size: 12.5px; color: var(--ink-2); }
+.cost-card b { display: block; font: 700 26px var(--cond); color: var(--ink); margin: 4px 0; font-variant-numeric: tabular-nums; }
+.cost-card em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+
 .obs-row.me span, .obs-row.me b { color: #0F7C6C; font-weight: 700; }
 .differ { color: #C9780F; font-weight: 700; }
 
@@ -835,6 +842,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <h3>La France face au monde</h3>
       <div id="obsWorld" class="obs-world"></div>
       <p class="small muted">Taux parmi les domaines joignables. La référence mondiale est la liste <a href="https://tranco-list.eu/">Tranco</a> des sites les plus visités, mesurée le même jour depuis la même machine. ≠ dans la recherche signale les sites dont les deux noms (avec et sans www) donnent des résultats différents ; le site est crédité du meilleur.</p>
+      <h3>Le prix du post-quantique</h3>
+      <p class="small muted">Combien coûte la protection, sur de vrais serveurs ? Les clés ML-KEM sont grosses : le premier message du navigateur grossit d'environ un kilo-octet, et la réponse du serveur aussi.</p>
+      <div id="obsCost"></div>
       <div class="obs-grid">
         <div>
           <h3>Par secteur</h3>

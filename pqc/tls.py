@@ -17,6 +17,7 @@ import os
 import socket
 import ssl
 import struct
+import time
 
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import rsa, ec, ed25519, ed448
@@ -127,9 +128,13 @@ def probe_group(host: str, port: int = 443, group: int = PQ_GROUP, timeout: floa
     """Propose `group` en premier et regarde ce que le serveur choisit."""
     res = {"offered": GROUPS.get(group, hex(group)), "supported": False, "detail": ""}
     try:
+        ch = build_client_hello(host, group)
         with socket.create_connection((host, port), timeout=timeout) as s:
-            s.sendall(build_client_hello(host, group))
+            t0 = time.perf_counter()
+            s.sendall(ch)
             kind, val = _read_first_handshake(s)
+            res["rtt_ms"] = round((time.perf_counter() - t0) * 1000, 1)   # ClientHello sent -> first server message
+        res["client_hello_bytes"] = len(ch)
     except Exception as e:  # réseau, timeout, fermeture...
         res["detail"] = f"erreur : {e}"
         return res
@@ -139,6 +144,7 @@ def probe_group(host: str, port: int = 443, group: int = PQ_GROUP, timeout: floa
         else:
             res["detail"] = f"alerte TLS {ALERTS.get(val[1], val[1])} (groupe probablement non supporté)"
         return res
+    res["server_hello_bytes"] = len(val)
     sh = parse_server_hello(val)
     chosen = GROUPS.get(sh["group"], hex(sh["group"])) if sh["group"] is not None else None
     res.update(version=sh["version"], selected=chosen)

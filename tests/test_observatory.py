@@ -44,3 +44,10 @@ def test_world_series_tiers(tmp_path):
     assert len(d["series"]) == 1                       # world files are not French months
     t = d["world"][0]["tiers"]
     assert t["top100"]["protected"] == 1 and t["top100"]["tls13"] == 1 and t["fr"]["protected"] == 1 and t["all"]["unreachable"] == 1
+
+
+def test_cost_stats():
+    res = [{"state": "protected", "cost": {"pq_ms": 30 + i, "classic_ms": 28 + i, "pq_ch": 1800, "classic_ch": 600, "pq_sh": 1210, "classic_sh": 122}} for i in range(5)]
+    res += [{"state": "tls13", "hrr": True}, {"state": "tls13", "hrr": False}, {"state": "unreachable"}]
+    c = obs._cost_stats(res)
+    assert c["servers"] == 5 and c["delta_ms_median"] == 2 and c["pq_sh"] == 1210 and c["hrr"] == 1 and c["reachable"] == 7

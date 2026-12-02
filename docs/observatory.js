@@ -13,6 +13,8 @@
     wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
     world: { fr: "French list (this observatory)", top100: "World top 100", top1000: "World top 1,000", all: "World top 10,000", frw: ".fr domains in the world top 10,000" },
     differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
+    cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "Servers that make you retry", bytes: "bytes", ms: "ms",
+            vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer the post-quantum offer with a HelloRetryRequest: one extra round trip`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone.` },
   } : {
     head: (p) => `${p} %`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
     st: { protected: "Post-quantique", tls13: "TLS 1.3, classique seulement", tls12: "TLS 1.2 seulement", unreachable: "Injoignable" },
@@ -22,6 +24,8 @@
     wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
     world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1 000 mondial", all: "Top 10 000 mondial", frw: "Domaines .fr du top 10 000 mondial" },
     differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
+    cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Serveurs qui font recommencer", bytes: "octets", ms: "ms",
+            vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent à l'offre post-quantique par un HelloRetryRequest : un aller-retour de plus`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul.` },
   };
   const COL = { protected: "#0F7C6C", tls13: "#C9780F", tls12: "#B8323A", unreachable: "#B8C5D6" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -60,6 +64,17 @@
       else {
         const rows = [["fr", tot], ["top100", w.tiers.top100], ["top1000", w.tiers.top1000], ["all", w.tiers.all], ["frw", w.tiers.fr]];
         wbox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${T.world[k]}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("");
+      }
+    }
+
+    // the price of post-quantum
+    const cbox = document.getElementById("obsCost");
+    if (cbox) {
+      const c = d.cost, n = (v) => v.toLocaleString(LOC);
+      if (!c) cbox.innerHTML = `<p class="small muted">${T.cost.none}</p>`;
+      else {
+        const card = (title, big, sub) => `<div class="cost-card"><span>${title}</span><b>${big}</b><em>${sub}</em></div>`;
+        cbox.innerHTML = `<div class="cost-grid">${card(T.cost.ch, `${n(c.pq_ch)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_ch), n(c.classic_ch)))}${card(T.cost.sh, `${n(c.pq_sh)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_sh), n(c.classic_sh)))}${card(T.cost.lat, `+${n(c.delta_ms_median)} ${T.cost.ms}`, T.cost.latd(n(c.delta_ms_median), n(c.delta_ms_p90)))}${card(T.cost.hrr, `${c.hrr}`, T.cost.hrrd(c.hrr, c.tls13_classic))}</div><p class="small muted">${T.cost.on(c.servers)}</p>`;
       }
     }
 

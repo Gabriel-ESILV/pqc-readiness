@@ -99,6 +99,23 @@ def probe_host(host, port=443, full=True, timeout=10):
             "issuer": _issuer_org(cfg.get("cert_issuer")), "cert_key": cfg.get("cert_key"), "detail": pq.get("detail", "")[:160]}
 
 
+def handshake_cost(host, port=443, tries=3):
+    """Cost of post-quantum on the same server: ClientHello/ServerHello sizes and the time from ClientHello
+    to the server's answer, with X25519MLKEM768 offered first vs X25519 alone (median of `tries`, alternated)."""
+    from .tls import probe_group as pg
+    pq, cl = [], []
+    for _ in range(tries):
+        a, b = pg(host, port, group=0x11EC, timeout=10), pg(host, port, group=0x001D, timeout=10)
+        if a.get("supported") and "rtt_ms" in a and "rtt_ms" in b and b.get("selected") == "X25519":
+            pq.append(a); cl.append(b)
+    if not pq:
+        return None
+    med = lambda xs: sorted(xs)[len(xs) // 2]
+    return {"pq_ms": med([r["rtt_ms"] for r in pq]), "classic_ms": med([r["rtt_ms"] for r in cl]),
+            "pq_ch": pq[0]["client_hello_bytes"], "classic_ch": cl[0]["client_hello_bytes"],
+            "pq_sh": med([r["server_hello_bytes"] for r in pq]), "classic_sh": med([r["server_hello_bytes"] for r in cl])}
+
+
 def scan_one(domain, sector):
     """Both usual names of the site (www and apex) are tested; the site gets the best state of the two
     (a visitor may type either), and both results are kept."""
@@ -109,6 +126,10 @@ def scan_one(domain, sector):
     best = max((a, b), key=lambda r: RANK[r["state"]])
     out = {"domain": host, "sector": sector, **{k: v for k, v in best.items() if k != "host"}, "best_host": best["host"],
            "hosts": {a["host"]: a["state"], b["host"]: b["state"]}}
+    if best["state"] == "protected":
+        out["cost"] = handshake_cost(best["host"], port)
+    elif best["hrr"]:
+        out["hrr_extra"] = True          # offered post-quantum, server asked for a classical retry: one extra round trip
     return out
 
 
@@ -189,6 +210,22 @@ def _world_series(months_dir):
     return out
 
 
+def _cost_stats(results):
+    """Median sizes and latency of X25519MLKEM768 vs X25519 on the same protected servers, and HelloRetryRequest rate."""
+    c = [r["cost"] for r in results if r.get("cost")]
+    if not c:
+        return None
+    med = lambda xs: sorted(xs)[len(xs) // 2]
+    deltas = [x["pq_ms"] - x["classic_ms"] for x in c]
+    reach = [r for r in results if r["state"] in ("protected", "tls13", "tls12")]
+    tls13 = [r for r in results if r["state"] == "tls13"]
+    return {"servers": len(c), "pq_ch": med([x["pq_ch"] for x in c]), "classic_ch": med([x["classic_ch"] for x in c]),
+            "pq_sh": med([x["pq_sh"] for x in c]), "classic_sh": med([x["classic_sh"] for x in c]),
+            "pq_ms": med([x["pq_ms"] for x in c]), "classic_ms": med([x["classic_ms"] for x in c]),
+            "delta_ms_median": round(med(deltas), 1), "delta_ms_p90": round(sorted(deltas)[int(0.9 * (len(deltas) - 1))], 1),
+            "hrr": sum(1 for r in tls13 if r.get("hrr_extra") or r.get("hrr")), "tls13_classic": len(tls13), "reachable": len(reach)}
+
+
 def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     files = sorted(f for f in glob.glob(os.path.join(months_dir, "*.json")) if not os.path.basename(f).startswith("world-"))
     if not files:
@@ -211,7 +248,7 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
             "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
             "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len({v for v in (r.get("hosts") or {}).values() if v != "unreachable"}) > 1 else None] for r in latest["results"]],
-            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir)}
+            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir), "cost": _cost_stats(latest["results"])}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
