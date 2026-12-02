@@ -1,6 +1,6 @@
 # pqc-readiness — roadmap (2026-2027)
 
-**Vision.** Become **the French post-quantum observatory**: a public, self-updating measurement of how fast France (then Europe) migrates to post-quantum cryptography, sector by sector, month after month, plus the open tooling to audit your own code and servers, and research that explains why ML-KEM holds.
+**Vision.** A personal project: build **the French post-quantum observatory**, a public, self-updating view of how fast France (then Europe) moves to post-quantum cryptography, plus open tools to audit your own code and servers and live demos that show why ML-KEM holds.
 
 Each working session follows the same recipe: **one visible “wow” piece + one measured, validated result + one clean-up**. This file is read at the start of every session and updated at the end.
 
@@ -28,9 +28,9 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 - [ ] Publish on **PyPI** (`pip install pqc-readiness`): package and release workflow ready (0.7.0, Trusted Publishing); **waiting for Gabriel to add the pending publisher on pypi.org**, then publish a GitHub release v0.7.0.
 - [ ] Dependency analysis (requirements.txt, pom.xml, package.json) and X.509 certificate inventory.
 
-### Q3 · Jun–Aug — Research and report
+### Q3 · Jun–Aug — Deeper experiments
 - [ ] Lattice attack study extended to n = 130–160 (overnight on Gabriel's PC) and to the *module* structure (k = 2, 3) of real ML-KEM.
-- [ ] **“State of post-quantum migration in France — 2027”**: a yearly report built from six months of observatory data, sector by sector; press / LinkedIn / ANSSI community.
+- [ ] A “six months of observatory” page on the site: who moved, which sectors lag, animated month by month.
 
 ### Q4 · Sep–Nov — Europe
 - [ ] Extend the observatory to Germany, Spain, Italy, Netherlands (EU roadmap: national plans due end of 2026, critical infrastructure by 2030).
