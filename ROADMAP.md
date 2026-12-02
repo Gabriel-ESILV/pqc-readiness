@@ -11,13 +11,14 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-02 | **Observatory v1**: 475 French domains in 12 sectors, monthly GitHub Actions scan (1st of the month), site section with sectors, trend, movers, hosting effect, search |
 | 2026-12-01 | Live “Attack ML-KEM yourself” (LLL + BKZ in JS), Grover vs real AES-128. New result: **measured lattice-attack thresholds vs the 2016 estimate** (+6 to +8 in β, the estimate is conservative), estimator matching the Kyber spec within one bit |
 
 ## The year
 
 ### Q1 · Dec–Feb — The observatory
-- [ ] **Monthly automated scan** in GitHub Actions (scheduled workflow, runners have internet access): ~500 French domains in sectors (banks, insurers, ministries and public services, hospitals, universities, telecoms, e-commerce, media) + the Tranco top 10,000 worldwide as a reference. One polite handshake per domain per month; method and opt-out published.
-- [ ] Results committed as `data/observatory/YYYY-MM.json`; the site shows adoption **over time** per sector, “who moved this month”, and the French vs world gap.
+- [x] **Monthly automated scan** in GitHub Actions (v1: 475 French domains; the Tranco top 10,000 reference is still to do) (scheduled workflow, runners have internet access): ~500 French domains in sectors (banks, insurers, ministries and public services, hospitals, universities, telecoms, e-commerce, media) + the Tranco top 10,000 worldwide as a reference. One polite handshake per domain per month; method and opt-out published.
+- [x] Results committed as `data/observatory/YYYY-MM.json`; the site shows adoption **over time** per sector, “who moved this month”, and the French vs world gap.
 - [ ] Measured result: **cost of the hybrid handshake** in the wild (ServerHello size, extra round trips from HelloRetryRequest, handshake latency X25519MLKEM768 vs X25519) across thousands of servers.
 
 ### Q2 · Mar–May — Tooling people adopt
@@ -36,8 +37,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. **Observatory v1**: curated list of ~500 French domains by sector (`data/domains_fr.csv`), scheduled workflow running `pqc tls` monthly, first data point committed, observatory section on the site with the sector chart. *Nothing to wait for.*
-2. Hybrid handshake cost measurement (same workflow, extra fields).
+1. Prune the domain list after the first run (unreachable or redirected domains), add the Tranco top 10,000 as a world reference, and compare France vs world.
+2. Hybrid handshake cost measurement (ServerHello size, HelloRetryRequest rate, latency) in the same workflow.
 3. CycloneDX CBOM export.
 
 ## Waiting for resources

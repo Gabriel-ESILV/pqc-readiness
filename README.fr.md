@@ -34,6 +34,10 @@
 - **TLS 1.3 sans post-quantique** : Société Générale, BoursoBank, Service-Public.gouv.fr, CAF, ANTS, Orange, GitHub.
 - **Détail, méthode et limites** : [site du projet](https://gabriel-esilv.github.io/pqc-readiness/fr/#classement) · [données brutes](docs/data/classement_2026-11-27.json)
 
+## 📈 L'observatoire français du post-quantique
+
+Chaque mois, un workflow GitHub Actions fait passer le test TLS à **~475 domaines français de 12 secteurs** (banques, assurances, ministères, collectivités, hôpitaux, universités, télécoms, commerce, médias, transport et énergie, grandes entreprises, French tech) et publie le résultat sur le [site](https://gabriel-esilv.github.io/pqc-readiness/fr/#observatoire) : part des domaines protégés par secteur, courbe mois par mois, domaines qui ont changé d'état, et effet de l'hébergeur selon l'autorité de certification. Liste des domaines : [data/domains_fr.csv](data/domains_fr.csv) ; mesures mensuelles : [data/observatory/](data/observatory/). Pour le lancer vous-même : `pqc observatory scan && pqc observatory build`.
+
 ## 🆕 Casser ML-KEM : mesuré, puis extrapolé
 
 ![Le mur](docs/img/lattice_wall_fr.png)

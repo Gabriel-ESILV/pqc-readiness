@@ -274,6 +274,32 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 #latNote { font-size: 13px; color: #9FB0C7; margin: 10px 0 0; min-height: 2.6em; }
 .wall-fig svg { width: 100%; height: auto; display: block; }
 
+/* ---------- Observatory */
+.obs-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 22px 0 8px; }
+#obsBig { font: 700 clamp(64px, 9vw, 112px)/0.95 var(--cond); color: #0F7C6C; letter-spacing: -0.02em; }
+#obsSub { font-size: 17px; color: var(--ink-2); max-width: 46ch; }
+.obs-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; margin-top: 26px; }
+@media (max-width: 920px) { .obs-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+.obs-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 3.6em; gap: 10px; align-items: center; font-size: 14px; padding: 5px 0; }
+.obs-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obs-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.obs-row em { font-style: normal; color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .obs-row { grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 3em; } .obs-row em { display: none; } }
+.obs-bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: #EEF1F5; gap: 1px; }
+.obs-bar i { display: block; min-width: 2px; }
+#obsLegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+#obsLegend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+#obsTrend { width: 100%; height: auto; display: block; }
+#obsSearch { width: 100%; font: 15px var(--sans); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 6px; margin-top: 8px; }
+#obsList { list-style: none; padding: 0; margin: 10px 0 0; max-height: 380px; overflow: auto; border-top: 1px solid var(--line); }
+#obsList li { display: grid; grid-template-columns: 12px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+#obsList li > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { #obsList li { grid-template-columns: 12px minmax(0, 1fr) minmax(0, 1fr); } #obsList li > .muted { display: none; } }
+#obsList .dot { width: 10px; height: 10px; border-radius: 50%; }
+.obs-movers { padding-left: 18px; }
+#obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
+#obsRoot > .note { margin-top: 28px; }
+
 /* Classement */
 .cat-bars { display: grid; gap: 12px; margin: 26px 0 8px; max-width: 760px; }
 .cat-row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 14px; align-items: center; font-size: 15px; }
@@ -318,6 +344,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <li><a href="#outil">L'outil</a></li>
       <li><a href="#essayer">Essayer</a></li>
       <li><a href="#classement">Classement</a></li>
+      <li><a href="#observatoire">Observatoire</a></li>
       <li><a href="#resultats">Résultats</a></li>
       <li><a href="#methode">Méthode</a></li>
     </ul>
@@ -792,6 +819,47 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </section>
 
 <!-- ===================================================== RESULTATS -->
+
+<section class="chapter" id="observatoire">
+  <div class="wrap">
+    <p class="kicker">Observatoire</p>
+    <h2>L'observatoire français du post-quantique</h2>
+    <div class="prose">
+      <p>Le classement ci-dessus est une photo de 35 sites. L'observatoire est un film : chaque mois, un robot fait passer le même test à environ 475 domaines français de douze secteurs, des ministères aux hôpitaux, des universités aux enseignes, et publie le résultat ici automatiquement. Mois après mois, il montre qui migre, à quelle vitesse, et qui reste à la traîne.</p>
+    </div>
+    <div id="obsRoot" data-src="../data/observatory.json">
+      <div class="obs-hero"><span id="obsBig">…</span><span id="obsSub">Chargement…</span></div>
+      <div class="obs-grid">
+        <div>
+          <h3>Par secteur</h3>
+          <div id="obsSectors"></div>
+          <div id="obsLegend"></div>
+        </div>
+        <div>
+          <h3>Mois après mois</h3>
+          <svg id="obsTrend" viewBox="0 0 640 200" role="img" aria-label="Part des domaines français protégés, mois par mois."></svg>
+          <p class="small muted" id="obsTrendNote"></p>
+          <h3>Qui a bougé ce mois-ci</h3>
+          <div id="obsMovers"></div>
+        </div>
+      </div>
+      <div class="obs-grid">
+        <div>
+          <h3>Chercher un domaine</h3>
+          <input type="search" id="obsSearch" aria-label="Chercher un domaine ou un secteur">
+          <ul id="obsList"></ul>
+        </div>
+        <div>
+          <h3>L'effet hébergeur</h3>
+          <p class="small muted">Part des domaines protégés selon l'autorité de certification. Les grands fournisseurs de cloud et de CDN activent souvent le post-quantique pour leurs clients ; l'émetteur du certificat est un indice sur l'infrastructure, pas une preuve.</p>
+          <div id="obsIssuers"></div>
+        </div>
+      </div>
+      <p class="note">Méthode : un ClientHello TLS 1.3 proposant X25519MLKEM768, plus une poignée de main standard, par domaine et par mois, depuis une machine GitHub Actions (Microsoft Azure, en général aux États-Unis : un CDN peut y servir un autre point d'accès qu'en France). Les domaines injoignables sont exclus de tous les taux. La liste des domaines, le code et chaque mesure mensuelle sont publics : <a href="https://github.com/Gabriel-ESILV/pqc-readiness/tree/main/data">data/</a>. Pour ajouter ou retirer un domaine, ouvrez une issue sur GitHub.</p>
+    </div>
+  </div>
+</section>
+
 <section class="chapter" id="resultats">
   <div class="wrap">
     <p class="kicker">Résultats</p>
@@ -1237,5 +1305,6 @@ key = AESGCM.generate_key(bit_length=256)
 <script src="../lattice-lab.js"></script>
 <script src="../aes.js"></script>
 <script src="../grover-lab.js"></script>
+<script src="../observatory.js"></script>
 </body>
 </html>

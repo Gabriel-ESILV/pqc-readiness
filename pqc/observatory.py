@@ -1,0 +1,161 @@
+"""The French post-quantum observatory: a monthly, automated measurement of post-quantum
+key exchange adoption on ~475 French domains, grouped by sector.
+
+Every domain gets exactly the same test as `pqc tls` (one handcrafted TLS 1.3 ClientHello
+offering X25519MLKEM768 first, plus one standard handshake for the certificate), and lands
+in one of four states:
+  protected      the server selects X25519MLKEM768: traffic is protected against
+                 "harvest now, decrypt later";
+  tls13          TLS 1.3, but classical key exchange only (X25519 / P-256);
+  tls12          the server does not speak TLS 1.3, so no post-quantum exchange is possible;
+  unreachable    no answer (DNS, timeout, refused); excluded from every rate.
+
+Monthly results go to data/observatory/YYYY-MM.json; `build` aggregates every month into
+docs/data/observatory.json for the website (time series per sector, latest status per
+domain, and the domains whose status changed since the previous month).
+
+Usage:
+  pqc observatory scan  [--domains data/domains_fr.csv] [--month 2026-12] [--workers 32]
+  pqc observatory build
+The scan runs once a month in GitHub Actions (.github/workflows/observatory.yml).
+"""
+import argparse
+import csv
+import glob
+import json
+import os
+import platform
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from .tls import probe_group, tls_config
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DOMAINS = os.path.join(ROOT, "data", "domains_fr.csv")
+MONTHS_DIR = os.path.join(ROOT, "data", "observatory")
+SITE_JSON = os.path.join(ROOT, "docs", "data", "observatory.json")
+STATES = ("protected", "tls13", "tls12", "unreachable")
+SECTORS = {
+    "banks": ("Banks", "Banques"), "insurance": ("Insurance", "Assurances"), "state": ("State & public services", "État et services publics"),
+    "local": ("Local authorities", "Collectivités"), "health": ("Health", "Santé"), "education": ("Universities & research", "Universités et recherche"),
+    "telecom": ("Telecom & cloud", "Télécoms et cloud"), "retail": ("Retail & e-commerce", "Commerce et e-commerce"), "media": ("Media", "Médias"),
+    "transport_energy": ("Transport & energy", "Transport et énergie"), "corporate": ("Large companies", "Grandes entreprises"), "tech": ("French tech", "French tech"),
+}
+
+
+def load_domains(path=DOMAINS):
+    with open(path, encoding="utf-8") as f:
+        return [(r["domain"].strip(), r["sector"].strip()) for r in csv.DictReader(f) if r["domain"].strip() and not r["domain"].startswith("#")]
+
+
+def _issuer_org(issuer):
+    m = re.search(r"O=([^,]+)", issuer or "")
+    return m.group(1).strip() if m else None
+
+
+def classify(pq, cfg):
+    if pq.get("supported"):
+        return "protected"
+    reached = not pq.get("detail", "").startswith("erreur") or not cfg.get("error")
+    if not reached:
+        return "unreachable"
+    v = pq.get("version") or ""
+    tv = cfg.get("tls_version") or ""
+    if tv == "TLSv1.2" or (v and v != "TLS 1.3") or "TLS 1.2" in pq.get("detail", ""):
+        return "tls12"
+    if tv == "TLSv1.3" or v == "TLS 1.3":
+        return "tls13"
+    return "unreachable"
+
+
+def scan_one(domain, sector):
+    host, _, port = domain.partition(":")
+    port = int(port or 443)
+    t0 = time.perf_counter()
+    pq = probe_group(host, port, timeout=10)
+    ms = round((time.perf_counter() - t0) * 1000)
+    cfg = tls_config(host, port, timeout=10)
+    state = classify(pq, cfg)
+    return {"domain": host, "sector": sector, "state": state, "group": pq.get("selected"),
+            "hrr": "HelloRetryRequest" in pq.get("detail", ""), "probe_ms": ms if state != "unreachable" else None,
+            "tls_version": cfg.get("tls_version"), "issuer": _issuer_org(cfg.get("cert_issuer")),
+            "cert_key": cfg.get("cert_key"), "detail": pq.get("detail", "")[:160]}
+
+
+def scan(domains_path=DOMAINS, month=None, workers=32, out_dir=MONTHS_DIR):
+    month = month or time.strftime("%Y-%m", time.gmtime())
+    doms = load_domains(domains_path)
+    t0 = time.time()
+    with ThreadPoolExecutor(workers) as ex:
+        results = list(ex.map(lambda d: scan_one(*d), doms))
+    vantage = "GitHub Actions runner" if os.environ.get("GITHUB_ACTIONS") else f"local ({platform.node()})"
+    data = {"month": month, "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "vantage": vantage,
+            "runner_region_note": "GitHub-hosted runners run in Microsoft Azure data centres, usually in the United States; CDN edges may differ from a French vantage point.",
+            "duration_s": round(time.time() - t0), "results": results}
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{month}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+    counts = {s: sum(r["state"] == s for r in results) for s in STATES}
+    reach = len(results) - counts["unreachable"]
+    print(f"-> {path}  {len(results)} domains in {data['duration_s']}s · " + " · ".join(f"{k} {v}" for k, v in counts.items())
+          + (f" · protected {100 * counts['protected'] / reach:.0f}% of reachable" if reach else ""))
+    return data
+
+
+def _summary(results):
+    by = {}
+    for r in results:
+        s = by.setdefault(r["sector"], {k: 0 for k in STATES})
+        s[r["state"]] += 1
+    tot = {k: sum(v[k] for v in by.values()) for k in STATES}
+    return by, tot
+
+
+def build(months_dir=MONTHS_DIR, out=SITE_JSON):
+    files = sorted(glob.glob(os.path.join(months_dir, "*.json")))
+    if not files:
+        raise SystemExit("no monthly data yet: run `pqc observatory scan` first")
+    months = [json.load(open(f, encoding="utf-8")) for f in files]
+    series = []
+    for m in months:
+        by, tot = _summary(m["results"])
+        series.append({"month": m["month"], "measured_at": m["measured_at"], "vantage": m["vantage"], "sectors": by, "total": tot})
+    latest = months[-1]
+    prev = {r["domain"]: r["state"] for r in months[-2]["results"]} if len(months) > 1 else {}
+    movers = [{"domain": r["domain"], "sector": r["sector"], "from": prev[r["domain"]], "to": r["state"]}
+              for r in latest["results"] if r["domain"] in prev and prev[r["domain"]] != r["state"]
+              and "unreachable" not in (prev[r["domain"]], r["state"])]
+    issuers = {}
+    for r in latest["results"]:
+        if r["state"] in ("protected", "tls13", "tls12") and r["issuer"]:
+            d = issuers.setdefault(r["issuer"], {k: 0 for k in STATES}); d[r["state"]] += 1
+    top_issuers = sorted(issuers.items(), key=lambda kv: -sum(kv[1].values()))[:8]
+    data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
+            "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
+            "domains": [[r["domain"], r["sector"], r["state"], r["group"]] for r in latest["results"]],
+            "movers": movers, "issuers": top_issuers}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    tot = series[-1]["total"]; reach = sum(tot[k] for k in STATES if k != "unreachable")
+    print(f"-> {out}  {len(series)} month(s) · latest {latest['month']} · protected {tot['protected']}/{reach} reachable · {len(movers)} mover(s)")
+    return data
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="pqc observatory", description="Monthly post-quantum adoption measurement of French domains")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("scan"); s.add_argument("--domains", default=DOMAINS); s.add_argument("--month"); s.add_argument("--workers", type=int, default=32)
+    sub.add_parser("build")
+    a = ap.parse_args(argv)
+    if a.cmd == "scan":
+        scan(a.domains, a.month, a.workers)
+    else:
+        build()
+    return 0
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,32 @@
+"""Observatory: classification of probe results and monthly aggregation."""
+import json
+
+from pqc import observatory as obs
+
+
+def test_classify_states():
+    assert obs.classify({"supported": True}, {"tls_version": "TLSv1.3"}) == "protected"
+    assert obs.classify({"supported": False, "version": "TLS 1.3", "detail": "HelloRetryRequest : le serveur exige X25519"}, {"tls_version": "TLSv1.3"}) == "tls13"
+    assert obs.classify({"supported": False, "detail": "le serveur ne parle que TLS 1.2"}, {"tls_version": "TLSv1.2"}) == "tls12"
+    assert obs.classify({"supported": False, "detail": "erreur : timed out"}, {"error": "connexion TLS impossible"}) == "unreachable"
+
+
+def _month(tmp, month, states):
+    res = [{"domain": d, "sector": "banks", "state": s, "group": None, "issuer": "Let's Encrypt"} for d, s in states.items()]
+    json.dump({"month": month, "measured_at": month + "-01T00:00:00Z", "vantage": "test", "results": res},
+              open(tmp / f"{month}.json", "w"))
+
+
+def test_build_series_and_movers(tmp_path):
+    _month(tmp_path, "2026-12", {"a.fr": "tls13", "b.fr": "protected", "c.fr": "unreachable"})
+    _month(tmp_path, "2027-01", {"a.fr": "protected", "b.fr": "protected", "c.fr": "tls12"})
+    data = obs.build(str(tmp_path), str(tmp_path / "out.json"))
+    assert [s["month"] for s in data["series"]] == ["2026-12", "2027-01"]
+    assert data["series"][1]["total"]["protected"] == 2
+    assert data["movers"] == [{"domain": "a.fr", "sector": "banks", "from": "tls13", "to": "protected"}]
+
+
+def test_domain_list_is_clean():
+    doms = obs.load_domains()
+    assert len(doms) > 400 and len({d for d, _ in doms}) == len(doms)
+    assert {s for _, s in doms} <= set(obs.SECTORS)

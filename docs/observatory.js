@@ -1,0 +1,75 @@
+/* observatory.js — renders the monthly French post-quantum observatory (data/observatory.json, written by the CI bot). */
+(() => {
+  "use strict";
+  const root = document.getElementById("obsRoot");
+  if (!root) return;
+  const EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "fr-FR";
+  const T = EN ? {
+    head: (p) => `${p}%`, sub: (n, r, m) => `of reachable French domains protect their traffic with X25519MLKEM768 · ${n} of ${r} · ${m}`,
+    st: { protected: "Post-quantum", tls13: "TLS 1.3, classical only", tls12: "TLS 1.2 only", unreachable: "Unreachable" },
+    first: "First data point. A new point is added on the 1st of every month: the curve grows from here.",
+    nomove: "No domain changed state since last month.", firstMove: "Movers appear from the second month on.",
+    moved: (f, t) => `${f} → ${t}`, search: "Search a domain…", more: (n) => `+ ${n} more`,
+    wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
+  } : {
+    head: (p) => `${p} %`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
+    st: { protected: "Post-quantique", tls13: "TLS 1.3, classique seulement", tls12: "TLS 1.2 seulement", unreachable: "Injoignable" },
+    first: "Premier point de mesure. Un nouveau point s'ajoute le 1er de chaque mois : la courbe part d'ici.",
+    nomove: "Aucun domaine n'a changé d'état depuis le mois dernier.", firstMove: "Les changements apparaîtront à partir du deuxième mois.",
+    moved: (f, t) => `${f} → ${t}`, search: "Chercher un domaine…", more: (n) => `+ ${n} de plus`,
+    wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
+  };
+  const COL = { protected: "#0F7C6C", tls13: "#C9780F", tls12: "#B8323A", unreachable: "#B8C5D6" };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const monthName = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(LOC, { month: "long", year: "numeric", timeZone: "UTC" });
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+  const reach = (v) => v.protected + v.tls13 + v.tls12;
+
+  fetch(root.dataset.src).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+    const last = d.series[d.series.length - 1], tot = last.total, R = reach(tot);
+    document.getElementById("obsBig").textContent = T.head(pct(tot.protected, R));
+    document.getElementById("obsSub").textContent = T.sub(tot.protected, R, monthName(last.month));
+
+    // sectors: stacked bars, sorted by protected share
+    const secs = Object.entries(last.sectors).map(([k, v]) => [k, v, pct(v.protected, reach(v))]).sort((a, b) => b[2] - a[2]);
+    document.getElementById("obsSectors").innerHTML = secs.map(([k, v, p]) => {
+      const r = reach(v), seg = (s) => (v[s] ? `<i style="flex:${v[s]};background:${COL[s]}" title="${T.st[s]}: ${v[s]}"></i>` : "");
+      return `<div class="obs-row"><span>${esc(d.sectors[k] ? d.sectors[k][EN ? "en" : "fr"] : k)}</span><div class="obs-bar">${seg("protected")}${seg("tls13")}${seg("tls12")}</div><b>${p}${EN ? "%" : " %"}</b><em>${v.protected}/${r}</em></div>`;
+    }).join("");
+    document.getElementById("obsLegend").innerHTML = ["protected", "tls13", "tls12"].map((s) => `<span><i style="background:${COL[s]}"></i>${T.st[s]}</span>`).join("");
+
+    // trend: protected share over months
+    const svg = document.getElementById("obsTrend"), W = 640, H = 200, L = 44, Rr = 620, Tp = 14, B = 170;
+    const n = d.series.length, X = (i) => (n === 1 ? (L + Rr) / 2 : L + (i / (n - 1)) * (Rr - L)), Y = (p) => B - (p / 100) * (B - Tp);
+    let g = "";
+    [0, 25, 50, 75, 100].forEach((p) => { g += `<line x1="${L}" x2="${Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E3E8EE"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" font-size="11" fill="#4E5D74">${p}${EN ? "%" : " %"}</text>`; });
+    const pts = d.series.map((s, i) => [X(i), Y(pct(s.total.protected, reach(s.total)))]);
+    if (n > 1) g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COL.protected}" stroke-width="2.5"/>`;
+    d.series.forEach((s, i) => { g += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="6" fill="${COL.protected}" stroke="#fff" stroke-width="2"/><text x="${pts[i][0]}" y="${B + 22}" text-anchor="middle" font-size="11" fill="#4E5D74">${esc(s.month)}</text>`; });
+    svg.innerHTML = g;
+    document.getElementById("obsTrendNote").textContent = n === 1 ? T.first : "";
+
+    // movers
+    const mv = document.getElementById("obsMovers");
+    mv.innerHTML = n === 1 ? `<p class="small muted">${T.firstMove}</p>` : d.movers.length
+      ? `<ul class="obs-movers">${[...d.movers].sort((a, b) => (b.to === "protected") - (a.to === "protected")).slice(0, 12).map((m) => `<li><b>${esc(m.domain)}</b> <span class="tag ${m.to === "protected" ? "safe" : "vuln"}">${T.moved(T.st[m.from], T.st[m.to])}</span></li>`).join("")}${d.movers.length > 12 ? `<li class="muted">${T.more(d.movers.length - 12)}</li>` : ""}</ul>`
+      : `<p class="small muted">${T.nomove}</p>`;
+
+    // certificate issuers: the hosting effect
+    document.getElementById("obsIssuers").innerHTML = d.issuers.map(([name, v]) => {
+      const r = reach(v); return `<div class="obs-row"><span>${esc(name)}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${T.issuer(r)}</em></div>`;
+    }).join("");
+
+    // searchable list
+    const inp = document.getElementById("obsSearch"), list = document.getElementById("obsList");
+    inp.placeholder = T.search;
+    const render = () => {
+      const q = inp.value.trim().toLowerCase();
+      const rows = d.domains.filter(([dom, sec]) => !q || dom.includes(q) || (d.sectors[sec] && d.sectors[sec][EN ? "en" : "fr"].toLowerCase().includes(q)));
+      list.innerHTML = rows.slice(0, 40).map(([dom, sec, st, grp]) => `<li><span class="dot" style="background:${COL[st]}"></span><b>${esc(dom)}</b><span class="muted">${esc(d.sectors[sec] ? d.sectors[sec][EN ? "en" : "fr"] : sec)}</span><span>${T.st[st]}${grp && st !== "protected" && st !== "unreachable" ? ` · ${esc(grp)}` : ""}</span></li>`).join("")
+        + (rows.length > 40 ? `<li class="muted">${T.more(rows.length - 40)}</li>` : "");
+    };
+    inp.addEventListener("input", render); render();
+    root.classList.add("ready");
+  }).catch(() => { document.getElementById("obsSub").textContent = T.wait; });
+})();

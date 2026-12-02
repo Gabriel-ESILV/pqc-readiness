@@ -1,0 +1,54 @@
+name: Observatory
+
+# Monthly measurement of post-quantum key exchange on ~475 French domains.
+# One ClientHello offering X25519MLKEM768 + one standard handshake per domain per month.
+on:
+  schedule:
+    - cron: "17 6 1 * *"          # 1st of every month, 06:17 UTC
+  push:
+    branches: [main]
+    paths: ["data/domains_fr.csv", "pqc/observatory.py", ".github/workflows/observatory.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: observatory
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e .
+      - name: Scan every domain
+        run: python -m pqc.observatory scan
+      - name: Aggregate for the website
+        run: |
+          python -m pqc.observatory build
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("docs/data/observatory.json"))
+          s = d["series"][-1]; t = s["total"]; reach = t["protected"] + t["tls13"] + t["tls12"]
+          print(f"## Observatory {s['month']}\n\nProtected: **{t['protected']} / {reach}** reachable domains "
+                f"({100 * t['protected'] / max(1, reach):.0f}%) · TLS 1.3 classical {t['tls13']} · TLS 1.2 only {t['tls12']} · unreachable {t['unreachable']}\n")
+          for k, v in sorted(s["sectors"].items()):
+              r = v["protected"] + v["tls13"] + v["tls12"]
+              print(f"- {k}: {v['protected']}/{r}")
+          PY
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "pqc-observatory-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/observatory docs/data/observatory.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Observatory: $(date -u +%Y-%m) measurement"
+          git pull --rebase -q origin main
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
