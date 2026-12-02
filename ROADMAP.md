@@ -1,0 +1,49 @@
+# pqc-readiness — roadmap (2026-2027)
+
+**Vision.** Become **the French post-quantum observatory**: a public, self-updating measurement of how fast France (then Europe) migrates to post-quantum cryptography, sector by sector, month after month, plus the open tooling to audit your own code and servers, and research that explains why ML-KEM holds.
+
+Each working session follows the same recipe: **one visible “wow” piece + one measured, validated result + one clean-up**. This file is read at the start of every session and updated at the end.
+
+## Done
+
+| Date | What |
+|---|---|
+| 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
+| 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
+| 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-01 | Live “Attack ML-KEM yourself” (LLL + BKZ in JS), Grover vs real AES-128. New result: **measured lattice-attack thresholds vs the 2016 estimate** (+6 to +8 in β, the estimate is conservative), estimator matching the Kyber spec within one bit |
+
+## The year
+
+### Q1 · Dec–Feb — The observatory
+- [ ] **Monthly automated scan** in GitHub Actions (scheduled workflow, runners have internet access): ~500 French domains in sectors (banks, insurers, ministries and public services, hospitals, universities, telecoms, e-commerce, media) + the Tranco top 10,000 worldwide as a reference. One polite handshake per domain per month; method and opt-out published.
+- [ ] Results committed as `data/observatory/YYYY-MM.json`; the site shows adoption **over time** per sector, “who moved this month”, and the French vs world gap.
+- [ ] Measured result: **cost of the hybrid handshake** in the wild (ServerHello size, extra round trips from HelloRetryRequest, handshake latency X25519MLKEM768 vs X25519) across thousands of servers.
+
+### Q2 · Mar–May — Tooling people adopt
+- [ ] **CycloneDX 1.6 CBOM** export (`pqc scan --cbom`), the format regulators and large companies ask for.
+- [ ] Reusable **GitHub Action** on the Marketplace (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
+- [ ] Publish on **PyPI** (`pip install pqc-readiness`).
+- [ ] Dependency analysis (requirements.txt, pom.xml, package.json) and X.509 certificate inventory.
+
+### Q3 · Jun–Aug — Research and report
+- [ ] Lattice attack study extended to n = 130–160 (overnight on Gabriel's PC) and to the *module* structure (k = 2, 3) of real ML-KEM.
+- [ ] **“State of post-quantum migration in France — 2027”**: a yearly report built from six months of observatory data, sector by sector; press / LinkedIn / ANSSI community.
+
+### Q4 · Sep–Nov — Europe
+- [ ] Extend the observatory to Germany, Spain, Italy, Netherlands (EU roadmap: national plans due end of 2026, critical infrastructure by 2030).
+- [ ] Post-quantum certificates (ML-DSA) detection, as soon as browsers start experimenting.
+
+## Next session — queue (take the first item that is not blocked)
+
+1. **Observatory v1**: curated list of ~500 French domains by sector (`data/domains_fr.csv`), scheduled workflow running `pqc tls` monthly, first data point committed, observatory section on the site with the sector chart. *Nothing to wait for.*
+2. Hybrid handshake cost measurement (same workflow, extra fields).
+3. CycloneDX CBOM export.
+
+## Waiting for resources
+
+| Resource | When | What it unlocks |
+|---|---|---|
+| Time (monthly data points) | one per month from the first scan | the adoption curves need several months to show a trend |
+| Gabriel's PC overnight (optional) | any night | lattice study at n = 130–160 |
+| fpylll on GitHub Actions | available now | could rerun the lattice study in CI if ever needed |
