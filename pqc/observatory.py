@@ -78,12 +78,21 @@ def alt_host(host):
     return host[4:] if host.startswith("www.") else "www." + host
 
 
-def probe_host(host, port=443, full=True):
-    """One host: post-quantum probe, then (if needed) a standard handshake for version and certificate."""
+def probe_host(host, port=443, full=True, timeout=10):
+    """One host: post-quantum probe, then a standard handshake for version and certificate.
+    Light mode (full=False, world reference): the standard handshake only when the probe got a TLS alert,
+    the one case where it is needed to tell TLS 1.2 from TLS 1.3; a network error means unreachable."""
     t0 = time.perf_counter()
-    pq = probe_group(host, port, timeout=10)
+    pq = probe_group(host, port, timeout=timeout)
     ms = round((time.perf_counter() - t0) * 1000)
-    cfg = tls_config(host, port, timeout=10) if (full or not pq.get("supported")) else {}
+    if full:
+        cfg = tls_config(host, port, timeout=timeout)
+    elif pq.get("detail", "").startswith("alerte"):
+        cfg = tls_config(host, port, timeout=timeout)
+    elif pq.get("detail", "").startswith("erreur"):
+        cfg = {"error": "unreachable"}
+    else:
+        cfg = {}
     state = classify(pq, cfg)
     return {"host": host, "state": state, "group": pq.get("selected"), "hrr": "HelloRetryRequest" in pq.get("detail", ""),
             "probe_ms": ms if state != "unreachable" else None, "tls_version": cfg.get("tls_version"),
@@ -103,7 +112,7 @@ def scan_one(domain, sector):
     return out
 
 
-def scan_world(list_path, n=10000, month=None, workers=64, out_dir=MONTHS_DIR):
+def scan_world(list_path, n=10000, month=None, workers=128, out_dir=MONTHS_DIR):
     """World reference: the Tranco top-n list (rank,domain CSV). Lighter test: probe first, standard handshake only when needed."""
     month = month or time.strftime("%Y-%m", time.gmtime())
     doms = []
@@ -117,9 +126,9 @@ def scan_world(list_path, n=10000, month=None, workers=64, out_dir=MONTHS_DIR):
 
     def one(item):
         rank, dom = item
-        r = probe_host(dom, full=False)
+        r = probe_host(dom, full=False, timeout=5)
         if r["state"] == "unreachable":
-            r = probe_host(alt_host(dom), full=False)
+            r = probe_host(alt_host(dom), full=False, timeout=5)
         return [rank, dom, r["state"]]
 
     t0 = time.time()
@@ -215,7 +224,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="pqc observatory", description="Monthly post-quantum adoption measurement of French domains")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("--domains", default=DOMAINS); s.add_argument("--month"); s.add_argument("--workers", type=int, default=32)
-    w = sub.add_parser("scan-world"); w.add_argument("--list", required=True, help="Tranco CSV (rank,domain)"); w.add_argument("--n", type=int, default=10000); w.add_argument("--month"); w.add_argument("--workers", type=int, default=64)
+    w = sub.add_parser("scan-world"); w.add_argument("--list", required=True, help="Tranco CSV (rank,domain)"); w.add_argument("--n", type=int, default=10000); w.add_argument("--month"); w.add_argument("--workers", type=int, default=128)
     sub.add_parser("build")
     a = ap.parse_args(argv)
     if a.cmd == "scan":
