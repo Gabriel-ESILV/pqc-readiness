@@ -36,7 +36,7 @@
 
 ## 📈 The French post-quantum observatory
 
-Every month, a GitHub Actions workflow runs the TLS test on **~475 French domains in 12 sectors** (banks, insurers, ministries, local authorities, hospitals, universities, telecoms, retail, media, transport and energy, large companies, French tech) and publishes the result on the [website](https://gabriel-esilv.github.io/pqc-readiness/#observatoire): share of protected domains per sector, month-by-month curve, domains that changed state, and the hosting effect by certificate authority. Domain list: [data/domains_fr.csv](data/domains_fr.csv); monthly measurements: [data/observatory/](data/observatory/). Run it yourself: `pqc observatory scan && pqc observatory build`.
+Every month, a GitHub Actions workflow runs the TLS test on **~460 French domains in 12 sectors** (banks, insurers, ministries, local authorities, hospitals, universities, telecoms, retail, media, transport and energy, large companies, French tech) and publishes the result on the [website](https://gabriel-esilv.github.io/pqc-readiness/#observatoire): share of protected domains per sector, month-by-month curve, domains that changed state, and the hosting effect by certificate authority. Domain list: [data/domains_fr.csv](data/domains_fr.csv); monthly measurements: [data/observatory/](data/observatory/). Run it yourself: `pqc observatory scan && pqc observatory build`.
 
 ## 🆕 Breaking ML-KEM: measured, then extrapolated
 

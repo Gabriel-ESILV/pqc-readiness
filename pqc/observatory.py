@@ -210,7 +210,7 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     top_issuers = sorted(issuers.items(), key=lambda kv: -sum(kv[1].values()))[:8]
     data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
             "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
-            "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len(set((r.get("hosts") or {}).values())) > 1 else None] for r in latest["results"]],
+            "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len({v for v in (r.get("hosts") or {}).values() if v != "unreachable"}) > 1 else None] for r in latest["results"]],
             "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir)}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

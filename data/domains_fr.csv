@@ -21,10 +21,8 @@ n26.com,banks
 www.revolut.com,banks
 www.shine.fr,banks
 www.nickel.eu,banks
-www.ma-french-bank.fr,banks
 www.bred.fr,banks
 www.credit-du-nord.fr,banks
-www.banque-palatine.fr,banks
 www.cetelem.fr,banks
 www.cofidis.fr,banks
 www.younited-credit.com,banks
@@ -34,12 +32,10 @@ www.caissedesdepots.fr,banks
 www.amf-france.org,banks
 acpr.banque-france.fr,banks
 www.natixis.com,banks
-www.oddo-bht.com,banks
 www.rothschildandco.com,banks
 www.lazard.com,banks
 www.banquetransatlantique.com,banks
 www.milleis.fr,banks
-www.banque-kolb.fr,banks
 www.carrefour-banque.fr,banks
 www.floa.fr,banks
 www.lydia-app.com,banks
@@ -74,7 +70,6 @@ www.luko.eu,insurance
 www.scor.com,insurance
 www.coface.com,insurance
 www.allianz-trade.fr,insurance
-www.mutuelle-generale.fr,insurance
 www.smacl.fr,insurance
 www.thelem-assurances.fr,insurance
 www.impots.gouv.fr,state
@@ -129,7 +124,6 @@ www.parcoursup.gouv.fr,state
 www.etudiant.gouv.fr,state
 www.messervices.etudiant.gouv.fr,state
 www.moncompteformation.gouv.fr,state
-www.mesaides.gouv.fr,state
 www.numerique.gouv.fr,state
 www.arcep.fr,state
 www.arcom.fr,state
@@ -141,7 +135,6 @@ www.marseille.fr,local
 www.lyon.fr,local
 www.toulouse.fr,local
 www.nice.fr,local
-www.nantes.fr,local
 www.montpellier.fr,local
 www.strasbourg.eu,local
 www.bordeaux.fr,local
@@ -206,11 +199,9 @@ www.doctolib.fr,health
 www.maiia.com,health
 www.qare.fr,health
 www.livi.fr,health
-www.ordre.medecin.fr,health
 www.ars.sante.fr,health
 www.sante.fr,health
 www.vidal.fr,health
-www.pharmacie-lafayette.com,health
 www.sorbonne-universite.fr,education
 www.universite-paris-saclay.fr,education
 u-paris.fr,education
@@ -224,7 +215,6 @@ www.escp.eu,education
 www.sciencespo.fr,education
 www.telecom-paris.fr,education
 www.mines-paristech.fr,education
-www.enpc.fr,education
 www.insa-lyon.fr,education
 www.univ-lyon1.fr,education
 www.univ-grenoble-alpes.fr,education
@@ -279,7 +269,6 @@ www.o2switch.fr,telecom
 www.infomaniak.com,telecom
 www.outscale.com,telecom
 www.cloud-temple.com,telecom
-www.netalis.fr,telecom
 www.coriolis.com,telecom
 www.carrefour.fr,retail
 www.e.leclerc,retail
@@ -396,7 +385,6 @@ www.framatome.com,transport_energy
 www.veolia.com,transport_energy
 www.suez.com,transport_energy
 www.eaudeparis.fr,transport_energy
-www.idfmobilites.fr,transport_energy
 www.tcl.fr,transport_energy
 www.rtm.fr,transport_energy
 www.tisseo.fr,transport_energy
@@ -415,7 +403,6 @@ www.dassault-aviation.com,corporate
 www.3ds.com,corporate
 www.capgemini.com,corporate
 www.atos.net,corporate
-www.sopra-steria.com,corporate
 www.schneider-electric.fr,corporate
 www.se.com,corporate
 www.saint-gobain.com,corporate
@@ -441,7 +428,6 @@ www.edenred.fr,corporate
 www.worldline.com,corporate
 www.alstom.com,corporate
 www.legrand.fr,corporate
-www.air-liquide.com,corporate
 www.arkema.com,corporate
 www.slb.com,corporate
 www.mistral.ai,tech

@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-02 | Observatory v1.1: both site names tested (www and apex), 14 dead domains removed (461 left), **world reference: Tranco top 10,000** (France 66 % vs world 62 %; .fr domains of the world top 10,000: 55 %); 84 sites give different results on their two names |
 | 2026-12-02 | **Observatory v1**: 475 French domains in 12 sectors, monthly GitHub Actions scan (1st of the month), site section with sectors, trend, movers, hosting effect, search |
 | 2026-12-01 | Live “Attack ML-KEM yourself” (LLL + BKZ in JS), Grover vs real AES-128. New result: **measured lattice-attack thresholds vs the 2016 estimate** (+6 to +8 in β, the estimate is conservative), estimator matching the Kyber spec within one bit |
 
@@ -37,9 +38,9 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Prune the domain list after the first run (unreachable or redirected domains), add the Tranco top 10,000 as a world reference, and compare France vs world.
-2. Hybrid handshake cost measurement (ServerHello size, HelloRetryRequest rate, latency) in the same workflow.
-3. CycloneDX CBOM export.
+1. Hybrid handshake cost measurement (ServerHello size, HelloRetryRequest rate, latency) in the same workflow; follow the 84 sites whose two names differ.
+2. CycloneDX CBOM export, then the reusable GitHub Action.
+3. Dashboards and CLI messages in English.
 
 ## Waiting for resources
 
