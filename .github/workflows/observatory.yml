@@ -54,11 +54,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Start from the latest main, put this run's raw measurements back, rebuild the site data, push.
+          # (Avoids conflicts when someone pushed while the scan was running.)
+          mkdir -p /tmp/obs && cp data/observatory/*.json /tmp/obs/
           git config user.name "pqc-observatory-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/observatory docs/data/observatory.json
-          if git diff --cached --quiet; then echo "No change"; exit 0; fi
-          git commit -m "Observatory: $(date -u +%Y-%m) measurement"
-          git pull --rebase -q origin main
-          git push
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p data/observatory && cp /tmp/obs/*.json data/observatory/
+            python -m pqc.observatory build
+            git add data/observatory docs/data/observatory.json
+            if git diff --cached --quiet; then echo "No change"; exit 0; fi
+            git commit -q -m "Observatory: $(date -u +%Y-%m) measurement"
+            if git push -q origin HEAD:main; then
+              gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
