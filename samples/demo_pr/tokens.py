@@ -8,3 +8,7 @@ key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 def fingerprint(data: bytes) -> str:
     return hashlib.sha1(data).hexdigest()
+
+
+def legacy_checksum(data: bytes) -> str:
+    return hashlib.md5(data).hexdigest()
