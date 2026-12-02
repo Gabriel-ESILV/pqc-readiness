@@ -13,8 +13,8 @@
     wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
     world: { fr: "French list (this observatory)", top100: "World top 100", top1000: "World top 1,000", all: "World top 10,000", frw: ".fr domains in the world top 10,000" },
     differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
-    cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "Servers that make you retry", bytes: "bytes", ms: "ms",
-            vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer the post-quantum offer with a HelloRetryRequest: one extra round trip`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone.` },
+    cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "If you offer post-quantum only", bytes: "bytes", ms: "ms",
+            vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer with a HelloRetryRequest (one extra round trip). Browsers avoid it by sending both key shares, post-quantum and X25519.`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone, from a GitHub runner close to the CDNs: the extra waiting time is what the server spends, not network distance.` },
   } : {
     head: (p) => `${p} %`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
     st: { protected: "Post-quantique", tls13: "TLS 1.3, classique seulement", tls12: "TLS 1.2 seulement", unreachable: "Injoignable" },
@@ -24,8 +24,8 @@
     wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
     world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1 000 mondial", all: "Top 10 000 mondial", frw: "Domaines .fr du top 10 000 mondial" },
     differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
-    cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Serveurs qui font recommencer", bytes: "octets", ms: "ms",
-            vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent à l'offre post-quantique par un HelloRetryRequest : un aller-retour de plus`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul.` },
+    cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Si l'on ne propose que le post-quantique", bytes: "octets", ms: "ms",
+            vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent par un HelloRetryRequest (un aller-retour de plus). Les navigateurs l'évitent en envoyant les deux clés, post-quantique et X25519.`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul, depuis une machine GitHub proche des CDN : l'attente supplémentaire est le temps de calcul du serveur, pas la distance réseau.` },
   };
   const COL = { protected: "#0F7C6C", tls13: "#C9780F", tls12: "#B8323A", unreachable: "#B8C5D6" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
