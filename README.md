@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Gabriel-ESILV/pqc-readiness@v1
+      - uses: Gabriel-ESILV/pqc-readiness@main
         with:
           path: .            # folder to scan
           min-score: 60      # optional: fail below this score

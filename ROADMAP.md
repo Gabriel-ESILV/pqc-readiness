@@ -24,7 +24,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ### Q2 · Mar–May — Tooling people adopt
 - [x] **CycloneDX 1.6 CBOM** export (`pqc scan --cbom`), validated against the official schema (2026-12-02).
-- [x] Reusable **GitHub Action** (2026-12-02, `@v1`; Marketplace listing still to do) (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
+- [x] Reusable **GitHub Action** (2026-12-02, documented as `@main`; **Gabriel: create the tag/release `v1`** (pushing tags is not allowed from the agent session), then switch the docs to `@v1` and list it on the Marketplace) (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
 - [ ] Publish on **PyPI** (`pip install pqc-readiness`): package and release workflow ready (0.7.0, Trusted Publishing); **waiting for Gabriel to add the pending publisher on pypi.org**, then publish a GitHub release v0.7.0.
 - [ ] Dependency analysis (requirements.txt, pom.xml, package.json) and X.509 certificate inventory.
 

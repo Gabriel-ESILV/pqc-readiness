@@ -1,7 +1,7 @@
 name: Action demo
 
 # Runs this repository's own GitHub Action on the sample code, as any user would with
-#   uses: Gabriel-ESILV/pqc-readiness@v1
+#   uses: Gabriel-ESILV/pqc-readiness@main (or @v1 once that tag exists)
 on:
   pull_request:
   workflow_dispatch:

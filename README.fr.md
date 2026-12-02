@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Gabriel-ESILV/pqc-readiness@v1
+      - uses: Gabriel-ESILV/pqc-readiness@main
         with:
           path: .            # dossier à analyser
           min-score: 60      # optionnel : échoue sous ce score
