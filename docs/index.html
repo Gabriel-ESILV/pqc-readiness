@@ -299,6 +299,9 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .obs-movers { padding-left: 18px; }
 #obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
 #obsRoot > .note { margin-top: 28px; }
+.obs-world { max-width: 760px; }
+.obs-row.me span, .obs-row.me b { color: #0F7C6C; font-weight: 700; }
+.differ { color: #C9780F; font-weight: 700; }
 
 /* Classement */
 .cat-bars { display: grid; gap: 12px; margin: 26px 0 8px; max-width: 760px; }
@@ -829,6 +832,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
     <div id="obsRoot" data-src="data/observatory.json">
       <div class="obs-hero"><span id="obsBig">…</span><span id="obsSub">Loading…</span></div>
+      <h3>France vs the world</h3>
+      <div id="obsWorld" class="obs-world"></div>
+      <p class="small muted">Rates among reachable domains. The world reference is the <a href="https://tranco-list.eu/">Tranco</a> list of the most visited sites, measured the same day from the same machine. ≠ in the search marks sites whose two names (with and without www) give different results; the site is credited with the better one.</p>
       <div class="obs-grid">
         <div>
           <h3>By sector</h3>

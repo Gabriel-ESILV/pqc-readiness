@@ -16,6 +16,7 @@ domain, and the domains whose status changed since the previous month).
 
 Usage:
   pqc observatory scan  [--domains data/domains_fr.csv] [--month 2026-12] [--workers 32]
+  pqc observatory scan-world --list top-1m.csv [--n 10000]   # world reference (Tranco list)
   pqc observatory build
 The scan runs once a month in GitHub Actions (.github/workflows/observatory.yml).
 """
@@ -69,18 +70,70 @@ def classify(pq, cfg):
     return "unreachable"
 
 
-def scan_one(domain, sector):
-    host, _, port = domain.partition(":")
-    port = int(port or 443)
+RANK = {"protected": 3, "tls13": 2, "tls12": 1, "unreachable": 0}
+
+
+def alt_host(host):
+    """The other usual name of a site: www.example.fr <-> example.fr."""
+    return host[4:] if host.startswith("www.") else "www." + host
+
+
+def probe_host(host, port=443, full=True):
+    """One host: post-quantum probe, then (if needed) a standard handshake for version and certificate."""
     t0 = time.perf_counter()
     pq = probe_group(host, port, timeout=10)
     ms = round((time.perf_counter() - t0) * 1000)
-    cfg = tls_config(host, port, timeout=10)
+    cfg = tls_config(host, port, timeout=10) if (full or not pq.get("supported")) else {}
     state = classify(pq, cfg)
-    return {"domain": host, "sector": sector, "state": state, "group": pq.get("selected"),
-            "hrr": "HelloRetryRequest" in pq.get("detail", ""), "probe_ms": ms if state != "unreachable" else None,
-            "tls_version": cfg.get("tls_version"), "issuer": _issuer_org(cfg.get("cert_issuer")),
-            "cert_key": cfg.get("cert_key"), "detail": pq.get("detail", "")[:160]}
+    return {"host": host, "state": state, "group": pq.get("selected"), "hrr": "HelloRetryRequest" in pq.get("detail", ""),
+            "probe_ms": ms if state != "unreachable" else None, "tls_version": cfg.get("tls_version"),
+            "issuer": _issuer_org(cfg.get("cert_issuer")), "cert_key": cfg.get("cert_key"), "detail": pq.get("detail", "")[:160]}
+
+
+def scan_one(domain, sector):
+    """Both usual names of the site (www and apex) are tested; the site gets the best state of the two
+    (a visitor may type either), and both results are kept."""
+    host, _, port = domain.partition(":")
+    port = int(port or 443)
+    a = probe_host(host, port)
+    b = probe_host(alt_host(host), port)
+    best = max((a, b), key=lambda r: RANK[r["state"]])
+    out = {"domain": host, "sector": sector, **{k: v for k, v in best.items() if k != "host"}, "best_host": best["host"],
+           "hosts": {a["host"]: a["state"], b["host"]: b["state"]}}
+    return out
+
+
+def scan_world(list_path, n=10000, month=None, workers=64, out_dir=MONTHS_DIR):
+    """World reference: the Tranco top-n list (rank,domain CSV). Lighter test: probe first, standard handshake only when needed."""
+    month = month or time.strftime("%Y-%m", time.gmtime())
+    doms = []
+    with open(list_path, encoding="utf-8") as f:
+        for line in f:
+            rank, _, dom = line.strip().partition(",")
+            if dom:
+                doms.append((int(rank), dom))
+            if len(doms) >= n:
+                break
+
+    def one(item):
+        rank, dom = item
+        r = probe_host(dom, full=False)
+        if r["state"] == "unreachable":
+            r = probe_host(alt_host(dom), full=False)
+        return [rank, dom, r["state"]]
+
+    t0 = time.time()
+    with ThreadPoolExecutor(workers) as ex:
+        rows = list(ex.map(one, doms))
+    data = {"month": month, "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "list": "Tranco top " + str(n),
+            "duration_s": round(time.time() - t0), "rows": rows}
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"world-{month}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+    c = {s: sum(r[2] == s for r in rows) for s in STATES}
+    print(f"-> {path}  {len(rows)} domains in {data['duration_s']}s · " + " · ".join(f"{k} {v}" for k, v in c.items()))
+    return data
 
 
 def scan(domains_path=DOMAINS, month=None, workers=32, out_dir=MONTHS_DIR):
@@ -113,8 +166,22 @@ def _summary(results):
     return by, tot
 
 
+def _world_series(months_dir):
+    """Per month: share of protected domains among reachable ones, by popularity tier, plus the .fr domains of the list."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(months_dir, "world-*.json"))):
+        w = json.load(open(f, encoding="utf-8"))
+        tiers = {}
+        for name, cond in (("top100", lambda r: r[0] <= 100), ("top1000", lambda r: r[0] <= 1000),
+                           ("all", lambda r: True), ("fr", lambda r: r[1].endswith(".fr"))):
+            rows = [r for r in w["rows"] if cond(r)]
+            tiers[name] = {s: sum(r[2] == s for r in rows) for s in STATES}
+        out.append({"month": w["month"], "list": w["list"], "tiers": tiers})
+    return out
+
+
 def build(months_dir=MONTHS_DIR, out=SITE_JSON):
-    files = sorted(glob.glob(os.path.join(months_dir, "*.json")))
+    files = sorted(f for f in glob.glob(os.path.join(months_dir, "*.json")) if not os.path.basename(f).startswith("world-"))
     if not files:
         raise SystemExit("no monthly data yet: run `pqc observatory scan` first")
     months = [json.load(open(f, encoding="utf-8")) for f in files]
@@ -134,8 +201,8 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     top_issuers = sorted(issuers.items(), key=lambda kv: -sum(kv[1].values()))[:8]
     data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
             "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
-            "domains": [[r["domain"], r["sector"], r["state"], r["group"]] for r in latest["results"]],
-            "movers": movers, "issuers": top_issuers}
+            "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len(set((r.get("hosts") or {}).values())) > 1 else None] for r in latest["results"]],
+            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir)}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
@@ -148,10 +215,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="pqc observatory", description="Monthly post-quantum adoption measurement of French domains")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("--domains", default=DOMAINS); s.add_argument("--month"); s.add_argument("--workers", type=int, default=32)
+    w = sub.add_parser("scan-world"); w.add_argument("--list", required=True, help="Tranco CSV (rank,domain)"); w.add_argument("--n", type=int, default=10000); w.add_argument("--month"); w.add_argument("--workers", type=int, default=64)
     sub.add_parser("build")
     a = ap.parse_args(argv)
     if a.cmd == "scan":
         scan(a.domains, a.month, a.workers)
+    elif a.cmd == "scan-world":
+        scan_world(a.list, a.n, a.month, a.workers)
     else:
         build()
     return 0

@@ -11,6 +11,8 @@
     nomove: "No domain changed state since last month.", firstMove: "Movers appear from the second month on.",
     moved: (f, t) => `${f} → ${t}`, search: "Search a domain…", more: (n) => `+ ${n} more`,
     wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
+    world: { fr: "French list (this observatory)", top100: "World top 100", top1000: "World top 1,000", all: "World top 10,000", frw: ".fr domains in the world top 10,000" },
+    differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
   } : {
     head: (p) => `${p} %`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
     st: { protected: "Post-quantique", tls13: "TLS 1.3, classique seulement", tls12: "TLS 1.2 seulement", unreachable: "Injoignable" },
@@ -18,6 +20,8 @@
     nomove: "Aucun domaine n'a changé d'état depuis le mois dernier.", firstMove: "Les changements apparaîtront à partir du deuxième mois.",
     moved: (f, t) => `${f} → ${t}`, search: "Chercher un domaine…", more: (n) => `+ ${n} de plus`,
     wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
+    world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1 000 mondial", all: "Top 10 000 mondial", frw: "Domaines .fr du top 10 000 mondial" },
+    differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
   };
   const COL = { protected: "#0F7C6C", tls13: "#C9780F", tls12: "#B8323A", unreachable: "#B8C5D6" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -49,6 +53,16 @@
     svg.innerHTML = g;
     document.getElementById("obsTrendNote").textContent = n === 1 ? T.first : "";
 
+    // France vs world
+    const wbox = document.getElementById("obsWorld"), w = (d.world || []).slice(-1)[0];
+    if (wbox) {
+      if (!w) wbox.innerHTML = `<p class="small muted">${T.noWorld}</p>`;
+      else {
+        const rows = [["fr", tot], ["top100", w.tiers.top100], ["top1000", w.tiers.top1000], ["all", w.tiers.all], ["frw", w.tiers.fr]];
+        wbox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${T.world[k]}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("");
+      }
+    }
+
     // movers
     const mv = document.getElementById("obsMovers");
     mv.innerHTML = n === 1 ? `<p class="small muted">${T.firstMove}</p>` : d.movers.length
@@ -66,7 +80,7 @@
     const render = () => {
       const q = inp.value.trim().toLowerCase();
       const rows = d.domains.filter(([dom, sec]) => !q || dom.includes(q) || (d.sectors[sec] && d.sectors[sec][EN ? "en" : "fr"].toLowerCase().includes(q)));
-      list.innerHTML = rows.slice(0, 40).map(([dom, sec, st, grp]) => `<li><span class="dot" style="background:${COL[st]}"></span><b>${esc(dom)}</b><span class="muted">${esc(d.sectors[sec] ? d.sectors[sec][EN ? "en" : "fr"] : sec)}</span><span>${T.st[st]}${grp && st !== "protected" && st !== "unreachable" ? ` · ${esc(grp)}` : ""}</span></li>`).join("")
+      list.innerHTML = rows.slice(0, 40).map(([dom, sec, st, grp, hosts]) => `<li${hosts ? ` title="${esc(Object.entries(hosts).map(([h, x]) => `${h}: ${T.st[x]}`).join(" · "))}"` : ""}><span class="dot" style="background:${COL[st]}"></span><b>${esc(dom)}${hosts ? ` <span class="differ" aria-label="${T.differ}">≠</span>` : ""}</b><span class="muted">${esc(d.sectors[sec] ? d.sectors[sec][EN ? "en" : "fr"] : sec)}</span><span>${T.st[st]}${grp && st !== "protected" && st !== "unreachable" ? ` · ${esc(grp)}` : ""}</span></li>`).join("")
         + (rows.length > 40 ? `<li class="muted">${T.more(rows.length - 40)}</li>` : "");
     };
     inp.addEventListener("input", render); render();

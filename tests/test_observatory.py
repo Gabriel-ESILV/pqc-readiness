@@ -30,3 +30,17 @@ def test_domain_list_is_clean():
     doms = obs.load_domains()
     assert len(doms) > 400 and len({d for d, _ in doms}) == len(doms)
     assert {s for _, s in doms} <= set(obs.SECTORS)
+
+
+def test_alt_host():
+    assert obs.alt_host("www.qonto.com") == "qonto.com" and obs.alt_host("qonto.com") == "www.qonto.com"
+
+
+def test_world_series_tiers(tmp_path):
+    _month(tmp_path, "2026-12", {"a.fr": "protected"})
+    rows = [[1, "google.com", "protected"], [50, "x.com", "tls13"], [500, "lemonde.fr", "protected"], [5000, "y.org", "unreachable"]]
+    json.dump({"month": "2026-12", "list": "Tranco top 4", "rows": rows}, open(tmp_path / "world-2026-12.json", "w"))
+    d = obs.build(str(tmp_path), str(tmp_path / "out.json"))
+    assert len(d["series"]) == 1                       # world files are not French months
+    t = d["world"][0]["tiers"]
+    assert t["top100"]["protected"] == 1 and t["top100"]["tls13"] == 1 and t["fr"]["protected"] == 1 and t["all"]["unreachable"] == 1
