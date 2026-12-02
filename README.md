@@ -73,6 +73,29 @@ pqc lattice study                    # the full measurement (≈ 30 min on 2 cor
 ```
 One key at n = 120 hit a numerical abort in fplll (“infinite loop in Babai”), unrelated to its hardness; it was replaced by a fresh random key.
 
+## 🤖 Use it in your CI (GitHub Action)
+
+Add this to `.github/workflows/pqc.yml` in any repository: every pull request gets a comment with the post-quantum report (updated on each push), the CycloneDX 1.6 CBOM is attached to the run, and the check can fail below a minimum score.
+
+```yaml
+name: Post-quantum readiness
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  pqc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Gabriel-ESILV/pqc-readiness@v1
+        with:
+          path: .            # folder to scan
+          min-score: 60      # optional: fail below this score
+```
+
+Outputs: `score`, `grade`, `cbom`. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+
 ## Installation
 
 ```bash

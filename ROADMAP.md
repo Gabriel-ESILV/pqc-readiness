@@ -24,8 +24,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ### Q2 · Mar–May — Tooling people adopt
 - [x] **CycloneDX 1.6 CBOM** export (`pqc scan --cbom`), validated against the official schema (2026-12-02).
-- [ ] Reusable **GitHub Action** on the Marketplace (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
-- [ ] Publish on **PyPI** (`pip install pqc-readiness`).
+- [x] Reusable **GitHub Action** (2026-12-02, `@v1`; Marketplace listing still to do) (`uses: Gabriel-ESILV/pqc-readiness@v1`): comment on every pull request with the crypto inventory and the score.
+- [ ] Publish on **PyPI** (`pip install pqc-readiness`): package and release workflow ready (0.7.0, Trusted Publishing); **waiting for Gabriel to add the pending publisher on pypi.org**, then publish a GitHub release v0.7.0.
 - [ ] Dependency analysis (requirements.txt, pom.xml, package.json) and X.509 certificate inventory.
 
 ### Q3 · Jun–Aug — Research and report
@@ -38,7 +38,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Reusable GitHub Action (`uses: Gabriel-ESILV/pqc-readiness@v1`) that comments the crypto inventory and attaches the CBOM on every pull request; then PyPI.
+1. As soon as the PyPI publisher is set up: release v0.7.0; list the Action on the GitHub Marketplace.
 2. Follow the 84 sites whose two names differ.
 3. Dashboards and CLI messages in English.
 
@@ -46,6 +46,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 | Resource | When | What it unlocks |
 |---|---|---|
+| PyPI pending publisher (Gabriel, 5 minutes on pypi.org) | any time | `pip install pqc-readiness` |
 | Time (monthly data points) | one per month from the first scan | the adoption curves need several months to show a trend |
 | Gabriel's PC overnight (optional) | any night | lattice study at n = 130–160 |
 | fpylll on GitHub Actions | available now | could rerun the lattice study in CI if ever needed |
