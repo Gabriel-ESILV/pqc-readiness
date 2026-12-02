@@ -1,0 +1,22 @@
+name: Action demo
+
+# Runs this repository's own GitHub Action on the sample code, as any user would with
+#   uses: Gabriel-ESILV/pqc-readiness@v1
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  pqc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        id: pqc
+        with:
+          path: samples
+      - run: echo "Score ${{ steps.pqc.outputs.score }}/100 (grade ${{ steps.pqc.outputs.grade }})"

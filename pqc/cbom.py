@@ -19,7 +19,7 @@ import re
 import uuid
 
 
-TOOL_VERSION = "0.7"
+TOOL_VERSION = "0.7.0"
 
 # rule id -> (component name, primitive, crypto functions, NIST quantum security level, OID)
 PROFILE = {

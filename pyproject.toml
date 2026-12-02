@@ -4,15 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pqc-readiness"
-version = "0.6.0"
-description = "Audit de maturité post-quantique : inventaire crypto du code, audit TLS (X25519MLKEM768), benchmark et dashboard"
+version = "0.7.0"
+description = "Post-quantum readiness: crypto inventory of your code (CycloneDX 1.6 CBOM), TLS audit for X25519MLKEM768, lattice-attack lab and a monthly observatory"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Gabriel Mendes" }]
 keywords = ["post-quantum", "cryptography", "pqc", "ml-kem", "ml-dsa", "tls", "cbom", "security"]
 classifiers = [
+  "Development Status :: 4 - Beta",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
   "Topic :: Security :: Cryptography",
   "Environment :: Console",
 ]
@@ -26,7 +34,9 @@ attack = ["numpy>=1.24", "fpylll>=0.6", "cysignals", "matplotlib"]
 pqc = "pqc.cli:main"
 
 [project.urls]
+Homepage = "https://gabriel-esilv.github.io/pqc-readiness/"
 Repository = "https://github.com/Gabriel-ESILV/pqc-readiness"
+Issues = "https://github.com/Gabriel-ESILV/pqc-readiness/issues"
 
 [tool.setuptools]
 packages = ["pqc"]

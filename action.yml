@@ -1,0 +1,89 @@
+name: "pqc-readiness"
+description: "Post-quantum readiness check: crypto inventory, score, CycloneDX 1.6 CBOM, and a comment on every pull request"
+author: "Gabriel Mendes"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  path:
+    description: "Folder to scan"
+    default: "."
+  min-score:
+    description: "Fail the check if the score is below this value (0-100). Empty: never fail."
+    default: ""
+  comment:
+    description: "Post (and update) a comment on the pull request"
+    default: "true"
+  include-tests:
+    description: "Also scan tests/ folders"
+    default: "false"
+  github-token:
+    description: "Token used to comment (needs pull-requests: write)"
+    default: ${{ github.token }}
+
+outputs:
+  score:
+    description: "Post-quantum readiness score (0-100)"
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: "Grade A-F"
+    value: ${{ steps.scan.outputs.grade }}
+  cbom:
+    description: "Path of the CycloneDX 1.6 CBOM"
+    value: ${{ steps.scan.outputs.cbom }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install pqc-readiness
+      shell: bash
+      run: pip install -q "${{ github.action_path }}"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        INCLUDE_TESTS: ${{ inputs.include-tests }}
+      run: |
+        EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
+        pqc scan "$SCAN_PATH" --out pqc_report --cbom $EXTRA
+        python - <<'PY' >> "$GITHUB_OUTPUT"
+        import json; r = json.load(open("pqc_report.json"))
+        print(f"score={r['score']}"); print(f"grade={r['grade']}"); print("cbom=pqc_report.cdx.json")
+        PY
+        python -m pqc.pr_comment pqc_report.json --cbom-name pqc-cbom --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+    - name: Attach the CBOM
+      uses: actions/upload-artifact@v4
+      with:
+        name: pqc-cbom
+        path: |
+          pqc_report.cdx.json
+          pqc_report.json
+          pqc_report.md
+    - name: Comment on the pull request
+      if: github.event_name == 'pull_request' && inputs.comment == 'true'
+      shell: bash
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.body | contains("<!-- pqc-readiness-report -->")) | .id' | head -n1)
+        if [ -n "$ID" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@pqc_comment.md > /dev/null && echo "Comment updated"
+        else
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@pqc_comment.md > /dev/null && echo "Comment posted"
+        fi
+    - name: Enforce the minimum score
+      if: inputs.min-score != ''
+      shell: bash
+      env:
+        MIN: ${{ inputs.min-score }}
+        SCORE: ${{ steps.scan.outputs.score }}
+      run: |
+        if [ "$SCORE" -lt "$MIN" ]; then echo "::error::Post-quantum readiness $SCORE/100 is below the minimum $MIN"; exit 1; fi
+        echo "Score $SCORE/100 >= $MIN"
