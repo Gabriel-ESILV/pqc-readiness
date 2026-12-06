@@ -49,7 +49,7 @@ def test_js_comments_and_suppression(tmp_path):
 
 
 def test_score_does_not_depend_on_project_size():
-    one = [{"rule": "RSA", "risk": "CRITIQUE"}]
+    one = [{"rule": "RSA", "risk": "CRITICAL"}]
     many = one * 500
     assert readiness_score(one) == 80
     assert 60 <= readiness_score(many) < 80           # usage massif = pénalité au plus x2, pas x500

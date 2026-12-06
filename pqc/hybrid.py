@@ -1,19 +1,21 @@
-"""Échange de clés hybride X25519 + ML-KEM-768.
+"""Hybrid X25519 + ML-KEM-768 key exchange.
 
-Principe (recommandé par l'ANSSI et utilisé par Chrome / Cloudflare pour TLS) :
-la clé de session dépend des DEUX secrets. Un attaquant doit casser X25519
-(classique) ET ML-KEM (post-quantique) pour la retrouver.
+Principle (recommended by ANSSI, used by Chrome and Cloudflare for TLS): the session key
+depends on BOTH secrets. An attacker has to break X25519 (classical) AND ML-KEM
+(post-quantum) to recover it.
 """
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives import hashes, serialization
 from kyber_py.ml_kem import ML_KEM_768
 
+from .i18n import t
+
 RAW = dict(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw)
 
 
 def _combine(ss_classic: bytes, ss_pq: bytes, transcript: bytes) -> bytes:
-    """Combine les deux secrets via HKDF-SHA256 (liés au transcript public)."""
+    """Combine both secrets with HKDF-SHA256 (bound to the public transcript)."""
     return HKDF(algorithm=hashes.SHA256(), length=32, salt=None,
                 info=b"pqc-readiness hybrid v1" + transcript).derive(ss_classic + ss_pq)
 
@@ -34,7 +36,7 @@ class Server:
 
 
 def client_handshake(server_x_pub: bytes, server_ek: bytes):
-    """Renvoie (clé de session, message à envoyer au serveur)."""
+    """Returns (session key, message to send to the server)."""
     x_sk = X25519PrivateKey.generate()
     ss_c = x_sk.exchange(X25519PublicKey.from_public_bytes(server_x_pub))
     ss_pq, ct = ML_KEM_768.encaps(server_ek)
@@ -49,10 +51,10 @@ def demo():
     client_key, (cx, ct) = client_handshake(x_pub, ek)
     server_key = server.finish(cx, ct)
     sent = len(x_pub) + len(ek) + len(cx) + len(ct)
-    print(f"Clé client  : {client_key.hex()}")
-    print(f"Clé serveur : {server_key.hex()}")
-    print(f"Accord      : {client_key == server_key}")
-    print(f"Octets échangés : {sent} (vs 64 en X25519 seul)")
+    print(t("hy_client", k=client_key.hex()))
+    print(t("hy_server", k=server_key.hex()))
+    print(t("hy_match", ok=client_key == server_key))
+    print(t("hy_bytes", n=sent))
     return client_key == server_key
 
 

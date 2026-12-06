@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pqc-readiness"
-version = "0.7.0"
+version = "0.8.0"
 description = "Post-quantum readiness: crypto inventory of your code (CycloneDX 1.6 CBOM), TLS audit for X25519MLKEM768, lattice-attack lab and a monthly observatory"
 readme = "README.md"
 license = "MIT"

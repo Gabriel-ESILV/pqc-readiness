@@ -55,15 +55,34 @@ def _issuer_org(issuer):
     return m.group(1).strip() if m else None
 
 
+def probe_status(pq):
+    """Machine-readable probe status; files written before 0.8 only have the French `detail`."""
+    if pq.get("status"):
+        return pq["status"]
+    d = pq.get("detail", "")
+    if d.startswith("erreur"):
+        return "error"
+    if d.startswith("alerte protocol_version"):
+        return "alert_version"
+    if d.startswith("alerte"):
+        return "alert"
+    if "TLS 1.2" in d:
+        return "tls12"
+    if d.startswith("HelloRetryRequest"):
+        return "hrr"
+    return "accepted" if pq.get("supported") else ("chose" if d else "")
+
+
 def classify(pq, cfg):
     if pq.get("supported"):
         return "protected"
-    reached = not pq.get("detail", "").startswith("erreur") or not cfg.get("error")
+    st = probe_status(pq)
+    reached = st != "error" or not cfg.get("error")
     if not reached:
         return "unreachable"
     v = pq.get("version") or ""
     tv = cfg.get("tls_version") or ""
-    if tv == "TLSv1.2" or (v and v != "TLS 1.3") or "TLS 1.2" in pq.get("detail", ""):
+    if tv == "TLSv1.2" or (v and v != "TLS 1.3") or st == "tls12":
         return "tls12"
     if tv == "TLSv1.3" or v == "TLS 1.3":
         return "tls13"
@@ -87,14 +106,14 @@ def probe_host(host, port=443, full=True, timeout=10):
     ms = round((time.perf_counter() - t0) * 1000)
     if full:
         cfg = tls_config(host, port, timeout=timeout)
-    elif pq.get("detail", "").startswith("alerte"):
+    elif probe_status(pq).startswith("alert"):
         cfg = tls_config(host, port, timeout=timeout)
-    elif pq.get("detail", "").startswith("erreur"):
+    elif probe_status(pq) == "error":
         cfg = {"error": "unreachable"}
     else:
         cfg = {}
     state = classify(pq, cfg)
-    return {"host": host, "state": state, "group": pq.get("selected"), "hrr": "HelloRetryRequest" in pq.get("detail", ""),
+    return {"host": host, "state": state, "group": pq.get("selected"), "hrr": probe_status(pq) == "hrr",
             "probe_ms": ms if state != "unreachable" else None, "tls_version": cfg.get("tls_version"),
             "issuer": _issuer_org(cfg.get("cert_issuer")), "cert_key": cfg.get("cert_key"), "detail": pq.get("detail", "")[:160]}
 

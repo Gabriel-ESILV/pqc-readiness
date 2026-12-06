@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pqc-readiness — Dashboard de maturité post-quantique</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --critical: #dc3c3d; --serious: #f18a59; --warning: #fbb315; --good: #0aac23; --info: #9c9c9c;
+  --good-text: #006c10; --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 24px 16px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+button.toggle {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tile .value { font-size: 32px; font-weight: 650; margin-top: 4px; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+.tile .hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.card { margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.chart { position: relative; width: 100%; }
+svg text { font-family: inherit; }
+.tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 320px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.tip b { font-weight: 650; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.chip {
+  font: inherit; font-size: 12px; border: 1px solid var(--border); background: var(--surface-1);
+  color: var(--text-primary); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
+input.search {
+  font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); min-width: 200px; flex: 1; max-width: 320px;
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.ok { color: var(--good-text); }
+.empty { color: var(--text-secondary); font-size: 13px; padding: 8px 0; }
+.findings li { margin: 4px 0; font-size: 13px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="h1"></h1>
+      <p class="sub" id="gen"></p>
+    </div>
+    <button class="toggle" id="themeBtn" type="button"></button>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card" id="tlsCard">
+    <div class="card-head">
+      <div><h2 data-i18n="tlsH"></h2><p class="sub" data-i18n="tlsSub"></p></div>
+    </div>
+    <div class="chart" id="tlsChart"></div>
+    <details><summary data-i18n="details"></summary>
+      <div class="table-wrap"><table id="tlsTable"></table></div>
+    </details>
+  </section>
+
+  <section class="card" id="codeCard">
+    <div class="card-head">
+      <div><h2 data-i18n="codeH"></h2><p class="sub" id="codeSub"></p></div>
+      <div class="legend" id="riskLegend"></div>
+    </div>
+    <div class="chart" id="riskBar"></div>
+    <h2 style="margin-top:18px" data-i18n="algoH"></h2>
+    <p class="sub" style="margin-bottom:8px" data-i18n="algoSub"></p>
+    <div class="chart" id="algoChart"></div>
+    <h2 style="margin-top:18px" data-i18n="findH"></h2>
+    <div class="filters" id="riskFilters"></div>
+    <div class="table-wrap"><table id="codeTable"></table></div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script>
+const DATA = {"generated": "27/11/2026 13:01", "code": {"target": "samples/legacy_bank_app", "files_scanned": 3, "score": 3, "grade": "F", "findings": [{"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");"}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation).", "file": "Payment.java", "line": 7, "snippet": "KeyAgreement ka = KeyAgreement.getInstance(\"ECDH\");"}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "auth.py", "line": 5, "snippet": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"}, {"rule": "ECDSA", "algorithm": "ECDSA / EdDSA", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée.", "file": "auth.py", "line": 6, "snippet": "signing_key = ec.generate_private_key(ec.SECP256R1())  # ECDSA pour les reçus"}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65.", "file": "auth.py", "line": 12, "snippet": "return jwt.encode({\"sub\": user}, private_key, algorithm=\"RS256\")"}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "threat": "Shor : factorisation / log discret cassés en temps polynomial", "recommendation": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation).", "file": "server.js", "line": 2, "snippet": "const ecdh = crypto.createECDH('prime256v1');"}, {"rule": "DES", "algorithm": "DES / 3DES", "risk": "HIGH", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "AES-256-GCM.", "file": "Payment.java", "line": 5, "snippet": "Cipher c = Cipher.getInstance(\"DESede/CBC/PKCS5Padding\");"}, {"rule": "SHA1", "algorithm": "SHA-1", "risk": "HIGH", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "SHA-256 minimum, SHA-384 pour la marge quantique.", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");"}, {"rule": "MD5", "algorithm": "MD5", "risk": "HIGH", "threat": "Déjà cassé ou déconseillé sans ordinateur quantique", "recommendation": "SHA-256 minimum, SHA3-256 / SHA-384 conseillés.", "file": "auth.py", "line": 9, "snippet": "return hashlib.md5(pwd.encode()).hexdigest()  # legacy !"}, {"rule": "AES128", "algorithm": "AES-128", "risk": "MEDIUM", "threat": "Grover : sécurité effective divisée par 2 (en bits)", "recommendation": "AES-256 (sécurité ~128 bits face à Grover).", "file": "server.js", "line": 4, "snippet": "const cipher = crypto.createCipheriv('aes-128-gcm', key, iv);"}]}, "tls": [{"target": "127.0.0.1:14431", "score": 90, "grade": "A", "pq_probe": {"offered": "X25519MLKEM768", "supported": true, "detail": "le serveur a accepté X25519MLKEM768", "version": "TLS 1.3", "selected": "X25519MLKEM768", "status": "accepted"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.3", "cipher": "TLS_AES_256_GCM_SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["OK", "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["HIGH", "Certificat non valide : self-signed certificate"]]}, {"target": "127.0.0.1:14433", "score": 50, "grade": "D", "pq_probe": {"offered": "X25519MLKEM768", "supported": false, "detail": "HelloRetryRequest : le serveur exige X25519", "version": "TLS 1.3", "selected": "X25519", "status": "hrr"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.3", "cipher": "TLS_AES_256_GCM_SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["CRITICAL", "Pas d'échange de clés post-quantique (HelloRetryRequest : le serveur exige X25519). Le trafic enregistré aujourd'hui pourra être déchiffré demain."], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["HIGH", "Certificat non valide : self-signed certificate"]]}, {"target": "127.0.0.1:14432", "score": 30, "grade": "E", "pq_probe": {"offered": "X25519MLKEM768", "supported": false, "detail": "alerte protocol_version : le serveur ne parle pas TLS 1.3, donc pas de post-quantique", "status": "alert_version"}, "config": {"cert_valid": false, "cert_error": "self-signed certificate", "tls_version": "TLSv1.2", "cipher": "ECDHE-RSA-AES256-GCM-SHA384", "cipher_bits": 256, "cert_subject": "CN=localhost", "cert_issuer": "CN=localhost", "cert_key": "RSA", "cert_key_bits": 2048, "cert_sig_hash": "sha256", "cert_not_after": "2026-12-02", "cert_days_left": 4}, "findings": [["CRITICAL", "Pas d'échange de clés post-quantique (alerte protocol_version : le serveur ne parle pas TLS 1.3, donc pas de post-quantique). Le trafic enregistré aujourd'hui pourra être déchiffré demain."], ["HIGH", "TLSv1.2 négocié : TLS 1.3 requis pour le post-quantique"], ["INFO", "Certificat RSA 2048 bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."], ["HIGH", "Certificat non valide : self-signed certificate"]]}]};
+const LANG = document.documentElement.lang === "fr" ? "fr" : "en";
+const S = {
+  en: {
+    h1: "Post-quantum readiness", tlsH: "TLS score by domain", tlsSub: "Out of 100. ✅ = hybrid X25519MLKEM768 key exchange accepted",
+    details: "Show the detailed table", codeH: "Cryptographic inventory of the code", algoH: "Occurrences by algorithm", algoSub: "Colour = risk level",
+    findH: "Findings", footer: "Generated by pqc-readiness · Reference standards: NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)",
+    risk: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Info" },
+    light: "☀︎ Light theme", dark: "☾ Dark theme", gen: (d) => `Report generated on ${d}`,
+    avg: "Average TLS score", nDom: (n) => `${n} domain(s) analysed`, ready: "Domains ready for post-quantum", pct: (p) => `${p}% support X25519MLKEM768`,
+    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} files analysed`, crit: "Critical uses (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA to migrate",
+    tlsAria: "TLS score by domain, out of 100", pq: "Post-quantum", yes: "yes", no: "no", Yes: "Yes", No: "No", cert: "Certificate", bitsExp: (b, d) => `${b} bits, expires on ${d}`,
+    thead: ["Domain", "Score", "Post-quantum", "TLS", "Cipher suite", "Certificate", "Expiry", "Findings"], none: "Nothing to report",
+    codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings · score ${s}/100`, barAria: "Findings by risk level",
+    nFind: (n, p) => `${n} finding(s) · ${p}%`, algoAria: "Occurrences by algorithm", migration: "Migration:",
+    filter: "Filter: file, algorithm…", chead: ["Risk", "Algorithm", "Location", "Code", "Migration"], empty: "No findings for these filters.",
+  },
+  fr: {
+    h1: "Maturité post-quantique", tlsH: "Score TLS par domaine", tlsSub: "Sur 100. ✅ = échange hybride X25519MLKEM768 accepté",
+    details: "Voir le tableau détaillé", codeH: "Inventaire cryptographique du code", algoH: "Occurrences par algorithme", algoSub: "Couleur = niveau de risque",
+    findH: "Constats", footer: "Généré par pqc-readiness · Standards de référence : NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)",
+    risk: { CRITICAL: "Critique", HIGH: "Élevé", MEDIUM: "Moyen", INFO: "Info" },
+    light: "☀︎ Thème clair", dark: "☾ Thème sombre", gen: (d) => `Rapport généré le ${d}`,
+    avg: "Score TLS moyen", nDom: (n) => `${n} domaine(s) analysé(s)`, ready: "Domaines prêts pour le post-quantique", pct: (p) => `${p} % supportent X25519MLKEM768`,
+    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichiers analysés`, crit: "Usages critiques (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA à migrer",
+    tlsAria: "Score TLS par domaine, sur 100", pq: "Post-quantique", yes: "oui", no: "non", Yes: "Oui", No: "Non", cert: "Certificat", bitsExp: (b, d) => `${b} bits, expire le ${d}`,
+    thead: ["Domaine", "Score", "Post-quantique", "TLS", "Suite", "Certificat", "Expiration", "Constats"], none: "RAS",
+    codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats · score ${s}/100`, barAria: "Répartition des constats par niveau de risque",
+    nFind: (n, p) => `${n} constat(s) · ${p} %`, algoAria: "Occurrences par algorithme", migration: "Migration :",
+    filter: "Filtrer : fichier, algorithme…", chead: ["Risque", "Algorithme", "Emplacement", "Code", "Migration"], empty: "Aucun constat pour ces filtres.",
+  },
+}[LANG];
+document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = S[n.dataset.i18n]; });
+// Reports written by pqc-readiness ≤ 0.7 used French risk codes.
+const LEGACY = { "CRITIQUE": "CRITICAL", "ÉLEVÉ": "HIGH", "MOYEN": "MEDIUM" };
+const norm = (r) => LEGACY[r] || r;
+if (DATA.code) DATA.code.findings.forEach((f) => { f.risk = norm(f.risk); });
+(DATA.tls || []).forEach((r) => r.findings.forEach((f) => { f[0] = norm(f[0]); }));
+
+const RISKS = [
+  { key: "CRITICAL", label: S.risk.CRITICAL, css: "--critical", icon: "⛔" },
+  { key: "HIGH",     label: S.risk.HIGH,     css: "--serious",  icon: "▲" },
+  { key: "MEDIUM",   label: S.risk.MEDIUM,   css: "--warning",  icon: "●" },
+  { key: "INFO",     label: S.risk.INFO,     css: "--info",     icon: "ℹ" },
+];
+const RISK = Object.fromEntries(RISKS.map(r => [r.key, r]));
+const cssVar = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// Horizontal bar: rounded corner (4px) on the data end only.
+function hbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w, h / 2);
+  if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function badge(riskKey) {
+  const r = RISK[riskKey] || { label: riskKey, css: "--good", icon: "✓" };
+  return `<span class="badge"><span class="dot" style="background:var(${r.css})"></span>${r.icon} ${esc(r.label)}</span>`;
+}
+
+// ---------------- Tooltip
+const tip = document.getElementById("tip");
+function showTip(html, evt) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------------- Theme
+const themeBtn = document.getElementById("themeBtn");
+function currentDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function setThemeLabel() { themeBtn.textContent = currentDark() ? S.light : S.dark; }
+themeBtn.onclick = () => {
+  document.documentElement.dataset.theme = currentDark() ? "light" : "dark";
+  try { localStorage.setItem("pqc-theme", document.documentElement.dataset.theme); } catch (e) {}
+  setThemeLabel(); renderCharts();
+};
+try { const t = localStorage.getItem("pqc-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+setThemeLabel();
+
+// ---------------- KPI
+const tls = DATA.tls || [];
+const code = DATA.code;
+document.getElementById("gen").textContent = S.gen(DATA.generated);
+
+function renderTiles() {
+  const tiles = [];
+  if (tls.length) {
+    const avg = Math.round(tls.reduce((s, r) => s + r.score, 0) / tls.length);
+    const pq = tls.filter(r => r.pq_probe.supported).length;
+    tiles.push({ label: S.avg, value: `${avg}<small>/100</small>`, hint: S.nDom(tls.length) });
+    tiles.push({ label: S.ready, value: `${pq}<small>/${tls.length}</small>`, hint: S.pct(Math.round(100 * pq / tls.length)) });
+  }
+  if (code) {
+    const crit = code.findings.filter(f => f.risk === "CRITICAL").length;
+    tiles.push({ label: S.codeScore, value: `${code.score}<small>/100</small>`, hint: S.gradeFiles(code.grade || "?", code.files_scanned) });
+    tiles.push({ label: S.crit, value: `${crit}`, hint: S.critHint });
+  }
+  document.getElementById("tiles").innerHTML = tiles.map(t =>
+    `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="hint">${t.hint}</div></div>`).join("");
+}
+
+// ---------------- TLS: horizontal bars
+function renderTls() {
+  const card = document.getElementById("tlsCard");
+  if (!tls.length) { card.style.display = "none"; return; }
+  const box = document.getElementById("tlsChart");
+  box.innerHTML = "";
+  const rows = [...tls].sort((a, b) => b.score - a.score);
+  const W = box.clientWidth || 700, rowH = 30, barH = 14, left = Math.min(240, W * 0.38), right = 44, top = 4, bottom = 24;
+  const H = top + rows.length * rowH + bottom;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
+    "aria-label": S.tlsAria }, box);
+  const x = v => left + (W - left - right) * v / 100;
+  for (const t of [0, 25, 50, 75, 100]) {
+    el("line", { x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, svg);
+    el("text", { x: x(t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, svg).textContent = t;
+  }
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const g = el("g", {}, svg);
+    const name = el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
+    name.textContent = `${r.pq_probe.supported ? "✅" : "❌"} ${r.target.replace(/:443$/, "")}${r.grade ? " · " + r.grade : ""}`;
+    el("path", { d: hbarPath(x(0), cy - barH / 2, x(r.score) - x(0), barH), fill: cssVar("--series-1") }, g);
+    el("text", { x: x(r.score) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = r.score;
+    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
+    const c = r.config || {};
+    const html = `<b>${esc(r.target)}</b> — ${r.score}/100<br>` +
+      `${S.pq}: ${r.pq_probe.supported ? `<span class='ok'>✅ ${S.yes}</span>` : `❌ ${S.no}`}<br>` +
+      `<span style="color:var(--text-secondary)">${esc(r.pq_probe.detail)}</span><br>` +
+      `TLS: ${esc(c.tls_version || "?")} · ${esc(c.cipher || "")}<br>` +
+      `${S.cert}: ${esc(c.cert_key || "?")} ${S.bitsExp(esc(c.cert_key_bits || ""), esc(c.cert_not_after || "?"))}`;
+    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
+    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
+  });
+
+  document.getElementById("tlsTable").innerHTML =
+    `<thead><tr>${S.thead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => {
+      const c = r.config || {};
+      return `<tr><td><code>${esc(r.target)}</code></td><td class="num">${r.score}</td>` +
+        `<td>${r.pq_probe.supported ? `<span class='badge ok'>✅ ${S.Yes}</span>` : `<span class='badge'>❌ ${S.No}</span>`}</td>` +
+        `<td>${esc(c.tls_version || "?")}</td><td><code>${esc(c.cipher || "")}</code></td>` +
+        `<td>${esc(c.cert_key || "?")} ${esc(c.cert_key_bits || "")}</td><td>${esc(c.cert_not_after || "?")}</td>` +
+        `<td><ul class="findings" style="margin:0;padding-left:16px">${r.findings.filter(f => f[0] !== "OK" && f[0] !== "INFO")
+          .map(f => `<li>${badge(f[0])} ${esc(f[1])}</li>`).join("") || `<li>${S.none}</li>`}</ul></td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+// ---------------- Code: segmented bar + bars by algorithm + filterable table
+let activeRisks = new Set(RISKS.map(r => r.key));
+let query = "";
+
+function renderCode() {
+  const card = document.getElementById("codeCard");
+  if (!code) { card.style.display = "none"; return; }
+  const F = code.findings;
+  document.getElementById("codeSub").textContent =
+    S.codeSub(code.target, code.files_scanned, F.length, code.score);
+  const counts = RISKS.map(r => ({ ...r, n: F.filter(f => f.risk === r.key).length })).filter(r => r.n);
+  document.getElementById("riskLegend").innerHTML = RISKS.map(r =>
+    `<span><span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</span>`).join("");
+
+  // Segmented bar (share of each risk level)
+  const box = document.getElementById("riskBar"); box.innerHTML = "";
+  const W = box.clientWidth || 700, H = 52, bh = 22, gap = 2;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": S.barAria }, box);
+  const total = F.length || 1;
+  let cx = 0;
+  counts.forEach((r, i) => {
+    const w = (W - gap * (counts.length - 1)) * r.n / total;
+    const last = i === counts.length - 1;
+    const d = last ? hbarPath(cx, 0, w, bh) : `M${cx},0h${w}v${bh}h${-w}Z`;
+    const p = el("path", { d, fill: cssVar(r.css) }, svg);
+    if (w > 70) el("text", { x: cx + 8, y: bh + 18, "font-size": 12, fill: cssVar("--text-secondary") }, svg)
+      .textContent = `${r.icon} ${r.label} · ${r.n}`;
+    const html = `<b>${r.icon} ${r.label}</b><br>${S.nFind(r.n, Math.round(100 * r.n / total))}`;
+    p.addEventListener("mousemove", e => showTip(html, e));
+    p.addEventListener("mouseleave", hideTip);
+    cx += w + gap;
+  });
+
+  // Bars by algorithm
+  const byAlgo = {};
+  F.forEach(f => { (byAlgo[f.algorithm] ??= { algo: f.algorithm, risk: f.risk, n: 0, rec: f.recommendation, threat: f.threat }).n++; });
+  const algos = Object.values(byAlgo).sort((a, b) => b.n - a.n);
+  const ab = document.getElementById("algoChart"); ab.innerHTML = "";
+  const AW = ab.clientWidth || 700, rowH = 28, barH = 14, left = Math.min(200, AW * 0.34), right = 36, bottom = 22;
+  const AH = algos.length * rowH + bottom;
+  const max = Math.max(...algos.map(a => a.n), 1);
+  const s2 = el("svg", { viewBox: `0 0 ${AW} ${AH}`, width: AW, height: AH, role: "img", "aria-label": S.algoAria }, ab);
+  const x = v => left + (AW - left - right) * v / max;
+  const step = max <= 5 ? 1 : Math.ceil(max / 5);
+  for (let t = 0; t <= max; t += step) {
+    el("line", { x1: x(t), x2: x(t), y1: 0, y2: AH - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, s2);
+    el("text", { x: x(t), y: AH - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, s2).textContent = t;
+  }
+  algos.forEach((a, i) => {
+    const cy = i * rowH + rowH / 2;
+    const g = el("g", {}, s2);
+    el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g).textContent = a.algo;
+    el("path", { d: hbarPath(x(0), cy - barH / 2, x(a.n) - x(0), barH), fill: cssVar(RISK[a.risk].css) }, g);
+    el("text", { x: x(a.n) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = a.n;
+    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: AW, height: rowH, fill: "transparent" }, g);
+    const html = `<b>${esc(a.algo)}</b> — ${a.n} occurrence(s)<br>${RISK[a.risk].icon} ${RISK[a.risk].label} · ${esc(a.threat)}<br><b>${S.migration}</b> ${esc(a.rec)}`;
+    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
+    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
+  });
+}
+
+function renderFilters() {
+  if (!code) return;
+  const box = document.getElementById("riskFilters");
+  box.innerHTML = RISKS.map(r => `<button class="chip" type="button" data-risk="${r.key}" aria-pressed="${activeRisks.has(r.key)}">` +
+    `<span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</button>`).join("") +
+    `<input class="search" type="search" placeholder="${S.filter}" value="${esc(query)}">`;
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const k = b.dataset.risk;
+    activeRisks.has(k) ? activeRisks.delete(k) : activeRisks.add(k);
+    b.setAttribute("aria-pressed", activeRisks.has(k)); renderCodeTable();
+  });
+  box.querySelector(".search").oninput = e => { query = e.target.value; renderCodeTable(); };
+}
+
+function renderCodeTable() {
+  if (!code) return;
+  const q = query.toLowerCase();
+  const rows = code.findings.filter(f => activeRisks.has(f.risk) &&
+    (!q || `${f.file} ${f.algorithm} ${f.snippet}`.toLowerCase().includes(q)));
+  document.getElementById("codeTable").innerHTML =
+    `<thead><tr>${S.chead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td>` +
+      `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${S.empty}</td></tr>`) + "</tbody>";
+}
+
+function renderCharts() { renderTls(); renderCode(); }
+renderTiles(); renderCharts(); renderFilters(); renderCodeTable();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
+</script>
+</body>
+</html>

@@ -87,7 +87,7 @@ def test_tls12_only_server_is_flagged(tmp_path):
         score, findings = assess(res, cfg)
         assert score <= 30
 
-        assert any(r == "CRITIQUE" for r, _ in findings)
+        assert any(r == "CRITICAL" for r, _ in findings)
     finally:
         srv.close()
 

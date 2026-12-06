@@ -1,14 +1,14 @@
-"""Scanner PQC : inventaire cryptographique (CBOM) d'un dépôt de code.
+"""PQC scanner: cryptographic inventory (CBOM) of a code repository.
 
-Usage :
-    pqc scan chemin/du/projet --out rapport        (ou : python -m pqc.scanner ...)
-Produit rapport.json (machine) et rapport.md (lisible) avec un score de maturité et une note A-F.
+Usage:
+    pqc scan path/to/project --out report [--lang fr]     (or: python -m pqc.scanner ...)
+Writes report.json (machine-readable) and report.md (human-readable) with a readiness score and an A-F grade.
 
-Fiabilité :
-  - fichiers Python : analyse AST (appels réels, alias résolus, commentaires/imports ignorés) ;
-  - autres langages : regex, après retrait des commentaires et des lignes d'import ;
-  - un seul constat par ligne et par famille (ex. `createECDH('prime256v1')` = 1 constat ECDH) ;
-  - `# pqc: ignore` ou `// pqc: ignore` en fin de ligne pour écarter un faux positif assumé.
+Reliability:
+  - Python files: AST analysis (real calls, resolved aliases, comments/imports ignored);
+  - other languages: regex, after stripping comments and import lines;
+  - one finding per line and per family (e.g. `createECDH('prime256v1')` = 1 ECDH finding);
+  - `# pqc: ignore` or `// pqc: ignore` at the end of a line dismisses an accepted false positive.
 """
 import argparse
 import json
@@ -20,6 +20,7 @@ from datetime import date
 
 from .rules import RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .pyast import python_hits
+from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties"}
@@ -30,7 +31,7 @@ IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s
 SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
 
 
-# ---------------------------------------------------------------- Lecture
+# ---------------------------------------------------------------- Reading
 def iter_files(root, include_tests=False):
     skip = SKIP_DIRS - ({"tests", "test"} if include_tests else set())
     for dirpath, dirnames, filenames in os.walk(root):
@@ -41,7 +42,7 @@ def iter_files(root, include_tests=False):
 
 
 def strip_comment(line: str, ext: str, in_block: bool):
-    """Retire les commentaires d'une ligne (en respectant les chaînes). Renvoie (code, in_block)."""
+    """Strip comments from a line (respecting strings). Returns (code, in_block)."""
     out, i, quote = [], 0, None
     while i < len(line):
         c, nxt = line[i], line[i + 1: i + 2]
@@ -90,7 +91,7 @@ def scan_file(path, root):
     ext = os.path.splitext(path)[1].lower()
 
     hits = python_hits(text) if ext == ".py" else None
-    if hits is None:                      # regex (autres langages ou Python invalide)
+    if hits is None:                      # regex (other languages or invalid Python)
         hits, in_block = [], False
         for lineno, raw in enumerate(lines, 1):
             code, in_block = strip_comment(raw, ext, in_block)
@@ -124,12 +125,12 @@ WEIGHT = {CRITICAL: 20, HIGH: 8, MEDIUM: 4, INFO: 0}
 
 
 def readiness_score(findings):
-    """Score 0-100 indépendant de la taille du projet.
+    """Score 0-100, independent of the project's size.
 
-    Ce qui compte, c'est QUELS algorithmes vulnérables sont utilisés, pas combien de lignes
-    les appellent. Chaque algorithme distinct coûte son poids de risque, majoré au plus
-    de x2 selon l'étendue de son usage (log2 du nombre d'occurrences, plafonné).
-      ex. RSA utilisé 1 fois  -> -20 ; RSA utilisé 64 fois -> -40 (pas -1280).
+    What matters is WHICH vulnerable algorithms are used, not how many lines call them.
+    Each distinct algorithm costs its risk weight, increased by at most x2 with the breadth
+    of its use (log2 of the number of occurrences, capped).
+      e.g. RSA used once -> -20; RSA used 64 times -> -40 (not -1280).
     """
     per_algo = Counter((f["rule"], f["risk"]) for f in findings)
     penalty = sum(WEIGHT[risk] * (1 + min(1.0, math.log2(n) / 6)) for (_, risk), n in per_algo.items())
@@ -140,29 +141,29 @@ def grade(score):
     return "A" if score >= 90 else "B" if score >= 75 else "C" if score >= 60 else "D" if score >= 40 else "E" if score >= 20 else "F"
 
 
-# ---------------------------------------------------------------- Rapport
+# ---------------------------------------------------------------- Report
 def to_markdown(root, n_files, findings, score):
     counts = Counter(f["risk"] for f in findings)
     out = [
-        f"# Rapport de maturité post-quantique — `{os.path.basename(os.path.abspath(root))}`",
-        f"_Généré le {date.today().isoformat()} — {n_files} fichiers analysés_\n",
-        f"## Score de maturité PQC : **{score}/100 (note {grade(score)})**\n",
-        "| Risque | Occurrences |", "|---|---|",
+        t("md_title", name=os.path.basename(os.path.abspath(root))),
+        t("md_generated", date=date.today().isoformat(), files=n_files),
+        t("md_score", score=score, grade=grade(score)),
+        t("md_table"), "|---|---|",
     ]
     for risk in (CRITICAL, HIGH, MEDIUM, INFO):
-        out.append(f"| {risk} | {counts.get(risk, 0)} |")
-    out.append("\n## Plan de migration par algorithme\n")
+        out.append(f"| {t('risk_' + risk)} | {counts.get(risk, 0)} |")
+    out.append(t("md_plan"))
     by_algo = {}
     for f in findings:
         by_algo.setdefault((f["risk"], f["algorithm"]), []).append(f)
     for (risk, algo), items in sorted(by_algo.items(), key=lambda kv: RISK_ORDER[kv[0][0]]):
-        out.append(f"### [{risk}] {algo} — {len(items)} occurrence(s)")
-        out.append(f"- **Menace :** {items[0]['threat']}")
-        out.append(f"- **Migration :** {items[0]['recommendation']}")
+        out.append(f"### [{t('risk_' + risk)}] {algo} — {len(items)} occurrence(s)")
+        out.append(t("md_threat", x=items[0]['threat']))
+        out.append(t("md_migration", x=items[0]['recommendation']))
         for it in items[:10]:
             out.append(f"  - `{it['file']}:{it['line']}` → `{it['snippet']}`")
         if len(items) > 10:
-            out.append(f"  - … et {len(items) - 10} autre(s)")
+            out.append(t("md_more", n=len(items) - 10))
         out.append("")
     return "\n".join(out)
 
@@ -178,24 +179,25 @@ def run(path, out, include_tests=False, cbom=False):
     if cbom:
         from .cbom import write as write_cbom
         write_cbom(out + ".cdx.json", path, findings, score, grade(score))
-    print(f"{n_files} fichiers | {len(findings)} constats | score PQC {score}/100 (note {grade(score)})")
+    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=grade(score)))
     print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else ""))
     return score
 
 
 def add_args(p):
-    p.add_argument("path", help="Dossier à analyser")
-    p.add_argument("--out", default="pqc_report", help="Préfixe des fichiers de sortie")
-    p.add_argument("--include-tests", action="store_true", help="Analyser aussi les dossiers tests/")
-    p.add_argument("--cbom", action="store_true", help="Exporter aussi un CBOM CycloneDX 1.6 (<out>.cdx.json)")
-    p.add_argument("--min-score", type=int, default=None,
-                   help="Code de sortie 1 si le score est inférieur (utile en CI)")
+    p.add_argument("path", help=t("scan_path"))
+    p.add_argument("--out", default="pqc_report", help=t("scan_out"))
+    p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
+    p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
+    p.add_argument("--min-score", type=int, default=None, help=t("scan_min"))
+    add_lang_arg(p)
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Scanner de maturité post-quantique (CBOM)")
+    p = argparse.ArgumentParser(description=t("scan_desc"))
     add_args(p)
     a = p.parse_args(argv)
+    set_lang(a.lang)
     score = run(a.path, a.out, a.include_tests, a.cbom)
     if a.min_score is not None and score < a.min_score:
         raise SystemExit(1)

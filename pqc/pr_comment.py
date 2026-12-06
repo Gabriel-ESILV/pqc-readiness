@@ -4,8 +4,10 @@ import json
 import os
 
 MARKER = "<!-- pqc-readiness-report -->"
-RISK = {"CRITIQUE": "🔴 Critical", "ÉLEVÉ": "🟠 High", "MOYEN": "🟡 Medium", "INFO": "🟢 Post-quantum"}
-ORDER = {"CRITIQUE": 0, "ÉLEVÉ": 1, "MOYEN": 2, "INFO": 3}
+from .i18n import normalize_risk
+
+RISK = {"CRITICAL": "🔴 Critical", "HIGH": "🟠 High", "MEDIUM": "🟡 Medium", "INFO": "🟢 Post-quantum"}
+ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "INFO": 3}
 ADVICE = {
     "RSA": "ML-KEM-768 for key exchange (hybrid with X25519), ML-DSA-65 for signatures",
     "ECDH": "hybrid X25519 + ML-KEM-768", "DH": "ML-KEM-768 in hybrid mode",
@@ -16,12 +18,12 @@ ADVICE = {
 
 
 def render(report, cbom_name=None, run_url=None, max_lines=3):
-    f = report["findings"]
+    f = [dict(x, risk=normalize_risk(x["risk"])) for x in report["findings"]]   # reports from ≤ 0.7 use French codes
     groups = {}
     for x in f:
         groups.setdefault(x["rule"], []).append(x)
     rows = sorted(groups.items(), key=lambda kv: (ORDER.get(kv[1][0]["risk"], 9), kv[0]))
-    crit = sum(1 for x in f if x["risk"] == "CRITIQUE")
+    crit = sum(1 for x in f if x["risk"] == "CRITICAL")
     head = (f"{MARKER}\n### 🔐 Post-quantum readiness: **{report['score']}/100 (grade {report['grade']})**\n\n"
             f"{report['files_scanned']} files scanned · {len(f)} findings · {crit} critical (broken by a quantum computer)\n")
     if not f:

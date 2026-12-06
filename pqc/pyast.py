@@ -1,21 +1,21 @@
-"""Analyse sémantique des fichiers Python via le module `ast`.
+"""Semantic analysis of Python files with the `ast` module.
 
-Contrairement aux regex, l'AST :
-  - ignore naturellement les commentaires et les docstrings ;
-  - ne compte pas un simple `import` comme un usage ;
-  - résout les alias (`from hashlib import md5 as h` puis `h()` -> MD5).
-On repère les APPELS de fonctions cryptographiques et quelques constantes (« RS256 », etc.).
-Renvoie None si le fichier ne se parse pas : le scanner retombe alors sur les regex.
+Unlike regexes, the AST:
+  - naturally ignores comments and docstrings;
+  - does not count a bare `import` as a use;
+  - resolves aliases (`from hashlib import md5 as h`, then `h()` -> MD5).
+We look for CALLS to cryptographic functions and a few constants ("RS256", etc.).
+Returns None if the file does not parse: the scanner then falls back to regexes.
 """
 import ast
 
-# suffixe du nom pleinement qualifié de l'appel -> id de règle
+# suffix of the call's fully qualified name -> rule id
 CALLS = {
     # RSA
     "rsa.generate_private_key": "RSA", "RSA.generate": "RSA", "RSA.import_key": "RSA",
     "RSA.importKey": "RSA", "PKCS1_OAEP.new": "RSA", "PKCS1_v1_5.new": "RSA", "pss.new": "RSA",
     "padding.OAEP": "RSA", "padding.PSS": "RSA", "padding.PKCS1v15": "RSA",
-    # Échange de clés
+    # Key exchange
     "ec.ECDH": "ECDH", "X25519PrivateKey.generate": "ECDH", "X448PrivateKey.generate": "ECDH",
     "dh.generate_parameters": "DH",
     # Signatures
@@ -23,7 +23,7 @@ CALLS = {
     "Ed448PrivateKey.generate": "ECDSA", "ECC.generate": "ECDSA", "DSS.new": "ECDSA",
     "SigningKey.generate": "ECDSA",
     "dsa.generate_private_key": "DSA", "DSA.generate": "DSA",
-    # Hash / symétrique faibles
+    # Weak hashes / symmetric
     "hashlib.md5": "MD5", "hashes.MD5": "MD5", "MD5.new": "MD5",
     "hashlib.sha1": "SHA1", "hashes.SHA1": "SHA1", "SHA1.new": "SHA1", "SHA.new": "SHA1",
     "algorithms.TripleDES": "DES", "DES3.new": "DES", "DES.new": "DES",

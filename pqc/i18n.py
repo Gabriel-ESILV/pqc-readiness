@@ -1,0 +1,115 @@
+"""Messages of the tool in English (default) and French.
+
+Choose the language with `--lang fr` on `pqc scan`, `pqc tls` and `pqc dashboard`, or with the
+environment variable PQC_LANG=fr. Risk levels are stable English codes in every report
+(CRITICAL, HIGH, MEDIUM, INFO, OK); reports written by versions ≤ 0.7 used French codes,
+which `normalize_risk` maps back.
+"""
+import os
+
+_lang = "fr" if os.environ.get("PQC_LANG", "").lower().startswith("fr") else "en"
+
+LEGACY_RISK = {"CRITIQUE": "CRITICAL", "ÉLEVÉ": "HIGH", "ELEVE": "HIGH", "MOYEN": "MEDIUM"}
+
+
+def normalize_risk(risk: str) -> str:
+    return LEGACY_RISK.get(risk, risk)
+
+
+def set_lang(lang):
+    global _lang
+    if lang:
+        _lang = "fr" if lang.lower().startswith("fr") else "en"
+
+
+def lang() -> str:
+    return _lang
+
+
+def pick(d):
+    """{'en': ..., 'fr': ...} -> text in the current language."""
+    return d.get(_lang) or d["en"]
+
+
+def t(key, **kw) -> str:
+    return pick(MSG[key]).format(**kw)
+
+
+def add_lang_arg(p):
+    p.add_argument("--lang", choices=["en", "fr"], default=None,
+                   help="language of messages and reports (default: en, or $PQC_LANG)")
+
+
+MSG = {
+    # ------------------------------------------------ CLI
+    "usage": {"en": "usage: pqc <command> [options]\n\nCommands:\n{cmds}\n\n`pqc <command> -h` for detailed help.",
+              "fr": "usage : pqc <commande> [options]\n\nCommandes :\n{cmds}\n\n`pqc <commande> -h` pour l'aide détaillée."},
+    "unknown_cmd": {"en": "unknown command: {cmd}", "fr": "commande inconnue : {cmd}"},
+    # ------------------------------------------------ code scanner
+    "scan_desc": {"en": "Post-quantum readiness scanner for source code (cryptographic inventory, score A-F)",
+                  "fr": "Scanner de maturité post-quantique du code source (inventaire crypto, note A-F)"},
+    "scan_path": {"en": "folder to analyse", "fr": "dossier à analyser"},
+    "scan_out": {"en": "prefix of the output files", "fr": "préfixe des fichiers de sortie"},
+    "scan_tests": {"en": "also analyse tests/ folders", "fr": "analyser aussi les dossiers tests/"},
+    "scan_cbom": {"en": "also export a CycloneDX 1.6 CBOM (<out>.cdx.json)", "fr": "exporter aussi un CBOM CycloneDX 1.6 (<out>.cdx.json)"},
+    "scan_min": {"en": "exit with code 1 if the score is lower (useful in CI)", "fr": "code de sortie 1 si le score est inférieur (utile en CI)"},
+    "scan_summary": {"en": "{files} files | {n} findings | PQC score {score}/100 (grade {grade})",
+                     "fr": "{files} fichiers | {n} constats | score PQC {score}/100 (note {grade})"},
+    "md_title": {"en": "# Post-quantum readiness report — `{name}`", "fr": "# Rapport de maturité post-quantique — `{name}`"},
+    "md_generated": {"en": "_Generated on {date} — {files} files analysed_\n", "fr": "_Généré le {date} — {files} fichiers analysés_\n"},
+    "md_score": {"en": "## PQC readiness score: **{score}/100 (grade {grade})**\n", "fr": "## Score de maturité PQC : **{score}/100 (note {grade})**\n"},
+    "md_table": {"en": "| Risk | Occurrences |", "fr": "| Risque | Occurrences |"},
+    "md_plan": {"en": "\n## Migration plan by algorithm\n", "fr": "\n## Plan de migration par algorithme\n"},
+    "md_threat": {"en": "- **Threat:** {x}", "fr": "- **Menace :** {x}"},
+    "md_migration": {"en": "- **Migration:** {x}", "fr": "- **Migration :** {x}"},
+    "md_more": {"en": "  - … and {n} more", "fr": "  - … et {n} autre(s)"},
+    "risk_CRITICAL": {"en": "CRITICAL", "fr": "CRITIQUE"},
+    "risk_HIGH": {"en": "HIGH", "fr": "ÉLEVÉ"},
+    "risk_MEDIUM": {"en": "MEDIUM", "fr": "MOYEN"},
+    "risk_INFO": {"en": "INFO", "fr": "INFO"},
+    "risk_OK": {"en": "OK", "fr": "OK"},
+    # ------------------------------------------------ TLS audit
+    "tls_desc": {"en": "Post-quantum TLS audit of one or more domains", "fr": "Audit TLS post-quantique d'un ou plusieurs domaines"},
+    "tls_domains": {"en": "e.g. google.com github.com:443", "fr": "ex : google.com github.com:443"},
+    "tls_file": {"en": "text file, one domain per line", "fr": "fichier texte, un domaine par ligne"},
+    "tls_need": {"en": "give at least one domain", "fr": "donne au moins un domaine"},
+    "yes": {"en": "yes", "fr": "oui"}, "no": {"en": "no", "fr": "non"},
+    "pq_error": {"en": "error: {e}", "fr": "erreur : {e}"},
+    "pq_alert_version": {"en": "protocol_version alert: the server does not speak TLS 1.3, so no post-quantum",
+                         "fr": "alerte protocol_version : le serveur ne parle pas TLS 1.3, donc pas de post-quantique"},
+    "pq_alert": {"en": "TLS alert {a} (group probably not supported)", "fr": "alerte TLS {a} (groupe probablement non supporté)"},
+    "pq_tls12": {"en": "server limited to TLS 1.2: no post-quantum key exchange possible",
+                 "fr": "serveur limité à TLS 1.2 : pas d'échange post-quantique possible"},
+    "pq_only12": {"en": "the server only speaks TLS 1.2: no post-quantum key exchange possible",
+                  "fr": "le serveur ne parle que TLS 1.2 : pas d'échange post-quantique possible"},
+    "pq_hrr": {"en": "HelloRetryRequest: the server demands {g}", "fr": "HelloRetryRequest : le serveur exige {g}"},
+    "pq_accepted": {"en": "the server accepted {g}", "fr": "le serveur a accepté {g}"},
+    "pq_chose": {"en": "the server chose {g}", "fr": "le serveur a choisi {g}"},
+    "tls_conn": {"en": "TLS connection failed: {e}", "fr": "connexion TLS impossible : {e}"},
+    "f_pq_ok": {"en": "Hybrid X25519MLKEM768 key exchange supported: protected against “harvest now, decrypt later”",
+                "fr": "Échange de clés hybride X25519MLKEM768 supporté : protégé contre « Harvest Now, Decrypt Later »"},
+    "f_pq_no": {"en": "No post-quantum key exchange ({d}). Traffic recorded today could be decrypted tomorrow.",
+                "fr": "Pas d'échange de clés post-quantique ({d}). Le trafic enregistré aujourd'hui pourra être déchiffré demain."},
+    "f_tls13": {"en": "{v} negotiated: TLS 1.3 is required for post-quantum", "fr": "{v} négocié : TLS 1.3 requis pour le post-quantique"},
+    "f_rsa_short": {"en": "RSA-{b} key too short", "fr": "Clé RSA-{b} trop courte"},
+    "f_cert_info": {"en": "{k} {b}-bit certificate — vulnerable to Shor, but ML-DSA certificates are not yet deployed in the web PKI: to watch (not penalised).",
+                    "fr": "Certificat {k} {b} bits — vulnérable à Shor, mais les certificats ML-DSA ne sont pas encore déployés dans la PKI web : à surveiller (non pénalisé)."},
+    "f_sig_hash": {"en": "Certificate signed with {h}", "fr": "Certificat signé avec {h}"},
+    "f_cipher": {"en": "Cipher suite {c} ({b} bits): AES-256 advised against Grover", "fr": "Suite {c} ({b} bits) : AES-256 conseillé face à Grover"},
+    "f_invalid": {"en": "Invalid certificate: {e}", "fr": "Certificat non valide : {e}"},
+    "f_chain": {"en": "Certificate chain not verifiable by a standard client ({e}). Browsers often complete it: check the server configuration.",
+                "fr": "Chaîne de certificats non vérifiable par un client standard ({e}). Les navigateurs la complètent souvent : à vérifier côté serveur."},
+    "f_expiry": {"en": "Certificate expires in {d} days", "fr": "Certificat expire dans {d} jours"},
+    "tls_md_title": {"en": "# Post-quantum TLS report — {date}\n", "fr": "# Rapport TLS post-quantique — {date}\n"},
+    "tls_md_head": {"en": "| Domain | Score | X25519MLKEM768 | TLS | Certificate |", "fr": "| Domaine | Score | X25519MLKEM768 | TLS | Certificat |"},
+    # ------------------------------------------------ dashboard
+    "dash_desc": {"en": "Build the HTML dashboard from the JSON reports", "fr": "Génère le dashboard HTML à partir des rapports JSON"},
+    "dash_code": {"en": "JSON report of pqc scan", "fr": "rapport JSON de pqc scan"},
+    "dash_tls": {"en": "JSON report of pqc tls", "fr": "rapport JSON de pqc tls"},
+    "dash_need": {"en": "give at least --code or --tls", "fr": "donne au moins --code ou --tls"},
+    # ------------------------------------------------ hybrid demo / bench
+    "hy_client": {"en": "Client key  : {k}", "fr": "Clé client  : {k}"},
+    "hy_server": {"en": "Server key  : {k}", "fr": "Clé serveur : {k}"},
+    "hy_match": {"en": "Agreement   : {ok}", "fr": "Accord      : {ok}"},
+    "hy_bytes": {"en": "Bytes exchanged: {n} (vs 64 with X25519 alone)", "fr": "Octets échangés : {n} (vs 64 en X25519 seul)"},
+}

@@ -125,7 +125,7 @@ pqc dashboard --code report.json --tls tls_report.json --out dashboard.html
 
 `python -m pqc.scanner …` (and equivalents) also works without installing.
 
-> Note: the CLI output and generated dashboards are currently in French.
+Messages, Markdown reports and dashboards are in English by default; add `--lang fr` (or set `PQC_LANG=fr`) for French. Risk levels are stable codes in every JSON report (`CRITICAL`, `HIGH`, `MEDIUM`, `INFO`); reports from version 0.7 and earlier, with French codes, are still read.
 
 ## Code scanner
 

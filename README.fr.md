@@ -125,6 +125,8 @@ pqc dashboard --code rapport.json --tls tls_report.json --out dashboard.html
 
 `python -m pqc.scanner …` (et équivalents) fonctionne aussi sans installation.
 
+Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajoutez `--lang fr` (ou `PQC_LANG=fr`) pour le français. Dans les rapports JSON, les niveaux de risque sont des codes stables (`CRITICAL`, `HIGH`, `MEDIUM`, `INFO`) ; les rapports des versions 0.7 et antérieures, avec des codes en français, restent lisibles.
+
 ## Scanner de code
 
 **Comment il évite les faux positifs :**
@@ -182,9 +184,9 @@ Le certificat RSA ou ECDSA est signalé mais **non pénalisé** : les certificat
 
 ## Classification des risques
 
-- **CRITIQUE**, cassé par Shor : RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → passer à ML-KEM / ML-DSA, en hybride
-- **ÉLEVÉ**, déjà faible sans quantique : MD5, SHA-1, DES/3DES
-- **MOYEN**, affaibli par Grover : AES-128 → AES-256
+- **CRITIQUE** (`CRITICAL`), cassé par Shor : RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → passer à ML-KEM / ML-DSA, en hybride
+- **ÉLEVÉ** (`HIGH`), déjà faible sans quantique : MD5, SHA-1, DES/3DES
+- **MOYEN** (`MEDIUM`), affaibli par Grover : AES-128 → AES-256
 - **INFO** : algorithme déjà post-quantique, inventorié sans pénalité
 
 ## Feuille de route
