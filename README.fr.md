@@ -129,10 +129,13 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 ## Scanner de code
 
+**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (10 fichiers, 9 langages et formats de configuration), le scanner atteint une **précision de 0,96 et un rappel de 0,84** : moins d'une alerte sur 20 est fausse, et environ 5 usages réels sur 6 sont trouvés. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
+
 **Comment il évite les faux positifs :**
 - **Python, analyse AST.** L'outil repère les *appels* réels (`rsa.generate_private_key()`, `hashlib.md5()`…) et résout les alias (`from hashlib import md5 as h`). Les commentaires, docstrings et simples `import` sont ignorés.
 - **Autres langages (Java, JS/TS, Go, C/C++, C#…), regex.** Elles s'appliquent après retrait des commentaires (`//`, `/* */`, `#`) et des lignes d'import.
 - **Un seul constat par ligne et par famille.** `createECDH('prime256v1')` compte une seule fois, en ECDH. `SHA1withRSA` compte deux fois (RSA et SHA-1), car ce sont deux problèmes distincts.
+- **La prose n'est pas un usage.** Une chaîne écrite pour des humains (ligne de log, message d'erreur) est ignorée : `log("rotated the RSA key")` ne déclenche pas d'alerte.
 - **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier.
 - **Tests exclus.** Les dossiers `tests/` sont ignorés par défaut ; `--include-tests` les réintègre.
 

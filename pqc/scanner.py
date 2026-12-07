@@ -27,7 +27,17 @@ EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php"}
-IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s|#include\s|use\s)")
+# `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
+IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
+                         r"|package\s|#include\s|use\s)")
+# A string literal written for humans (log line, error message, UI text) names algorithms without using
+# them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
+STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
+PROSE_WORD = re.compile(r"(?<![\w-])[a-z]{2,}(?![\w-])")
+
+
+def mask_prose(code: str) -> str:
+    return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 else m.group(0), code)
 SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
 
 
@@ -92,11 +102,19 @@ def scan_file(path, root):
 
     hits = python_hits(text) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
-        hits, in_block = [], False
+        hits, in_block, go_imports = [], False, False
         for lineno, raw in enumerate(lines, 1):
             code, in_block = strip_comment(raw, ext, in_block)
+            if ext == ".go":                       # import ( "crypto/rsa" ... ) blocks
+                if re.match(r"^\s*import\s*\(", code):
+                    go_imports = True
+                    continue
+                if go_imports:
+                    go_imports = ")" not in code
+                    continue
             if not code.strip() or IMPORT_LINE.match(code):
                 continue
+            code = mask_prose(code)
             hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
 
     findings, seen = [], set()

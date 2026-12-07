@@ -1,0 +1,392 @@
+{
+ "development": {
+  "overall": {
+   "tp": 118,
+   "fp": 2,
+   "fn": 1,
+   "precision": 0.9833333333333333,
+   "recall": 0.9915966386554622,
+   "f1": 0.9874476987447698
+  },
+  "asym_exact_algorithm": 0.9393939393939394,
+  "by_language": {
+   "C": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "C#": {
+    "tp": 16,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9411764705882353,
+    "recall": 1.0,
+    "f1": 0.9696969696969697
+   },
+   "Config": {
+    "tp": 15,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Go": {
+    "tp": 18,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Java": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "JavaScript": {
+    "tp": 12,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.9230769230769231,
+    "f1": 0.9600000000000001
+   },
+   "Python": {
+    "tp": 21,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Rust": {
+    "tp": 10,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1": 0.9523809523809523
+   },
+   "TypeScript": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "by_family": {
+   "AES128": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DES": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "MD5": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PQC": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SHA1": {
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "asym": {
+    "tp": 66,
+    "fp": 2,
+    "fn": 1,
+    "precision": 0.9705882352941176,
+    "recall": 0.9850746268656716,
+    "f1": 0.9777777777777777
+   }
+  },
+  "errors": [
+   {
+    "file": "csharp/TokenService.cs",
+    "lang": "C#",
+    "line": 21,
+    "family": "asym",
+    "expected": null,
+    "found": "RSA"
+   },
+   {
+    "file": "rust/keys.rs",
+    "lang": "Rust",
+    "line": 20,
+    "family": "asym",
+    "expected": null,
+    "found": "ECDSA"
+   },
+   {
+    "file": "javascript/api.js",
+    "lang": "JavaScript",
+    "line": 32,
+    "family": "asym",
+    "expected": "DH",
+    "found": null
+   }
+  ],
+  "n_files": 13,
+  "n_labels": 119
+ },
+ "control": {
+  "overall": {
+   "tp": 46,
+   "fp": 2,
+   "fn": 9,
+   "precision": 0.9583333333333334,
+   "recall": 0.8363636363636363,
+   "f1": 0.8932038834951457
+  },
+  "asym_exact_algorithm": 0.9166666666666666,
+  "by_language": {
+   "C#": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Config": {
+    "tp": 9,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.9,
+    "f1": 0.9473684210526316
+   },
+   "Go": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.9333333333333333
+   },
+   "Java": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "recall": 0.42857142857142855,
+    "f1": 0.6
+   },
+   "JavaScript": {
+    "tp": 5,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.7142857142857143,
+    "recall": 1.0,
+    "f1": 0.8333333333333333
+   },
+   "Kotlin": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PHP": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Python": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "Ruby": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "by_family": {
+   "AES128": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DES": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "MD5": {
+    "tp": 3,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.75,
+    "recall": 0.6,
+    "f1": 0.6666666666666665
+   },
+   "PQC": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SHA1": {
+    "tp": 11,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9166666666666666,
+    "recall": 1.0,
+    "f1": 0.9565217391304348
+   },
+   "asym": {
+    "tp": 24,
+    "fp": 0,
+    "fn": 7,
+    "precision": 1.0,
+    "recall": 0.7741935483870968,
+    "f1": 0.8727272727272727
+   }
+  },
+  "errors": [
+   {
+    "file": "config/haproxy.conf",
+    "lang": "Config",
+    "line": 5,
+    "family": "asym",
+    "expected": "DH",
+    "found": null
+   },
+   {
+    "file": "go/sshd.go",
+    "lang": "Go",
+    "line": 33,
+    "family": "asym",
+    "expected": "RSA",
+    "found": null
+   },
+   {
+    "file": "java/BouncyKeys.java",
+    "lang": "Java",
+    "line": 18,
+    "family": "asym",
+    "expected": "RSA",
+    "found": null
+   },
+   {
+    "file": "java/BouncyKeys.java",
+    "lang": "Java",
+    "line": 19,
+    "family": "asym",
+    "expected": "RSA",
+    "found": null
+   },
+   {
+    "file": "java/BouncyKeys.java",
+    "lang": "Java",
+    "line": 32,
+    "family": "MD5",
+    "expected": "MD5",
+    "found": null
+   },
+   {
+    "file": "java/BouncyKeys.java",
+    "lang": "Java",
+    "line": 33,
+    "family": "MD5",
+    "expected": "MD5",
+    "found": null
+   },
+   {
+    "file": "python/deploy_keys.py",
+    "lang": "Python",
+    "line": 15,
+    "family": "asym",
+    "expected": "RSA",
+    "found": null
+   },
+   {
+    "file": "python/deploy_keys.py",
+    "lang": "Python",
+    "line": 22,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null
+   },
+   {
+    "file": "python/deploy_keys.py",
+    "lang": "Python",
+    "line": 44,
+    "family": "asym",
+    "expected": "RSA",
+    "found": null
+   },
+   {
+    "file": "javascript/forge.js",
+    "lang": "JavaScript",
+    "line": 9,
+    "family": "SHA1",
+    "expected": null,
+    "found": "SHA1"
+   },
+   {
+    "file": "javascript/forge.js",
+    "lang": "JavaScript",
+    "line": 15,
+    "family": "MD5",
+    "expected": null,
+    "found": "MD5"
+   }
+  ],
+  "n_files": 10,
+  "n_labels": 55
+ }
+}

@@ -48,11 +48,12 @@ RULES = [
     _r("RSA", "RSA", CRITICAL, SHOR,
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
-       r"\bRSA\b|withRSA|rsa\.generate_private_key|RSA/ECB|RSAPublicKey|RSA_PKCS1|PKCS1_OAEP|\"RS256\"|'RS256'"),
+       r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSAPublicKey|RSASignaturePadding|(?-i:Rsa(?:Private|Public)Key)|Pkcs1v15"
+       r"|PKCS1_OAEP|pkcs1_15|\"[RP]S(?:256|384|512)\"|'[RP]S(?:256|384|512)'|\b[RP]S(?:256|384|512)\s*$"),
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
-       r"\bECDH\b|X25519|x25519|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH"),
+       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|X25519|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
        r"\bDiffie.?Hellman\b|\bdh\.generate_parameters|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"),
@@ -60,24 +61,26 @@ RULES = [
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
-       r"\bECDSA\b|ec\.ECDSA|Ed25519|ed25519|SHA256withECDSA|\"ES256\"|'ES256'|secp256[kr]1|prime256v1"),
+       r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
+       r"|secp256[kr]1|prime256v1|getInstance\(\"EC\"\)"),
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
        r"\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b"),
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
-       r"\bmd5\b|MessageDigest\.getInstance\(\"MD5"),
+       r"(?<![A-Za-z0-9])md5(?![0-9])"),
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"\bsha1\b|SHA-1\b|\"SHA1\"|SHA1withRSA"),
+       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-])"),
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
-       r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES"),
+       r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
-       r"AES-?128|aes128|key_size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"),
+       r"AES[-_]?128|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
+       r"|AES-(?:GCM|CBC|CTR|KW)[\"']?\s*,\s*length\s*:\s*128"),
     # --- Already post-quantum (detected for the inventory)
     _r("PQC", "ML-KEM / ML-DSA / SLH-DSA", INFO, ("Quantum-resistant", "Résistant au quantique"),
        ("Nothing to do: check that the implementation is FIPS-compliant.", "RAS — vérifier la conformité FIPS de l'implémentation."),
-       r"ML[-_]KEM|ML[-_]DSA|SLH[-_]DSA|Kyber|Dilithium|SPHINCS"),
+       r"ML[-_]?KEM|ML[-_]?DSA|SLH[-_]?DSA|Kyber|Dilithium|SPHINCS"),
 ]
 
 RISK_ORDER = {CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3}

@@ -129,10 +129,13 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 ## Code scanner
 
+**Measured accuracy:** on hand-labelled code it has never been tuned on (10 files, 9 languages and config formats), the scanner reaches **precision 0.96 and recall 0.84**: fewer than 1 alert in 20 is false, and about 5 real uses in 6 are found. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
+
 **How it avoids false positives:**
 - **Python: AST analysis.** The tool detects real *calls* (`rsa.generate_private_key()`, `hashlib.md5()`…) and resolves aliases (`from hashlib import md5 as h`). Comments, docstrings and bare `import`s are ignored.
 - **Other languages (Java, JS/TS, Go, C/C++, C#…): regex**, applied after stripping comments (`//`, `/* */`, `#`) and import lines.
 - **One finding per line and family.** `createECDH('prime256v1')` counts once, as ECDH. `SHA1withRSA` counts twice (RSA and SHA-1), since those are two separate problems.
+- **Prose is not a use.** A string written for humans (a log line, an error message) is ignored, so `log("rotated the RSA key")` raises no alert.
 - **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum.
 - **Tests excluded.** `tests/` folders are skipped by default; `--include-tests` brings them back.
 

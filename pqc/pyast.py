@@ -9,12 +9,14 @@ Returns None if the file does not parse: the scanner then falls back to regexes.
 """
 import ast
 
+from .rules import RULES
+
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
     # RSA
     "rsa.generate_private_key": "RSA", "RSA.generate": "RSA", "RSA.import_key": "RSA",
     "RSA.importKey": "RSA", "PKCS1_OAEP.new": "RSA", "PKCS1_v1_5.new": "RSA", "pss.new": "RSA",
-    "padding.OAEP": "RSA", "padding.PSS": "RSA", "padding.PKCS1v15": "RSA",
+    "padding.OAEP": "RSA", "padding.PSS": "RSA", "padding.PKCS1v15": "RSA", "pkcs1_15.new": "RSA",
     # Key exchange
     "ec.ECDH": "ECDH", "X25519PrivateKey.generate": "ECDH", "X448PrivateKey.generate": "ECDH",
     "dh.generate_parameters": "DH",
@@ -28,7 +30,7 @@ CALLS = {
     "hashlib.sha1": "SHA1", "hashes.SHA1": "SHA1", "SHA1.new": "SHA1", "SHA.new": "SHA1",
     "algorithms.TripleDES": "DES", "DES3.new": "DES", "DES.new": "DES",
 }
-STRINGS = {  # constantes exactes (algorithmes JWT/JOSE, noms OpenSSL)
+STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
     "RS256": "RSA", "RS384": "RSA", "RS512": "RSA", "PS256": "RSA", "PS384": "RSA", "PS512": "RSA",
     "ES256": "ECDSA", "ES384": "ECDSA", "ES512": "ECDSA", "ES256K": "ECDSA", "EdDSA": "ECDSA",
     "aes-128-gcm": "AES128", "aes-128-cbc": "AES128", "aes128": "AES128",
@@ -53,7 +55,11 @@ def _matches(fullname, key):
 
 
 def python_hits(source: str):
-    """Liste de (rule_id, lineno). None si erreur de syntaxe."""
+    """List of (rule_id, lineno). None on a syntax error.
+
+    PQC is reported where a post-quantum API is called, not where it is imported (an import alone
+    does not use anything). String constants without spaces (algorithm identifiers, cipher-suite
+    lists such as "ECDHE-RSA-AES128-GCM-SHA256") also go through the regex rules."""
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
@@ -64,13 +70,9 @@ def python_hits(source: str):
         if isinstance(node, ast.Import):
             for a in node.names:
                 aliases[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
-                if any(m in a.name.lower() for m in PQC_MODULES):
-                    hits.append(("PQC", node.lineno))
         elif isinstance(node, ast.ImportFrom) and node.module:
             for a in node.names:
                 aliases[a.asname or a.name] = f"{node.module}.{a.name}"
-            if any(m in node.module.lower() for m in PQC_MODULES):
-                hits.append(("PQC", node.lineno))
 
     def resolve(name):
         head, _, rest = name.partition(".")
@@ -83,6 +85,9 @@ def python_hits(source: str):
             if not name:
                 continue
             full = resolve(name)
+            if any(m in full.lower() for m in PQC_MODULES):
+                hits.append(("PQC", node.lineno))
+                continue
             for key, rule in CALLS.items():
                 if _matches(full, key) or _matches(name, key):
                     hits.append((rule, node.lineno))
@@ -100,4 +105,6 @@ def python_hits(source: str):
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:
                 hits.append((rule, node.lineno))
+            elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300:
+                hits += [(r.id, node.lineno) for r in RULES if r.pattern.search(node.value)]
     return hits
