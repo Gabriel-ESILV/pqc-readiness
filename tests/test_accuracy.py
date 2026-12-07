@@ -1,8 +1,8 @@
 """Regression guard: the scanner must stay at least as accurate as measured on the labelled corpora
 (see bench/ACCURACY.md). Raise the floors when the scanner improves; never lower them to make a change pass."""
-from bench.accuracy import HOLDOUT, ROOT, evaluate, expected_labels, report
+from bench.accuracy import CONTROL, HOLDOUT, ROOT, evaluate, expected_labels, report
 
-FLOORS = {"development": (ROOT, 0.97, 0.98), "control": (HOLDOUT, 0.95, 0.83)}
+FLOORS = {"corpus": (ROOT, 0.99, 0.99), "holdout": (HOLDOUT, 0.96, 0.99), "control": (CONTROL, 0.95, 0.76)}
 
 
 def test_accuracy_floors():

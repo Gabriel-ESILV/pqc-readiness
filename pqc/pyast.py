@@ -58,8 +58,9 @@ def python_hits(source: str):
     """List of (rule_id, lineno). None on a syntax error.
 
     PQC is reported where a post-quantum API is called, not where it is imported (an import alone
-    does not use anything). String constants without spaces (algorithm identifiers, cipher-suite
-    lists such as "ECDHE-RSA-AES128-GCM-SHA256") also go through the regex rules."""
+    does not use anything). Names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA) and string
+    constants without spaces (algorithm identifiers, cipher-suite lists such as
+    "ECDHE-RSA-AES128-GCM-SHA256") also go through the regex rules."""
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
@@ -101,6 +102,12 @@ def python_hits(source: str):
                     for kw in node.keywords:
                         if kw.arg == "bit_length" and isinstance(kw.value, ast.Constant) and kw.value.value == 128:
                             hits.append(("AES128", node.lineno))
+        elif isinstance(node, (ast.Attribute, ast.Name)):
+            # names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA, a variable called md5),
+            # not their resolved import path; imports never reach this point
+            name = _dotted(node)
+            if name:
+                hits += [(r.id, node.lineno) for r in RULES if r.id != "PQC" and r.pattern.search(name)]
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:

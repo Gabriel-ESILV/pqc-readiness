@@ -1,0 +1,16 @@
+[ req ]
+default_bits       = 2048
+default_md         = sha1  # expect: SHA1
+distinguished_name = req_dn
+prompt             = no
+
+[ req_dn ]
+CN = internal.example.com
+O  = Example
+
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+default_md = sha256
+policy     = policy_match

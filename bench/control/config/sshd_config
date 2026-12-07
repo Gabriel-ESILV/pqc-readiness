@@ -1,0 +1,9 @@
+# Hardened sshd for the bastion hosts
+Port 22
+PermitRootLogin no
+PasswordAuthentication no
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256  # expect: PQC, ECDH
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512  # expect: ECDSA
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-ctr  # expect: AES128
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha1  # expect: SHA1
+AllowUsers deploy

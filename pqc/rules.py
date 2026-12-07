@@ -48,29 +48,32 @@ RULES = [
     _r("RSA", "RSA", CRITICAL, SHOR,
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
-       r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSAPublicKey|RSASignaturePadding|(?-i:Rsa(?:Private|Public)Key)|Pkcs1v15"
+       r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?:Private|Public)Key)|Pkcs1v15"
+       r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|PKCS#?1(?![0-9]))"   # CamelCase: RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey
        r"|PKCS1_OAEP|pkcs1_15|\"[RP]S(?:256|384|512)\"|'[RP]S(?:256|384|512)'|\b[RP]S(?:256|384|512)\s*$"),
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
-       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|X25519|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman"),
+       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|X25519|curve25519|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman"
+       r"|(?-i:CurveP(?:256|384|521))"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
-       r"\bDiffie.?Hellman\b|\bdh\.generate_parameters|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"),
+       r"\bDiffie.?Hellman\b|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"
+       r"|(?<![A-Za-z0-9])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))"),
     # --- Asymmetric: signatures -> ML-DSA (FIPS 204) / SLH-DSA (FIPS 205)
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
-       r"|secp256[kr]1|prime256v1|getInstance\(\"EC\"\)"),
+       r"|secp256[kr]1|prime256v1|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b"),
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
        r"\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b"),
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
-       r"(?<![A-Za-z0-9])md5(?![0-9])"),
+       r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5)"),        # HmacMD5
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-])"),
+       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-])"),   # HmacSHA1
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
        r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3"),
     _r("AES128", "AES-128", MEDIUM, GROVER,

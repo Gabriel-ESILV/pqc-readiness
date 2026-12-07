@@ -129,7 +129,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 ## Scanner de code
 
-**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (10 fichiers, 9 langages et formats de configuration), le scanner atteint une **précision de 0,96 et un rappel de 0,84** : moins d'une alerte sur 20 est fausse, et environ 5 usages réels sur 6 sont trouvés. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
+**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (dernier corpus de contrôle : 9 fichiers, Go, Rust, C#, Java, Python, TypeScript et configurations), le scanner atteint une **précision de 0,96 et un rappel de 0,77** : moins d'une alerte sur 20 est fausse. Sur les types de fichiers qu'il lit, le rappel est de 0,91 ; les fichiers `sshd_config`, `openssl.cnf` et Terraform ne sont pas encore lus. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
 
 **Comment il évite les faux positifs :**
 - **Python, analyse AST.** L'outil repère les *appels* réels (`rsa.generate_private_key()`, `hashlib.md5()`…) et résout les alias (`from hashlib import md5 as h`). Les commentaires, docstrings et simples `import` sont ignorés.

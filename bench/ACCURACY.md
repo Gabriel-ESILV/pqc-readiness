@@ -1,60 +1,72 @@
 # Scanner accuracy
 
-How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if either score drops.
+How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.
 
-**The number to quote is the control corpus.** The development corpus was used to fix the scanner, so its score is optimistic by construction.
+**Method.** Each round, the scanner is improved while looking at the errors on some corpora, then measured **once** on a new control corpus written afterwards. The control score is the honest one; the corpora used for improvements score high by construction. A control corpus is never edited to flatter the scanner.
 
-## Control corpus (never tuned on)
+| Round | Control corpus | Precision | Recall | Recall on file types the scanner reads |
+|---|---|---|---|---|
+| 1 | `bench/holdout/` (10 files) | 0.96 | 0.84 | 0.84 |
+| 2 (current) | `bench/control/` (9 files) | 0.96 | 0.77 | 0.91 |
 
-`bench/holdout/`: written after the scanner was improved, measured once. PHP, Ruby and Kotlin appear only here.
+Round 1 is frozen history: since then `bench/holdout/` has been used for improvements and now scores 0.96 / 1.00.
 
-**Precision 0.96 · recall 0.84 · F1 0.89** (10 files, 55 labelled uses: 46 found, 2 false alarms, 9 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 92% of the time.
+## Round 2 control: `bench/control/` (never tuned on)
+
+Written after the round-2 fixes (compound names such as `RSAKeyPairGenerator` and `HmacMD5`, Python names, Go, Rust and C# APIs) and measured once. It includes file types the scanner does not read yet (`sshd_config`, `openssl.cnf`, Terraform): their uses count as missed.
+
+**Precision 0.96 · recall 0.77 · F1 0.85** (9 files, 56 labelled uses: 43 found, 2 false alarms, 13 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 100% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
-| C# | 1.00 | 1.00 | 5 | 0 | 0 |
-| Config | 1.00 | 0.90 | 9 | 0 | 1 |
-| Go | 1.00 | 0.88 | 7 | 0 | 1 |
-| Java | 1.00 | 0.43 | 3 | 0 | 4 |
-| JavaScript | 0.71 | 1.00 | 5 | 2 | 0 |
-| Kotlin | 1.00 | 1.00 | 4 | 0 | 0 |
-| PHP | 1.00 | 1.00 | 4 | 0 | 0 |
-| Python | 1.00 | 0.50 | 3 | 0 | 3 |
-| Ruby | 1.00 | 1.00 | 6 | 0 | 0 |
+| C# | 1.00 | 0.82 | 9 | 0 | 2 |
+| Config | 1.00 | 0.00 | 0 | 0 | 9 |
+| Go | 1.00 | 0.91 | 10 | 0 | 1 |
+| Java | 1.00 | 0.80 | 4 | 0 | 1 |
+| Python | 0.86 | 1.00 | 6 | 1 | 0 |
+| Rust | 1.00 | 1.00 | 7 | 0 | 0 |
+| TypeScript | 0.88 | 1.00 | 7 | 1 | 0 |
 
 <details><summary>Every error</summary>
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
-| config/haproxy.conf | 5 | asym | DH | — |
-| go/sshd.go | 33 | asym | RSA | — |
-| java/BouncyKeys.java | 18 | asym | RSA | — |
-| java/BouncyKeys.java | 19 | asym | RSA | — |
-| java/BouncyKeys.java | 32 | MD5 | MD5 | — |
-| java/BouncyKeys.java | 33 | MD5 | MD5 | — |
-| python/deploy_keys.py | 15 | asym | RSA | — |
-| python/deploy_keys.py | 22 | asym | ECDSA | — |
-| python/deploy_keys.py | 44 | asym | RSA | — |
-| javascript/forge.js | 9 | SHA1 | — | SHA1 |
-| javascript/forge.js | 15 | MD5 | — | MD5 |
+| config/main.tf | 3 | asym | RSA | — |
+| config/main.tf | 13 | asym | ECDSA | — |
+| config/main.tf | 14 | asym | ECDSA | — |
+| config/openssl.cnf | 3 | SHA1 | SHA1 | — |
+| config/sshd_config | 5 | PQC | PQC | — |
+| config/sshd_config | 5 | asym | ECDH | — |
+| config/sshd_config | 6 | asym | ECDSA | — |
+| config/sshd_config | 7 | AES128 | AES128 | — |
+| config/sshd_config | 8 | SHA1 | SHA1 | — |
+| go/kms.go | 24 | asym | ECDSA | — |
+| csharp/LegacyVault.cs | 51 | asym | RSA | — |
+| csharp/LegacyVault.cs | 52 | asym | RSA | — |
+| java/SecurityConfig.java | 19 | asym | RSA | — |
+| python/kms_client.py | 23 | SHA1 | — | SHA1 |
+| typescript/tokens.ts | 18 | asym | — | ECDH |
 
 </details>
 
-## Development corpus
+## Improvement corpora: `bench/corpus/` + `bench/holdout/`
 
-`bench/corpus/`: the scanner was improved while looking at these errors.
+Optimistic by construction.
 
-**Precision 0.98 · recall 0.99 · F1 0.99** (13 files, 119 labelled uses: 118 found, 2 false alarms, 1 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
+**Precision 0.98 · recall 1.00 · F1 0.99** (23 files, 174 labelled uses: 174 found, 3 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
 | C | 1.00 | 1.00 | 10 | 0 | 0 |
-| C# | 0.94 | 1.00 | 16 | 1 | 0 |
-| Config | 1.00 | 1.00 | 15 | 0 | 0 |
-| Go | 1.00 | 1.00 | 18 | 0 | 0 |
-| Java | 1.00 | 1.00 | 11 | 0 | 0 |
-| JavaScript | 1.00 | 0.92 | 12 | 0 | 1 |
-| Python | 1.00 | 1.00 | 21 | 0 | 0 |
+| C# | 1.00 | 1.00 | 21 | 0 | 0 |
+| Config | 1.00 | 1.00 | 25 | 0 | 0 |
+| Go | 1.00 | 1.00 | 26 | 0 | 0 |
+| Java | 1.00 | 1.00 | 18 | 0 | 0 |
+| JavaScript | 0.90 | 1.00 | 18 | 2 | 0 |
+| Kotlin | 1.00 | 1.00 | 4 | 0 | 0 |
+| PHP | 1.00 | 1.00 | 4 | 0 | 0 |
+| Python | 1.00 | 1.00 | 27 | 0 | 0 |
+| Ruby | 1.00 | 1.00 | 6 | 0 | 0 |
 | Rust | 0.91 | 1.00 | 10 | 1 | 0 |
 | TypeScript | 1.00 | 1.00 | 5 | 0 | 0 |
 
@@ -62,14 +74,15 @@ How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
-| csharp/TokenService.cs | 21 | asym | — | RSA |
 | rust/keys.rs | 20 | asym | — | ECDSA |
-| javascript/api.js | 32 | asym | DH | — |
+| holdout/javascript/forge.js | 9 | SHA1 | — | SHA1 |
+| holdout/javascript/forge.js | 15 | MD5 | — | MD5 |
 
 </details>
 
 ## Known weaknesses
 
+- `sshd_config`, `openssl.cnf` and Terraform files are not read at all (9 of the 13 uses missed in round 2).
 - Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; a key size set on another line is not seen.
-- Compound class names such as `RSAKeyPairGenerator`, `HmacMD5` or `paramiko.RSAKey` are missed (control corpus).
-- Function names such as `md5Hex()` are reported although the labels count only variables, APIs and identifiers.
+- BouncyCastle C# names (`RsaKeyPairGenerator`), enum constants without quotes (`SignatureAlgorithm.RS256`) and an EC key parsed without naming its use (`ParseECPrivateKey`) are missed.
+- Function names such as `md5Hex()` are reported although the labels count only variables, APIs and identifiers; `ECDSA_SHA_256` is wrongly read as SHA-1.

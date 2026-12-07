@@ -33,7 +33,7 @@ IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
-PROSE_WORD = re.compile(r"(?<![\w-])[a-z]{2,}(?![\w-])")
+PROSE_WORD = re.compile(r"(?<![\w-])[a-z]+(?![\w-])")   # articles count: "Created a new RSA key"
 
 
 def mask_prose(code: str) -> str:

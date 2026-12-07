@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-07 | **Scanner round 2**: compound names (`RSAKeyPairGenerator`, `HmacMD5`, `ParsePKCS1PublicKey`), Python names as written (`paramiko.RSAKey`, `ossl.TYPE_RSA`), Go/Rust/C# APIs (`elliptic.P256`, `tls.CurveP256`, `RSACryptoServiceProvider`, `SHA1Managed`), `dh` only in a crypto context. New control corpus `bench/control/`, measured once: precision 0.96, recall 0.77 (0.91 on the file types the scanner reads) |
 | 2026-12-07 | **Measured scanner accuracy**: hand-labelled corpora (`bench/corpus/` for development, `bench/holdout/` as a control written afterwards), `python -m bench.accuracy`, floors enforced by the tests. Control: precision 0.96, recall 0.84. Fixes found on the way: C# `using var` lines were skipped as imports, Go import blocks raised alerts, log messages raised alerts, TLS suite names (ECDHE, AES_128, -SHA) and X25519MLKEM768 were missed, Python PQC was detected on imports instead of calls |
 | 2026-12-06 | **v0.8: English by default** for CLI messages, Markdown reports and dashboards, `--lang fr` / `PQC_LANG=fr` for French; stable risk codes (`CRITICAL`, `HIGH`, `MEDIUM`, `INFO`) and a machine-readable probe `status`; older French reports still read; published dashboards regenerated in both languages (`docs/` and `docs/fr/`) |
 | 2026-12-02 | Observatory v1.1: both site names tested (www and apex), 14 dead domains removed (461 left), **world reference: Tranco top 10,000** (France 66 % vs world 62 %; .fr domains of the world top 10,000: 55 %); 84 sites give different results on their two names |
@@ -42,6 +43,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
 2. Follow the 84 sites whose two names differ.
+2b. Scanner round 3: read `sshd_config`, `openssl.cnf` and Terraform; BouncyCastle C# names; unquoted enum constants; then a new control corpus.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation.
 
 ## Waiting for resources

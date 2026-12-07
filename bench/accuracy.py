@@ -1,4 +1,4 @@
-"""Precision and recall of `pqc scan` on hand-labelled code (bench/corpus/ and bench/holdout/).
+"""Precision and recall of `pqc scan` on hand-labelled code (bench/corpus/, bench/holdout/, bench/control/).
 
     python -m bench.accuracy            # print the report
     python -m bench.accuracy --write    # also write bench/ACCURACY.md and bench/accuracy.json
@@ -17,9 +17,10 @@ from pqc.scanner import EXTENSIONS, scan_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
-HOLDOUT = os.path.join(HERE, "holdout")      # control corpus: written after the improvements, never tuned on
+HOLDOUT = os.path.join(HERE, "holdout")      # control of round 1, then used to improve the scanner in round 2
+CONTROL = os.path.join(HERE, "control")      # control of round 2: written after the round-2 fixes, never tuned on
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {"": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
@@ -45,15 +46,16 @@ def evaluate(root=ROOT):
     for d, _, files in os.walk(root):
         for name in sorted(files):
             ext = os.path.splitext(name)[1].lower()
-            if ext not in EXTENSIONS:
+            if name == "README.md":
                 continue
             path = os.path.join(d, name)
             rel = os.path.relpath(path, root)
             exp = {(ln, family(r)): r for ln, rules in expected_labels(path).items() for r in rules}
-            got = {(f["line"], family(f["rule"])): f["rule"] for f in scan_file(path, root)}
+            # a file type the scanner does not read still counts: its labels are missed uses
+            got = {(f["line"], family(f["rule"])): f["rule"] for f in scan_file(path, root)} if ext in EXTENSIONS else {}
             for key in sorted(set(exp) | set(got)):
                 rows.append({"file": rel, "lang": LANG.get(ext, ext), "line": key[0], "family": key[1],
-                             "expected": exp.get(key), "found": got.get(key)})
+                             "expected": exp.get(key), "found": got.get(key), "readable": ext in EXTENSIONS})
     return rows
 
 
@@ -71,7 +73,8 @@ def report(rows):
     asym = [r for r in rows if r["family"] == "asym" and r["expected"] and r["found"]]
     exact = sum(r["expected"] == r["found"] for r in asym) / len(asym) if asym else 1.0
     by = lambda key: {k: prf([r for r in rows if r[key] == k]) for k in sorted({r[key] for r in rows})}
-    return {"overall": total, "asym_exact_algorithm": exact, "by_language": by("lang"), "by_family": by("family"),
+    readable = prf([r for r in rows if r["readable"]])
+    return {"overall": total, "readable": readable, "asym_exact_algorithm": exact, "by_language": by("lang"), "by_family": by("family"),
             "errors": [r for r in rows if bool(r["expected"]) != bool(r["found"])],
             "n_files": len({r["file"] for r in rows}), "n_labels": sum(1 for r in rows if r["expected"])}
 
@@ -90,20 +93,32 @@ def _section(rep, title, intro):
     return lines + ["", "</details>", ""]
 
 
-def to_markdown(dev, hold):
+def to_markdown(dev, r1, ctrl):
+    f = lambda v: f"{v:.2f}"
     lines = ["# Scanner accuracy", "",
              "How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. "
-             "Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if either score drops.", "",
-             "**The number to quote is the control corpus.** The development corpus was used to fix the scanner, "
-             "so its score is optimistic by construction.", ""]
-    lines += _section(hold, "Control corpus (never tuned on)",
-                      "`bench/holdout/`: written after the scanner was improved, measured once. PHP, Ruby and Kotlin appear only here.")
-    lines += _section(dev, "Development corpus", "`bench/corpus/`: the scanner was improved while looking at these errors.")
+             "Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.", "",
+             "**Method.** Each round, the scanner is improved while looking at the errors on some corpora, then measured "
+             "**once** on a new control corpus written afterwards. The control score is the honest one; the corpora used "
+             "for improvements score high by construction. A control corpus is never edited to flatter the scanner.", "",
+             "| Round | Control corpus | Precision | Recall | Recall on file types the scanner reads |", "|---|---|---|---|---|",
+             f"| 1 | `bench/holdout/` (10 files) | 0.96 | 0.84 | 0.84 |",
+             f"| 2 (current) | `bench/control/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | {f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", "",
+             "Round 1 is frozen history: since then `bench/holdout/` has been used for improvements and now scores "
+             f"{f(r1['overall']['precision'])} / {f(r1['overall']['recall'])}.", ""]
+    lines += _section(ctrl, "Round 2 control: `bench/control/` (never tuned on)",
+                      "Written after the round-2 fixes (compound names such as `RSAKeyPairGenerator` and `HmacMD5`, Python names, "
+                      "Go, Rust and C# APIs) and measured once. It includes file types the scanner does not read yet "
+                      "(`sshd_config`, `openssl.cnf`, Terraform): their uses count as missed.")
+    lines += _section(dev, "Improvement corpora: `bench/corpus/` + `bench/holdout/`", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
+              "- `sshd_config`, `openssl.cnf` and Terraform files are not read at all (9 of the 13 uses missed in round 2).",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line is not seen.",
-              "- Compound class names such as `RSAKeyPairGenerator`, `HmacMD5` or `paramiko.RSAKey` are missed (control corpus).",
-              "- Function names such as `md5Hex()` are reported although the labels count only variables, APIs and identifiers.", ""]
+              "- BouncyCastle C# names (`RsaKeyPairGenerator`), enum constants without quotes (`SignatureAlgorithm.RS256`) "
+              "and an EC key parsed without naming its use (`ParseECPrivateKey`) are missed.",
+              "- Function names such as `md5Hex()` are reported although the labels count only variables, APIs and identifiers; "
+              "`ECDSA_SHA_256` is wrongly read as SHA-1.", ""]
     return "\n".join(lines)
 
 
@@ -111,13 +126,15 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--write", action="store_true", help="write bench/ACCURACY.md and bench/accuracy.json")
     a = p.parse_args(argv)
-    dev, hold = report(evaluate(ROOT)), report(evaluate(HOLDOUT))
-    md = to_markdown(dev, hold)
+    dev_rows = evaluate(ROOT) + [dict(r, file="holdout/" + r["file"]) for r in evaluate(HOLDOUT)]
+    dev, r1, ctrl = report(dev_rows), report(evaluate(HOLDOUT)), report(evaluate(CONTROL))
+    md = to_markdown(dev, r1, ctrl)
     print(md)
     if a.write:
         open(os.path.join(HERE, "ACCURACY.md"), "w", encoding="utf-8").write(md)
-        json.dump({"development": dev, "control": hold}, open(os.path.join(HERE, "accuracy.json"), "w", encoding="utf-8"), indent=1)
-    return dev, hold
+        json.dump({"improvement": dev, "round1_holdout": r1, "control": ctrl},
+                  open(os.path.join(HERE, "accuracy.json"), "w", encoding="utf-8"), indent=1)
+    return dev, ctrl
 
 
 if __name__ == "__main__":
