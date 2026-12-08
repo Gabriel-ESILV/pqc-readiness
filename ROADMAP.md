@@ -43,8 +43,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
-2b. Scanner round 3: read `sshd_config`, `openssl.cnf` and Terraform; BouncyCastle C# names; unquoted enum constants; then a new control corpus.
-3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation.
+2. Scanner round 3: read `sshd_config`, `openssl.cnf` and Terraform; BouncyCastle C# names; unquoted enum constants; then a new control corpus.
+3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources
 
