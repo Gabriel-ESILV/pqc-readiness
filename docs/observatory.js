@@ -12,6 +12,13 @@
     moved: (f, t) => `${f} → ${t}`, search: "Search a domain…", more: (n) => `+ ${n} more`,
     wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
     world: { fr: "French list (this observatory)", top100: "World top 100", top1000: "World top 1,000", all: "World top 10,000", frw: ".fr domains in the world top 10,000" },
+    split: {
+      head: (n, w, a, x) => `${n} sites answer differently under their two names: ${w} are post-quantum only with www, ${a} only without www${x ? `, and ${x} differ without being protected under either name` : ""}.`,
+      www: "Protected with www only", apex: "Protected without www only", neither: "Neither name protected",
+      first: "Tracking starts with this month. From the next measurement on, this shows which sites fixed their second name.",
+      since: (m) => `Since ${m}:`, fixed: (n) => `${n} fixed (both names now protected)`, regressed: (n) => `${n} aligned without protection`,
+      fresh: (n) => `${n} new`, still: (n, k) => `${n} still split${k ? `, ${k} of them for 3 months or more` : ""}`, none: "no change",
+      see: (n) => `See the ${n} sites`, site: "Site", w: "with www", a: "without www", sec: "Sector", fixedList: "Fixed this month:" },
     differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
     cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "If you offer post-quantum only", bytes: "bytes", ms: "ms",
             vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer with a HelloRetryRequest (one extra round trip). Browsers avoid it by sending both key shares, post-quantum and X25519.`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone, from a GitHub runner close to the CDNs: the extra waiting time is what the server spends, not network distance.` },
@@ -23,6 +30,13 @@
     moved: (f, t) => `${f} → ${t}`, search: "Chercher un domaine…", more: (n) => `+ ${n} de plus`,
     wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
     world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1 000 mondial", all: "Top 10 000 mondial", frw: "Domaines .fr du top 10 000 mondial" },
+    split: {
+      head: (n, w, a, x) => `${n} sites répondent différemment sous leurs deux noms : ${w} ne sont post-quantiques qu'avec www, ${a} seulement sans www${x ? `, et ${x} diffèrent sans être protégés sous aucun des deux noms` : ""}.`,
+      www: "Protégé avec www seulement", apex: "Protégé sans www seulement", neither: "Aucun des deux noms protégé",
+      first: "Le suivi commence ce mois-ci. À partir de la prochaine mesure, on verra ici quels sites ont corrigé leur second nom.",
+      since: (m) => `Depuis ${m} :`, fixed: (n) => `${n} ${n > 1 ? "corrigés" : "corrigé"} (les deux noms sont protégés)`, regressed: (n) => `${n} ${n > 1 ? "alignés" : "aligné"} sans protection`,
+      fresh: (n) => `${n} ${n > 1 ? "nouveaux" : "nouveau"}`, still: (n, k) => `${n} toujours ${n > 1 ? "divisés" : "divisé"}${k ? `, dont ${k} depuis 3 mois ou plus` : ""}`, none: "aucun changement",
+      see: (n) => `Voir les ${n} sites`, site: "Site", w: "avec www", a: "sans www", sec: "Secteur", fixedList: "Corrigés ce mois-ci :" },
     differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
     cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Si l'on ne propose que le post-quantique", bytes: "octets", ms: "ms",
             vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent par un HelloRetryRequest (un aller-retour de plus). Les navigateurs l'évitent en envoyant les deux clés, post-quantique et X25519.`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul, depuis une machine GitHub proche des CDN : l'attente supplémentaire est le temps de calcul du serveur, pas la distance réseau.` },
@@ -76,6 +90,33 @@
         const card = (title, big, sub) => `<div class="cost-card"><span>${title}</span><b>${big}</b><em>${sub}</em></div>`;
         cbox.innerHTML = `<div class="cost-grid">${card(T.cost.ch, `${n(c.pq_ch)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_ch), n(c.classic_ch)))}${card(T.cost.sh, `${n(c.pq_sh)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_sh), n(c.classic_sh)))}${card(T.cost.lat, `+${n(c.delta_ms_median)} ${T.cost.ms}`, T.cost.latd(n(c.delta_ms_median), n(c.delta_ms_p90)))}${card(T.cost.hrr, `${c.hrr}`, T.cost.hrrd(c.hrr, c.tls13_classic))}</div><p class="small muted">${T.cost.on(c.servers)}</p>`;
       }
+    }
+
+    // half-protected sites (two names, two answers)
+    const sp = d.split, sbox = document.getElementById("obsSplit");
+    if (sbox && sp && sp.count) {
+      const S = T.split, SC = { www: "#0F7C6C", apex: "#6FB7AA", neither: "#C9780F" };
+      const tagOf = (st) => `<span class="tag ${st === "protected" ? "safe" : st === "tls13" ? "vuln" : "crit"}">${T.st[st]}</span>`;
+      const secName = (k) => esc(d.sectors[k] ? d.sectors[k][EN ? "en" : "fr"] : k);
+      const n = sp.history.length;
+      let change = `<p class="split-change muted">${S.first}</p>`;
+      if (n > 1) {
+        const parts = [], prevM = monthName(sp.history[n - 2].month);
+        if (sp.fixed.length) parts.push(S.fixed(sp.fixed.length));
+        if (sp.regressed.length) parts.push(S.regressed(sp.regressed.length));
+        if (sp.new.length) parts.push(S.fresh(sp.new.length));
+        const old = Object.values(sp.streak).filter((k) => k >= 3).length;
+        parts.push(S.still(sp.count - sp.new.length, old));
+        change = `<p class="split-change"><b>${S.since(prevM)}</b> ${parts.join(" · ") || S.none}</p>` +
+          (sp.fixed.length ? `<p class="small">${S.fixedList} ${sp.fixed.map((f) => `<b>${esc(f.domain)}</b>`).join(", ")}</p>` : "");
+      }
+      sbox.innerHTML = `<p class="split-change">${S.head(sp.count, sp.side.www, sp.side.apex, sp.side.neither)}</p>` +
+        `<div class="split-bar" role="img" aria-label="${esc(S.head(sp.count, sp.side.www, sp.side.apex, sp.side.neither))}">${["www", "apex", "neither"].filter((k) => sp.side[k]).map((k) => `<span style="flex:${sp.side[k]};background:${SC[k]}"></span>`).join("")}</div>` +
+        `<div class="split-leg">${["www", "apex", "neither"].filter((k) => sp.side[k]).map((k) => `<span><i style="background:${SC[k]}"></i>${S[k]} · ${sp.side[k]}</span>`).join("")}</div>` +
+        change +
+        `<details><summary>${S.see(sp.count)}</summary><table class="split-table"><thead><tr><th>${S.site}</th><th>${S.w}</th><th>${S.a}</th><th class="sec">${S.sec}</th></tr></thead><tbody>` +
+        sp.sites.map((v) => `<tr><td>${esc(v.domain.replace(/^www\./, ""))}</td><td>${tagOf(v.www)}</td><td>${tagOf(v.apex)}</td><td class="sec">${secName(v.sector)}</td></tr>`).join("") +
+        `</tbody></table></details>`;
     }
 
     // movers

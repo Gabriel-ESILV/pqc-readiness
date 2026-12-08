@@ -51,3 +51,28 @@ def test_cost_stats():
     res += [{"state": "tls13", "hrr": True}, {"state": "tls13", "hrr": False}, {"state": "unreachable"}]
     c = obs._cost_stats(res)
     assert c["servers"] == 5 and c["delta_ms_median"] == 2 and c["pq_sh"] == 1210 and c["hrr"] == 1 and c["reachable"] == 7
+
+
+def test_split_report_tracks_half_protected_sites():
+    from pqc.observatory import split_report
+
+    def r(dom, www, apex, sector="banks"):
+        return {"domain": dom, "sector": sector, "state": "protected" if "protected" in (www, apex) else www,
+                "hosts": {dom: www, dom.removeprefix("www."): apex}}
+    nov = {"month": "2026-11", "results": [r("www.a.fr", "protected", "tls13"), r("www.b.fr", "protected", "tls12"),
+                                           r("www.c.fr", "tls12", "tls13"), r("www.d.fr", "protected", "protected")]}
+    dec = {"month": "2026-12", "results": [r("www.a.fr", "protected", "protected"),        # fixed
+                                           r("www.b.fr", "protected", "tls12"),            # still split
+                                           r("www.c.fr", "tls13", "tls13"),                # aligned, not protected
+                                           r("www.d.fr", "tls13", "protected"),            # new split
+                                           r("www.e.fr", "protected", "unreachable")]}     # one name down: not a split
+    rep = split_report([nov, dec])
+    assert rep["count"] == 2 and rep["side"] == {"www": 1, "apex": 1, "neither": 0}
+    assert [f["domain"] for f in rep["fixed"]] == ["www.a.fr"]
+    assert [f["domain"] for f in rep["regressed"]] == ["www.c.fr"] and rep["regressed"][0]["state"] == "tls13"
+    assert [n["domain"] for n in rep["new"]] == ["www.d.fr"]
+    assert rep["streak"] == {"www.b.fr": 2, "www.d.fr": 1}
+    assert [h["count"] for h in rep["history"]] == [3, 2]
+    # a month measured before both names were probed: no comparison
+    old = {"month": "2026-10", "results": [{"domain": "www.a.fr", "sector": "banks", "state": "protected"}]}
+    assert split_report([old, dec])["fixed"] == []

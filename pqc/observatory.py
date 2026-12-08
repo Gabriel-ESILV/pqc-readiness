@@ -245,6 +245,47 @@ def _cost_stats(results):
             "hrr": sum(1 for r in tls13 if r.get("hrr_extra") or r.get("hrr")), "tls13_classic": len(tls13), "reachable": len(reach)}
 
 
+def _split(results):
+    """Sites whose two names (with and without www) both answer but give different results.
+    Months measured before both names were probed have no `hosts` and yield nothing."""
+    out = {}
+    for r in results:
+        h = {k: v for k, v in (r.get("hosts") or {}).items() if v != "unreachable"}
+        www = [k for k in h if k.startswith("www.")]
+        apex = [k for k in h if not k.startswith("www.")]
+        if len(h) == 2 and www and apex and h[www[0]] != h[apex[0]]:
+            out[r["domain"]] = {"domain": r["domain"], "sector": r["sector"], "www": h[www[0]], "apex": h[apex[0]]}
+    return out
+
+
+def split_report(months):
+    """Half-protected sites in the latest month, and how the list changed since the previous one."""
+    per_month = [_split(m["results"]) for m in months]
+    cur = per_month[-1]
+    side = {"www": 0, "apex": 0, "neither": 0}
+    for v in cur.values():
+        side["www" if v["www"] == "protected" else "apex" if v["apex"] == "protected" else "neither"] += 1
+    streak = {}
+    for dom in cur:                       # consecutive months split, counting back from the latest
+        k = 0
+        for m in reversed(per_month):
+            if dom not in m:
+                break
+            k += 1
+        streak[dom] = k
+    rep = {"count": len(cur), "side": side, "sites": sorted(cur.values(), key=lambda v: (v["sector"], v["domain"])),
+           "streak": streak, "history": [{"month": m["month"], "count": len(s)} for m, s in zip(months, per_month)],
+           "fixed": [], "regressed": [], "new": []}
+    if len(months) > 1 and any(r.get("hosts") for r in months[-2]["results"]):
+        prev, latest = per_month[-2], {r["domain"]: r for r in months[-1]["results"]}
+        for dom in prev:
+            if dom not in cur and dom in latest:
+                st = latest[dom]["state"]
+                (rep["fixed"] if st == "protected" else rep["regressed"]).append({"domain": dom, "sector": prev[dom]["sector"], "state": st})
+        rep["new"] = [{"domain": d, "sector": v["sector"]} for d, v in cur.items() if d not in prev]
+    return rep
+
+
 def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     files = sorted(f for f in glob.glob(os.path.join(months_dir, "*.json")) if not os.path.basename(f).startswith("world-"))
     if not files:
@@ -267,7 +308,8 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
             "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
             "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len({v for v in (r.get("hosts") or {}).values() if v != "unreachable"}) > 1 else None] for r in latest["results"]],
-            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir), "cost": _cost_stats(latest["results"])}
+            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir), "cost": _cost_stats(latest["results"]),
+            "split": split_report(months)}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
