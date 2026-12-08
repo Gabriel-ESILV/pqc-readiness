@@ -19,6 +19,9 @@
       since: (m) => `Since ${m}:`, fixed: (n) => `${n} fixed (both names now protected)`, regressed: (n) => `${n} aligned without protection`,
       fresh: (n) => `${n} new`, still: (n, k) => `${n} still split${k ? `, ${k} of them for 3 months or more` : ""}`, none: "no change",
       see: (n) => `See the ${n} sites`, site: "Site", w: "with www", a: "without www", sec: "Sector", fixedList: "Fixed this month:" },
+    eu: { fr: "France (.fr)", de: "Germany (.de)", es: "Spain (.es)", it: "Italy (.it)", nl: "Netherlands (.nl)", be: "Belgium (.be)",
+          none: "The European comparison is added with the next measurement.",
+          head: (top, bottom) => `Most protected: ${top}. Least protected: ${bottom}.` },
     differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
     cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "If you offer post-quantum only", bytes: "bytes", ms: "ms",
             vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer with a HelloRetryRequest (one extra round trip). Browsers avoid it by sending both key shares, post-quantum and X25519.`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone, from a GitHub runner close to the CDNs: the extra waiting time is what the server spends, not network distance.` },
@@ -37,6 +40,9 @@
       since: (m) => `Depuis ${m} :`, fixed: (n) => `${n} ${n > 1 ? "corrigés" : "corrigé"} (les deux noms sont protégés)`, regressed: (n) => `${n} ${n > 1 ? "alignés" : "aligné"} sans protection`,
       fresh: (n) => `${n} ${n > 1 ? "nouveaux" : "nouveau"}`, still: (n, k) => `${n} toujours ${n > 1 ? "divisés" : "divisé"}${k ? `, dont ${k} depuis 3 mois ou plus` : ""}`, none: "aucun changement",
       see: (n) => `Voir les ${n} sites`, site: "Site", w: "avec www", a: "sans www", sec: "Secteur", fixedList: "Corrigés ce mois-ci :" },
+    eu: { fr: "France (.fr)", de: "Allemagne (.de)", es: "Espagne (.es)", it: "Italie (.it)", nl: "Pays-Bas (.nl)", be: "Belgique (.be)",
+          none: "La comparaison européenne s'ajoute avec la prochaine mesure.",
+          head: (top, bottom) => `Le plus protégé : ${top}. Le moins protégé : ${bottom}.` },
     differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
     cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Si l'on ne propose que le post-quantique", bytes: "octets", ms: "ms",
             vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent par un HelloRetryRequest (un aller-retour de plus). Les navigateurs l'évitent en envoyant les deux clés, post-quantique et X25519.`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul, depuis une machine GitHub proche des CDN : l'attente supplémentaire est le temps de calcul du serveur, pas la distance réseau.` },
@@ -78,6 +84,18 @@
       else {
         const rows = [["fr", tot], ["top100", w.tiers.top100], ["top1000", w.tiers.top1000], ["all", w.tiers.all], ["frw", w.tiers.fr]];
         wbox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${T.world[k]}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("");
+      }
+    }
+
+    // France and its neighbours (same rule for every country)
+    const ebox = document.getElementById("obsEurope"), e = (d.europe || []).slice(-1)[0];
+    if (ebox) {
+      if (!e) ebox.innerHTML = `<p class="small muted">${T.eu.none}</p>`;
+      else {
+        const share = (v) => v.protected / Math.max(1, reach(v));
+        const rows = Object.entries(e.countries).sort((a, b) => share(b[1]) - share(a[1]));
+        ebox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${esc(T.eu[k] || "." + k)}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("") +
+          `<p class="small muted" style="margin-top:8px">${T.eu.head(esc(T.eu[rows[0][0]] || rows[0][0]), esc(T.eu[rows[rows.length - 1][0]] || rows[rows.length - 1][0]))}</p>`;
       }
     }
 

@@ -34,6 +34,12 @@ jobs:
           curl -sSfL --retry 3 -o tranco.zip https://tranco-list.eu/top-1m.csv.zip
           unzip -o -q tranco.zip
           python -m pqc.observatory scan-world --list top-1m.csv --n 10000
+      - name: France and its neighbours (top 500 of .fr .de .es .it .nl .be in Tranco)
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          [ -f top-1m.csv ] || { curl -sSfL --retry 3 -o tranco.zip https://tranco-list.eu/top-1m.csv.zip && unzip -o -q tranco.zip; }
+          python -m pqc.observatory scan-europe --list top-1m.csv --n 500
       - name: Aggregate for the website
         run: |
           python -m pqc.observatory build
@@ -46,6 +52,8 @@ jobs:
           for w in d.get("world", [])[-1:]:
               a = w["tiers"]["all"]; r = a["protected"] + a["tls13"] + a["tls12"]
               print(f"World ({w['list']}): **{a['protected']} / {r}** ({100 * a['protected'] / max(1, r):.0f}%)\n")
+          for e in d.get("europe", [])[-1:]:
+              print(f"Europe ({e['list']}): " + " · ".join(f".{t} {c['protected']}/{c['protected'] + c['tls13'] + c['tls12']}" for t, c in e["countries"].items()) + "\n")
           for k, v in sorted(s["sectors"].items()):
               r = v["protected"] + v["tls13"] + v["tls12"]
               print(f"- {k}: {v['protected']}/{r}")

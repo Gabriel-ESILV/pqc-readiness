@@ -76,3 +76,19 @@ def test_split_report_tracks_half_protected_sites():
     # a month measured before both names were probed: no comparison
     old = {"month": "2026-10", "results": [{"domain": "www.a.fr", "sector": "banks", "state": "protected"}]}
     assert split_report([old, dec])["fixed"] == []
+
+
+def test_europe_same_rule_for_every_country(tmp_path, monkeypatch):
+    from pqc import observatory as ob
+    lst = tmp_path / "tranco.csv"
+    doms = ["google.com", "a.fr", "b.de", "c.fr", "d.co.uk", "e.de", "f.es", "g.fr", "h.it", "i.de", "j.nl", "k.be", "l.es"]
+    lst.write_text("".join(f"{i},{d}\n" for i, d in enumerate(doms, 1)))
+    lists = ob.country_lists(str(lst), ("fr", "de"), n=2)
+    assert lists == {"fr": [(2, "a.fr"), (4, "c.fr")], "de": [(3, "b.de"), (6, "e.de")]}     # best ranks first, n per TLD
+    states = {"a.fr": "protected", "c.fr": "tls13", "b.de": "protected", "e.de": "unreachable", "www.e.de": "protected"}
+    monkeypatch.setattr(ob, "probe_host", lambda d, full=False, timeout=5: {"state": states.get(d, "unreachable")})
+    data = ob.scan_europe(str(lst), ("fr", "de"), n=2, month="2026-12", workers=2, out_dir=str(tmp_path))
+    assert data["countries"]["fr"] == [[2, "a.fr", "protected"], [4, "c.fr", "tls13"]]
+    assert data["countries"]["de"][1] == [6, "e.de", "protected"]                               # www. fallback, as the world scan
+    series = ob._europe_series(str(tmp_path))
+    assert series[0]["countries"]["de"]["protected"] == 2 and series[0]["countries"]["fr"]["tls13"] == 1

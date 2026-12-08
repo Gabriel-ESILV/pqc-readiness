@@ -17,6 +17,7 @@ domain, and the domains whose status changed since the previous month).
 Usage:
   pqc observatory scan  [--domains data/domains_fr.csv] [--month 2026-12] [--workers 32]
   pqc observatory scan-world --list top-1m.csv [--n 10000]   # world reference (Tranco list)
+  pqc observatory scan-europe --list top-1m.csv [--n 500]    # FR, DE, ES, IT, NL, BE: top 500 of each country-code TLD
   pqc observatory build
 The scan runs once a month in GitHub Actions (.github/workflows/observatory.yml).
 """
@@ -152,6 +153,63 @@ def scan_one(domain, sector):
     return out
 
 
+def _light_one(item):
+    rank, dom = item
+    r = probe_host(dom, full=False, timeout=5)
+    if r["state"] == "unreachable":
+        r = probe_host(alt_host(dom), full=False, timeout=5)
+    return [rank, dom, r["state"]]
+
+
+def _light_scan(items, workers=128):
+    """[(rank, domain)] -> [[rank, domain, state]], light test (as the world reference)."""
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(_light_one, items))
+
+
+EUROPE = ("fr", "de", "es", "it", "nl", "be")
+
+
+def country_lists(list_path, tlds=EUROPE, n=500):
+    """The n best-ranked domains of each country-code TLD in the Tranco list. Same rule for every country
+    (France included), so the comparison does not depend on how a list was chosen."""
+    out = {t: [] for t in tlds}
+    with open(list_path, encoding="utf-8") as f:
+        for line in f:
+            rank, _, dom = line.strip().partition(",")
+            tld = dom.rsplit(".", 1)[-1].lower() if dom else ""
+            if tld in out and len(out[tld]) < n:
+                out[tld].append((int(rank), dom))
+            if all(len(v) >= n for v in out.values()):
+                break
+    return out
+
+
+def scan_europe(list_path, tlds=EUROPE, n=500, month=None, workers=128, out_dir=MONTHS_DIR):
+    """France and its neighbours measured the same way: top n Tranco domains of each country-code TLD."""
+    month = month or time.strftime("%Y-%m", time.gmtime())
+    lists = country_lists(list_path, tlds, n)
+    t0 = time.time()
+    flat = [(t, item) for t, items in lists.items() for item in items]
+    rows = _light_scan([item for _, item in flat], workers)
+    countries = {t: [] for t in tlds}
+    for (t, _), r in zip(flat, rows):
+        countries[t].append(r)
+    data = {"month": month, "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "list": f"Tranco, top {n} domains of each country-code TLD", "n": n,
+            "duration_s": round(time.time() - t0), "countries": countries}
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"europe-{month}.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+    for t, rs in countries.items():
+        reach = [r for r in rs if r[2] != "unreachable"]
+        prot = sum(r[2] == "protected" for r in reach)
+        print(f"  .{t}: {len(rs)} domains, {len(reach)} reachable, protected {100 * prot / max(1, len(reach)):.0f}%")
+    print(f"-> {path} in {data['duration_s']}s")
+    return data
+
+
 def scan_world(list_path, n=10000, month=None, workers=128, out_dir=MONTHS_DIR):
     """World reference: the Tranco top-n list (rank,domain CSV). Lighter test: probe first, standard handshake only when needed."""
     month = month or time.strftime("%Y-%m", time.gmtime())
@@ -164,16 +222,8 @@ def scan_world(list_path, n=10000, month=None, workers=128, out_dir=MONTHS_DIR):
             if len(doms) >= n:
                 break
 
-    def one(item):
-        rank, dom = item
-        r = probe_host(dom, full=False, timeout=5)
-        if r["state"] == "unreachable":
-            r = probe_host(alt_host(dom), full=False, timeout=5)
-        return [rank, dom, r["state"]]
-
     t0 = time.time()
-    with ThreadPoolExecutor(workers) as ex:
-        rows = list(ex.map(one, doms))
+    rows = _light_scan(doms, workers)
     data = {"month": month, "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "list": "Tranco top " + str(n),
             "duration_s": round(time.time() - t0), "rows": rows}
     os.makedirs(out_dir, exist_ok=True)
@@ -226,6 +276,16 @@ def _world_series(months_dir):
             rows = [r for r in w["rows"] if cond(r)]
             tiers[name] = {s: sum(r[2] == s for r in rows) for s in STATES}
         out.append({"month": w["month"], "list": w["list"], "tiers": tiers})
+    return out
+
+
+def _europe_series(months_dir):
+    """Per month and country-code TLD: counts by state."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(months_dir, "europe-*.json"))):
+        e = json.load(open(f, encoding="utf-8"))
+        out.append({"month": e["month"], "list": e["list"], "n": e["n"],
+                    "countries": {t: {s: sum(r[2] == s for r in rows) for s in STATES} for t, rows in e["countries"].items()}})
     return out
 
 
@@ -287,7 +347,7 @@ def split_report(months):
 
 
 def build(months_dir=MONTHS_DIR, out=SITE_JSON):
-    files = sorted(f for f in glob.glob(os.path.join(months_dir, "*.json")) if not os.path.basename(f).startswith("world-"))
+    files = sorted(f for f in glob.glob(os.path.join(months_dir, "*.json")) if not os.path.basename(f).startswith(("world-", "europe-")))
     if not files:
         raise SystemExit("no monthly data yet: run `pqc observatory scan` first")
     months = [json.load(open(f, encoding="utf-8")) for f in files]
@@ -308,7 +368,7 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     data = {"generated_at": time.strftime("%Y-%m-%d", time.gmtime()), "sectors": {k: {"en": v[0], "fr": v[1]} for k, v in SECTORS.items()},
             "series": series, "latest_month": latest["month"], "runner_region_note": latest.get("runner_region_note"),
             "domains": [[r["domain"], r["sector"], r["state"], r["group"], r["hosts"] if len({v for v in (r.get("hosts") or {}).values() if v != "unreachable"}) > 1 else None] for r in latest["results"]],
-            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir), "cost": _cost_stats(latest["results"]),
+            "movers": movers, "issuers": top_issuers, "world": _world_series(months_dir), "europe": _europe_series(months_dir), "cost": _cost_stats(latest["results"]),
             "split": split_report(months)}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -322,6 +382,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="pqc observatory", description="Monthly post-quantum adoption measurement of French domains")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan"); s.add_argument("--domains", default=DOMAINS); s.add_argument("--month"); s.add_argument("--workers", type=int, default=32)
+    e = sub.add_parser("scan-europe"); e.add_argument("--list", required=True, help="Tranco CSV (rank,domain)"); e.add_argument("--n", type=int, default=500)
+    e.add_argument("--tlds", default=",".join(EUROPE)); e.add_argument("--month"); e.add_argument("--workers", type=int, default=128)
     w = sub.add_parser("scan-world"); w.add_argument("--list", required=True, help="Tranco CSV (rank,domain)"); w.add_argument("--n", type=int, default=10000); w.add_argument("--month"); w.add_argument("--workers", type=int, default=128)
     sub.add_parser("build")
     a = ap.parse_args(argv)
@@ -329,6 +391,8 @@ def main(argv=None):
         scan(a.domains, a.month, a.workers)
     elif a.cmd == "scan-world":
         scan_world(a.list, a.n, a.month, a.workers)
+    elif a.cmd == "scan-europe":
+        scan_europe(a.list, tuple(a.tlds.split(",")), a.n, a.month, a.workers)
     else:
         build()
     return 0
