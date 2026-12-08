@@ -1,22 +1,22 @@
 {
  "improvement": {
   "overall": {
-   "tp": 174,
-   "fp": 3,
+   "tp": 230,
+   "fp": 0,
    "fn": 0,
-   "precision": 0.9830508474576272,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.9914529914529915
+   "f1": 1.0
   },
   "readable": {
-   "tp": 174,
-   "fp": 3,
+   "tp": 230,
+   "fp": 0,
    "fn": 0,
-   "precision": 0.9830508474576272,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.9914529914529915
+   "f1": 1.0
   },
-  "asym_exact_algorithm": 0.9387755102040817,
+  "asym_exact_algorithm": 0.9477611940298507,
   "by_language": {
    "C": {
     "tp": 10,
@@ -27,7 +27,7 @@
     "f1": 1.0
    },
    "C#": {
-    "tp": 21,
+    "tp": 32,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -35,7 +35,7 @@
     "f1": 1.0
    },
    "Config": {
-    "tp": 25,
+    "tp": 34,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -43,7 +43,7 @@
     "f1": 1.0
    },
    "Go": {
-    "tp": 26,
+    "tp": 37,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -51,7 +51,7 @@
     "f1": 1.0
    },
    "Java": {
-    "tp": 18,
+    "tp": 23,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -60,11 +60,11 @@
    },
    "JavaScript": {
     "tp": 18,
-    "fp": 2,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.9,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9473684210526316
+    "f1": 1.0
    },
    "Kotlin": {
     "tp": 4,
@@ -83,7 +83,7 @@
     "f1": 1.0
    },
    "Python": {
-    "tp": 27,
+    "tp": 33,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -99,15 +99,15 @@
     "f1": 1.0
    },
    "Rust": {
-    "tp": 10,
-    "fp": 1,
+    "tp": 17,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.9090909090909091,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9523809523809523
+    "f1": 1.0
    },
    "TypeScript": {
-    "tp": 5,
+    "tp": 12,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -117,6 +117,30 @@
   },
   "by_family": {
    "AES128": {
+    "tp": 16,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DES": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "MD5": {
+    "tp": 22,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "PQC": {
     "tp": 12,
     "fp": 0,
     "fn": 0,
@@ -124,164 +148,16 @@
     "recall": 1.0,
     "f1": 1.0
    },
-   "DES": {
-    "tp": 11,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "MD5": {
-    "tp": 18,
-    "fp": 1,
-    "fn": 0,
-    "precision": 0.9473684210526315,
-    "recall": 1.0,
-    "f1": 0.972972972972973
-   },
-   "PQC": {
-    "tp": 10,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
    "SHA1": {
-    "tp": 25,
-    "fp": 1,
+    "tp": 33,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.9615384615384616,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9803921568627451
+    "f1": 1.0
    },
    "asym": {
-    "tp": 98,
-    "fp": 1,
-    "fn": 0,
-    "precision": 0.98989898989899,
-    "recall": 1.0,
-    "f1": 0.9949238578680203
-   }
-  },
-  "errors": [
-   {
-    "file": "rust/keys.rs",
-    "lang": "Rust",
-    "line": 20,
-    "family": "asym",
-    "expected": null,
-    "found": "ECDSA",
-    "readable": true
-   },
-   {
-    "file": "holdout/javascript/forge.js",
-    "lang": "JavaScript",
-    "line": 9,
-    "family": "SHA1",
-    "expected": null,
-    "found": "SHA1",
-    "readable": true
-   },
-   {
-    "file": "holdout/javascript/forge.js",
-    "lang": "JavaScript",
-    "line": 15,
-    "family": "MD5",
-    "expected": null,
-    "found": "MD5",
-    "readable": true
-   }
-  ],
-  "n_files": 23,
-  "n_labels": 174
- },
- "round1_holdout": {
-  "overall": {
-   "tp": 55,
-   "fp": 2,
-   "fn": 0,
-   "precision": 0.9649122807017544,
-   "recall": 1.0,
-   "f1": 0.9821428571428572
-  },
-  "readable": {
-   "tp": 55,
-   "fp": 2,
-   "fn": 0,
-   "precision": 0.9649122807017544,
-   "recall": 1.0,
-   "f1": 0.9821428571428572
-  },
-  "asym_exact_algorithm": 0.9354838709677419,
-  "by_language": {
-   "C#": {
-    "tp": 5,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Config": {
-    "tp": 10,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Go": {
-    "tp": 8,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Java": {
-    "tp": 7,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "JavaScript": {
-    "tp": 5,
-    "fp": 2,
-    "fn": 0,
-    "precision": 0.7142857142857143,
-    "recall": 1.0,
-    "f1": 0.8333333333333333
-   },
-   "Kotlin": {
-    "tp": 4,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "PHP": {
-    "tp": 4,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Python": {
-    "tp": 6,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Ruby": {
-    "tp": 6,
+    "tp": 134,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -289,139 +165,46 @@
     "f1": 1.0
    }
   },
-  "by_family": {
-   "AES128": {
-    "tp": 4,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "DES": {
-    "tp": 2,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "MD5": {
-    "tp": 5,
-    "fp": 1,
-    "fn": 0,
-    "precision": 0.8333333333333334,
-    "recall": 1.0,
-    "f1": 0.9090909090909091
-   },
-   "PQC": {
-    "tp": 2,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "SHA1": {
-    "tp": 11,
-    "fp": 1,
-    "fn": 0,
-    "precision": 0.9166666666666666,
-    "recall": 1.0,
-    "f1": 0.9565217391304348
-   },
-   "asym": {
-    "tp": 31,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   }
-  },
-  "errors": [
-   {
-    "file": "javascript/forge.js",
-    "lang": "JavaScript",
-    "line": 9,
-    "family": "SHA1",
-    "expected": null,
-    "found": "SHA1",
-    "readable": true
-   },
-   {
-    "file": "javascript/forge.js",
-    "lang": "JavaScript",
-    "line": 15,
-    "family": "MD5",
-    "expected": null,
-    "found": "MD5",
-    "readable": true
-   }
-  ],
-  "n_files": 10,
-  "n_labels": 55
+  "errors": [],
+  "n_files": 32,
+  "n_labels": 230
  },
  "control": {
   "overall": {
-   "tp": 43,
-   "fp": 2,
-   "fn": 13,
-   "precision": 0.9555555555555556,
-   "recall": 0.7678571428571429,
-   "f1": 0.8514851485148515
+   "tp": 40,
+   "fp": 0,
+   "fn": 9,
+   "precision": 1.0,
+   "recall": 0.8163265306122449,
+   "f1": 0.898876404494382
   },
   "readable": {
-   "tp": 43,
-   "fp": 2,
+   "tp": 40,
+   "fp": 0,
    "fn": 4,
-   "precision": 0.9555555555555556,
-   "recall": 0.9148936170212766,
-   "f1": 0.9347826086956522
+   "precision": 1.0,
+   "recall": 0.9090909090909091,
+   "f1": 0.9523809523809523
   },
   "asym_exact_algorithm": 1.0,
   "by_language": {
    "C#": {
-    "tp": 9,
+    "tp": 5,
     "fp": 0,
-    "fn": 2,
+    "fn": 1,
     "precision": 1.0,
-    "recall": 0.8181818181818182,
-    "f1": 0.9
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091
    },
    "Config": {
-    "tp": 0,
+    "tp": 15,
     "fp": 0,
-    "fn": 9,
+    "fn": 1,
     "precision": 1.0,
-    "recall": 0.0,
-    "f1": 0.0
+    "recall": 0.9375,
+    "f1": 0.967741935483871
    },
    "Go": {
-    "tp": 10,
-    "fp": 0,
-    "fn": 1,
-    "precision": 1.0,
-    "recall": 0.9090909090909091,
-    "f1": 0.9523809523809523
-   },
-   "Java": {
-    "tp": 4,
-    "fp": 0,
-    "fn": 1,
-    "precision": 1.0,
-    "recall": 0.8,
-    "f1": 0.888888888888889
-   },
-   "Python": {
-    "tp": 6,
-    "fp": 1,
-    "fn": 0,
-    "precision": 0.8571428571428571,
-    "recall": 1.0,
-    "f1": 0.923076923076923
-   },
-   "Rust": {
     "tp": 7,
     "fp": 0,
     "fn": 0,
@@ -429,25 +212,49 @@
     "recall": 1.0,
     "f1": 1.0
    },
-   "TypeScript": {
-    "tp": 7,
-    "fp": 1,
+   "Java": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "Python": {
+    "tp": 4,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.875,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9333333333333333
+    "f1": 1.0
+   },
+   "Rust": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Swift": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 5,
+    "precision": 1.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "TypeScript": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    }
   },
   "by_family": {
    "AES128": {
-    "tp": 3,
-    "fp": 0,
-    "fn": 1,
-    "precision": 1.0,
-    "recall": 0.75,
-    "f1": 0.8571428571428571
-   },
-   "DES": {
     "tp": 2,
     "fp": 0,
     "fn": 0,
@@ -455,97 +262,96 @@
     "recall": 1.0,
     "f1": 1.0
    },
-   "MD5": {
-    "tp": 4,
+   "DES": {
+    "tp": 1,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0
    },
-   "PQC": {
-    "tp": 1,
+   "MD5": {
+    "tp": 5,
     "fp": 0,
-    "fn": 1,
+    "fn": 2,
     "precision": 1.0,
-    "recall": 0.5,
-    "f1": 0.6666666666666666
+    "recall": 0.7142857142857143,
+    "f1": 0.8333333333333333
+   },
+   "PQC": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    },
    "SHA1": {
     "tp": 6,
-    "fp": 1,
-    "fn": 2,
-    "precision": 0.8571428571428571,
-    "recall": 0.75,
-    "f1": 0.7999999999999999
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    },
    "asym": {
-    "tp": 27,
-    "fp": 1,
-    "fn": 9,
-    "precision": 0.9642857142857143,
-    "recall": 0.75,
-    "f1": 0.8437499999999999
+    "tp": 23,
+    "fp": 0,
+    "fn": 7,
+    "precision": 1.0,
+    "recall": 0.7666666666666667,
+    "f1": 0.8679245283018869
    }
   },
   "errors": [
    {
-    "file": "config/main.tf",
+    "file": "config/keys.tf",
     "lang": "Config",
-    "line": 3,
-    "family": "asym",
-    "expected": "RSA",
-    "found": null,
-    "readable": false
-   },
-   {
-    "file": "config/main.tf",
-    "lang": "Config",
-    "line": 13,
+    "line": 17,
     "family": "asym",
     "expected": "ECDSA",
     "found": null,
-    "readable": false
+    "readable": true
    },
    {
-    "file": "config/main.tf",
-    "lang": "Config",
-    "line": 14,
+    "file": "csharp/Webhooks.cs",
+    "lang": "C#",
+    "line": 11,
+    "family": "MD5",
+    "expected": "MD5",
+    "found": null,
+    "readable": true
+   },
+   {
+    "file": "java/LegacySigner.java",
+    "lang": "Java",
+    "line": 18,
     "family": "asym",
-    "expected": "ECDSA",
+    "expected": "DSA",
     "found": null,
-    "readable": false
+    "readable": true
    },
    {
-    "file": "config/openssl.cnf",
-    "lang": "Config",
-    "line": 3,
-    "family": "SHA1",
-    "expected": "SHA1",
-    "found": null,
-    "readable": false
-   },
-   {
-    "file": "config/sshd_config",
-    "lang": "Config",
-    "line": 5,
-    "family": "PQC",
-    "expected": "PQC",
-    "found": null,
-    "readable": false
-   },
-   {
-    "file": "config/sshd_config",
-    "lang": "Config",
-    "line": 5,
+    "file": "java/LegacySigner.java",
+    "lang": "Java",
+    "line": 35,
     "family": "asym",
     "expected": "ECDH",
     "found": null,
+    "readable": true
+   },
+   {
+    "file": "swift/Keychain.swift",
+    "lang": "Swift",
+    "line": 5,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null,
     "readable": false
    },
    {
-    "file": "config/sshd_config",
-    "lang": "Config",
+    "file": "swift/Keychain.swift",
+    "lang": "Swift",
     "line": 6,
     "family": "asym",
     "expected": "ECDSA",
@@ -553,79 +359,34 @@
     "readable": false
    },
    {
-    "file": "config/sshd_config",
-    "lang": "Config",
-    "line": 7,
-    "family": "AES128",
-    "expected": "AES128",
+    "file": "swift/Keychain.swift",
+    "lang": "Swift",
+    "line": 9,
+    "family": "asym",
+    "expected": "ECDH",
     "found": null,
     "readable": false
    },
    {
-    "file": "config/sshd_config",
-    "lang": "Config",
-    "line": 8,
-    "family": "SHA1",
-    "expected": "SHA1",
+    "file": "swift/Keychain.swift",
+    "lang": "Swift",
+    "line": 10,
+    "family": "asym",
+    "expected": "ECDH",
     "found": null,
     "readable": false
    },
    {
-    "file": "go/kms.go",
-    "lang": "Go",
-    "line": 24,
-    "family": "asym",
-    "expected": "ECDSA",
+    "file": "swift/Keychain.swift",
+    "lang": "Swift",
+    "line": 14,
+    "family": "MD5",
+    "expected": "MD5",
     "found": null,
-    "readable": true
-   },
-   {
-    "file": "csharp/LegacyVault.cs",
-    "lang": "C#",
-    "line": 51,
-    "family": "asym",
-    "expected": "RSA",
-    "found": null,
-    "readable": true
-   },
-   {
-    "file": "csharp/LegacyVault.cs",
-    "lang": "C#",
-    "line": 52,
-    "family": "asym",
-    "expected": "RSA",
-    "found": null,
-    "readable": true
-   },
-   {
-    "file": "java/SecurityConfig.java",
-    "lang": "Java",
-    "line": 19,
-    "family": "asym",
-    "expected": "RSA",
-    "found": null,
-    "readable": true
-   },
-   {
-    "file": "python/kms_client.py",
-    "lang": "Python",
-    "line": 23,
-    "family": "SHA1",
-    "expected": null,
-    "found": "SHA1",
-    "readable": true
-   },
-   {
-    "file": "typescript/tokens.ts",
-    "lang": "TypeScript",
-    "line": 18,
-    "family": "asym",
-    "expected": null,
-    "found": "ECDH",
-    "readable": true
+    "readable": false
    }
   ],
-  "n_files": 9,
-  "n_labels": 56
+  "n_files": 10,
+  "n_labels": 49
  }
 }

@@ -1,4 +1,4 @@
-"""Precision and recall of `pqc scan` on hand-labelled code (bench/corpus/, bench/holdout/, bench/control/).
+"""Precision and recall of `pqc scan` on hand-labelled code (bench/corpus/ and bench/round*/).
 
     python -m bench.accuracy            # print the report
     python -m bench.accuracy --write    # also write bench/ACCURACY.md and bench/accuracy.json
@@ -13,14 +13,16 @@ import os
 import re
 
 from pqc.rules import family
-from pqc.scanner import EXTENSIONS, scan_file
+from pqc.scanner import EXTENSIONS, file_kind, scan_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
-HOLDOUT = os.path.join(HERE, "holdout")      # control of round 1, then used to improve the scanner in round 2
-CONTROL = os.path.join(HERE, "control")      # control of round 2: written after the round-2 fixes, never tuned on
+# Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
+# new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3)]
+CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {"": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
@@ -45,7 +47,7 @@ def evaluate(root=ROOT):
     rows = []        # one row per (file, line, family): expected rule (or None), found rule (or None)
     for d, _, files in os.walk(root):
         for name in sorted(files):
-            ext = os.path.splitext(name)[1].lower()
+            ext = file_kind(name)
             if name == "README.md":
                 continue
             path = os.path.join(d, name)
@@ -93,32 +95,37 @@ def _section(rep, title, intro):
     return lines + ["", "</details>", ""]
 
 
-def to_markdown(dev, r1, ctrl):
+HISTORY = [  # control scores as measured at the end of each round (frozen: later rounds improve on these corpora)
+    (1, "bench/round1/", 10, 0.96, 0.84, 0.84),
+    (2, "bench/round2/", 9, 0.96, 0.77, 0.91),
+]
+
+
+def to_markdown(dev, ctrl):
     f = lambda v: f"{v:.2f}"
+    k = len(HISTORY) + 1
     lines = ["# Scanner accuracy", "",
              "How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. "
              "Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.", "",
-             "**Method.** Each round, the scanner is improved while looking at the errors on some corpora, then measured "
-             "**once** on a new control corpus written afterwards. The control score is the honest one; the corpora used "
-             "for improvements score high by construction. A control corpus is never edited to flatter the scanner.", "",
-             "| Round | Control corpus | Precision | Recall | Recall on file types the scanner reads |", "|---|---|---|---|---|",
-             f"| 1 | `bench/holdout/` (10 files) | 0.96 | 0.84 | 0.84 |",
-             f"| 2 (current) | `bench/control/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | {f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", "",
-             "Round 1 is frozen history: since then `bench/holdout/` has been used for improvements and now scores "
-             f"{f(r1['overall']['precision'])} / {f(r1['overall']['recall'])}.", ""]
-    lines += _section(ctrl, "Round 2 control: `bench/control/` (never tuned on)",
-                      "Written after the round-2 fixes (compound names such as `RSAKeyPairGenerator` and `HmacMD5`, Python names, "
-                      "Go, Rust and C# APIs) and measured once. It includes file types the scanner does not read yet "
-                      "(`sshd_config`, `openssl.cnf`, Terraform): their uses count as missed.")
-    lines += _section(dev, "Improvement corpora: `bench/corpus/` + `bench/holdout/`", "Optimistic by construction.")
+             "**Method.** Each round, the scanner is improved while looking at the errors on the corpora of the previous rounds, "
+             "then measured **once** on a new control corpus written afterwards. The control score is the honest one; the corpora "
+             "used for improvements score high by construction. A control corpus is never edited to flatter the scanner.", "",
+             "| Round | Control corpus | Precision | Recall | Recall on file types the scanner reads |", "|---|---|---|---|---|"]
+    lines += [f"| {r} | `{d}` ({n} files) | {p:.2f} | {rc:.2f} | {rr:.2f} |" for r, d, n, p, rc, rr in HISTORY]
+    lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
+              f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
+    lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
+                      "Written after the round-3 fixes (`sshd_config`/`ssh_config`, `openssl.cnf` and Terraform files are now read; "
+                      "BouncyCastle `Rsa…` names; unquoted `SignatureAlgorithm.RS256`; `ECPrivateKey`; OpenSSH `sntrup761`; "
+                      "function names ignored where they are declared) and measured once. "
+                      "It includes Swift, which the scanner does not read yet: its uses count as missed.")
+    lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- `sshd_config`, `openssl.cnf` and Terraform files are not read at all (9 of the 13 uses missed in round 2).",
+              "- Swift (`.swift`) is not read (5 of the 9 uses missed in round 3).",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line is not seen.",
-              "- BouncyCastle C# names (`RsaKeyPairGenerator`), enum constants without quotes (`SignatureAlgorithm.RS256`) "
-              "and an EC key parsed without naming its use (`ParseECPrivateKey`) are missed.",
-              "- Function names such as `md5Hex()` are reported although the labels count only variables, APIs and identifiers; "
-              "`ECDSA_SHA_256` is wrongly read as SHA-1.", ""]
+              "- Round 3 also missed `HMACMD5` (all capitals), the DSA in `SHA1withDSA`, the X448 curve and cloud KMS "
+              "identifiers such as `EC_SIGN_P256_SHA256`.", ""]
     return "\n".join(lines)
 
 
@@ -126,14 +133,13 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--write", action="store_true", help="write bench/ACCURACY.md and bench/accuracy.json")
     a = p.parse_args(argv)
-    dev_rows = evaluate(ROOT) + [dict(r, file="holdout/" + r["file"]) for r in evaluate(HOLDOUT)]
-    dev, r1, ctrl = report(dev_rows), report(evaluate(HOLDOUT)), report(evaluate(CONTROL))
-    md = to_markdown(dev, r1, ctrl)
+    dev_rows = evaluate(ROOT) + [dict(r, file=f"{os.path.basename(d)}/{r['file']}") for d in ROUNDS[:-1] for r in evaluate(d)]
+    dev, ctrl = report(dev_rows), report(evaluate(CONTROL))
+    md = to_markdown(dev, ctrl)
     print(md)
     if a.write:
         open(os.path.join(HERE, "ACCURACY.md"), "w", encoding="utf-8").write(md)
-        json.dump({"improvement": dev, "round1_holdout": r1, "control": ctrl},
-                  open(os.path.join(HERE, "accuracy.json"), "w", encoding="utf-8"), indent=1)
+        json.dump({"improvement": dev, "control": ctrl}, open(os.path.join(HERE, "accuracy.json"), "w", encoding="utf-8"), indent=1)
     return dev, ctrl
 
 

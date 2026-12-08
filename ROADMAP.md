@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-08 | **Scanner round 3**: reads `sshd_config`/`ssh_config`, OpenSSL `.cnf` and Terraform; BouncyCastle `Rsa…` names, unquoted `SignatureAlgorithm.RS256`, `ECPrivateKey`, OpenSSH `sntrup761`; function names ignored where declared (their signature still counts). Corpora renamed by round (`bench/round1/` was `holdout`, `bench/round2/` was `control`). New control `bench/round3/`, measured once: **precision 1.00, recall 0.82** (0.91 on the file types read) |
 | 2026-12-08 | **Half-protected sites** on the observatory: sites whose two names (with and without www) both answer but differ. December: 84, of which 76 are post-quantum only with www, 6 only without, 2 neither. From the next month on: fixed, new, still split and for how long (`split_report`, tested on a synthetic two-month history). The method note no longer says domains are tested only as listed |
 | 2026-12-07 | **Scanner round 2**: compound names (`RSAKeyPairGenerator`, `HmacMD5`, `ParsePKCS1PublicKey`), Python names as written (`paramiko.RSAKey`, `ossl.TYPE_RSA`), Go/Rust/C# APIs (`elliptic.P256`, `tls.CurveP256`, `RSACryptoServiceProvider`, `SHA1Managed`), `dh` only in a crypto context. New control corpus `bench/control/`, measured once: precision 0.96, recall 0.77 (0.91 on the file types the scanner reads) |
 | 2026-12-07 | **Measured scanner accuracy**: hand-labelled corpora (`bench/corpus/` for development, `bench/holdout/` as a control written afterwards), `python -m bench.accuracy`, floors enforced by the tests. Control: precision 0.96, recall 0.84. Fixes found on the way: C# `using var` lines were skipped as imports, Go import blocks raised alerts, log messages raised alerts, TLS suite names (ECDHE, AES_128, -SHA) and X25519MLKEM768 were missed, Python PQC was detected on imports instead of calls |
@@ -43,7 +44,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
-2. Scanner round 3: read `sshd_config`, `openssl.cnf` and Terraform; BouncyCastle C# names; unquoted enum constants; then a new control corpus.
+2. Scanner round 4: read Swift; `HMACMD5`-style all-capital names; the DSA in `SHA1withDSA`; X448/Ed448 names; cloud KMS identifiers (`EC_SIGN_P256_SHA256`); then a new control corpus `bench/round4/`.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

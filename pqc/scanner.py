@@ -23,10 +23,13 @@ from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
-              ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties"}
+              ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf"}
+# files recognised by their name rather than their extension
+KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
-HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties"}
-SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php"}
+HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl"}
+SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
                          r"|package\s|#include\s|use\s)")
@@ -34,6 +37,23 @@ IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
 PROSE_WORD = re.compile(r"(?<![\w-])[a-z]+(?![\w-])")   # articles count: "Created a new RSA key"
+
+
+# The name of a function where it is declared is the author's choice of words, not a use
+# (`function md5Hex(text)`, `fn ecdsa_keypair(...)`); its parameters and return type still count.
+DECL_NAME = re.compile(
+    r"\b(?:function\*?|fn|fun|def)\s+([A-Za-z_]\w*)"                         # JS/TS, Rust, Kotlin, Python
+    r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
+    r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
+    r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\(")                           # Java / C# / TS methods
+
+
+def mask_decl(code: str) -> str:
+    m = DECL_NAME.search(code)
+    if not m:
+        return code
+    g = next(i for i in (1, 2, 3) if m.group(i))
+    return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 
 def mask_prose(code: str) -> str:
@@ -47,8 +67,14 @@ def iter_files(root, include_tests=False):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in skip]
         for name in filenames:
-            if os.path.splitext(name)[1].lower() in EXTENSIONS:
+            if file_kind(name) in EXTENSIONS:
                 yield os.path.join(dirpath, name)
+
+
+def file_kind(path: str) -> str:
+    """Extension used to pick the comment syntax; a few configuration files are known by name."""
+    name = os.path.basename(path)
+    return KNOWN_NAMES.get(name.lower()) or os.path.splitext(name)[1].lower()
 
 
 def strip_comment(line: str, ext: str, in_block: bool):
@@ -98,7 +124,7 @@ def scan_file(path, root):
         return []
     rel = os.path.relpath(path, root)
     lines = text.splitlines()
-    ext = os.path.splitext(path)[1].lower()
+    ext = file_kind(path)
 
     hits = python_hits(text) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
@@ -114,7 +140,7 @@ def scan_file(path, root):
                     continue
             if not code.strip() or IMPORT_LINE.match(code):
                 continue
-            code = mask_prose(code)
+            code = mask_decl(mask_prose(code))
             hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
 
     findings, seen = [], set()

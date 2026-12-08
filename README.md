@@ -129,7 +129,9 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 ## Code scanner
 
-**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 9 files, Go, Rust, C#, Java, Python, TypeScript and config files), the scanner reaches **precision 0.96 and recall 0.77**: fewer than 1 alert in 20 is false. On the file types it reads, recall is 0.91; `sshd_config`, `openssl.cnf` and Terraform files are not read yet. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
+**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 10 files, Go, Rust, C#, Java, Python, TypeScript, Swift, SSH, OpenSSL and Terraform configuration), the scanner reaches **precision 1.00 and recall 0.82**: no false alert, and about 4 real uses in 5 are found. On the file types it reads, recall is 0.91; Swift is not read yet. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
+
+**Files read:** Python (syntax tree), Java, Kotlin, JavaScript, TypeScript, Go, Rust, C, C++, C#, PHP, Ruby, and configuration files: YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 
 **How it avoids false positives:**
 - **Python: AST analysis.** The tool detects real *calls* (`rsa.generate_private_key()`, `hashlib.md5()`…) and resolves aliases (`from hashlib import md5 as h`). Comments, docstrings and bare `import`s are ignored.

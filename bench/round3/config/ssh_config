@@ -1,0 +1,14 @@
+# Client settings for the deployment jump host
+Host jump
+    HostName jump.example.net
+    User deploy
+    IdentityFile ~/.ssh/id_ed25519  # expect: ECDSA
+    KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,diffie-hellman-group-exchange-sha256  # expect: PQC, ECDH
+    HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp256  # expect: ECDSA
+    PubkeyAcceptedAlgorithms +ssh-rsa  # expect: RSA
+    MACs hmac-sha2-256,hmac-md5  # expect: MD5
+
+Host legacy-router
+    HostName 10.0.0.1
+    Ciphers aes128-cbc,3des-cbc  # expect: AES128, DES
+    ForwardAgent no

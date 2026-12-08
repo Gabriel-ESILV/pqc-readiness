@@ -1,14 +1,14 @@
 """Regression guard: the scanner must stay at least as accurate as measured on the labelled corpora
 (see bench/ACCURACY.md). Raise the floors when the scanner improves; never lower them to make a change pass."""
-from bench.accuracy import CONTROL, HOLDOUT, ROOT, evaluate, expected_labels, report
+from bench.accuracy import CONTROL, ROOT, ROUNDS, evaluate, expected_labels, report
 
-FLOORS = {"corpus": (ROOT, 0.99, 0.99), "holdout": (HOLDOUT, 0.96, 0.99), "control": (CONTROL, 0.95, 0.76)}
+FLOORS = {ROOT: (0.99, 0.99), ROUNDS[0]: (0.99, 0.99), ROUNDS[1]: (0.99, 0.99), CONTROL: (0.99, 0.81)}
 
 
 def test_accuracy_floors():
-    for name, (root, p, r) in FLOORS.items():
+    for root, (p, r) in FLOORS.items():
         o = report(evaluate(root))["overall"]
-        assert o["precision"] >= p and o["recall"] >= r, (name, o)
+        assert o["precision"] >= p and o["recall"] >= r, (root, o)
 
 
 def test_label_parser(tmp_path):
