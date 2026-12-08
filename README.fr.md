@@ -75,7 +75,7 @@ Une clé à n = 120 a provoqué un arrêt numérique de fplll (« infinite loop 
 
 ## 🤖 L'utiliser dans votre CI (action GitHub)
 
-Ajoutez ceci dans `.github/workflows/pqc.yml` de n'importe quel dépôt : chaque pull request reçoit un commentaire avec le rapport post-quantique (mis à jour à chaque push), le CBOM CycloneDX 1.6 est joint à l'exécution, et la vérification peut échouer sous un score minimum.
+Ajoutez ceci dans `.github/workflows/pqc.yml` de n'importe quel dépôt : chaque pull request reçoit un commentaire avec le rapport post-quantique (mis à jour à chaque push), chaque usage vulnérable au quantique devient une alerte GitHub code scanning (onglet Security, et annotation sur la ligne modifiée d'une pull request), le CBOM CycloneDX 1.6 est joint à l'exécution, et la vérification peut échouer sous un score minimum.
 
 ```yaml
 name: Post-quantum readiness
@@ -83,6 +83,7 @@ on: [pull_request]
 permissions:
   contents: read
   pull-requests: write
+  security-events: write   # pour code-scanning: true
 jobs:
   pqc:
     runs-on: ubuntu-latest
@@ -90,11 +91,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Gabriel-ESILV/pqc-readiness@main
         with:
-          path: .            # dossier à analyser
-          min-score: 60      # optionnel : échoue sous ce score
+          path: .               # dossier à analyser
+          code-scanning: true   # alertes dans l'onglet Security et sur les pull requests
+          min-score: 60         # optionnel : échoue sous ce score
 ```
 
-Sorties : `score`, `grade`, `cbom`. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+Sorties : `score`, `grade`, `cbom`, `sarif`. Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
 ## Installation
 
