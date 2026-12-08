@@ -52,6 +52,7 @@ MSG = {
     "scan_out": {"en": "prefix of the output files", "fr": "préfixe des fichiers de sortie"},
     "scan_tests": {"en": "also analyse tests/ folders", "fr": "analyser aussi les dossiers tests/"},
     "scan_cbom": {"en": "also export a CycloneDX 1.6 CBOM (<out>.cdx.json)", "fr": "exporter aussi un CBOM CycloneDX 1.6 (<out>.cdx.json)"},
+    "scan_sarif": {"en": "also export SARIF 2.1.0 for GitHub code scanning (<out>.sarif)", "fr": "exporter aussi un SARIF 2.1.0 pour GitHub code scanning (<out>.sarif)"},
     "scan_min": {"en": "exit with code 1 if the score is lower (useful in CI)", "fr": "code de sortie 1 si le score est inférieur (utile en CI)"},
     "scan_summary": {"en": "{files} files | {n} findings | PQC score {score}/100 (grade {grade})",
                      "fr": "{files} fichiers | {n} constats | score PQC {score}/100 (note {grade})"},

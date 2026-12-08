@@ -1,5 +1,5 @@
 name: "pqc-readiness"
-description: "Post-quantum readiness check: crypto inventory, score, CycloneDX 1.6 CBOM, and a comment on every pull request"
+description: "Post-quantum readiness check: crypto inventory, score, CycloneDX 1.6 CBOM, GitHub code scanning alerts and a pull request comment"
 author: "Gabriel Mendes"
 branding:
   icon: "shield"
@@ -18,6 +18,9 @@ inputs:
   include-tests:
     description: "Also scan tests/ folders"
     default: "false"
+  code-scanning:
+    description: "Upload the findings to GitHub code scanning (Security tab, annotations on pull requests). Needs permissions: security-events: write"
+    default: "false"
   github-token:
     description: "Token used to comment (needs pull-requests: write)"
     default: ${{ github.token }}
@@ -32,6 +35,9 @@ outputs:
   cbom:
     description: "Path of the CycloneDX 1.6 CBOM"
     value: ${{ steps.scan.outputs.cbom }}
+  sarif:
+    description: "Path of the SARIF 2.1.0 report"
+    value: ${{ steps.scan.outputs.sarif }}
 
 runs:
   using: "composite"
@@ -50,10 +56,10 @@ runs:
         INCLUDE_TESTS: ${{ inputs.include-tests }}
       run: |
         EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
-        pqc scan "$SCAN_PATH" --out pqc_report --cbom $EXTRA
+        pqc scan "$SCAN_PATH" --out pqc_report --cbom --sarif $EXTRA
         python - <<'PY' >> "$GITHUB_OUTPUT"
         import json; r = json.load(open("pqc_report.json"))
-        print(f"score={r['score']}"); print(f"grade={r['grade']}"); print("cbom=pqc_report.cdx.json")
+        print(f"score={r['score']}"); print(f"grade={r['grade']}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
         PY
         python -m pqc.pr_comment pqc_report.json --cbom-name pqc-cbom --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
     - name: Attach the CBOM
@@ -62,8 +68,15 @@ runs:
         name: pqc-cbom
         path: |
           pqc_report.cdx.json
+          pqc_report.sarif
           pqc_report.json
           pqc_report.md
+    - name: Upload to GitHub code scanning
+      if: inputs.code-scanning == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: pqc_report.sarif
+        category: pqc-readiness
     - name: Comment on the pull request
       if: github.event_name == 'pull_request' && inputs.comment == 'true'
       shell: bash

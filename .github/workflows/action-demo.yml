@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  security-events: write   # code scanning upload
 
 jobs:
   pqc:
@@ -19,4 +20,5 @@ jobs:
         id: pqc
         with:
           path: samples
+          code-scanning: true
       - run: echo "Score ${{ steps.pqc.outputs.score }}/100 (grade ${{ steps.pqc.outputs.grade }})"

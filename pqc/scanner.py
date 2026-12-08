@@ -213,7 +213,7 @@ def to_markdown(root, n_files, findings, score):
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False, cbom=False):
+def run(path, out, include_tests=False, cbom=False, sarif=False):
     n_files, findings = scan(path, include_tests)
     score = readiness_score(findings)
     with open(out + ".json", "w", encoding="utf-8") as f:
@@ -224,8 +224,12 @@ def run(path, out, include_tests=False, cbom=False):
     if cbom:
         from .cbom import write as write_cbom
         write_cbom(out + ".cdx.json", path, findings, score, grade(score))
+    if sarif:
+        from .sarif import write as write_sarif
+        write_sarif(out + ".sarif", path, findings)
     print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=grade(score)))
-    print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else ""))
+    print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else "")
+          + (f" / {out}.sarif (GitHub code scanning)" if sarif else ""))
     return score
 
 
@@ -234,6 +238,7 @@ def add_args(p):
     p.add_argument("--out", default="pqc_report", help=t("scan_out"))
     p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
     p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
+    p.add_argument("--sarif", action="store_true", help=t("scan_sarif"))
     p.add_argument("--min-score", type=int, default=None, help=t("scan_min"))
     add_lang_arg(p)
 
@@ -243,7 +248,7 @@ def main(argv=None):
     add_args(p)
     a = p.parse_args(argv)
     set_lang(a.lang)
-    score = run(a.path, a.out, a.include_tests, a.cbom)
+    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif)
     if a.min_score is not None and score < a.min_score:
         raise SystemExit(1)
 
