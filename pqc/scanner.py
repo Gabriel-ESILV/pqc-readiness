@@ -24,12 +24,12 @@ from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf"}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift"}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl"}
-SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl"}
+SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
                          r"|package\s|#include\s|use\s)")
@@ -43,6 +43,7 @@ PROSE_WORD = re.compile(r"(?<![\w-])[a-z]+(?![\w-])")   # articles count: "Creat
 # (`function md5Hex(text)`, `fn ecdsa_keypair(...)`); its parameters and return type still count.
 DECL_NAME = re.compile(
     r"\b(?:function\*?|fn|fun|def)\s+([A-Za-z_]\w*)"                         # JS/TS, Rust, Kotlin, Python
+    r"|\bfunc\s+(?=[A-Za-z_]\w*\s*[(<])([A-Za-z_]\w*)"                        # Swift
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
     r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\(")                           # Java / C# / TS methods
@@ -52,7 +53,7 @@ def mask_decl(code: str) -> str:
     m = DECL_NAME.search(code)
     if not m:
         return code
-    g = next(i for i in (1, 2, 3) if m.group(i))
+    g = next(i for i in (1, 2, 3, 4) if m.group(i))
     return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 

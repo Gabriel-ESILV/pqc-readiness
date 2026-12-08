@@ -129,9 +129,9 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 ## Scanner de code
 
-**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (dernier corpus de contrôle : 10 fichiers, Go, Rust, C#, Java, Python, TypeScript, Swift, configurations SSH, OpenSSL et Terraform), le scanner atteint une **précision de 1,00 et un rappel de 0,82** : aucune fausse alerte, et environ 4 usages réels sur 5 sont trouvés. Sur les types de fichiers qu'il lit, le rappel est de 0,91 ; Swift n'est pas encore lu. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
+**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (dernier corpus de contrôle : 9 fichiers, Swift, Kotlin/Android, Go, JavaScript, C#, Python, configurations Apache, PostgreSQL et `.env`), le scanner atteint une **précision de 1,00 et un rappel de 0,86** : aucune fausse alerte, et environ 6 usages réels sur 7 sont trouvés. Sur les types de fichiers qu'il lit, le rappel est de 0,90 ; les fichiers `.env` ne sont pas encore lus. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
 
-**Fichiers lus :** Python (arbre syntaxique), Java, Kotlin, JavaScript, TypeScript, Go, Rust, C, C++, C#, PHP, Ruby, et fichiers de configuration : YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
+**Fichiers lus :** Python (arbre syntaxique), Java, Kotlin, JavaScript, TypeScript, Go, Rust, Swift, C, C++, C#, PHP, Ruby, et fichiers de configuration : YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 
 **Comment il évite les faux positifs :**
 - **Python, analyse AST.** L'outil repère les *appels* réels (`rsa.generate_private_key()`, `hashlib.md5()`…) et résout les alias (`from hashlib import md5 as h`). Les commentaires, docstrings et simples `import` sont ignorés.

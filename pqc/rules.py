@@ -49,13 +49,13 @@ RULES = [
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
        r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?=[A-Z]))|Pkcs1v15"
-       r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|PKCS#?1(?![0-9]))"   # CamelCase: RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey
+       r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=(?:Signature|Encryption|Key|Public|Private|Pss|Oaep)))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, .rsaSignatureMessage…
        r"|PKCS1_OAEP|pkcs1_15|\"[RP]S(?:256|384|512)\"|'[RP]S(?:256|384|512)'|\b[RP]S(?:256|384|512)\s*$"
        r"|(?-i:\.[RP]S(?:256|384|512)\b)"),                      # SignatureAlgorithm.RS256
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
-       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|X25519|curve25519|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman"
+       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|X25519|X448|curve25519|Curve25519\.KeyAgreement|P(?:256|384|521)\.KeyAgreement|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman"
        r"|(?-i:CurveP(?:256|384|521))"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
@@ -67,15 +67,17 @@ RULES = [
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
        r"|secp256[kr]1|prime256v1|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b"
-       r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"),   # SignatureAlgorithm.ES256, ParseECPrivateKey
+       r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"
+       r"|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
+       r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"),                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
-       r"\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b"),
+       r"\bdsa\.generate_private_key|withDSA|\bDSA\b"),
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
-       r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5)"),        # HmacMD5
+       r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=HMAC)MD5)"),        # HmacMD5, HMACMD5
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-]|_\d)"),   # HmacSHA1; not ECDSA_SHA_256
+       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-]|_\d)"),   # HmacSHA1; not ECDSA_SHA_256
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
        r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3"),
     _r("AES128", "AES-128", MEDIUM, GROVER,

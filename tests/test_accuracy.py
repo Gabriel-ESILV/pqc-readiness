@@ -2,7 +2,7 @@
 (see bench/ACCURACY.md). Raise the floors when the scanner improves; never lower them to make a change pass."""
 from bench.accuracy import CONTROL, ROOT, ROUNDS, evaluate, expected_labels, report
 
-FLOORS = {ROOT: (0.99, 0.99), ROUNDS[0]: (0.99, 0.99), ROUNDS[1]: (0.99, 0.99), CONTROL: (0.99, 0.81)}
+FLOORS = {ROOT: (0.99, 0.99), **{r: (0.99, 0.99) for r in ROUNDS[:-1]}, CONTROL: (0.99, 0.85)}
 
 
 def test_accuracy_floors():

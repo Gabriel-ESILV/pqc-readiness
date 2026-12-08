@@ -19,10 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {".env": "Config", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
@@ -98,6 +98,7 @@ def _section(rep, title, intro):
 HISTORY = [  # control scores as measured at the end of each round (frozen: later rounds improve on these corpora)
     (1, "bench/round1/", 10, 0.96, 0.84, 0.84),
     (2, "bench/round2/", 9, 0.96, 0.77, 0.91),
+    (3, "bench/round3/", 10, 1.00, 0.82, 0.91),
 ]
 
 
@@ -115,17 +116,17 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-3 fixes (`sshd_config`/`ssh_config`, `openssl.cnf` and Terraform files are now read; "
-                      "BouncyCastle `Rsa…` names; unquoted `SignatureAlgorithm.RS256`; `ECPrivateKey`; OpenSSH `sntrup761`; "
-                      "function names ignored where they are declared) and measured once. "
-                      "It includes Swift, which the scanner does not read yet: its uses count as missed.")
+                      "Written after the round-4 fixes (Swift is now read, with CryptoKit and Security framework names; "
+                      "all-capital names such as `HMACMD5`; the DSA in `SHA1withDSA`; X448 and Ed448; cloud KMS key specs such as "
+                      "`EC_SIGN_P256_SHA256`) and measured once. It includes a `.env` file, which the scanner does not read yet: "
+                      "its uses count as missed.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- Swift (`.swift`) is not read (5 of the 9 uses missed in round 3).",
+              "- `.env` files are not read (2 of the 6 uses missed in round 4).",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line is not seen.",
-              "- Round 3 also missed `HMACMD5` (all capitals), the DSA in `SHA1withDSA`, the X448 curve and cloud KMS "
-              "identifiers such as `EC_SIGN_P256_SHA256`.", ""]
+              "- Round 4 also missed Android's `KeyProperties.KEY_ALGORITHM_EC`, jwt-go's `SigningMethodRS256` / "
+              "`SigningMethodES384` and Go's `x509.ECDSAWithSHA1`.", ""]
     return "\n".join(lines)
 
 
