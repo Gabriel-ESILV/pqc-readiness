@@ -9,7 +9,9 @@
 <link rel="alternate" hreflang="fr" href="https://gabriel-esilv.github.io/pqc-readiness/fr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" media="print" onload="this.media='all'">   <!-- fonts load without blocking the first paint -->
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"></noscript>
 <style>
 :root {
   --paper: #F3F5F7;
@@ -175,6 +177,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .findings .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .findings .line { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
 .findings .fix { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.findings code.snip:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .findings code.snip { display: block; font-size: 12.5px; color: var(--ink); background: var(--paper); padding: 4px 8px; border-radius: 3px; margin-top: 6px; overflow-x: auto; white-space: pre; }
 .empty { color: var(--ink-2); font-size: 15px; padding: 8px 0; }
 
@@ -183,7 +186,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .bytes div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 6px; }
 .bytes .hd { background: var(--ink-2); }
 .bytes .kem { background: var(--teal); }
-.bytes .x { background: var(--amber); }
+.bytes .x { background: var(--amber); color: #1A1F2B; }   /* white on amber is 3.4:1, dark is 4.85:1 */
 
 .refs { columns: 2 360px; column-gap: 40px; padding-left: 20px; font-size: 15px; }
 .refs li { margin-bottom: 8px; break-inside: avoid; }
@@ -192,7 +195,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 /* ---------- Duel Shor / ML-KEM */
 .duel { margin-top: 42px; background: var(--ink); color: #E8EDF4; border-radius: 10px; overflow: hidden; box-shadow: 0 40px 90px -40px rgba(19,35,58,0.55); }
 .duel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 18px 24px; border-bottom: 1px solid #2A3B55; font-size: 14px; color: #9FB0C7; }
-.duel-head b { font-family: var(--cond); font-size: 18px; color: #fff; font-weight: 600; }
+.duel-head b, .duel-head h2 { font-family: var(--cond); font-size: 18px; color: #fff; font-weight: 600; margin: 0; line-height: inherit; letter-spacing: normal; }
 .duel-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
 @media (max-width: 920px) { .duel-grid { grid-template-columns: minmax(0, 1fr); } }
 .side { padding: 22px 24px 24px; min-width: 0; }
@@ -378,7 +381,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="lede">Un ordinateur quantique assez puissant casserait RSA et les courbes elliptiques, qui protègent presque tout Internet. Des données interceptées dès maintenant pourront alors être déchiffrées. pqc-readiness repère ce qui doit migrer, dans le code comme sur les serveurs.</p>
 
     <section class="duel" id="duel" aria-label="Démonstration en direct : l'algorithme de Shor contre RSA, et ML-KEM-768">
-      <div class="duel-head"><b>En direct dans votre navigateur</b><span>Rien n'est préenregistré : chaque nombre ci-dessous est calculé à l'instant.</span></div>
+      <div class="duel-head"><h2>En direct dans votre navigateur</h2><span>Rien n'est préenregistré : chaque nombre ci-dessous est calculé à l'instant.</span></div>
       <div class="duel-grid">
         <div class="side atk">
           <h3><span>Attaque.</span> Shor casse RSA</h3>
@@ -1235,7 +1238,7 @@ pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
     const ul = document.getElementById("findings");
     if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Collez du code ou choisissez un exemple pour lancer l'analyse.</li>`; return; }
     if (!hits.length) { ul.innerHTML = `<li class="empty">Aucun usage cryptographique vulnérable détecté dans cet extrait.</li>`; return; }
-    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantique" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers : " + h.fix)}</div><code class="snip">${esc(h.snip)}</code></li>`).join("");
+    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantique" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers : " + h.fix)}</div><code class="snip" tabindex="0">${esc(h.snip)}</code></li>`).join("");
   }
 
   const SAMPLES = {

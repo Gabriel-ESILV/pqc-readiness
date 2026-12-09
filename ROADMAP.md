@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-09 | **Accessibility audit** (Lighthouse 95 → 100, axe-core, keyboard): text on amber now 4.85:1 contrast (was 3.4:1); heading order fixed in the opening duel; scrollable code snippets reachable by keyboard; dashboards get a `<main>` landmark; fonts no longer block the first paint |
 | 2026-12-08 | **France and its neighbours**: top 500 of .fr .de .es .it .nl .be in Tranco, same rule for all, scanned monthly. First measurement: .be 60%, .nl 59%, .es 56%, .de 54%, .it 53%, **.fr 49%** (the curated French list: 68%) |
 | 2026-12-08 | **GitHub code scanning**: `pqc scan --sarif` writes SARIF 2.1.0 (validated against the official OASIS schema in the tests; stable fingerprints); the Action uploads it with `code-scanning: true`, checked on a real run (upload accepted and processed by GitHub) |
 | 2026-12-08 | **Scanner round 4**: Swift read (CryptoKit and Security framework names), all-capital `HMACMD5`, `withDSA`, X448/Ed448, cloud KMS key specs (`EC_SIGN_…`, `ECC_NIST_…`, `EC-HSM`). New control `bench/round4/`, measured once: **precision 1.00, recall 0.86** (0.90 on the file types read) |
