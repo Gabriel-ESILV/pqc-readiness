@@ -373,6 +373,13 @@ def build(months_dir=MONTHS_DIR, out=SITE_JSON):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    # Atom feeds (docs/feed.xml, docs/fr/feed.xml), next to the site that `out` belongs to
+    from .feed import write_feeds
+    splits = {}
+    for i in range(len(months)):
+        if any(r.get("hosts") for r in months[i]["results"]):
+            rep = split_report(months[: i + 1]); splits[months[i]["month"]] = (rep["count"], len(rep["fixed"]))
+    write_feeds(months, data["world"], data["europe"], splits, docs=os.path.dirname(os.path.dirname(out)))
     tot = series[-1]["total"]; reach = sum(tot[k] for k in STATES if k != "unreachable")
     print(f"-> {out}  {len(series)} month(s) · latest {latest['month']} · protected {tot['protected']}/{reach} reachable · {len(movers)} mover(s)")
     return data

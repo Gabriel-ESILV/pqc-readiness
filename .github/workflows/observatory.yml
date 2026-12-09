@@ -7,7 +7,7 @@ on:
     - cron: "17 6 1 * *"          # 1st of every month, 06:17 UTC
   push:
     branches: [main]
-    paths: ["data/domains_fr.csv", "pqc/observatory.py", ".github/workflows/observatory.yml"]
+    paths: ["data/domains_fr.csv", "pqc/observatory.py", "pqc/feed.py", ".github/workflows/observatory.yml"]
   workflow_dispatch:
 
 permissions:
@@ -71,7 +71,7 @@ jobs:
             git fetch -q origin main && git reset -q --hard origin/main
             mkdir -p data/observatory && cp /tmp/obs/*.json data/observatory/
             python -m pqc.observatory build
-            git add data/observatory docs/data/observatory.json
+            git add data/observatory docs/data/observatory.json docs/feed.xml docs/fr/feed.xml
             if git diff --cached --quiet; then echo "No change"; exit 0; fi
             git commit -q -m "Observatory: $(date -u +%Y-%m) measurement"
             if git push -q origin HEAD:main; then
