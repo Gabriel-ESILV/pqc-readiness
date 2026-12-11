@@ -51,7 +51,7 @@ RULES = [
        r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?=[A-Z]))|Pkcs1v15"
        r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=(?:Signature|Encryption|Key|Public|Private|Pss|Oaep)))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, .rsaSignatureMessage…
        r"|PKCS1_OAEP|pkcs1_15|\"[RP]S(?:256|384|512)\"|'[RP]S(?:256|384|512)'|\b[RP]S(?:256|384|512)\s*$"
-       r"|(?-i:\.[RP]S(?:256|384|512)\b)"),                      # SignatureAlgorithm.RS256
+       r"|(?-i:\.[RP]S(?:256|384|512)\b|SigningMethod[RP]S(?:256|384|512)\b)"),   # SignatureAlgorithm.RS256, jwt-go SigningMethodRS256
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
@@ -69,17 +69,18 @@ RULES = [
        r"|secp256[kr]1|prime256v1|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b"
        r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"
        r"|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
-       r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"),                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
+       r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
+       r"|(?-i:SigningMethodES(?:256|384|512)\b|ECDSAWith|KEY_ALGORITHM_EC\b)|\bES(?:256K?|384|512)\s*$"),   # jwt-go, Go x509.ECDSAWithSHA1, Android KeyProperties, JWT_ALGORITHM=ES256                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
-       r"\bdsa\.generate_private_key|withDSA|\bDSA\b"),
+       r"\bdsa\.generate_private_key|withDSA|\bDSA\b|(?-i:(?<![A-Z])DSAWith)"),   # Go x509.DSAWithSHA1
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
        r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=HMAC)MD5)"),        # HmacMD5, HMACMD5
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
        r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-]|_\d)"),   # HmacSHA1; not ECDSA_SHA_256
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
-       r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3"),
+       r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3|(?-i:KEY_ALGORITHM_3DES\b)"),   # Android KeyProperties
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
        r"AES[-_]?128|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"

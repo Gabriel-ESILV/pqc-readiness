@@ -24,11 +24,11 @@ from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift"}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env"}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
-HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl"}
+HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
@@ -74,8 +74,10 @@ def iter_files(root, include_tests=False):
 
 def file_kind(path: str) -> str:
     """Extension used to pick the comment syntax; a few configuration files are known by name."""
-    name = os.path.basename(path)
-    return KNOWN_NAMES.get(name.lower()) or os.path.splitext(name)[1].lower()
+    name = os.path.basename(path).lower()
+    if re.fullmatch(r"\.env(?:\.[\w.-]+)?", name):        # .env, .env.production, .env.example
+        return ".env"
+    return KNOWN_NAMES.get(name) or os.path.splitext(name)[1]
 
 
 def strip_comment(line: str, ext: str, in_block: bool):

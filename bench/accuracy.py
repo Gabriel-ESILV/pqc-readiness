@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
 LANG = {".env": "Config", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
@@ -99,6 +99,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
     (1, "bench/round1/", 10, 0.96, 0.84, 0.84),
     (2, "bench/round2/", 9, 0.96, 0.77, 0.91),
     (3, "bench/round3/", 10, 1.00, 0.82, 0.91),
+    (4, "bench/round4/", 9, 1.00, 0.86, 0.90),
 ]
 
 
@@ -116,17 +117,20 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-4 fixes (Swift is now read, with CryptoKit and Security framework names; "
-                      "all-capital names such as `HMACMD5`; the DSA in `SHA1withDSA`; X448 and Ed448; cloud KMS key specs such as "
-                      "`EC_SIGN_P256_SHA256`) and measured once. It includes a `.env` file, which the scanner does not read yet: "
-                      "its uses count as missed.")
+                      "Written after the round-5 fixes (`.env` files are read; jwt-go `SigningMethodRS256` / `ES384`; Go "
+                      "`x509.ECDSAWithSHA1` and `DSAWithSHA1`; Android `KeyProperties.KEY_ALGORITHM_EC` and `KEY_ALGORITHM_3DES`; "
+                      "unquoted JWT algorithms at the end of a configuration line, such as `JWT_ALGORITHM=ES256`) and committed "
+                      "before the scanner was run on it, then measured once. It includes a shell script, a file type the scanner "
+                      "does not read yet: its uses count as missed.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- `.env` files are not read (2 of the 6 uses missed in round 4).",
+              "- Shell scripts are not read: `openssl genrsa`, `openssl req -sha1`, `ssh-keygen -t ecdsa` (3 of the 8 uses "
+              "missed in round 5).",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line is not seen.",
-              "- Round 4 also missed Android's `KeyProperties.KEY_ALGORITHM_EC`, jwt-go's `SigningMethodRS256` / "
-              "`SigningMethodES384` and Go's `x509.ECDSAWithSHA1`.", ""]
+              "- Round 5 also missed Nimbus `RSASSAVerifier`, OpenSSL `EVP_EC_gen` and Ruby's `secp384r1` (only "
+              "`secp256r1`/`k1` are known), and the 3DES in Go's `TLS_RSA_WITH_3DES_EDE_CBC_SHA`; it flagged a C function "
+              "named `make_rsa_key` (function declarations are only recognised in the other languages).", ""]
     return "\n".join(lines)
 
 

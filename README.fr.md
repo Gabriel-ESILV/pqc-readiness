@@ -135,7 +135,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 ## Scanner de code
 
-**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (dernier corpus de contrôle : 9 fichiers, Swift, Kotlin/Android, Go, JavaScript, C#, Python, configurations Apache, PostgreSQL et `.env`), le scanner atteint une **précision de 1,00 et un rappel de 0,86** : aucune fausse alerte, et environ 6 usages réels sur 7 sont trouvés. Sur les types de fichiers qu'il lit, le rappel est de 0,90 ; les fichiers `.env` ne sont pas encore lus. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
+**Fiabilité mesurée :** sur du code étiqueté à la main sur lequel il n'a jamais été réglé (dernier corpus de contrôle : 12 fichiers, Python, TypeScript, Java, Go, Rust, PHP, Ruby, C, C#, YAML Kubernetes, `.env` et un script shell), le scanner atteint une **précision de 0,98 et un rappel de 0,89** : une fausse alerte sur 63, et environ 9 usages réels sur 10 sont trouvés. Sur les types de fichiers qu'il lit, le rappel est de 0,93 ; les scripts shell ne sont pas encore lus. Méthode, résultats par langage, chaque erreur et les faiblesses connues : [bench/ACCURACY.md](bench/ACCURACY.md). Les tests échouent si ces scores baissent.
 
 **Fichiers lus :** Python (arbre syntaxique), Java, Kotlin, JavaScript, TypeScript, Go, Rust, Swift, C, C++, C#, PHP, Ruby, et fichiers de configuration : YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 

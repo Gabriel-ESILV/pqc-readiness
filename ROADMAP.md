@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-11 | **Scanner round 5.** Round-4 misses fixed (`.env` files read; jwt-go `SigningMethodRS256`/`ES384`; Go `x509.ECDSAWithSHA1`/`DSAWithSHA1`; Android `KEY_ALGORITHM_EC`/`3DES`; unquoted `ES256` at the end of a config line): round 4 now 42/42. New control `bench/round5/` (12 files, 11 languages/formats, committed before any run), measured once: **precision 0.98, recall 0.89, 0.93 on file types read** (best so far). Misses: shell scripts (not read), Nimbus `RSASSAVerifier`, `EVP_EC_gen`, `secp384r1`, Go's `_3DES_`; one false alarm on a C function name |
 | 2026-12-11 | **“Check my site” via a GitHub issue.** Issue form (domain + EN/FR) and workflow `site-check.yml`: the robot reduces the input to a bare host name with a strict syntax, refuses IPs, local names and any name resolving to a non-public address (checked for the www twin too), probes the site and its twin like the observatory, comments the verdict (protected / half / not protected / unreachable) with what to do and the observatory figures, then closes the issue. Body passed through an environment variable only; quotas 3 per person and 25 per day; failure comment if the robot crashes. Linked from the site and the README |
 | 2026-12-11 | **Pull request comment: what the change adds and removes.** The Action also scans the base branch (same scanner and options) and starts the comment with ➕/➖ rows and the score change; line shifts are ignored, code moved to another file counts as moved, duplicates are counted (`pqc/pr_comment.py: diff`). Full inventory folded underneath. Input `compare-base` (default true) |
 | 2026-12-09 | **Observatory feed** (Atom, `docs/feed.xml` and `docs/fr/feed.xml`): one entry per monthly measurement, written by `pqc observatory build` and published by the monthly robot: French share and its change, sites that switched to post-quantum or lost it, world reference, European comparison, half-protected sites. Validated with feedparser; linked from the pages |
@@ -51,7 +52,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
-2. Scanner round 5: read `.env` files; Android `KEY_ALGORITHM_EC`; jwt-go `SigningMethodRS256`/`ES384`; `x509.ECDSAWithSHA1`; then a new control corpus `bench/round5/`.
+2. Scanner round 6 (optional): read shell scripts (`openssl genrsa`, `ssh-keygen -t ecdsa`); `RSASSA*`, `EVP_EC_gen`, all `secpNNNr1` curves, `_3DES_` in TLS suite names; C function declarations; then a new control corpus `bench/round6/`.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

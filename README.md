@@ -135,7 +135,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 ## Code scanner
 
-**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 9 files, Swift, Kotlin/Android, Go, JavaScript, C#, Python, Apache, PostgreSQL and `.env` configuration), the scanner reaches **precision 1.00 and recall 0.86**: no false alert, and about 6 real uses in 7 are found. On the file types it reads, recall is 0.90; `.env` files are not read yet. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
+**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 12 files, Python, TypeScript, Java, Go, Rust, PHP, Ruby, C, C#, Kubernetes YAML, `.env` and a shell script), the scanner reaches **precision 0.98 and recall 0.89**: one false alert in 63, and about 9 real uses in 10 are found. On the file types it reads, recall is 0.93; shell scripts are not read yet. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
 
 **Files read:** Python (syntax tree), Java, Kotlin, JavaScript, TypeScript, Go, Rust, Swift, C, C++, C#, PHP, Ruby, and configuration files: YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 
