@@ -81,8 +81,14 @@ def public_addresses(host):
     return addrs
 
 
-def quota(recent, author, number, now):
-    """recent: issues of the last 24 h (dicts with number, user, created_at, title). Raises Refused over the limits."""
+MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
+
+
+def quota(recent, author, number, now, association=""):
+    """recent: issues of the last 24 h (dicts with number, user, created_at, title). Raises Refused over the limits.
+    The repository's maintainers are not limited (they test the robot)."""
+    if association in MAINTAINERS:
+        return
     since = now - dt.timedelta(days=1)
     checks = [r for r in recent if r["title"].lower().startswith(TITLE) and r["number"] != number
               and dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= since]
@@ -144,6 +150,7 @@ TXT = {
         "known": "This site is part of the observatory: it is measured every month.",
         "cert": "The certificate ({k}) still uses classical cryptography, as everywhere today: post-quantum certificates are not deployed by browsers yet. That part is not urgent; the key exchange is, because recorded traffic can be decrypted later.",
         "foot": "<sub>One TLS handshake per name, on port 443, like a browser; nothing else was sent. Measured from a GitHub server in the United States, results can differ from Europe. This issue is closed automatically; open a new one to check again. [How it works](https://github.com/Gabriel-ESILV/pqc-readiness#readme)</sub>",
+        "foot_refused": "<sub>Nothing was sent to any site. This issue is closed automatically; open a new one to try again.</sub>",
         "refused": {"syntax": "❓ `{d}` is not a domain name. Write it like `example.fr` (no space, no path).",
                     "ip": "❓ Give a domain name (like `example.fr`), not an IP address.",
                     "private": "⛔ This name points to a private or local network. The robot only checks public websites.",
@@ -167,6 +174,7 @@ TXT = {
         "known": "Ce site fait partie de l'observatoire : il est mesuré chaque mois.",
         "cert": "Le certificat ({k}) reste en cryptographie classique, comme partout aujourd'hui : les certificats post-quantiques ne sont pas encore déployés par les navigateurs. Ce point n'est pas urgent ; l'échange de clés l'est, car le trafic enregistré peut être déchiffré plus tard.",
         "foot": "<sub>Une poignée de main TLS par nom, sur le port 443, comme un navigateur ; rien d'autre n'a été envoyé. Mesuré depuis un serveur GitHub aux États-Unis, le résultat peut différer depuis l'Europe. Cette issue est fermée automatiquement ; ouvrez-en une nouvelle pour retester. [Fonctionnement](https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/README.fr.md)</sub>",
+        "foot_refused": "<sub>Rien n'a été envoyé à aucun site. Cette issue est fermée automatiquement ; ouvrez-en une nouvelle pour réessayer.</sub>",
         "refused": {"syntax": "❓ `{d}` n'est pas un nom de domaine. Écrivez-le comme `exemple.fr` (sans espace ni chemin).",
                     "ip": "❓ Donnez un nom de domaine (comme `exemple.fr`), pas une adresse IP.",
                     "private": "⛔ Ce nom pointe vers un réseau privé ou local. Le robot ne teste que des sites publics.",
@@ -200,15 +208,15 @@ def render(result, lang="en", ctx=None):
 
 
 def refusal(e, lang="en"):
-    return TXT[lang]["refused"][e.code].format(**e.kw) + "\n\n" + TXT[lang]["foot"] + "\n"
+    return TXT[lang]["refused"][e.code].format(**e.kw) + "\n\n" + TXT[lang]["foot_refused"] + "\n"
 
 
-def run(body, author, number, recent, now=None, probe=None, resolve=public_addresses):
+def run(body, author, number, recent, now=None, probe=None, resolve=public_addresses, association=""):
     """Comment for one issue. Returns (markdown, lang, ok)."""
     lang = "fr" if field(body, "Language", "Langue").lower().startswith("fr") else "en"
     raw = field(body, "Domain", "Domaine")
     try:
-        quota(recent, author, number, now or dt.datetime.now(dt.timezone.utc))
+        quota(recent, author, number, now or dt.datetime.now(dt.timezone.utc), association)
         if not raw:
             raise Refused("missing")
         host = normalize(raw)
@@ -226,11 +234,12 @@ def main(argv=None):
     ap.add_argument("--recent", help="JSON lines: the repository's issues of the last 24 hours")
     ap.add_argument("--author", required=True)
     ap.add_argument("--number", type=int, required=True)
+    ap.add_argument("--association", default="", help="author_association of the issue (OWNER, MEMBER, ...)")
     a = ap.parse_args(argv)
     recent = []
     if a.recent and os.path.exists(a.recent):
         recent = [json.loads(l) for l in open(a.recent, encoding="utf-8") if l.strip()]
-    md, _, ok = run(os.environ.get("BODY", ""), a.author, a.number, recent)
+    md, _, ok = run(os.environ.get("BODY", ""), a.author, a.number, recent, association=a.association)
     sys.stdout.write(md)
     return 0
 

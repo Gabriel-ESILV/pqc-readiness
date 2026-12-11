@@ -48,6 +48,7 @@ def test_quota_per_user_and_global():
         quota([mk(i, f"u{i}", 2) for i in range(25)], "b", 99, NOW)
     assert e.value.code == "quota_all"
     quota([dict(mk(i, "a", 1), title="Bug report") for i in range(10)], "a", 9, NOW)   # other issues do not count
+    quota([mk(i, "a", 1) for i in range(30)], "a", 99, NOW, "OWNER")                    # the maintainer tests freely
 
 
 def fake_probe(states):
@@ -92,3 +93,15 @@ def test_private_twin_is_skipped():
 def test_form_parsing():
     assert field(body("example.fr", "Français"), "Langue") == "Français"
     assert field("### Domain / Domaine\n\n_No response_\n", "Domain") == ""
+
+
+def test_cli_reads_the_workflow_files(tmp_path, monkeypatch, capsys):
+    """The exact format the workflow writes (one JSON object per line, from gh --jq '... | @json')."""
+    import json
+    from pqc import sitecheck
+    rec = tmp_path / "recent.jsonl"
+    rec.write_text("\n".join(json.dumps({"number": i, "user": "a", "created_at": NOW.isoformat(), "title": "[site check] x.fr"}) for i in range(3)) + "\n")
+    monkeypatch.setenv("BODY", body("example.fr"))
+    monkeypatch.setattr(sitecheck.dt, "datetime", type("D", (dt.datetime,), {"now": staticmethod(lambda tz=None: NOW)}))
+    sitecheck.main(["--recent", str(rec), "--author", "a", "--number", "9"])
+    assert "come back tomorrow" in capsys.readouterr().out

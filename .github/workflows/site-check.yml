@@ -30,13 +30,15 @@ jobs:
         run: |
           SINCE=$(date -u -d '-1 day' +%Y-%m-%dT%H:%M:%SZ)
           gh api "repos/$GITHUB_REPOSITORY/issues?state=all&since=$SINCE&per_page=100" --paginate \
-            --jq '.[] | select(.pull_request == null) | {number, user: .user.login, created_at, title}' -c > recent.jsonl
+            --jq '.[] | select(.pull_request == null) | {number, user: .user.login, created_at, title} | @json' > recent.jsonl
+          wc -l < recent.jsonl
       - name: Check the site
         env:
           BODY: ${{ github.event.issue.body }}
           AUTHOR: ${{ github.event.issue.user.login }}
           NUMBER: ${{ github.event.issue.number }}
-        run: python -m pqc.sitecheck --recent recent.jsonl --author "$AUTHOR" --number "$NUMBER" > comment.md
+          ASSOCIATION: ${{ github.event.issue.author_association }}
+        run: python -m pqc.sitecheck --recent recent.jsonl --author "$AUTHOR" --number "$NUMBER" --association "$ASSOCIATION" > comment.md
       - name: Answer and close
         env:
           GH_TOKEN: ${{ github.token }}
