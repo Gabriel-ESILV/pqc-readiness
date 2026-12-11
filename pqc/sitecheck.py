@@ -127,11 +127,12 @@ def context():
     except OSError:
         return None
     tot = d["series"][-1]["total"]
-    fr = round(100 * tot["protected"] / max(1, sum(v for k, v in tot.items() if k != "unreachable")))
+    measured = sum(v for k, v in tot.items() if k != "unreachable")      # same base as the site: "311 of 460"
+    fr = round(100 * tot["protected"] / max(1, measured))
     w = d["world"][-1]["tiers"]["all"]
     world = round(100 * w["protected"] / max(1, sum(v for k, v in w.items() if k != "unreachable")))
     known = {x[0]: x[2] for x in d.get("domains", [])}
-    return {"month": d["series"][-1]["month"], "fr": fr, "world": world, "known": known}
+    return {"month": d["series"][-1]["month"], "fr": fr, "world": world, "n": measured, "known": known}
 
 
 TXT = {
@@ -200,7 +201,7 @@ def render(result, lang="en", ctx=None):
     if key and result["verdict"] != "unreachable":
         out += ["", T["cert"].format(k=key)]
     if ctx:
-        out += ["", T["context"].format(m=ctx["month"], fr=ctx["fr"], w=ctx["world"], n=len(ctx["known"]))]
+        out += ["", T["context"].format(m=ctx["month"], fr=ctx["fr"], w=ctx["world"], n=ctx["n"])]
         if any(r["host"] in ctx["known"] for r in result["hosts"]):
             out.append(T["known"])
     out += ["", T["foot"]]
