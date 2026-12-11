@@ -1,0 +1,29 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: api-tls
+spec:
+  secretName: api-tls
+  privateKey:
+    algorithm: RSA  # expect: RSA
+    size: 2048
+  dnsNames:
+    - api.example.com
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384"  # expect: ECDH, AES128
+    nginx.ingress.kubernetes.io/ssl-protocols: "TLSv1.2 TLSv1.3"
+    description: "Public API, see the runbook for the address of the on-call desk"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-settings
+data:
+  JWT_SIGNING_ALG: ES512  # expect: ECDSA
+  PASSWORD_HASH: bcrypt
+  LEGACY_CHECKSUM: md5  # expect: MD5
