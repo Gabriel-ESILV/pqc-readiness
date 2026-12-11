@@ -57,6 +57,7 @@ MSG = {
     "scan_summary": {"en": "{files} files | {n} findings | PQC score {score}/100 (grade {grade})",
                      "fr": "{files} fichiers | {n} constats | score PQC {score}/100 (note {grade})"},
     "scan_nodeps": {"en": "Do not read the dependency manifests (requirements.txt, package.json, go.mod, pom.xml...)", "fr": "Ne pas lire les manifestes de dépendances (requirements.txt, package.json, go.mod, pom.xml...)"},
+    "scan_nocerts": {"en": "Do not look for certificates and private keys (.pem, .crt, .cer, .der, .key)", "fr": "Ne pas chercher les certificats et clés privées (.pem, .crt, .cer, .der, .key)"},
     "md_title": {"en": "# Post-quantum readiness report — `{name}`", "fr": "# Rapport de maturité post-quantique — `{name}`"},
     "md_generated": {"en": "_Generated on {date} — {files} files analysed_\n", "fr": "_Généré le {date} — {files} fichiers analysés_\n"},
     "md_score": {"en": "## PQC readiness score: **{score}/100 (grade {grade})**\n", "fr": "## Score de maturité PQC : **{score}/100 (note {grade})**\n"},

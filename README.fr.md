@@ -174,6 +174,10 @@ Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et d
 
 Limites : une version déclarée n'est pas toujours celle déployée (les fichiers de verrouillage ne sont pas encore lus), et le niveau de langage du `pom.xml` ou la directive `go` ne disent pas quel JDK ou quelle chaîne d'outils exécute vraiment le code.
 
+## Certificats et clés
+
+`pqc scan` cherche aussi les certificats X.509 (`.pem`, `.crt`, `.cer`, `.der`, chaînes comprises) et les clés privées (`.pem`, `.key`) versionnés dans le dépôt. Pour chaque certificat : sujet, émetteur, validité, clé publique (algorithme et taille), algorithme de signature, et ce qui le menace : Shor pour les clés RSA, ECDSA et EdDSA ; un RSA de moins de 2048 bits ou une signature SHA-1/MD5, déjà faibles aujourd'hui ; expiré, ou qui expire dans moins de 90 jours. Un certificat ML-DSA est reconnu comme post-quantique. Une **clé privée** versionnée est signalée (la retirer de l'historique et la remplacer) : elle est décrite, jamais copiée dans le rapport. Dans le rapport, le CBOM (actifs CycloneDX `certificate` et `related-crypto-material`) et le commentaire de PR ; non compté dans le score ; `--no-certs` le désactive.
+
 ## Scanner TLS
 
 **Fonctionnement :** l'outil construit lui-même un ClientHello TLS 1.3 qui propose en premier le groupe hybride `X25519MLKEM768` (0x11EC), avec une vraie clé ML-KEM-768 et une vraie clé X25519. Il lit ensuite la réponse du serveur :

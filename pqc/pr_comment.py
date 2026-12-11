@@ -80,6 +80,27 @@ def _diff_md(d, max_rows=15):
     return out
 
 
+def _extras(report):
+    """Dependencies and certificates to act on (they do not change the score)."""
+    lines = []
+    deps = [x for x in report.get("dependencies", []) if x["status"] in ("upgrade", "classical")]
+    if deps:
+        lines += ["", f"<details><summary>Dependencies to act on ({len(deps)})</summary>", "",
+                  "| Dependency | Declared | Action | Where |", "|---|---|---|---|"]
+        for x in deps[:15]:
+            lines.append(f"| `{x['name']}` | `{x['declared']}` | {x['message'].replace('|', '/')} | `{x['file']}:{x['line']}` |")
+        lines += ["", "</details>"]
+    certs = [c for c in report.get("certificates", []) if c["kind"] == "private-key" or c.get("expired") or len(c["issues"]) > 1]
+    if certs:
+        lines += ["", f"<details><summary>Certificates and keys to act on ({len(certs)})</summary>", "",
+                  "| File | What | Why |", "|---|---|---|"]
+        for c in certs[:15]:
+            what = "🔑 private key" if c["kind"] == "private-key" else f"{c['subject']} ({c['key']}, {c['signature']})"
+            lines.append(f"| `{c['file']}` | {what.replace('|', '/')} | {'; '.join(c['issues'][1:] if c['kind'] == 'certificate' else c['issues'])} |")
+        lines += ["", "</details>"]
+    return lines
+
+
 def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
     f = _norm(report)
     groups = {}
@@ -96,7 +117,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"
     if not f:
-        return head + "\nNo vulnerable cryptography found. 🎉\n"
+        return head + "\nNo vulnerable cryptography found. 🎉\n" + "\n".join(_extras(report)) + ("\n" if _extras(report) else "")
     lines = ["", "| Algorithm | Risk | Where | Migrate to |", "|---|---|---|---|"]
     if d:
         lines = ["", f"<details><summary>Full inventory of the branch ({len(f)} findings)</summary>", ""] + lines[1:]
@@ -105,13 +126,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
         lines.append(f"| {xs[0]['algorithm']} | {RISK.get(xs[0]['risk'], xs[0]['risk'])} | {where} | {ADVICE.get(rule, xs[0]['recommendation'])} |")
     if d:
         lines += ["", "</details>"]
-    deps = [x for x in report.get("dependencies", []) if x["status"] in ("upgrade", "classical")]
-    if deps:
-        lines += ["", f"<details><summary>Dependencies to act on ({len(deps)})</summary>", "",
-                  "| Dependency | Declared | Action | Where |", "|---|---|---|---|"]
-        for x in deps[:15]:
-            lines.append(f"| `{x['name']}` | `{x['declared']}` | {x['message'].replace('|', '/')} | `{x['file']}:{x['line']}` |")
-        lines += ["", "</details>"]
+    lines += _extras(report)
     tail = ["", "<sub>Score: each distinct vulnerable algorithm costs 20 (critical), 8 (high) or 4 (medium) points, up to ×2 with wide use. "
             "Add `# pqc: ignore` at the end of a line to dismiss an accepted use."]
     if cbom_name:

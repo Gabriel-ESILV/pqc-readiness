@@ -174,6 +174,10 @@ On the sample “legacy” banking app, the scanner reports 10 findings and give
 
 Limits: a declared version is not always the one deployed (lock files are not read yet), and the language level in `pom.xml` or the `go` directive does not say which JDK or toolchain actually runs the code.
 
+## Certificates and keys
+
+`pqc scan` also looks for X.509 certificates (`.pem`, `.crt`, `.cer`, `.der`, bundles included) and private keys (`.pem`, `.key`) committed to the repository. For each certificate: subject, issuer, validity, public key (algorithm and size), signature algorithm, and what threatens it: Shor for RSA, ECDSA and EdDSA keys; RSA under 2048 bits or a SHA-1/MD5 signature, already weak today; expired, or expiring within 90 days. An ML-DSA certificate is recognised as post-quantum. A committed **private key** is flagged (remove it from the history and replace it): it is described, never copied into the report. In the report, the CBOM (CycloneDX `certificate` and `related-crypto-material` assets) and the PR comment; not counted in the score; `--no-certs` turns it off.
+
 ## TLS scanner
 
 **How it works:** the tool builds its own TLS 1.3 ClientHello offering the `X25519MLKEM768` hybrid group (0x11EC) first, with a real ML-KEM-768 key and a real X25519 key. It then reads the server's answer:
