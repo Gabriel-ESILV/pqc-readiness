@@ -23,8 +23,11 @@ from .i18n import pick
 
 try:
     import tomllib
-except ImportError:                    # Python < 3.11
-    tomllib = None
+except ImportError:                    # Python 3.10: the same parser, packaged as tomli (a dependency there)
+    try:
+        import tomli as tomllib
+    except ImportError:
+        tomllib = None
 
 PLATFORMS = {"node", "go", "java", "dotnet"}      # runtimes and toolchains, not packages
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "target", "vendor"}
