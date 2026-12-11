@@ -849,7 +849,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h2>The French post-quantum observatory</h2>
     <div class="prose">
       <p>The ranking above is a snapshot of 35 sites. The observatory is a film: every month, a robot runs the same test on about 460 French domains across twelve sectors, from ministries to hospitals, universities and retailers, and publishes the result here automatically. Month after month, it shows who migrates, how fast, and who is left behind.</p>
-      <p class="small"><a href="feed.xml">Follow it every month (RSS / Atom feed)</a>: one short summary per measurement, with the sites that switched to post-quantum.</p>
+      <p class="small"><a href="feed.xml">Follow it every month (RSS / Atom feed)</a>: one short summary per measurement, with the sites that switched to post-quantum. A site missing from the list? <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">Check it here</a>.</p>
     </div>
     <div id="obsRoot" data-src="data/observatory.json">
       <div class="obs-hero"><span id="obsBig">…</span><span id="obsSub">Loading…</span></div>
@@ -913,7 +913,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </table>
     </div>
     <div class="prose">
-      <p>Post-quantum encryption therefore depends only on the <b>server</b>. A site behind a modern CDN is often protected without knowing it. An internal server on OpenSSL 3.0, an old load balancer or enterprise network gear is not. That is exactly what <code>pqc tls</code> tells apart.</p>
+      <p>Post-quantum encryption therefore depends only on the <b>server</b>. A site behind a modern CDN is often protected without knowing it. An internal server on OpenSSL 3.0, an old load balancer or enterprise network gear is not. That is exactly what <code>pqc tls</code> tells apart. To check one site without installing anything, <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">open a “Check my site” issue</a> (free GitHub account): a robot answers in about a minute with the verdict for the site and its www twin.</p>
       <p><b>Signatures</b> (certificates) are the next and hardest step: no browser supports them yet, and Chrome is exploring a different certificate architecture rather than adding plain ML-DSA certificates. The scanner therefore reports the certificate type without penalizing it.</p>
     </div>
 

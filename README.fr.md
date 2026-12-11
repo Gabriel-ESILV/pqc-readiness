@@ -98,6 +98,10 @@ jobs:
 
 Sorties : `score`, `grade`, `cbom`, `sarif`. `compare-base: false` désactive la comparaison avec la branche de base (elle coûte un second scan). Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
+## Tester un site sans rien installer
+
+Ouvrez une [issue « Tester mon site »](https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml) avec le domaine : un robot le sonde (une poignée de main TLS par nom, port 443, le site et son jumeau en www) et répond en une minute environ, en français ou en anglais, puis ferme l'issue. Sites publics uniquement : le nom doit pointer vers des adresses publiques ; 3 tests par personne et 25 au total par jour.
+
 ## Installation
 
 ```bash

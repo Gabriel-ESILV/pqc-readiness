@@ -1,0 +1,54 @@
+name: Site check
+
+# Answers the “Check my site” issue form: probes the domain, comments the verdict, closes the issue.
+# The issue body is untrusted: it only reaches the script through an environment variable, never the shell.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-check-${{ github.event.issue.number }}
+
+jobs:
+  check:
+    if: startsWith(github.event.issue.title, '[site check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q .
+      - name: Issues of the last 24 hours (quota)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SINCE=$(date -u -d '-1 day' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "repos/$GITHUB_REPOSITORY/issues?state=all&since=$SINCE&per_page=100" --paginate \
+            --jq '.[] | select(.pull_request == null) | {number, user: .user.login, created_at, title}' -c > recent.jsonl
+      - name: Check the site
+        env:
+          BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: python -m pqc.sitecheck --recent recent.jsonl --author "$AUTHOR" --number "$NUMBER" > comment.md
+      - name: Answer and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@comment.md > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NUMBER" -f state=closed -f state_reason=completed > /dev/null
+      - name: Say so if the robot failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          printf '%s\n' "⚠️ The robot failed on this request (its fault, not yours); the issue stays open for the maintainer. / Le robot a échoué sur cette demande (sa faute, pas la vôtre) ; l'issue reste ouverte pour le mainteneur." > fail.md
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@fail.md > /dev/null

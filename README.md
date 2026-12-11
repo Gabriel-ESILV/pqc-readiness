@@ -98,6 +98,10 @@ jobs:
 
 Outputs: `score`, `grade`, `cbom`, `sarif`. `compare-base: false` turns off the comparison with the base branch (it costs a second scan). Without the Action: `pqc scan . --sarif` writes `pqc_report.sarif` (SARIF 2.1.0, checked against the official schema in the tests). Code scanning is free on public repositories; private ones need GitHub Advanced Security. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
+## Check a site without installing anything
+
+Open a [“Check my site” issue](https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml) with the domain: a robot probes it (one TLS handshake per name, port 443, the site and its www twin) and answers in about a minute, in English or French, then closes the issue. Public websites only: the name must resolve to public addresses; 3 checks per person and 25 in total per day.
+
 ## Installation
 
 ```bash

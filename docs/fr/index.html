@@ -849,7 +849,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h2>L'observatoire français du post-quantique</h2>
     <div class="prose">
       <p>Le classement ci-dessus est une photo de 35 sites. L'observatoire est un film : chaque mois, un robot fait passer le même test à environ 460 domaines français de douze secteurs, des ministères aux hôpitaux, des universités aux enseignes, et publie le résultat ici automatiquement. Mois après mois, il montre qui migre, à quelle vitesse, et qui reste à la traîne.</p>
-      <p class="small"><a href="feed.xml">Suivre chaque mois (flux RSS / Atom)</a> : un court résumé par mesure, avec les sites passés au post-quantique.</p>
+      <p class="small"><a href="feed.xml">Suivre chaque mois (flux RSS / Atom)</a> : un court résumé par mesure, avec les sites passés au post-quantique. Un site absent de la liste ? <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">Testez-le ici</a>.</p>
     </div>
     <div id="obsRoot" data-src="../data/observatory.json">
       <div class="obs-hero"><span id="obsBig">…</span><span id="obsSub">Chargement…</span></div>
@@ -913,7 +913,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </table>
     </div>
     <div class="prose">
-      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue.</p>
+      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue. Pour tester un site sans rien installer, <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">ouvrez une issue « Tester mon site »</a> (compte GitHub gratuit) : un robot répond en une minute environ, avec le verdict pour le site et son jumeau en www.</p>
       <p>Les <b>signatures</b> (certificats) sont l'étape suivante, et la plus difficile : aucun navigateur ne les gère encore, et Chrome explore une autre architecture de certificats plutôt que d'ajouter des certificats ML-DSA classiques. Le scanner signale donc le type de certificat, sans le pénaliser.</p>
     </div>
 

@@ -1,0 +1,27 @@
+name: "Check my site / Tester mon site"
+description: "Is a website already protected against “harvest now, decrypt later”? A robot answers in about a minute. / Un site est-il déjà protégé ? Un robot répond en une minute environ."
+title: "[site check] "
+labels: ["site-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The robot opens one TLS connection to the site (port 443, like a browser) and to its www / non-www twin, and tells you whether it accepts the post-quantum key exchange **X25519MLKEM768**. Nothing else is sent. Public websites only; 3 checks per person per day.
+
+        Le robot ouvre une connexion TLS vers le site (port 443, comme un navigateur) et vers son jumeau avec ou sans www, et vous dit s'il accepte l'échange de clés post-quantique **X25519MLKEM768**. Rien d'autre n'est envoyé. Sites publics uniquement ; 3 tests par personne et par jour.
+  - type: input
+    id: domain
+    attributes:
+      label: "Domain / Domaine"
+      placeholder: "example.fr"
+    validations:
+      required: true
+  - type: dropdown
+    id: lang
+    attributes:
+      label: "Language / Langue"
+      options:
+        - "English"
+        - "Français"
+    validations:
+      required: true
