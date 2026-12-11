@@ -18,6 +18,8 @@ import json
 import re
 import uuid
 
+from .deps import cbom_components
+
 
 TOOL_VERSION = "0.7.0"
 
@@ -51,7 +53,7 @@ def _pqc_profile(snippets):
     return name, "signature", ["sign", "verify", "keygen"], level, None
 
 
-def build(target, findings, score, grade):
+def build(target, findings, score, grade, dependencies=()):
     groups = {}
     for f in findings:
         groups.setdefault(f["rule"], []).append(f)
@@ -93,12 +95,12 @@ def build(target, findings, score, grade):
             "component": {"type": "application", "bom-ref": "target", "name": str(target)},
             "properties": [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}],
         },
-        "components": components,
+        "components": components + (cbom_components(dependencies) if dependencies else []),
     }
 
 
-def write(path, target, findings, score, grade):
-    bom = build(target, findings, score, grade)
+def write(path, target, findings, score, grade, dependencies=()):
+    bom = build(target, findings, score, grade, dependencies)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=2)
     return bom

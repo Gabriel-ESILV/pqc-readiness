@@ -157,6 +157,23 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et donne **3/100, note F**. On y trouve RSA (JWT RS256, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 et AES-128 : c'est volontairement un mauvais élève.
 
+## Dépendances
+
+`pqc scan` lit aussi les manifestes de dépendances (`requirements*.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `Cargo.toml`, `*.csproj`) et indique, pour chaque bibliothèque ou plateforme connue, si la version déclarée prend déjà en charge le post-quantique : **à mettre à jour** (et vers quelle version), **à vérifier** (la plage autorise les deux ; le fichier de verrouillage ou l'environnement d'exécution tranche), **prêt**, **classique uniquement** (`rsa`, `ecdsa`, `node-rsa`, `elliptic`… : prévoir un remplacement) ou **post-quantique** (liboqs, `@noble/post-quantum`, CIRCL, `ml-kem` de RustCrypto…). La section s'ajoute au rapport et au CBOM (composants de type bibliothèque) ; elle ne change pas le score ; `--no-deps` la désactive. Exemple : [`samples/dependencies_demo/`](samples/dependencies_demo/).
+
+| Bibliothèque / plateforme | Première version post-quantique | Ce qu'elle apporte | Vérifié sur |
+|---|---|---|---|
+| `cryptography` (Python) | 48 | ML-KEM, ML-DSA | [Trail of Bits](https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/) |
+| Node.js | 24.5.0 | X25519MLKEM768 en TLS par défaut (OpenSSL 3.5) ; ML-KEM dans WebCrypto dès 24.7.0 | [nodejs.org](https://nodejs.org/en/blog/release/v24.5.0) |
+| Go | 1.24 | `crypto/mlkem`, X25519MLKEM768 par défaut | [go.dev](https://go.dev/doc/go1.24) |
+| `golang.org/x/crypto` | v0.38.0 | SSH `mlkem768x25519-sha256` | [Filippo Valsorda](https://words.filippo.io/2025-state/) |
+| Java | 24 (27 pour le TLS hybride par défaut) | ML-KEM, ML-DSA ; X25519MLKEM768 en TLS | [JEP 496](https://openjdk.org/jeps/496), [JEP 527](https://openjdk.org/jeps/527) |
+| Bouncy Castle `bcprov-jdk18on` | 1.79 | ML-KEM, ML-DSA, SLH-DSA finaux | [bouncycastle.org](https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/) |
+| `rustls` | 0.23.27 | X25519MLKEM768 avec aws-lc-rs | [synthèse citant la version rustls](https://hackernoon.com/x25519mlkem768-explained-how-the-web-is-preparing-for-quantum-attacks) |
+| .NET | 10 | `MLKem`, `MLDsa`, `SlhDsa` | [learn.microsoft.com](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries) |
+
+Limites : une version déclarée n'est pas toujours celle déployée (les fichiers de verrouillage ne sont pas encore lus), et le niveau de langage du `pom.xml` ou la directive `go` ne disent pas quel JDK ou quelle chaîne d'outils exécute vraiment le code.
+
 ## Scanner TLS
 
 **Fonctionnement :** l'outil construit lui-même un ClientHello TLS 1.3 qui propose en premier le groupe hybride `X25519MLKEM768` (0x11EC), avec une vraie clé ML-KEM-768 et une vraie clé X25519. Il lit ensuite la réponse du serveur :

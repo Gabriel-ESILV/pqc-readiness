@@ -215,17 +215,21 @@ def to_markdown(root, n_files, findings, score):
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False, cbom=False, sarif=False):
+def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True):
     n_files, findings = scan(path, include_tests)
     score = readiness_score(findings)
+    dependencies = []
+    if deps:
+        from .deps import scan_dependencies, to_markdown as deps_markdown
+        dependencies = scan_dependencies(path)
     with open(out + ".json", "w", encoding="utf-8") as f:
         json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": grade(score),
-                   "findings": findings}, f, ensure_ascii=False, indent=2)
+                   "findings": findings, "dependencies": dependencies}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
-        f.write(to_markdown(path, n_files, findings, score))
+        f.write(to_markdown(path, n_files, findings, score) + (deps_markdown(dependencies) if dependencies else ""))
     if cbom:
         from .cbom import write as write_cbom
-        write_cbom(out + ".cdx.json", path, findings, score, grade(score))
+        write_cbom(out + ".cdx.json", path, findings, score, grade(score), dependencies)
     if sarif:
         from .sarif import write as write_sarif
         write_sarif(out + ".sarif", path, findings)
@@ -241,6 +245,7 @@ def add_args(p):
     p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
     p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
     p.add_argument("--sarif", action="store_true", help=t("scan_sarif"))
+    p.add_argument("--no-deps", action="store_true", help=t("scan_nodeps"))
     p.add_argument("--min-score", type=int, default=None, help=t("scan_min"))
     add_lang_arg(p)
 
@@ -250,7 +255,7 @@ def main(argv=None):
     add_args(p)
     a = p.parse_args(argv)
     set_lang(a.lang)
-    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif)
+    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps)
     if a.min_score is not None and score < a.min_score:
         raise SystemExit(1)
 

@@ -157,6 +157,23 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 On the sample “legacy” banking app, the scanner reports 10 findings and gives **3/100, grade F**: RSA (RS256 JWT, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 and AES-128. It is a deliberately bad student.
 
+## Dependencies
+
+`pqc scan` also reads the dependency manifests (`requirements*.txt`, `pyproject.toml`, `package.json`, `go.mod`, `pom.xml`, `Cargo.toml`, `*.csproj`) and tells, for each library or platform it knows, whether the declared version already supports post-quantum cryptography: **upgrade** (and to which version), **check** (the range allows both; the lock file or the runtime decides), **ready**, **classical only** (`rsa`, `ecdsa`, `node-rsa`, `elliptic`…: plan a replacement) or **post-quantum** (liboqs, `@noble/post-quantum`, CIRCL, RustCrypto `ml-kem`…). The section is added to the report and to the CBOM (library components); it does not change the score; `--no-deps` turns it off. Example: [`samples/dependencies_demo/`](samples/dependencies_demo/).
+
+| Library / platform | First post-quantum version | What it brings | Checked on |
+|---|---|---|---|
+| Python `cryptography` | 48 | ML-KEM, ML-DSA | [Trail of Bits](https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/) |
+| Node.js | 24.5.0 | X25519MLKEM768 in TLS by default (OpenSSL 3.5); ML-KEM in WebCrypto from 24.7.0 | [nodejs.org](https://nodejs.org/en/blog/release/v24.5.0) |
+| Go | 1.24 | `crypto/mlkem`, X25519MLKEM768 by default | [go.dev](https://go.dev/doc/go1.24) |
+| `golang.org/x/crypto` | v0.38.0 | SSH `mlkem768x25519-sha256` | [Filippo Valsorda](https://words.filippo.io/2025-state/) |
+| Java | 24 (27 for hybrid TLS by default) | ML-KEM, ML-DSA; X25519MLKEM768 in TLS | [JEP 496](https://openjdk.org/jeps/496), [JEP 527](https://openjdk.org/jeps/527) |
+| Bouncy Castle `bcprov-jdk18on` | 1.79 | final ML-KEM, ML-DSA, SLH-DSA | [bouncycastle.org](https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/) |
+| `rustls` | 0.23.27 | X25519MLKEM768 with aws-lc-rs | [summary citing the rustls release](https://hackernoon.com/x25519mlkem768-explained-how-the-web-is-preparing-for-quantum-attacks) |
+| .NET | 10 | `MLKem`, `MLDsa`, `SlhDsa` | [learn.microsoft.com](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries) |
+
+Limits: a declared version is not always the one deployed (lock files are not read yet), and the language level in `pom.xml` or the `go` directive does not say which JDK or toolchain actually runs the code.
+
 ## TLS scanner
 
 **How it works:** the tool builds its own TLS 1.3 ClientHello offering the `X25519MLKEM768` hybrid group (0x11EC) first, with a real ML-KEM-768 key and a real X25519 key. It then reads the server's answer:

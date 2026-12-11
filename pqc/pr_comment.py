@@ -105,6 +105,13 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
         lines.append(f"| {xs[0]['algorithm']} | {RISK.get(xs[0]['risk'], xs[0]['risk'])} | {where} | {ADVICE.get(rule, xs[0]['recommendation'])} |")
     if d:
         lines += ["", "</details>"]
+    deps = [x for x in report.get("dependencies", []) if x["status"] in ("upgrade", "classical")]
+    if deps:
+        lines += ["", f"<details><summary>Dependencies to act on ({len(deps)})</summary>", "",
+                  "| Dependency | Declared | Action | Where |", "|---|---|---|---|"]
+        for x in deps[:15]:
+            lines.append(f"| `{x['name']}` | `{x['declared']}` | {x['message'].replace('|', '/')} | `{x['file']}:{x['line']}` |")
+        lines += ["", "</details>"]
     tail = ["", "<sub>Score: each distinct vulnerable algorithm costs 20 (critical), 8 (high) or 4 (medium) points, up to ×2 with wide use. "
             "Add `# pqc: ignore` at the end of a line to dismiss an accepted use."]
     if cbom_name:
