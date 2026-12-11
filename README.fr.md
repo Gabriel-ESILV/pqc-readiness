@@ -75,7 +75,7 @@ Une clé à n = 120 a provoqué un arrêt numérique de fplll (« infinite loop 
 
 ## 🤖 L'utiliser dans votre CI (action GitHub)
 
-Ajoutez ceci dans `.github/workflows/pqc.yml` de n'importe quel dépôt : chaque pull request reçoit un commentaire avec le rapport post-quantique (mis à jour à chaque push), chaque usage vulnérable au quantique devient une alerte GitHub code scanning (onglet Security, et annotation sur la ligne modifiée d'une pull request), le CBOM CycloneDX 1.6 est joint à l'exécution, et la vérification peut échouer sous un score minimum.
+Ajoutez ceci dans `.github/workflows/pqc.yml` de n'importe quel dépôt : chaque pull request reçoit un commentaire qui commence par ce que la modification ajoute et retire (➕ RSA dans `auth.py`, ➖ MD5…, par rapport à la branche de base ; le code déplacé et les lignes décalées ne comptent pas), suivi du rapport complet, mis à jour à chaque push, chaque usage vulnérable au quantique devient une alerte GitHub code scanning (onglet Security, et annotation sur la ligne modifiée d'une pull request), le CBOM CycloneDX 1.6 est joint à l'exécution, et la vérification peut échouer sous un score minimum.
 
 ```yaml
 name: Post-quantum readiness
@@ -96,7 +96,7 @@ jobs:
           min-score: 60         # optionnel : échoue sous ce score
 ```
 
-Sorties : `score`, `grade`, `cbom`, `sarif`. Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+Sorties : `score`, `grade`, `cbom`, `sarif`. `compare-base: false` désactive la comparaison avec la branche de base (elle coûte un second scan). Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
 ## Installation
 

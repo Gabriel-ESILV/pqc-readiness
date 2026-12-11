@@ -75,7 +75,7 @@ One key at n = 120 hit a numerical abort in fplll (“infinite loop in Babai”)
 
 ## 🤖 Use it in your CI (GitHub Action)
 
-Add this to `.github/workflows/pqc.yml` in any repository: every pull request gets a comment with the post-quantum report (updated on each push), every quantum-vulnerable use becomes a GitHub code scanning alert (Security tab, and an annotation on the changed line of a pull request), the CycloneDX 1.6 CBOM is attached to the run, and the check can fail below a minimum score.
+Add this to `.github/workflows/pqc.yml` in any repository: every pull request gets a comment that starts with what the change adds and removes (➕ RSA in `auth.py`, ➖ MD5…, compared with the base branch; moved code and shifted lines are not counted) followed by the full report, updated on each push, every quantum-vulnerable use becomes a GitHub code scanning alert (Security tab, and an annotation on the changed line of a pull request), the CycloneDX 1.6 CBOM is attached to the run, and the check can fail below a minimum score.
 
 ```yaml
 name: Post-quantum readiness
@@ -96,7 +96,7 @@ jobs:
           min-score: 60         # optional: fail below this score
 ```
 
-Outputs: `score`, `grade`, `cbom`, `sarif`. Without the Action: `pqc scan . --sarif` writes `pqc_report.sarif` (SARIF 2.1.0, checked against the official schema in the tests). Code scanning is free on public repositories; private ones need GitHub Advanced Security. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+Outputs: `score`, `grade`, `cbom`, `sarif`. `compare-base: false` turns off the comparison with the base branch (it costs a second scan). Without the Action: `pqc scan . --sarif` writes `pqc_report.sarif` (SARIF 2.1.0, checked against the official schema in the tests). Code scanning is free on public repositories; private ones need GitHub Advanced Security. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
 ## Installation
 

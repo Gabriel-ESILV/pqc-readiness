@@ -15,6 +15,9 @@ inputs:
   comment:
     description: "Post (and update) a comment on the pull request"
     default: "true"
+  compare-base:
+    description: "On a pull request, also scan the base branch and start the comment with what the change adds and removes"
+    default: "true"
   include-tests:
     description: "Also scan tests/ folders"
     default: "false"
@@ -61,7 +64,31 @@ runs:
         import json; r = json.load(open("pqc_report.json"))
         print(f"score={r['score']}"); print(f"grade={r['grade']}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
         PY
-        python -m pqc.pr_comment pqc_report.json --cbom-name pqc-cbom --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+    - name: Scan the base branch
+      if: github.event_name == 'pull_request' && inputs.compare-base == 'true'
+      shell: bash
+      continue-on-error: true
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        SCAN_PATH: ${{ inputs.path }}
+        INCLUDE_TESTS: ${{ inputs.include-tests }}
+      run: |
+        # Same scanner, same options, on the commit the pull request targets (the checkout is often shallow).
+        case "$SCAN_PATH" in /*) echo "Absolute path: base comparison skipped"; exit 0;; esac
+        git fetch -q --no-tags --depth=1 origin "$BASE_SHA"
+        git worktree add -q --detach "$RUNNER_TEMP/pqc_base" "$BASE_SHA"
+        EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
+        if [ -d "$RUNNER_TEMP/pqc_base/$SCAN_PATH" ]; then
+          pqc scan "$RUNNER_TEMP/pqc_base/$SCAN_PATH" --out "$RUNNER_TEMP/pqc_base_report" $EXTRA > /dev/null
+        else
+          echo "The folder does not exist on the base branch: everything counts as added"
+          python -c "import json; json.dump({'score': 100, 'grade': 'A', 'files_scanned': 0, 'findings': []}, open('$RUNNER_TEMP/pqc_base_report.json', 'w'))"
+        fi
+        git worktree remove --force "$RUNNER_TEMP/pqc_base"
+    - name: Write the summary and the comment
+      shell: bash
+      run: |
+        python -m pqc.pr_comment pqc_report.json --base "$RUNNER_TEMP/pqc_base_report.json" --cbom-name pqc-cbom --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
     - name: Attach the CBOM
       uses: actions/upload-artifact@v4
       with:
