@@ -187,7 +187,7 @@ Bloque un commit qui **ajoute** de la cryptographie cassée par un ordinateur qu
 ```yaml
 repos:
   - repo: https://github.com/Gabriel-ESILV/pqc-readiness
-    rev: v0.9.0        # `pre-commit autoupdate` passe à la dernière version
+    rev: main          # ou un SHA de commit ; `pre-commit autoupdate --bleeding-edge` fixe le plus récent
     hooks:
       - id: pqc-scan
         # args: [--fail-on, medium]   # bloquer aussi l'AES-128 (par défaut : CRITICAL et HIGH bloquent, MEDIUM avertit)

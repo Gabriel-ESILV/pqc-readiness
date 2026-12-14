@@ -187,7 +187,7 @@ Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA,
 ```yaml
 repos:
   - repo: https://github.com/Gabriel-ESILV/pqc-readiness
-    rev: v0.9.0        # `pre-commit autoupdate` moves it to the latest release
+    rev: main          # or a commit SHA; `pre-commit autoupdate --bleeding-edge` pins the latest one
     hooks:
       - id: pqc-scan
         # args: [--fail-on, medium]   # also block AES-128 (default: CRITICAL and HIGH block, MEDIUM warns)
