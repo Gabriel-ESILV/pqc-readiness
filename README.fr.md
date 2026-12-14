@@ -180,6 +180,22 @@ Limites : un fichier de verrouillage dit ce qui est installé, pas ce qui tourne
 
 `pqc scan` cherche aussi les certificats X.509 (`.pem`, `.crt`, `.cer`, `.der`, chaînes comprises) et les clés privées (`.pem`, `.key`) versionnés dans le dépôt. Pour chaque certificat : sujet, émetteur, validité, clé publique (algorithme et taille), algorithme de signature, et ce qui le menace : Shor pour les clés RSA, ECDSA et EdDSA ; un RSA de moins de 2048 bits ou une signature SHA-1/MD5, déjà faibles aujourd'hui ; expiré, ou qui expire dans moins de 90 jours. Un certificat ML-DSA est reconnu comme post-quantique. Une **clé privée** versionnée est signalée (la retirer de l'historique et la remplacer) : elle est décrite, jamais copiée dans le rapport. Dans le rapport, le CBOM (actifs CycloneDX `certificate` et `related-crypto-material`) et le commentaire de PR ; non compté dans le score ; `--no-certs` le désactive.
 
+## Hook pre-commit
+
+Bloque un commit qui **ajoute** de la cryptographie cassée par un ordinateur quantique (RSA, ECDSA, ECDH, DH, DSA) ou déjà faible (MD5, SHA-1, DES, RC4…), et toute clé privée. Seules les lignes ajoutées par le commit sont jugées : modifier un ancien fichier ne bloque pas sur son RSA existant, et un fichier simplement déplacé passe. Dans `.pre-commit-config.yaml` :
+
+```yaml
+repos:
+  - repo: https://github.com/Gabriel-ESILV/pqc-readiness
+    rev: main          # ou un SHA de commit ; `pre-commit autoupdate --bleeding-edge` fixe le plus récent
+    hooks:
+      - id: pqc-scan
+        # args: [--fail-on, medium]   # bloquer aussi l'AES-128 (par défaut : CRITICAL et HIGH bloquent, MEDIUM avertit)
+        # verbose: true               # afficher les avertissements des commits qui passent
+```
+
+Une ligne relue se garde avec `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne ; une exception ponctuelle avec `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` ne juge que les changements indexés ; pour des fichiers entiers, `args: [--all]` ou `pqc scan`.
+
 ## Scanner TLS
 
 **Fonctionnement :** l'outil construit lui-même un ClientHello TLS 1.3 qui propose en premier le groupe hybride `X25519MLKEM768` (0x11EC), avec une vraie clé ML-KEM-768 et une vraie clé X25519. Il lit ensuite la réponse du serveur :

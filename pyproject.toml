@@ -32,6 +32,7 @@ attack = ["numpy>=1.24", "fpylll>=0.6", "cysignals", "matplotlib"]
 
 [project.scripts]
 pqc = "pqc.cli:main"
+pqc-hook = "pqc.hook:main"
 
 [project.urls]
 Homepage = "https://gabriel-esilv.github.io/pqc-readiness/"

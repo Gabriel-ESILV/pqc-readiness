@@ -180,6 +180,22 @@ Limits: a lock file says what is installed, not what runs in production; and the
 
 `pqc scan` also looks for X.509 certificates (`.pem`, `.crt`, `.cer`, `.der`, bundles included) and private keys (`.pem`, `.key`) committed to the repository. For each certificate: subject, issuer, validity, public key (algorithm and size), signature algorithm, and what threatens it: Shor for RSA, ECDSA and EdDSA keys; RSA under 2048 bits or a SHA-1/MD5 signature, already weak today; expired, or expiring within 90 days. An ML-DSA certificate is recognised as post-quantum. A committed **private key** is flagged (remove it from the history and replace it): it is described, never copied into the report. In the report, the CBOM (CycloneDX `certificate` and `related-crypto-material` assets) and the PR comment; not counted in the score; `--no-certs` turns it off.
 
+## pre-commit hook
+
+Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, RC4…), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Gabriel-ESILV/pqc-readiness
+    rev: main          # or a commit SHA; `pre-commit autoupdate --bleeding-edge` pins the latest one
+    hooks:
+      - id: pqc-scan
+        # args: [--fail-on, medium]   # also block AES-128 (default: CRITICAL and HIGH block, MEDIUM warns)
+        # verbose: true               # show the warnings of commits that pass
+```
+
+A reviewed line is kept with `# pqc: ignore` (or `// pqc: ignore`) at its end; a one-off skip with `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` judges only staged changes; for whole files, use `args: [--all]` or `pqc scan`.
+
 ## TLS scanner
 
 **How it works:** the tool builds its own TLS 1.3 ClientHello offering the `X25519MLKEM768` hybrid group (0x11EC) first, with a real ML-KEM-768 key and a real X25519 key. It then reads the server's answer:
