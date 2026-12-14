@@ -58,7 +58,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
+1. v0.9.0 released on GitHub (2026-12-14). PyPI: set up the pending publisher, then re-run the release workflow; list the Action on the GitHub Marketplace.
 2. Scanner round 7 (optional): read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
