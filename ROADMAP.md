@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-14 | **Scanner round 6.** Round-5 misses fixed (shell scripts read: `openssl genrsa`, `-newkey rsa:N`, `-des3`, `ssh-keygen`; `RSASSA*`; `EVP_EC_gen`/`EVP_PKEY_EC`; all `secpNNN[kr]1`; `3DES_EDE`; C/C++ function declarations masked): round 5 now 70/70. New control `bench/round6/` (13 files, committed before any run), measured once: **precision 1.00, recall 0.95, 1.00 on file types read**; the 3 misses are in a Dockerfile (not read). First control with no false alarm and no miss on read types |
 | 2026-12-14 | **pre-commit hook** (`.pre-commit-hooks.yaml`, `pqc-hook`). Judges only the lines a commit adds (`git diff --cached -M`: moved files add nothing), blocks CRITICAL/HIGH and any private key, warns on MEDIUM (`--fail-on` to change), `# pqc: ignore` for reviewed lines, `--all` for whole files. Tested end to end with the real pre-commit 4.7 on 7 scenarios, plus 7 unit tests in a temporary git repository |
 | 2026-12-14 | **Lock files in the dependency analysis.** package-lock / npm-shrinkwrap (v1–v3), yarn.lock (v1), pnpm-lock, poetry.lock, uv.lock, Pipfile.lock, Cargo.lock: the installed version replaces the range (the oldest one when several are locked), so *check* becomes a clear verdict; known crypto libraries only present in the lock file are reported as *pulled in*. go.sum deliberately not read (it lists unused versions). Report shows `declared → locked`; CBOM purls use the locked version. 9 tests, Python 3.10 included |
 | 2026-12-11 | **Share previews.** 1200×630 images in the site's own style (EN and FR) and Open Graph / Twitter tags on every published page, so a link pasted on LinkedIn, WhatsApp, Discord or X shows a title, a description and the image. `tools/share_meta.py` re-applies the tags after a page is regenerated; a test fails if a page loses them or the image is not 1200×630 |
@@ -58,7 +59,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 ## Next session — queue (take the first item that is not blocked)
 
 1. As soon as the PyPI publisher is set up: release v0.8.0; list the Action on the GitHub Marketplace.
-2. Scanner round 6 (optional): read shell scripts (`openssl genrsa`, `ssh-keygen -t ecdsa`); Python `AES.new(..., key_size=128)` (seen while testing the hook); `RSASSA*`, `EVP_EC_gen`, all `secpNNNr1` curves, `_3DES_` in TLS suite names; C function declarations; then a new control corpus `bench/round6/`.
+2. Scanner round 7 (optional): read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

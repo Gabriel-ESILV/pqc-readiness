@@ -24,11 +24,11 @@ from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env"}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh"}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
-HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env"}
+HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
@@ -46,14 +46,15 @@ DECL_NAME = re.compile(
     r"|\bfunc\s+(?=[A-Za-z_]\w*\s*[(<])([A-Za-z_]\w*)"                        # Swift
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
-    r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\(")                           # Java / C# / TS methods
+    r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\("                            # Java / C# / TS methods
+    r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*[A-Za-z_]\w*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$")   # C: EVP_PKEY *make_rsa_key(void)
 
 
 def mask_decl(code: str) -> str:
     m = DECL_NAME.search(code)
     if not m:
         return code
-    g = next(i for i in (1, 2, 3, 4) if m.group(i))
+    g = next(i for i in (1, 2, 3, 4, 5) if m.group(i))
     return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 
