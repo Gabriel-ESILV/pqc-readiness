@@ -273,10 +273,92 @@ def judge(eco, name, spec):
     return st, msg, minimum, src
 
 
+# ---------------------------------------------------------------- lock files
+# The version actually installed. go.sum is not read: it also lists versions that are not selected, and go.mod
+# already holds the selected version of each direct dependency after `go mod tidy`.
+def _lock_npm(text):
+    data = json.loads(text)
+    out = {}
+    for key, v in (data.get("packages") or {}).items():             # lockfileVersion 2 and 3
+        if key.startswith("node_modules/") and isinstance(v, dict) and v.get("version"):
+            out.setdefault(key.rsplit("node_modules/", 1)[1], set()).add(v["version"])
+    def walk(deps):                                                  # lockfileVersion 1
+        for name, v in (deps or {}).items():
+            if isinstance(v, dict):
+                if v.get("version"):
+                    out.setdefault(name, set()).add(v["version"])
+                walk(v.get("dependencies"))
+    walk(data.get("dependencies"))
+    return out
+
+
+def _lock_yarn(text):
+    out = {}
+    for m in re.finditer(r'^"?(@?[^@\s"]+)@[^\n]*:\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:? "?([^"\s]+)"?', text, re.M):
+        out.setdefault(m.group(1), set()).add(m.group(2))
+    return out
+
+
+def _lock_pnpm(text):
+    out = {}
+    for m in re.finditer(r"^\s{2}'?/?(@?[^@\s'/]+(?:/[^@\s']+)?)@(\d[^:'(\s]*)", text, re.M):
+        out.setdefault(m.group(1), set()).add(m.group(2))
+    return out
+
+
+def _lock_toml_packages(text):                                       # poetry.lock, uv.lock, Cargo.lock
+    if tomllib is None:
+        return {}
+    out = {}
+    for pkg in tomllib.loads(text).get("package", []):
+        if pkg.get("name") and pkg.get("version"):
+            out.setdefault(pkg["name"].lower().replace("_", "-"), set()).add(pkg["version"])     # PyPI and crates.io: - and _ are the same
+    return out
+
+
+def _lock_pipfile(text):
+    data = json.loads(text)
+    out = {}
+    for section in ("default", "develop"):
+        for name, v in (data.get(section) or {}).items():
+            ver = (v.get("version") or "").lstrip("=") if isinstance(v, dict) else ""
+            if ver:
+                out.setdefault(name.lower().replace("_", "-"), set()).add(ver)
+    return out
+
+
+LOCKS = [("package-lock.json", "npm", _lock_npm), ("npm-shrinkwrap.json", "npm", _lock_npm), ("yarn.lock", "npm", _lock_yarn),
+         ("pnpm-lock.yaml", "npm", _lock_pnpm), ("poetry.lock", "pypi", _lock_toml_packages), ("uv.lock", "pypi", _lock_toml_packages),
+         ("Pipfile.lock", "pypi", _lock_pipfile), ("Cargo.lock", "cargo", _lock_toml_packages)]
+KNOWN = set(MILESTONES) | set(RENAMED) | PQC_LIBS | set(CLASSICAL_ONLY)
+
+
+def _lowest(versions):
+    return min(versions, key=vtuple)
+
+
 def scan_dependencies(root):
+    """Declared dependencies, corrected by the lock file of the same folder when there is one; libraries known to
+    matter for post-quantum readiness that only appear in a lock file (pulled by another package) are listed too."""
     out = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        locks = {}                                   # ecosystem -> (lock file, its text, {name: versions})
+        for fn, eco, parse in LOCKS:
+            if fn in filenames:
+                path = os.path.join(dirpath, fn)
+                try:
+                    text = open(path, encoding="utf-8", errors="replace").read()
+                    locked = parse(text)
+                except Exception:
+                    continue
+                prev = locks.get(eco)
+                if prev:                             # two lock files for one ecosystem: merge
+                    for k, v in locked.items():
+                        prev[2].setdefault(k, set()).update(v)
+                else:
+                    locks[eco] = (os.path.relpath(path, root).replace(os.sep, "/"), text, locked)
+        declared = set()
         for fn in sorted(filenames):
             parser = next((p for rx, p in PARSERS if rx.search(fn)), None)
             if not parser:
@@ -289,11 +371,33 @@ def scan_dependencies(root):
             except Exception:                        # a broken manifest must not stop the scan
                 continue
             for eco, name, spec, line in entries:
-                j = judge(eco, name, spec)
+                declared.add((eco, name))
+                lock = locks.get(eco)
+                versions = lock[2].get(name) if lock else None
+                locked = _lowest(versions) if versions else None
+                j = judge(eco, name, "=" + locked if locked else spec)
                 if j:
                     st, msg, minimum, src = j
-                    out.append({"file": rel, "line": line, "ecosystem": eco, "name": name, "declared": spec or "*",
-                                "status": st, "minimum": minimum, "message": msg, "source": src})
+                    d = {"file": rel, "line": line, "ecosystem": eco, "name": name, "declared": spec or "*",
+                         "status": st, "minimum": minimum, "message": msg, "source": src}
+                    if locked:
+                        d.update(locked=locked, lockfile=lock[0])
+                        if len(versions) > 1:
+                            d["locked_all"] = sorted(versions, key=vtuple)
+                    out.append(d)
+        for eco, (lrel, ltext, locked) in locks.items():       # pulled in by another package
+            for name in sorted(locked):
+                if (eco, name) in KNOWN and (eco, name) not in declared:
+                    v = _lowest(locked[name])
+                    j = judge(eco, name, "=" + v)
+                    if j:
+                        st, msg, minimum, src = j
+                        d = {"file": lrel, "line": _line_of(ltext, name), "ecosystem": eco, "name": name, "declared": "",
+                             "status": st, "minimum": minimum, "message": msg, "source": src, "locked": v, "lockfile": lrel,
+                             "transitive": True}
+                        if len(locked[name]) > 1:
+                            d["locked_all"] = sorted(locked[name], key=vtuple)
+                        out.append(d)
     order = {"upgrade": 0, "classical": 1, "check": 2, "ready": 3, "pqc": 4}
     return sorted(out, key=lambda d: (order[d["status"]], d["file"], d["line"]))
 
@@ -306,13 +410,16 @@ def to_markdown(deps):
     if not deps:
         return ""
     L = lambda k: pick(dict(zip(("en", "fr"), LABEL[k])))
-    head = pick({"en": "\n## Dependencies and post-quantum support\n\nVersions declared in the manifests, compared with the first version of each library that supports post-quantum cryptography (sources linked). Not counted in the score.\n",
-                 "fr": "\n## Dépendances et post-quantique\n\nVersions déclarées dans les manifestes, comparées à la première version de chaque bibliothèque qui prend en charge le post-quantique (sources en lien). Non comptées dans le score.\n"})
+    head = pick({"en": "\n## Dependencies and post-quantum support\n\nVersions declared in the manifests, or installed according to the lock file when there is one, compared with the first version of each library that supports post-quantum cryptography (sources linked). Not counted in the score.\n",
+                 "fr": "\n## Dépendances et post-quantique\n\nVersions déclarées dans les manifestes, ou installées d'après le fichier de verrouillage quand il existe, comparées à la première version de chaque bibliothèque qui prend en charge le post-quantique (sources en lien). Non comptées dans le score.\n"})
     cols = pick({"en": "| Dependency | Declared | Status | Details | Where |", "fr": "| Dépendance | Déclarée | Statut | Détail | Où |"})
     rows = [head, cols, "|---|---|---|---|---|"]
     for d in deps:
         det = d["message"] + (f" ([source]({d['source']}))" if d.get("source") else "")
-        rows.append(f"| `{d['name']}` | `{d['declared']}` | {L(d['status'])} | {det} | `{d['file']}:{d['line']}` |")
+        dec = (f"`{d['declared']}`" if d["declared"] else pick({"en": "*(pulled in)*", "fr": "*(indirecte)*"}))
+        if d.get("locked"):
+            dec += f" → `{d['locked']}`" + (" " + pick({"en": "(lowest of ", "fr": "(la plus ancienne de "}) + ", ".join(d["locked_all"]) + ")" if d.get("locked_all") else "")
+        rows.append(f"| `{d['name']}` | {dec} | {L(d['status'])} | {det} | `{d['file']}:{d['line']}` |")
     return "\n".join(rows) + "\n"
 
 
@@ -326,11 +433,11 @@ def cbom_components(deps):
         else:
             ctype = "library"
             n = d["name"].replace(":", "/") if d["ecosystem"] == "maven" else d["name"]
-            v = re.sub(r"^[^\d]*", "", d["declared"]) if re.fullmatch(r"[=v]*\d[\w.-]*", d["declared"]) else ""
+            v = d.get("locked") or (re.sub(r"^[^\d]*", "", d["declared"]) if re.fullmatch(r"[=v]*\d[\w.-]*", d["declared"]) else "")
             purl = f"pkg:{purl_type[d['ecosystem']]}/{n}" + (f"@{v}" if v else "")
         c = {"type": ctype, "bom-ref": f"dependency/{d['ecosystem']}/{d['name']}/{d['file']}", "name": d["name"],
              "properties": [{"name": "pqc-readiness:dependency-status", "value": d["status"]},
-                            {"name": "pqc-readiness:declared", "value": d["declared"]},
+                            {"name": "pqc-readiness:declared", "value": d["declared"] or "(transitive)"},
                             {"name": "pqc-readiness:manifest", "value": f"{d['file']}:{d['line']}"}]}
         if d.get("minimum"):
             c["properties"].append({"name": "pqc-readiness:first-pqc-version", "value": d["minimum"]})

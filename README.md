@@ -172,7 +172,9 @@ On the sample “legacy” banking app, the scanner reports 10 findings and give
 | `rustls` | 0.23.27 | X25519MLKEM768 with aws-lc-rs | [summary citing the rustls release](https://hackernoon.com/x25519mlkem768-explained-how-the-web-is-preparing-for-quantum-attacks) |
 | .NET | 10 | `MLKem`, `MLDsa`, `SlhDsa` | [learn.microsoft.com](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries) |
 
-Limits: a declared version is not always the one deployed (lock files are not read yet), and the language level in `pom.xml` or the `go` directive does not say which JDK or toolchain actually runs the code.
+**Lock files.** When the folder has one (`package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `Cargo.lock`), the installed version decides instead of the range: `cryptography>=41` locked at 46.0.1 becomes *upgrade*, not *check*. If a lock holds several versions of a library, the oldest one decides. Known libraries that only appear in the lock file, pulled in by another package (an old `node-rsa` under an SDK, say), are listed too, marked *pulled in*. `go.sum` is not read: it also lists versions that are not used, and `go.mod` already holds the selected ones after `go mod tidy`.
+
+Limits: a lock file says what is installed, not what runs in production; and the language level in `pom.xml` or the `go` directive does not say which JDK or toolchain actually runs the code.
 
 ## Certificates and keys
 

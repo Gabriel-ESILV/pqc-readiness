@@ -172,7 +172,9 @@ Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et d
 | `rustls` | 0.23.27 | X25519MLKEM768 avec aws-lc-rs | [synthèse citant la version rustls](https://hackernoon.com/x25519mlkem768-explained-how-the-web-is-preparing-for-quantum-attacks) |
 | .NET | 10 | `MLKem`, `MLDsa`, `SlhDsa` | [learn.microsoft.com](https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries) |
 
-Limites : une version déclarée n'est pas toujours celle déployée (les fichiers de verrouillage ne sont pas encore lus), et le niveau de langage du `pom.xml` ou la directive `go` ne disent pas quel JDK ou quelle chaîne d'outils exécute vraiment le code.
+**Fichiers de verrouillage.** Quand le dossier en contient un (`package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `poetry.lock`, `uv.lock`, `Pipfile.lock`, `Cargo.lock`), c'est la version installée qui décide, pas la plage : `cryptography>=41` verrouillé en 46.0.1 devient *à mettre à jour*, et non plus *à vérifier*. Si un verrou contient plusieurs versions d'une bibliothèque, la plus ancienne décide. Les bibliothèques connues qui n'apparaissent que dans le verrou, tirées par un autre paquet (un vieux `node-rsa` sous un SDK, par exemple), sont aussi listées, marquées *indirectes*. `go.sum` n'est pas lu : il liste aussi des versions inutilisées, et `go.mod` contient déjà les versions retenues après `go mod tidy`.
+
+Limites : un fichier de verrouillage dit ce qui est installé, pas ce qui tourne en production ; et le niveau de langage du `pom.xml` ou la directive `go` ne disent pas quel JDK ou quelle chaîne d'outils exécute vraiment le code.
 
 ## Certificats et clés
 
