@@ -117,7 +117,7 @@ pytest -q
 |---|---|
 | `pqc scan <dossier>` | Inventaire crypto (CBOM) : risque, recommandation de migration, score /100 et note A–F |
 | `pqc tls <domaines…>` | Audit TLS : support de **X25519MLKEM768**, version TLS, certificat, score /100 |
-| `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, thème clair/sombre) |
+| `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, dépendances et certificats, thème clair/sombre) |
 | `pqc bench` | Comparaison RSA / ECDSA / X25519 face à ML-KEM / ML-DSA (temps et tailles) |
 | `pqc hybrid` | Démo d'échange de clés hybride **X25519 + ML-KEM-768** combiné par HKDF |
 | `pqc lattice` | Attaque par réseaux sur des clés ML-KEM miniatures et estimation de sécurité des vraies |
@@ -155,7 +155,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 **En CI :** `pqc scan . --min-score 60` renvoie le code de sortie 1 si le score passe sous le seuil, ce qui fait échouer le build.
 
-Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et donne **3/100, note F**. On y trouve RSA (JWT RS256, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 et AES-128 : c'est volontairement un mauvais élève.
+Sur l'appli bancaire « legacy » d'exemple, le scanner relève 10 constats et donne **3/100, note F**. On y trouve RSA (JWT RS256, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 et AES-128 : c'est volontairement un mauvais élève. Ses manifestes montrent aussi des dépendances anciennes (`cryptography` 41, BouncyCastle `jdk15on`, Java 17, le paquet `rsa`) et elle embarque un certificat d'AC RSA 1024 bits signé en SHA-1 : le [dashboard de démo](https://gabriel-esilv.github.io/pqc-readiness/fr/dashboard.html) les montre dans leurs propres sections.
 
 ## Dépendances
 

@@ -1,0 +1,37 @@
+"""The HTML dashboard shows dependencies and certificates from the code report."""
+import json
+import re
+
+from pqc import dashboard
+from pqc.scanner import run
+
+
+def _data(html):
+    return json.loads(re.search(r"const DATA = (\{.*?\});\nconst LANG", html, re.S).group(1))
+
+
+def test_dashboard_carries_dependencies_and_certificates(tmp_path):
+    run("samples/legacy_bank_app", str(tmp_path / "r"))
+    html = dashboard.build(json.load(open(tmp_path / "r.json")))
+    assert 'id="depsCard"' in html and 'id="certsCard"' in html and "renderDeps()" in html
+    code = _data(html)["code"]
+    assert {d["status"] for d in code["dependencies"]} >= {"upgrade", "classical"}
+    assert code["certificates"][0]["key"] == "RSA" and code["certificates"][0]["ca"]
+
+
+def test_private_key_is_described_not_copied(tmp_path):
+    from cryptography.hazmat.primitives import serialization as s
+    from cryptography.hazmat.primitives.asymmetric import ec
+    (tmp_path / "app").mkdir()
+    pem = ec.generate_private_key(ec.SECP256R1()).private_bytes(s.Encoding.PEM, s.PrivateFormat.PKCS8, s.NoEncryption())
+    (tmp_path / "app" / "server.key").write_bytes(pem)
+    run(str(tmp_path / "app"), str(tmp_path / "r"))
+    html = dashboard.build(json.load(open(tmp_path / "r.json")))
+    body = pem.decode().splitlines()[1]
+    assert "private-key" in html and body not in html
+
+
+def test_published_demo_dashboards_show_both_sections():
+    for p in ("docs/dashboard.html", "docs/fr/dashboard.html", "samples/dashboard_demo.html"):
+        code = _data(open(p).read())["code"]
+        assert code["dependencies"] and code["certificates"], p

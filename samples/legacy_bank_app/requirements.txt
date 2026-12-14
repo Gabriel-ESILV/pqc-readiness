@@ -1,0 +1,4 @@
+cryptography==41.0.7
+pyjwt[crypto]==2.8.0
+rsa==4.9
+flask==3.0.3

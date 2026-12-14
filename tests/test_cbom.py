@@ -11,8 +11,11 @@ def test_cbom_is_valid_cyclonedx_1_6(tmp_path):
     run("samples/legacy_bank_app", str(tmp_path / "rep"), cbom=True)
     txt = (tmp_path / "rep.cdx.json").read_text()
     bom = json.loads(txt)
-    assert bom["specVersion"] == "1.6" and all(c["type"] == "cryptographic-asset" for c in bom["components"])
-    names = {c["name"] for c in bom["components"]}
+    assert bom["specVersion"] == "1.6"
+    # The demo also has dependency manifests and a certificate: library/platform components sit beside the algorithms.
+    assert {c["type"] for c in bom["components"]} <= {"cryptographic-asset", "library", "platform"}
+    assert {"cryptography", "java"} <= {c["name"] for c in bom["components"] if c["type"] != "cryptographic-asset"}
+    names = {c["name"] for c in bom["components"] if c["type"] == "cryptographic-asset"}
     assert {"RSA", "ECDSA", "MD5"} <= names
     rsa = next(c for c in bom["components"] if c["name"] == "RSA")
     assert rsa["cryptoProperties"]["algorithmProperties"]["nistQuantumSecurityLevel"] == 0

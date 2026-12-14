@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-14 | **Dashboard: dependencies and certificates.** The HTML dashboard now has a "Dependencies and post-quantum support" section (status filters, declared → installed version, what to do with its source) and a "Certificates and keys" section, plus two tiles. One block per row on phones. The demo app gained a `requirements.txt`, a `pom.xml` and a public SHA-1 CA certificate so the published dashboard shows both; still 10 findings, 3/100. No release planned: the project stays on `main`. |
 | 2026-12-14 | **Scanner round 6.** Round-5 misses fixed (shell scripts read: `openssl genrsa`, `-newkey rsa:N`, `-des3`, `ssh-keygen`; `RSASSA*`; `EVP_EC_gen`/`EVP_PKEY_EC`; all `secpNNN[kr]1`; `3DES_EDE`; C/C++ function declarations masked): round 5 now 70/70. New control `bench/round6/` (13 files, committed before any run), measured once: **precision 1.00, recall 0.95, 1.00 on file types read**; the 3 misses are in a Dockerfile (not read). First control with no false alarm and no miss on read types |
 | 2026-12-14 | **pre-commit hook** (`.pre-commit-hooks.yaml`, `pqc-hook`). Judges only the lines a commit adds (`git diff --cached -M`: moved files add nothing), blocks CRITICAL/HIGH and any private key, warns on MEDIUM (`--fail-on` to change), `# pqc: ignore` for reviewed lines, `--all` for whole files. Tested end to end with the real pre-commit 4.7 on 7 scenarios, plus 7 unit tests in a temporary git repository |
 | 2026-12-14 | **Lock files in the dependency analysis.** package-lock / npm-shrinkwrap (v1–v3), yarn.lock (v1), pnpm-lock, poetry.lock, uv.lock, Pipfile.lock, Cargo.lock: the installed version replaces the range (the oldest one when several are locked), so *check* becomes a clear verdict; known crypto libraries only present in the lock file are reported as *pulled in*. go.sum deliberately not read (it lists unused versions). Report shows `declared → locked`; CBOM purls use the locked version. 9 tests, Python 3.10 included |
@@ -58,8 +59,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Version 0.9.0 prepared (2026-12-14): Gabriel creates the GitHub release v0.9.0 (notes ready), then switch the README hook example to `rev: v0.9.0`. PyPI: set up the pending publisher, then re-run the release workflow; list the Action on the GitHub Marketplace.
-2. Scanner round 7 (optional): read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
+1. `pqc diff`: compare two JSON reports locally (findings added, removed, moved; score change; dependencies and certificates that changed).
+2. Scanner round 7: read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
 3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

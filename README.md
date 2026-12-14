@@ -117,7 +117,7 @@ pytest -q
 |---|---|
 | `pqc scan <folder>` | Crypto inventory (CBOM): risk, migration advice, score /100 and A–F grade |
 | `pqc tls <domains…>` | TLS audit: **X25519MLKEM768** support, TLS version, certificate, score /100 |
-| `pqc dashboard --code … --tls …` | Self-contained HTML dashboard (KPIs, interactive charts, filterable findings, light/dark theme) |
+| `pqc dashboard --code … --tls …` | Self-contained HTML dashboard (KPIs, interactive charts, filterable findings, dependencies and certificates, light/dark theme) |
 | `pqc bench` | RSA / ECDSA / X25519 vs ML-KEM / ML-DSA (time and sizes) |
 | `pqc hybrid` | Demo of a **X25519 + ML-KEM-768** hybrid key exchange combined with HKDF |
 | `pqc lattice` | Lattice attack on miniature ML-KEM keys and security estimate for the real ones |
@@ -155,7 +155,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 **In CI:** `pqc scan . --min-score 60` exits with code 1 when the score drops below the threshold, failing the build.
 
-On the sample “legacy” banking app, the scanner reports 10 findings and gives **3/100, grade F**: RSA (RS256 JWT, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 and AES-128. It is a deliberately bad student.
+On the sample “legacy” banking app, the scanner reports 10 findings and gives **3/100, grade F**: RSA (RS256 JWT, SHA1withRSA), ECDSA P-256, ECDH, 3DES, SHA-1, MD5 and AES-128. It is a deliberately bad student. Its manifests also show old dependencies (`cryptography` 41, BouncyCastle `jdk15on`, Java 17, the `rsa` package) and it ships a 1024-bit SHA-1 CA certificate: the [demo dashboard](https://gabriel-esilv.github.io/pqc-readiness/dashboard.html) shows them in their own sections.
 
 ## Dependencies
 
