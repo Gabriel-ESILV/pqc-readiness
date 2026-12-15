@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305"  # expect: ECDH
+    nginx.ingress.kubernetes.io/ssl-prefer-server-ciphers: "true"
+    cert-manager.io/private-key-algorithm: ECDSA  # expect: ECDSA
+    cert-manager.io/private-key-size: "256"
+spec:
+  tls:
+    - hosts: [shop.acme.example]
+      secretName: shop-tls
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: legacy-api
+spec:
+  secretName: legacy-api-tls
+  privateKey:
+    algorithm: RSA  # expect: RSA
+    size: 2048
+  dnsNames: [legacy.acme.example]

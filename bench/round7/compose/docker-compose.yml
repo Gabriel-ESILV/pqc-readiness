@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    environment:
+      JWT_ALGORITHM: ES256  # expect: ECDSA
+      PASSWORD_HASH: bcrypt
+      LEGACY_TOKEN_DIGEST: sha1  # expect: SHA1
+  vault:
+    image: hashicorp/vault:1.17
+    command: server -dev
+  proxy:
+    image: haproxy:3.0
+    environment:
+      CIPHERS: "ECDHE-RSA-AES256-GCM-SHA384:AES128-SHA"  # expect: ECDH, AES128, SHA1
