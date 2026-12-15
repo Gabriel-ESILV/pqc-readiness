@@ -24,11 +24,11 @@ from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh"}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
-HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh"}
+HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
@@ -61,6 +61,13 @@ def mask_decl(code: str) -> str:
 def mask_prose(code: str) -> str:
     return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 else m.group(0), code)
 SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
+DOCKER_FROM = re.compile(r"^\s*FROM\s", re.IGNORECASE)
+DOCKER_STAGE = re.compile(r"--from=\S+", re.IGNORECASE)
+
+
+def mask_docker(code: str) -> str:
+    """Dockerfile: an image or build-stage name (FROM rsa-signer:1.2, COPY --from=ecdsa-build) is not a use of the algorithm."""
+    return "" if DOCKER_FROM.match(code) else DOCKER_STAGE.sub("--from=_", code)
 
 
 # ---------------------------------------------------------------- Reading
@@ -78,6 +85,9 @@ def file_kind(path: str) -> str:
     name = os.path.basename(path).lower()
     if re.fullmatch(r"\.env(?:\.[\w.-]+)?", name):        # .env, .env.production, .env.example
         return ".env"
+    if (name in ("dockerfile", "containerfile") or re.fullmatch(r"(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile)", name)) \
+            and not re.search(r"\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$", name):
+        return ".dockerfile"                                # Dockerfile, Dockerfile.prod, api.Dockerfile, Containerfile
     return KNOWN_NAMES.get(name) or os.path.splitext(name)[1]
 
 
@@ -142,6 +152,8 @@ def scan_file(path, root):
                 if go_imports:
                     go_imports = ")" not in code
                     continue
+            if ext == ".dockerfile":
+                code = mask_docker(code)
             if not code.strip() or IMPORT_LINE.match(code):
                 continue
             code = mask_decl(mask_prose(code))

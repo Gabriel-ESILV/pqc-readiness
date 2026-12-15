@@ -22,7 +22,7 @@ ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner w
 ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {".env": "Config", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {".env": "Config", ".dockerfile": "Docker", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
