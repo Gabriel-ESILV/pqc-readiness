@@ -6,6 +6,7 @@ Writes a self-contained HTML file (no dependencies, works offline). Reports from
 with French risk codes, are read as well.
 """
 import argparse
+import html
 import datetime as dt
 import json
 import os
@@ -14,6 +15,10 @@ from .i18n import t, add_lang_arg, set_lang, lang
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(__file__), "dashboard_template.html")
 TITLE = {"en": "Post-quantum readiness dashboard", "fr": "Dashboard de maturité post-quantique"}
+DESC = {"en": {"code": "Post-quantum readiness dashboard: cryptography found in the code, dependencies, certificates and TLS key exchange, with what to migrate first.",
+               "tls": "Post-quantum readiness of {n} TLS servers: which ones already negotiate the hybrid X25519MLKEM768 key exchange, and which ones still need to migrate."},
+        "fr": {"code": "Dashboard de maturité post-quantique : cryptographie trouvée dans le code, dépendances, certificats et échange de clés TLS, avec ce qu'il faut migrer en premier.",
+               "tls": "Maturité post-quantique de {n} serveurs TLS : lesquels négocient déjà l'échange de clés hybride X25519MLKEM768, et lesquels doivent encore migrer."}}
 
 
 def build(code_report=None, tls_report=None, generated=None) -> str:
@@ -28,7 +33,8 @@ def build(code_report=None, tls_report=None, generated=None) -> str:
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (tpl.replace("/*__DATA__*/null", payload)
                .replace('lang="__LANG__"', f'lang="{lang()}"')
-               .replace("__TITLE__", TITLE[lang()]))
+               .replace("__TITLE__", TITLE[lang()])
+               .replace("__DESC__", html.escape(DESC[lang()]["code" if code_report else "tls"].format(n=len(tls_report or [])), quote=True)))
 
 
 def main(argv=None):
