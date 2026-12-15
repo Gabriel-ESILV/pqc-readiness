@@ -11,35 +11,35 @@ How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-
 | 3 | `bench/round3/` (10 files) | 1.00 | 0.82 | 0.91 |
 | 4 | `bench/round4/` (9 files) | 1.00 | 0.86 | 0.90 |
 | 5 | `bench/round5/` (12 files) | 0.98 | 0.89 | 0.93 |
-| 6 (current) | `bench/round6/` (13 files) | 1.00 | 0.95 | 1.00 |
+| 6 | `bench/round6/` (13 files) | 1.00 | 0.95 | 1.00 |
+| 7 (current) | `bench/round7/` (15 files) | 1.00 | 0.95 | 0.95 |
 
-## Round 6 control: `bench/round6/` (never tuned on)
+## Round 7 control: `bench/round7/` (never tuned on)
 
-Written after the round-6 fixes (shell scripts are read: `openssl genrsa`, `-newkey rsa:N`, `-des3`, `ssh-keygen -t …`; Nimbus `RSASSA*`; OpenSSL `EVP_EC_gen` / `EVP_PKEY_EC`; every `secpNNN[kr]1` curve; `3DES_EDE` in TLS suite names; C and C++ function declarations no longer count as uses) and committed before the scanner was run on it, then measured once. It includes a Dockerfile, a file type the scanner does not read yet: its uses count as missed.
+Written after the round-7 fixes (Dockerfiles and Containerfiles are read; image names on `FROM` lines and `COPY --from=<stage>` are not uses) and committed before the scanner was run on it, then measured once (commit `744f232`, measured in the next one). Half of it is Docker: a multi-stage Dockerfile, a Containerfile, an nginx image and a compose file, plus eleven other files with traps (prose, image and stage names, a key size on another line).
 
-**Precision 1.00 · recall 0.95 · F1 0.97** (13 files, 57 labelled uses: 54 found, 0 false alarms, 3 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
+**Precision 1.00 · recall 0.95 · F1 0.97** (15 files, 60 labelled uses: 57 found, 0 false alarms, 3 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 88% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
-| .cpp | 1.00 | 1.00 | 5 | 0 | 0 |
-| .sh | 1.00 | 1.00 | 7 | 0 | 0 |
-| Config | 1.00 | 0.73 | 8 | 0 | 3 |
-| Go | 1.00 | 1.00 | 5 | 0 | 0 |
-| Java | 1.00 | 1.00 | 3 | 0 | 0 |
-| JavaScript | 1.00 | 1.00 | 6 | 0 | 0 |
-| Kotlin | 1.00 | 1.00 | 3 | 0 | 0 |
-| PHP | 1.00 | 1.00 | 3 | 0 | 0 |
-| Python | 1.00 | 1.00 | 4 | 0 | 0 |
-| Ruby | 1.00 | 1.00 | 3 | 0 | 0 |
-| Swift | 1.00 | 1.00 | 7 | 0 | 0 |
+| C# | 1.00 | 1.00 | 5 | 0 | 0 |
+| Config | 1.00 | 1.00 | 12 | 0 | 0 |
+| Docker | 1.00 | 1.00 | 10 | 0 | 0 |
+| Go | 1.00 | 1.00 | 6 | 0 | 0 |
+| Java | 1.00 | 1.00 | 6 | 0 | 0 |
+| Kotlin | 1.00 | 0.33 | 1 | 0 | 2 |
+| Python | 1.00 | 0.80 | 4 | 0 | 1 |
+| Rust | 1.00 | 1.00 | 7 | 0 | 0 |
+| Shell | 1.00 | 1.00 | 3 | 0 | 0 |
+| TypeScript | 1.00 | 1.00 | 3 | 0 | 0 |
 
 <details><summary>Every error</summary>
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
-| docker/Dockerfile | 3 | asym | RSA | — |
-| docker/Dockerfile | 4 | AES128 | AES128 | — |
-| docker/Dockerfile | 4 | asym | ECDH | — |
+| kotlin/Pairing.kt | 12 | asym | ECDH | — |
+| kotlin/Pairing.kt | 18 | asym | ECDH | — |
+| python/tokens.py | 21 | PQC | PQC | — |
 
 </details>
 
@@ -47,23 +47,25 @@ Written after the round-6 fixes (shell scripts are read: `openssl genrsa`, `-new
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (63 files, 391 labelled uses: 391 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 96% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (76 files, 448 labelled uses: 448 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 96% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
-| .sh | 1.00 | 1.00 | 3 | 0 | 0 |
+| .cpp | 1.00 | 1.00 | 5 | 0 | 0 |
 | C | 1.00 | 1.00 | 16 | 0 | 0 |
 | C# | 1.00 | 1.00 | 49 | 0 | 0 |
-| Config | 1.00 | 1.00 | 68 | 0 | 0 |
-| Go | 1.00 | 1.00 | 61 | 0 | 0 |
-| Java | 1.00 | 1.00 | 35 | 0 | 0 |
-| JavaScript | 1.00 | 1.00 | 22 | 0 | 0 |
-| Kotlin | 1.00 | 1.00 | 10 | 0 | 0 |
-| PHP | 1.00 | 1.00 | 9 | 0 | 0 |
-| Python | 1.00 | 1.00 | 48 | 0 | 0 |
-| Ruby | 1.00 | 1.00 | 10 | 0 | 0 |
+| Config | 1.00 | 1.00 | 76 | 0 | 0 |
+| Docker | 1.00 | 1.00 | 3 | 0 | 0 |
+| Go | 1.00 | 1.00 | 66 | 0 | 0 |
+| Java | 1.00 | 1.00 | 38 | 0 | 0 |
+| JavaScript | 1.00 | 1.00 | 28 | 0 | 0 |
+| Kotlin | 1.00 | 1.00 | 13 | 0 | 0 |
+| PHP | 1.00 | 1.00 | 12 | 0 | 0 |
+| Python | 1.00 | 1.00 | 52 | 0 | 0 |
+| Ruby | 1.00 | 1.00 | 13 | 0 | 0 |
 | Rust | 1.00 | 1.00 | 29 | 0 | 0 |
-| Swift | 1.00 | 1.00 | 11 | 0 | 0 |
+| Shell | 1.00 | 1.00 | 10 | 0 | 0 |
+| Swift | 1.00 | 1.00 | 18 | 0 | 0 |
 | TypeScript | 1.00 | 1.00 | 20 | 0 | 0 |
 
 <details><summary>Every error</summary>
@@ -75,6 +77,8 @@ Optimistic by construction.
 
 ## Known weaknesses
 
-- Dockerfiles are not read: `RUN openssl genrsa …`, `ENV TLS_CIPHERS=…` (the 3 uses missed in round 6).
+- Java's `"XDH"` algorithm name (X25519 / X448 key agreement in `KeyPairGenerator` and `KeyAgreement`) is not recognised (2 of the 3 uses missed in round 7).
+- The Python `cryptography` post-quantum classes (`mldsa.MLDSA65PrivateKey`) are not recognised as post-quantum (the third miss): they are informational, so nothing vulnerable is hidden, but the inventory is incomplete.
 - Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance("AES")`) is not seen.
-- Round 6 is the first control without a false alarm and without a miss on the file types read; with 13 files and 57 uses, that is a good sign, not a proof: the next control will tell.
+- Two controls in a row without a false alarm (rounds 6 and 7, 117 uses in 28 files): the masks for prose, declarations and image names hold. Recall stays the weak side: each new corpus finds a few identifiers the rules do not know yet.
+

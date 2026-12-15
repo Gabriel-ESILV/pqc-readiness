@@ -19,10 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {".env": "Config", ".dockerfile": "Docker", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
@@ -101,6 +101,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
     (3, "bench/round3/", 10, 1.00, 0.82, 0.91),
     (4, "bench/round4/", 9, 1.00, 0.86, 0.90),
     (5, "bench/round5/", 12, 0.98, 0.89, 0.93),
+    (6, "bench/round6/", 13, 1.00, 0.95, 1.00),
 ]
 
 
@@ -118,18 +119,22 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-6 fixes (shell scripts are read: `openssl genrsa`, `-newkey rsa:N`, `-des3`, "
-                      "`ssh-keygen -t …`; Nimbus `RSASSA*`; OpenSSL `EVP_EC_gen` / `EVP_PKEY_EC`; every `secpNNN[kr]1` curve; "
-                      "`3DES_EDE` in TLS suite names; C and C++ function declarations no longer count as uses) and committed "
-                      "before the scanner was run on it, then measured once. It includes a Dockerfile, a file type the scanner "
-                      "does not read yet: its uses count as missed.")
+                      "Written after the round-7 fixes (Dockerfiles and Containerfiles are read; image names on `FROM` lines and "
+                      "`COPY --from=<stage>` are not uses) and committed before the scanner was run on it, then measured once "
+                      "(commit `744f232`, measured in the next one). Half of it is Docker: a multi-stage Dockerfile, a "
+                      "Containerfile, an nginx image and a compose file, plus eleven other files with traps (prose, image and "
+                      "stage names, a key size on another line).")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- Dockerfiles are not read: `RUN openssl genrsa …`, `ENV TLS_CIPHERS=…` (the 3 uses missed in round 6).",
+              "- Java's `\"XDH\"` algorithm name (X25519 / X448 key agreement in `KeyPairGenerator` and `KeyAgreement`) "
+              "is not recognised (2 of the 3 uses missed in round 7).",
+              "- The Python `cryptography` post-quantum classes (`mldsa.MLDSA65PrivateKey`) are not recognised as post-quantum "
+              "(the third miss): they are informational, so nothing vulnerable is hidden, but the inventory is incomplete.",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Round 6 is the first control without a false alarm and without a miss on the file types read; with 13 "
-              "files and 57 uses, that is a good sign, not a proof: the next control will tell.", ""]
+              "- Two controls in a row without a false alarm (rounds 6 and 7, 117 uses in 28 files): the masks for prose, "
+              "declarations and image names hold. Recall stays the weak side: each new corpus finds a few identifiers the "
+              "rules do not know yet.", ""]
     return "\n".join(lines)
 
 

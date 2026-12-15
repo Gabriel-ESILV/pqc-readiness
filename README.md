@@ -136,7 +136,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 ## Code scanner
 
-**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 13 files, shell, Python, JavaScript, Java, C++, Go, PHP, Ruby, Kotlin, Swift, Terraform, nginx and a Dockerfile), the scanner reaches **precision 1.00 and recall 0.95**: no false alert, and 54 of 57 real uses found. On the file types it reads, recall is 1.00; the 3 misses are in the Dockerfile, which is not read yet. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
+**Measured accuracy:** on hand-labelled code it has never been tuned on (latest control corpus: 15 files, half of them Docker — a multi-stage Dockerfile, a Containerfile, an nginx image, a compose file — plus Python, Java, Kotlin, Go, C#, Rust, TypeScript, shell, Kubernetes and Spring properties), the scanner reaches **precision 1.00 and recall 0.95**: no false alert, and 57 of 60 real uses found, all 10 in the Docker files. The 3 misses: Java's `"XDH"` key-agreement name (twice) and a post-quantum class of Python's `cryptography`. Method, per-language results, every error and the known weaknesses: [bench/ACCURACY.md](bench/ACCURACY.md). The tests fail if these scores drop.
 
 **Files read:** Python (syntax tree), Java, Kotlin, JavaScript, TypeScript, Go, Rust, Swift, C, C++, C#, PHP, Ruby, and configuration files: YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 
