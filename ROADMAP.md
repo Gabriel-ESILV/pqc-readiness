@@ -11,6 +11,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-11-27 | Code scanner (AST + regex), TLS scanner with a handcrafted X25519MLKEM768 ClientHello, dashboard, benchmark; **ranking of 35 French sites** (25/35 protected) |
 | 2026-11-28 | Site: Shor vs ML-KEM live duel (exact Shor simulation, ML-KEM-768 from scratch, byte-exact) |
 | 2026-11-29 | Site in English by default, French under `/fr/` |
+| 2026-12-15 | **`pqc diff`.** Compares two scan reports locally: score, findings added / removed / moved (same rules as the PR comment), dependencies added / removed / upgraded / replaced (the BouncyCastle artifact rename counts as one change), certificates and private keys added / removed / newly expired. `--fail-on` (critical, high, medium, any; a committed private key always counts), `--json`, `--out`, EN/FR. Reports without dependency or certificate analysis are not compared on that part. 7 tests on a realistic migration of the demo app |
 | 2026-12-14 | **Dashboard: dependencies and certificates.** The HTML dashboard now has a "Dependencies and post-quantum support" section (status filters, declared → installed version, what to do with its source) and a "Certificates and keys" section, plus two tiles. One block per row on phones. The demo app gained a `requirements.txt`, a `pom.xml` and a public SHA-1 CA certificate so the published dashboard shows both; still 10 findings, 3/100. No release planned: the project stays on `main`. |
 | 2026-12-14 | **Scanner round 6.** Round-5 misses fixed (shell scripts read: `openssl genrsa`, `-newkey rsa:N`, `-des3`, `ssh-keygen`; `RSASSA*`; `EVP_EC_gen`/`EVP_PKEY_EC`; all `secpNNN[kr]1`; `3DES_EDE`; C/C++ function declarations masked): round 5 now 70/70. New control `bench/round6/` (13 files, committed before any run), measured once: **precision 1.00, recall 0.95, 1.00 on file types read**; the 3 misses are in a Dockerfile (not read). First control with no false alarm and no miss on read types |
 | 2026-12-14 | **pre-commit hook** (`.pre-commit-hooks.yaml`, `pqc-hook`). Judges only the lines a commit adds (`git diff --cached -M`: moved files add nothing), blocks CRITICAL/HIGH and any private key, warns on MEDIUM (`--fail-on` to change), `# pqc: ignore` for reviewed lines, `--all` for whole files. Tested end to end with the real pre-commit 4.7 on 7 scenarios, plus 7 unit tests in a temporary git repository |
@@ -59,9 +60,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. `pqc diff`: compare two JSON reports locally (findings added, removed, moved; score change; dependencies and certificates that changed).
-2. Scanner round 7: read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
-3. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
+1. Scanner round 7: read Dockerfiles (`RUN openssl …`, `ENV …`); then a new control corpus `bench/round7/`.
+2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources
 

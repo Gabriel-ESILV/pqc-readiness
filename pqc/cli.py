@@ -7,6 +7,7 @@ from .i18n import t, pick
 COMMANDS = {
     "scan": ("pqc.scanner", {"en": "Cryptographic inventory of source code (score + A-F grade)", "fr": "Inventaire crypto d'un code source (score + note A-F)"}),
     "tls": ("pqc.tls", {"en": "Post-quantum TLS audit of one or more domains", "fr": "Audit TLS post-quantique d'un ou plusieurs domaines"}),
+    "diff": ("pqc.diff", {"en": "Compare two scan reports: findings, dependencies and certificates added or removed", "fr": "Compare deux rapports de scan : constats, dépendances et certificats ajoutés ou retirés"}),
     "dashboard": ("pqc.dashboard", {"en": "Build the HTML dashboard from the JSON reports", "fr": "Génère le dashboard HTML à partir des rapports JSON"}),
     "bench": ("pqc.bench", {"en": "Classical vs post-quantum benchmark (time, sizes)", "fr": "Benchmark classique vs post-quantique (temps, tailles)"}),
     "hybrid": ("pqc.hybrid", {"en": "Hybrid X25519 + ML-KEM-768 key exchange demo", "fr": "Démo d'échange de clés hybride X25519 + ML-KEM-768"}),

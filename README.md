@@ -118,6 +118,7 @@ pytest -q
 | `pqc scan <folder>` | Crypto inventory (CBOM): risk, migration advice, score /100 and A–F grade |
 | `pqc tls <domains…>` | TLS audit: **X25519MLKEM768** support, TLS version, certificate, score /100 |
 | `pqc dashboard --code … --tls …` | Self-contained HTML dashboard (KPIs, interactive charts, filterable findings, dependencies and certificates, light/dark theme) |
+| `pqc diff before.json after.json` | What changed between two scans: findings added, removed or moved, dependencies upgraded or replaced, certificates and private keys added; `--fail-on critical` to block a regression |
 | `pqc bench` | RSA / ECDSA / X25519 vs ML-KEM / ML-DSA (time and sizes) |
 | `pqc hybrid` | Demo of a **X25519 + ML-KEM-768** hybrid key exchange combined with HKDF |
 | `pqc lattice` | Lattice attack on miniature ML-KEM keys and security estimate for the real ones |
@@ -179,6 +180,19 @@ Limits: a lock file says what is installed, not what runs in production; and the
 ## Certificates and keys
 
 `pqc scan` also looks for X.509 certificates (`.pem`, `.crt`, `.cer`, `.der`, bundles included) and private keys (`.pem`, `.key`) committed to the repository. For each certificate: subject, issuer, validity, public key (algorithm and size), signature algorithm, and what threatens it: Shor for RSA, ECDSA and EdDSA keys; RSA under 2048 bits or a SHA-1/MD5 signature, already weak today; expired, or expiring within 90 days. An ML-DSA certificate is recognised as post-quantum. A committed **private key** is flagged (remove it from the history and replace it): it is described, never copied into the report. In the report, the CBOM (CycloneDX `certificate` and `related-crypto-material` assets) and the PR comment; not counted in the score; `--no-certs` turns it off.
+
+## Compare two scans
+
+`pqc diff` compares two JSON reports on your machine, for example before and after a migration branch:
+
+```bash
+pqc scan . --out before            # on main
+git switch migrate-crypto
+pqc scan . --out after
+pqc diff before.json after.json --fail-on critical
+```
+
+It prints a Markdown summary: the score before and after; findings added and removed (line numbers are ignored, and code moved to another file counts as moved); dependencies added, removed, upgraded or replaced (`bcprov-jdk15on` → `bcprov-jdk18on` is one change); certificates and private keys added, removed or newly expired. `--fail-on critical|high|medium|any` exits with code 1 when the change adds a finding at that level or above, or a private key. `--json` writes the differences for other tools, `--out` the Markdown. A report made without dependency or certificate analysis (before 0.9, or with `--no-deps` / `--no-certs`) is not compared on that part, instead of everything showing as added.
 
 ## pre-commit hook
 

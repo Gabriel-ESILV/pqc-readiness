@@ -118,6 +118,7 @@ pytest -q
 | `pqc scan <dossier>` | Inventaire crypto (CBOM) : risque, recommandation de migration, score /100 et note A–F |
 | `pqc tls <domaines…>` | Audit TLS : support de **X25519MLKEM768**, version TLS, certificat, score /100 |
 | `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, dépendances et certificats, thème clair/sombre) |
+| `pqc diff avant.json apres.json` | Ce qui a changé entre deux scans : constats ajoutés, retirés ou déplacés, dépendances mises à jour ou remplacées, certificats et clés privées ajoutés ; `--fail-on critical` pour bloquer une régression |
 | `pqc bench` | Comparaison RSA / ECDSA / X25519 face à ML-KEM / ML-DSA (temps et tailles) |
 | `pqc hybrid` | Démo d'échange de clés hybride **X25519 + ML-KEM-768** combiné par HKDF |
 | `pqc lattice` | Attaque par réseaux sur des clés ML-KEM miniatures et estimation de sécurité des vraies |
@@ -179,6 +180,19 @@ Limites : un fichier de verrouillage dit ce qui est installé, pas ce qui tourne
 ## Certificats et clés
 
 `pqc scan` cherche aussi les certificats X.509 (`.pem`, `.crt`, `.cer`, `.der`, chaînes comprises) et les clés privées (`.pem`, `.key`) versionnés dans le dépôt. Pour chaque certificat : sujet, émetteur, validité, clé publique (algorithme et taille), algorithme de signature, et ce qui le menace : Shor pour les clés RSA, ECDSA et EdDSA ; un RSA de moins de 2048 bits ou une signature SHA-1/MD5, déjà faibles aujourd'hui ; expiré, ou qui expire dans moins de 90 jours. Un certificat ML-DSA est reconnu comme post-quantique. Une **clé privée** versionnée est signalée (la retirer de l'historique et la remplacer) : elle est décrite, jamais copiée dans le rapport. Dans le rapport, le CBOM (actifs CycloneDX `certificate` et `related-crypto-material`) et le commentaire de PR ; non compté dans le score ; `--no-certs` le désactive.
+
+## Comparer deux scans
+
+`pqc diff` compare deux rapports JSON sur votre machine, par exemple avant et après une branche de migration :
+
+```bash
+pqc scan . --out avant             # sur main
+git switch migration-crypto
+pqc scan . --out apres
+pqc diff avant.json apres.json --fail-on critical --lang fr
+```
+
+Il affiche un résumé Markdown : le score avant et après ; les constats ajoutés et retirés (les numéros de ligne sont ignorés, et du code déplacé dans un autre fichier compte comme déplacé) ; les dépendances ajoutées, retirées, mises à jour ou remplacées (`bcprov-jdk15on` → `bcprov-jdk18on` compte pour un seul changement) ; les certificats et clés privées ajoutés, retirés ou nouvellement expirés. `--fail-on critical|high|medium|any` renvoie le code 1 si le changement ajoute un constat de ce niveau ou plus, ou une clé privée. `--json` écrit les différences pour d'autres outils, `--out` le Markdown. Un rapport fait sans analyse des dépendances ou des certificats (avant la 0.9, ou avec `--no-deps` / `--no-certs`) n'est pas comparé sur cette partie, au lieu de tout montrer comme ajouté.
 
 ## Hook pre-commit
 
