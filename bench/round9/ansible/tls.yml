@@ -1,0 +1,18 @@
+- name: Configure TLS on the reverse proxy
+  hosts: proxies
+  vars:
+    tls_key_type: RSA  # expect: RSA
+    tls_key_size: 2048
+    tls_ciphers: "ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES256-GCM-SHA384"  # expect: ECDH
+  tasks:
+    - name: Generate the private key
+      community.crypto.openssl_privatekey:
+        path: /etc/ssl/private/proxy.key
+        type: "{{ tls_key_type }}"
+        size: "{{ tls_key_size }}"
+    - name: Generate the CSR
+      community.crypto.openssl_csr:
+        path: /etc/ssl/proxy.csr
+        privatekey_path: /etc/ssl/private/proxy.key
+        digest: sha1  # expect: SHA1
+        common_name: proxy.acme.example

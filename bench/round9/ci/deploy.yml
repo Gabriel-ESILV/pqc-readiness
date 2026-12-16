@@ -1,0 +1,19 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign the release
+        run: openssl dgst -sha1 -sign release.key -out dist/app.sig dist/app.tar.gz  # expect: SHA1
+      - name: Upload checksum
+        run: md5sum dist/app.tar.gz > dist/app.tar.gz.md5  # expect: MD5
+      - name: Deploy key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t ecdsa -b 521 -N "" -f ~/.ssh/deploy  # expect: ECDSA
+      - name: Notify
+        run: curl -fsS "https://status.acme.example/hooks/rsa-rotation" -d "release ${{ github.sha }}"
