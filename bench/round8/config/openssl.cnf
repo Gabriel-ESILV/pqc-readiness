@@ -1,0 +1,15 @@
+[ req ]
+default_bits       = 2048
+default_md         = sha1  # expect: SHA1
+distinguished_name = dn
+prompt             = no
+
+[ dn ]
+CN = billing.internal
+
+[ v3_ca ]
+basicConstraints = critical, CA:true
+
+[ system_default_sect ]
+CipherString = DEFAULT:@SECLEVEL=1:!aNULL
+Groups = X25519MLKEM768:X25519:secp384r1  # expect: PQC, ECDH

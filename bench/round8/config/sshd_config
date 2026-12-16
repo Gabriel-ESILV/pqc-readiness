@@ -1,0 +1,13 @@
+Port 22
+PermitRootLogin no
+# Keep the old host key for the build agents until March.
+# expect-next: RSA
+HostKey /etc/ssh/ssh_host_rsa_key
+# expect-next: ECDSA
+HostKey /etc/ssh/ssh_host_ed25519_key
+# expect-next: PQC, ECDH
+KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256
+# expect-next: SHA1
+MACs hmac-sha2-256-etm@openssh.com,hmac-sha1
+# expect-next: ECDSA
+PubkeyAcceptedAlgorithms ssh-ed25519,rsa-sha2-512
