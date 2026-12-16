@@ -10,8 +10,8 @@ function newDeviceKey() {
 
 function exchange(peerPublic) {
   const ecdh = crypto.createECDH("prime256v1");  // expect: ECDH
-  ecdh.generateKeys();
-  return ecdh.computeSecret(peerPublic);
+  ecdh.generateKeys();  // expect: ECDH
+  return ecdh.computeSecret(peerPublic);  // expect: ECDH
 }
 
 function wrap(key, data) {
