@@ -43,7 +43,7 @@ def test_js_comments_and_suppression(tmp_path):
     f = _scan_code(tmp_path, "s.js",
                    "// on utilisait RSA ici\n"
                    "/* bloc\n md5 \n*/\n"
-                   "const url = 'http://x//RSA';\n"
+                   "const alg = 'legacy//RSA';\n"   # '//' inside a string is not a comment (a URL would now be masked as a route)
                    "const k = crypto.createHash('md5'); // pqc: ignore (checksum non sécuritaire)\n")
     assert [x["rule"] for x in f] == ["RSA"]           # seul le RSA dans la chaîne est vu (comportement regex assumé)
 
