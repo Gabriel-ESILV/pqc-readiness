@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
 LANG = {".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
@@ -120,22 +120,24 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-7 fixes (Dockerfiles and Containerfiles are read; image names on `FROM` lines and "
-                      "`COPY --from=<stage>` are not uses) and committed before the scanner was run on it, then measured once "
-                      "(commit `744f232`, measured in the next one). Half of it is Docker: a multi-stage Dockerfile, a "
-                      "Containerfile, an nginx image and a compose file, plus eleven other files with traps (prose, image and "
-                      "stage names, a key size on another line).")
+                      "Written after the round-8 fixes (Java's `\"XDH\"`; Python post-quantum names without underscore such as "
+                      "`mldsa.MLDSA65PrivateKey`) and committed before the scanner was run on it (`9c0e9e3`), then measured once. "
+                      "C with OpenSSL, PHP, Ruby, Swift, Terraform, Node, Python with paramiko and pycryptodome, Go SSH, "
+                      "`openssl.cnf`, `sshd_config` and WebCrypto, with traps (URL paths that contain an algorithm name, prose, "
+                      "an algorithm that is disabled rather than used). Reviewing that single measurement showed two labels "
+                      "missing under the rules above (`ecdh.generateKeys()`, `ecdh.computeSecret()`: a variable named after the "
+                      "primitive); they were added in a separate commit. Raw measurement before that fix: precision 0.94, "
+                      "recall 0.98 (3 false alarms, 1 miss).")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- Java's `\"XDH\"` algorithm name (X25519 / X448 key agreement in `KeyPairGenerator` and `KeyAgreement`) "
-              "is not recognised (2 of the 3 uses missed in round 7).",
-              "- The Python `cryptography` post-quantum classes (`mldsa.MLDSA65PrivateKey`) are not recognised as post-quantum "
-              "(the third miss): they are informational, so nothing vulnerable is hidden, but the inventory is incomplete.",
+              "- Node's `generateKeyPairSync(\"ec\", …)` (and `\"rsa\"`, `\"dsa\"`) is not recognised: the key type is a "
+              "lowercase word too common to match alone (the round-8 miss).",
+              "- A URL path or route name that contains an algorithm name (`\"/admin/audit/md5-usage\"`) is reported: "
+              "strings without spaces are read as identifiers (the round-8 false alarm).",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Two controls in a row without a false alarm (rounds 6 and 7, 117 uses in 28 files): the masks for prose, "
-              "declarations and image names hold. Recall stays the weak side: each new corpus finds a few identifiers the "
-              "rules do not know yet.", ""]
+              "- Rounds 6 to 8 (169 uses in 40 files): 1 false alarm in all. The masks for prose, declarations and image "
+              "names hold; each new corpus still finds one or two identifiers the rules do not know yet.", ""]
     return "\n".join(lines)
 
 
