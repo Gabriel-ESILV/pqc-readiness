@@ -37,6 +37,7 @@ STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
 }
 HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1"}
 PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphincs")
+PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
 
 
 def _dotted(node):
@@ -86,7 +87,7 @@ def python_hits(source: str):
             if not name:
                 continue
             full = resolve(name)
-            if any(m in full.lower() for m in PQC_MODULES):
+            if any(m in full.lower() for m in PQC_MODULES) or PQC_NAME.search(full):   # ml_dsa, mldsa.MLDSA65PrivateKey, Kyber…
                 hits.append(("PQC", node.lineno))
                 continue
             for key, rule in CALLS.items():
