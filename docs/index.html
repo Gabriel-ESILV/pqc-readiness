@@ -788,7 +788,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Try it</p>
     <h2>Scan a code snippet</h2>
     <div class="prose">
-      <p>Paste code or pick an example. The analysis runs entirely in your browser: nothing is sent anywhere. It applies the same rules and the same scoring as <code>pqc scan</code>. The command-line tool goes further on Python: it reads the syntax tree instead of matching patterns.</p>
+      <p>Paste code or pick an example. The analysis runs entirely in your browser: nothing is sent anywhere. It runs the real rules of <code>pqc scan</code>, generated from its code, for 22 languages and configuration files to choose from (from Python and Java to Dockerfiles, nginx and <code>sshd_config</code>): a test checks that the page and the tool give the same findings and the same score on all 120 files of the accuracy corpora. The command-line tool goes further on Python: it reads the syntax tree instead of matching patterns.</p>
     </div>
 
     <div class="scanner figure">
@@ -798,12 +798,31 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <select id="lang">
             <option value="py">Python</option>
             <option value="java">Java</option>
-            <option value="js">JavaScript / TypeScript</option>
+            <option value="js">JavaScript</option>
+            <option value="ts">TypeScript</option>
             <option value="go">Go</option>
+            <option value="c">C</option>
+            <option value="cpp">C++</option>
+            <option value="cs">C#</option>
+            <option value="rs">Rust</option>
+            <option value="kt">Kotlin</option>
+            <option value="swift">Swift</option>
+            <option value="php">PHP</option>
+            <option value="rb">Ruby</option>
+            <option value="sh">Shell</option>
+            <option value="docker">Dockerfile</option>
+            <option value="yaml">YAML (Kubernetes, CI, Ansible…)</option>
+            <option value="tf">Terraform</option>
+            <option value="conf">nginx / Apache / HAProxy</option>
+            <option value="env">.env file</option>
+            <option value="sshd">sshd_config</option>
+            <option value="cnf">openssl.cnf</option>
+            <option value="properties">Java properties</option>
           </select>
           <button type="button" data-sample="py">Example: banking API</button>
           <button type="button" data-sample="java">Example: Java payment</button>
           <button type="button" data-sample="clean">Example: migrated code</button>
+          <button type="button" data-sample="docker">Example: Dockerfile</button>
         </div>
         <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code to scan</label>
         <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
@@ -1030,6 +1049,8 @@ pqc scan . --min-score 60                      # in CI: fails below 60</pre>
   </div>
 </footer>
 
+<script src="scan-rules.js"></script>
+<script src="scan-engine.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1164,81 +1185,25 @@ pqc scan . --min-score 60                      # in CI: fails below 60</pre>
   }
   mx.addEventListener("input", mosca); my.addEventListener("input", mosca); mosca();
 
-  /* ---------------------------------------------------------- Scanner (port JS de pqc.scanner) */
-  const SHOR = "Shor: broken by a quantum computer";
-  const RULES = [
-    ["RSA", "RSA", "CRITICAL", SHOR, "Key exchange: ML-KEM-768 (hybrid with X25519). Signature: ML-DSA-65.",
-      /\bRSA\b|withRSA|rsa\.generate_private_key|RSA\/ECB|RSAPublicKey|RSA_PKCS1|PKCS1_OAEP|"RS256"|'RS256'/i],
-    ["ECDH", "ECDH / X25519", "CRITICAL", SHOR, "Switch to hybrid X25519 + ML-KEM-768.",
-      /\bECDH\b|X25519|ec\.ECDH|KeyAgreement\.getInstance\("EC|createECDH/i],
-    ["DH", "Diffie-Hellman", "CRITICAL", SHOR, "ML-KEM-768 in hybrid mode.",
-      /\bDiffie.?Hellman\b|\bdh\.generate_parameters|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\("DH/i],
-    ["ECDSA", "ECDSA / EdDSA", "CRITICAL", SHOR, "ML-DSA-65 (FIPS 204), or SLH-DSA for long-term signatures.",
-      /\bECDSA\b|ec\.ECDSA|Ed25519|SHA256withECDSA|"ES256"|'ES256'|secp256[kr]1|prime256v1/i],
-    ["DSA", "DSA", "CRITICAL", SHOR, "ML-DSA-65 (FIPS 204).",
-      /\bdsa\.generate_private_key|SHA256withDSA|\bDSA\b/i],
-    ["MD5", "MD5", "HIGH", "Already broken without a quantum computer", "SHA-256 minimum, SHA3-256 or SHA-384 recommended.",
-      /\bmd5\b|MessageDigest\.getInstance\("MD5/i],
-    ["SHA1", "SHA-1", "HIGH", "Already broken without a quantum computer", "SHA-256 minimum.",
-      /\bsha1\b|SHA-1\b|"SHA1"|SHA1withRSA/i],
-    ["DES", "DES / 3DES", "HIGH", "Already broken without a quantum computer", "AES-256-GCM.",
-      /\b(3|Triple)?DES(ede)?\b|DESede|TripleDES/i],
-    ["AES128", "AES-128", "MEDIUM", "Grover: 64 bits of effective security", "AES-256.",
-      /AES-?128|aes128|key_size\s*=\s*128|AES\/.*\/.*128|algorithms\.AES\(os\.urandom\(16\)/i],
-    ["PQC", "ML-KEM / ML-DSA / SLH-DSA", "INFO", "Quantum-resistant", "Nothing to do: check the implementation's FIPS compliance.",
-      /ML[-_]KEM|ML[-_]DSA|SLH[-_]DSA|Kyber|Dilithium|SPHINCS/i],
-  ];
-  const FAMILY = { RSA: "asym", ECDH: "asym", DH: "asym", ECDSA: "asym", DSA: "asym" };
-  const WEIGHT = { "CRITICAL": 20, "HIGH": 8, "MEDIUM": 4, "INFO": 0 };
-  const TAG = { "CRITICAL": "crit", "HIGH": "vuln", "MEDIUM": "vuln", "INFO": "safe" };
-  const IMPORT = /^\s*(import\s|from\s+\S+\s+import\s|using\s|package\s|#include\s|use\s)/;
-
-  function stripComment(line, lang, inBlock) {
-    let out = "", q = null;
-    const hash = lang === "py", slash = lang !== "py";
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i], n = line[i + 1];
-      if (inBlock) { if (c === "*" && n === "/") { inBlock = false; i++; } continue; }
-      if (q) { out += c; if (c === "\\") { out += n || ""; i++; continue; } if (c === q) q = null; continue; }
-      if (c === '"' || c === "'" || c === "`") { q = c; out += c; continue; }
-      if (slash && c === "/" && n === "/") break;
-      if (slash && c === "/" && n === "*") { inBlock = true; i++; continue; }
-      if (hash && c === "#") break;
-      out += c;
-    }
-    return [out, inBlock];
-  }
+  /* ---------------------------------------------------------- Scanner: the real rules of pqc scan, generated from
+     pqc/rules.py (scan-rules.js) and run by a port of its line pass (scan-engine.js); tests/test_scan_js.py checks
+     that both give the same findings and score on every corpus file. */
+  const LG = "en";
+  const RISK_TXT = { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Post-quantum" };
+  const TAG = { CRITICAL: "crit", HIGH: "vuln", MEDIUM: "vuln", INFO: "safe" };
+  const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
+  // one file name per choice: it decides the comment syntax and the masks, exactly as for a file in a repository
+  const FILES = { py: "snippet.py", java: "Snippet.java", js: "snippet.js", ts: "snippet.ts", go: "snippet.go", c: "snippet.c",
+    cpp: "snippet.cpp", cs: "Snippet.cs", rs: "snippet.rs", kt: "Snippet.kt", swift: "Snippet.swift", php: "snippet.php", rb: "snippet.rb",
+    sh: "snippet.sh", docker: "Dockerfile", yaml: "snippet.yaml", tf: "main.tf", conf: "nginx.conf", env: ".env", sshd: "sshd_config",
+    cnf: "openssl.cnf", properties: "application.properties" };
 
   function scan(text, lang) {
-    const lines = text.split("\n");
-    const hits = [], seen = new Set();
-    let inBlock = false, inDoc = false;
-    lines.forEach((raw, idx) => {
-      if (lang === "py") {                              // docstrings triples guillemets
-        const n = (raw.match(/"""|'''/g) || []).length;
-        if (inDoc || (n === 1 && /^\s*("""|''')/.test(raw)) || (n >= 2 && /^\s*("""|''')/.test(raw))) {
-          if (n % 2 === 1) inDoc = !inDoc;
-          return;
-        }
-      }
-      let code; [code, inBlock] = stripComment(raw, lang, inBlock);
-      if (!code.trim() || IMPORT.test(code) || /pqc:\s*ignore/i.test(raw)) return;
-      for (const r of RULES) {
-        if (!r[5].test(code)) continue;
-        const key = `${idx}|${FAMILY[r[0]] || r[0]}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        hits.push({ id: r[0], algo: r[1], risk: r[2], threat: r[3], fix: r[4], line: idx + 1, snip: raw.trim().slice(0, 140) });
-      }
-    });
-    const per = {};
-    hits.forEach((h) => { const k = h.id; per[k] = per[k] || { risk: h.risk, n: 0 }; per[k].n++; });
-    let pen = 0;
-    for (const k in per) pen += WEIGHT[per[k].risk] * (1 + Math.min(1, Math.log2(per[k].n) / 6));
-    const score = Math.max(0, Math.round(100 - pen));
-    const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : score >= 20 ? "E" : "F";
-    const order = { "CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "INFO": 3 };
-    hits.sort((a, b) => order[a.risk] - order[b.risk] || a.line - b.line);
+    const src = lang === "py" ? PQCScan.blankDocstrings(text) : text;
+    const hits = PQCScan.scanText(src, FILES[lang] || "snippet.txt").map((h) => ({ id: h.rule, algo: h.algorithm, risk: h.risk,
+      threat: h.threat[LG], fix: h.recommendation[LG], line: h.line, snip: (text.split(/\r?\n/)[h.line - 1] || "").trim().slice(0, 140) }));
+    const { score, grade } = PQCScan.score(hits.map((h) => ({ rule: h.id, risk: h.risk })));
+    hits.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || a.line - b.line);
     return { hits, score, grade };
   }
 
@@ -1256,10 +1221,20 @@ pqc scan . --min-score 60                      # in CI: fails below 60</pre>
     const ul = document.getElementById("findings");
     if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Paste code or pick an example to start the scan.</li>`; return; }
     if (!hits.length) { ul.innerHTML = `<li class="empty">No vulnerable cryptography found in this snippet.</li>`; return; }
-    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${h.risk === "INFO" ? "Post-quantum" : h.risk.charAt(0) + h.risk.slice(1).toLowerCase()}</span><b>${esc(h.algo)}</b><span class="line">line ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrate to: " + h.fix)}</div><code class="snip" tabindex="0">${esc(h.snip)}</code></li>`).join("");
+    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${RISK_TXT[h.risk]}</span><b>${esc(h.algo)}</b><span class="line">line ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrate to: " + h.fix)}</div><code class="snip" tabindex="0">${esc(h.snip)}</code></li>`).join("");
   }
 
   const SAMPLES = {
+    docker: ["docker", `FROM nginx:1.27-alpine AS rsa-builder
+# Image for the payment proxy
+RUN apk add --no-cache openssl \\
+    && openssl req -x509 -nodes -newkey rsa:2048 -days 365 -subj "/CN=pay.internal" \\
+       -keyout /etc/nginx/tls.key -out /etc/nginx/tls.crt
+ENV SSL_CIPHERS="ECDHE-RSA-AES128-GCM-SHA256:DES-CBC3-SHA"
+ENV SSL_GROUPS="X25519MLKEM768:X25519"
+RUN echo "\${ARCHIVE_MD5}  /tmp/plugin.tgz" | md5sum -c -
+LABEL description="Payment proxy, migration to ML-KEM planned for 2027"
+`],
     py: ["py", `"""Authentication and receipts API — legacy application."""
 import hashlib
 import jwt

@@ -1,0 +1,119 @@
+/* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of regex_hits(), dedupe(),
+ * strip_comment(), mask_prose(), mask_decl(), mask_docker() and file_kind() from pqc/scanner.py, with the rules and
+ * filters generated from the Python code (scan-rules.js, tools/export_rules.py). tests/test_scan_js.py runs it on
+ * every corpus file and requires the same findings as Python. Python files: the command-line tool reads their syntax
+ * tree; here they go through the same line-by-line pass as other languages. Nothing leaves the page. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES);
+  else root.PQCScan = factory(root.PQC_RULES);
+})(typeof self !== "undefined" ? self : this, function (R) {
+  "use strict";
+  const RE = {};
+  for (const [k, v] of Object.entries(R.re)) RE[k] = v;
+  const IMPORT_LINE = new RegExp(RE.IMPORT_LINE), PROSE_WORD = new RegExp(RE.PROSE_WORD, "g");
+  const STRING_LIT = new RegExp(RE.STRING_LIT, "g"), DECL_NAME = new RegExp(RE.DECL_NAME, "d");
+  const SUPPRESS = new RegExp(RE.SUPPRESS), DOCKER_FROM = new RegExp(RE.DOCKER_FROM), DOCKER_STAGE = new RegExp(RE.DOCKER_STAGE, "g");
+  const ROUTE = new RegExp(`^(?:${RE.ROUTE})$`), KEY_FILE = new RegExp(RE.KEY_FILE);
+  const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
+  const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
+
+  function fileKind(name) {
+    name = name.split(/[\\/]/).pop().toLowerCase();
+    if (/^\.env(?:\.[\w.-]+)?$/.test(name)) return ".env";
+    if ((name === "dockerfile" || name === "containerfile" || /^(?:(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile))$/.test(name))
+        && !/\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$/.test(name)) return ".dockerfile";
+    if (R.knownNames[name]) return R.knownNames[name];
+    const i = name.lastIndexOf(".");
+    return i > 0 ? name.slice(i) : "";
+  }
+
+  function stripComment(line, ext, inBlock) {
+    let out = "", i = 0, quote = null;
+    while (i < line.length) {
+      const c = line[i], nxt = line.slice(i + 1, i + 2);
+      if (inBlock) { if (c === "*" && nxt === "/") { inBlock = false; i += 2; continue; } i++; continue; }
+      if (quote) {
+        out += c;
+        if (c === "\\") { out += nxt; i += 2; continue; }
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'" || c === "`") { quote = c; out += c; }
+      else if (SLASH.has(ext) && c === "/" && nxt === "/") break;
+      else if (SLASH.has(ext) && c === "/" && nxt === "*") { inBlock = true; i += 2; continue; }
+      else if (HASH.has(ext) && c === "#") break;
+      else out += c;
+      i++;
+    }
+    return [out, inBlock];
+  }
+
+  const routeLike = (t) => ROUTE.test(t) && !KEY_FILE.test(t);
+  const maskProse = (code) => code.replace(STRING_LIT, (m) => ((m.match(PROSE_WORD) || []).length >= 3 || routeLike(m.slice(1, -1)) ? '""' : m));
+  function maskDecl(code) {
+    const m = DECL_NAME.exec(code);
+    if (!m) return code;
+    const g = [1, 2, 3, 4, 5].find((i) => m[i]);
+    const [a, b] = m.indices[g];
+    return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
+  }
+  const maskDocker = (code) => (DOCKER_FROM.test(code) ? "" : code.replace(DOCKER_STAGE, "--from=_"));
+  // Python's str.splitlines(): no empty line after a final line break
+  const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
+  const isBlank = (s) => !s.replace(/[\s\x1c-\x1f\x85]/g, "").length;
+
+  function regexHits(lines, ext) {
+    const hits = []; let inBlock = false, goImports = false;
+    lines.forEach((raw, k) => {
+      let code; [code, inBlock] = stripComment(raw, ext, inBlock);
+      if (ext === ".go") {
+        if (/^\s*import\s*\(/.test(code)) { goImports = true; return; }
+        if (goImports) { goImports = !code.includes(")"); return; }
+      }
+      if (ext === ".dockerfile") code = maskDocker(code);
+      if (isBlank(code) || IMPORT_LINE.test(code)) return;
+      code = maskDecl(maskProse(code));
+      RULES.forEach((r, order) => { if (r.rx.test(code)) hits.push([r, k + 1, order]); });
+    });
+    return hits;
+  }
+
+  function dedupe(hits, lines) {
+    const out = [], seen = new Set();
+    hits.sort((a, b) => a[1] - b[1] || a[2] - b[2]).forEach(([r, n]) => {
+      const key = n + "|" + r.family;
+      if (seen.has(key) || SUPPRESS.test(lines[n - 1] || "")) return;
+      seen.add(key); out.push({ rule: r.id, algorithm: r.algorithm, risk: r.risk, family: r.family, line: n,
+                                threat: r.threat, recommendation: r.recommendation, snippet: (lines[n - 1] || "").trim().slice(0, 160) });
+    });
+    return out;
+  }
+
+  /** Findings for one file's text; `name` picks the comment syntax (e.g. "app.js", "Dockerfile", "sshd_config"). */
+  function scanText(text, name) {
+    const ext = fileKind(name), lines = splitLines(text);
+    return dedupe(regexHits(lines, ext), lines);
+  }
+
+  // readiness_score() and grade() of pqc/scanner.py; Python's round() goes to the even neighbour on .5
+  const pyRound = (x) => { const f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; };
+  function score(findings) {
+    const per = new Map();
+    findings.forEach((f) => { const k = f.rule + "|" + f.risk; per.set(k, (per.get(k) || 0) + 1); });
+    let pen = 0;
+    per.forEach((n, k) => { pen += R.weight[k.split("|")[1]] * (1 + Math.min(1, Math.log2(n) / 6)); });
+    const s = Math.max(0, pyRound(100 - pen));
+    return { score: s, grade: s >= 90 ? "A" : s >= 75 ? "B" : s >= 60 ? "C" : s >= 40 ? "D" : s >= 20 ? "E" : "F" };
+  }
+
+  /* Python snippets: docstrings are text, not code (the command-line tool skips them through the syntax tree).
+     Lines inside triple-quoted blocks that start a line are blanked; line numbers are kept. */
+  function blankDocstrings(text) {
+    let inDoc = false;
+    return splitLines(text).map((raw) => {
+      const n = (raw.match(/"""|'''/g) || []).length, opens = /^\s*("""|''')/.test(raw);
+      if (inDoc || (n >= 1 && opens)) { if (n % 2 === 1) inDoc = !inDoc; return ""; }
+      return raw;
+    }).join("\n");
+  }
+
+  return { scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)) };
+});

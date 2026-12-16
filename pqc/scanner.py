@@ -143,24 +143,36 @@ def scan_file(path, root):
 
     hits = python_hits(text) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
-        hits, in_block, go_imports = [], False, False
-        for lineno, raw in enumerate(lines, 1):
-            code, in_block = strip_comment(raw, ext, in_block)
-            if ext == ".go":                       # import ( "crypto/rsa" ... ) blocks
-                if re.match(r"^\s*import\s*\(", code):
-                    go_imports = True
-                    continue
-                if go_imports:
-                    go_imports = ")" not in code
-                    continue
-            if ext == ".dockerfile":
-                code = mask_docker(code)
-            if not code.strip() or IMPORT_LINE.match(code):
-                continue
-            code = mask_decl(mask_prose(code))
-            hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
+        hits = regex_hits(lines, ext)
+    return [_finding(rule_id, rel, lineno, lines[lineno - 1] if 0 < lineno <= len(lines) else "")
+            for rule_id, lineno in dedupe(hits, lines)]
 
-    findings, seen = [], set()
+
+def regex_hits(lines, ext):
+    """(rule id, line number) for every rule matching a line, after comments, imports, prose, routes and declared
+    names are masked. docs/scan-engine.js is a line-by-line port of this function and of dedupe() (tests/test_scan_js.py)."""
+    hits, in_block, go_imports = [], False, False
+    for lineno, raw in enumerate(lines, 1):
+        code, in_block = strip_comment(raw, ext, in_block)
+        if ext == ".go":                       # import ( "crypto/rsa" ... ) blocks
+            if re.match(r"^\s*import\s*\(", code):
+                go_imports = True
+                continue
+            if go_imports:
+                go_imports = ")" not in code
+                continue
+        if ext == ".dockerfile":
+            code = mask_docker(code)
+        if not code.strip() or IMPORT_LINE.match(code):
+            continue
+        code = mask_decl(mask_prose(code))
+        hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
+    return hits
+
+
+def dedupe(hits, lines):
+    """One finding per line and threat family (the first rule in RULES order wins); `pqc: ignore` lines dropped."""
+    out, seen = [], set()
     order = {r.id: i for i, r in enumerate(RULES)}
     for rule_id, lineno in sorted(hits, key=lambda h: (h[1], order[h[0]])):
         raw = lines[lineno - 1] if 0 < lineno <= len(lines) else ""
@@ -168,8 +180,8 @@ def scan_file(path, root):
         if key in seen or SUPPRESS.search(raw):
             continue
         seen.add(key)
-        findings.append(_finding(rule_id, rel, lineno, raw))
-    return findings
+        out.append((rule_id, lineno))
+    return out
 
 
 def scan(root, include_tests=False):

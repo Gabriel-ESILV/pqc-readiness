@@ -1,0 +1,78 @@
+"""The in-browser scanner (docs/scan-rules.js + docs/scan-engine.js) must give exactly the Python scanner's
+line-by-line findings on every corpus file, and scan-rules.js must be regenerated whenever the rules change."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+from pqc import rules as R
+from pqc import scanner as S
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which("node")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import export_rules  # noqa: E402
+
+FILES = sorted(p for p in glob.glob(os.path.join(ROOT, "bench", "**", "*"), recursive=True) + glob.glob(os.path.join(ROOT, "samples", "**", "*"), recursive=True)
+               if os.path.isfile(p) and S.file_kind(p) in S.EXTENSIONS)
+
+RUN = """
+global.self = global; require(process.argv[1]); const E = require(process.argv[2]);
+const files = JSON.parse(require("fs").readFileSync(0, "utf8")); const out = {};
+for (const f of files) out[f] = E.scanText(require("fs").readFileSync(f, "utf8"), f).map((x) => [x.rule, x.line]);
+console.log(JSON.stringify(out));
+"""
+
+
+def test_generated_rules_are_up_to_date():
+    assert open(export_rules.OUT, encoding="utf-8").read() == export_rules.build(), "run: python tools/export_rules.py"
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_rewritten_patterns_match_like_python():
+    """Every rule and filter, rewritten without the i flag, decides like the Python pattern on every corpus line."""
+    lines = sorted({ln for f in FILES for ln in open(f, encoding="utf-8", errors="ignore").read().splitlines()})
+    lines += ["RSA", "rsa", "Rsa", "ecdsaKey", "EcdsaKey", "ECDSAKEY", "SHA1withRSA", "md5", "MD5", "Md5", "DES_EDE3", "des-ede3"]
+    pats = {r.id: r.pattern for r in R.RULES}
+    pats.update({k: getattr(S, k) for k in ("IMPORT_LINE", "PROSE_WORD", "STRING_LIT", "DECL_NAME", "SUPPRESS", "DOCKER_FROM", "DOCKER_STAGE")})
+    pats.update({"ROUTE": R.ROUTE, "KEY_FILE": R.KEY_FILE})
+    js_src = {k: export_rules.js(p) for k, p in pats.items()}
+    script = ("const d = JSON.parse(require('fs').readFileSync(0, 'utf8')); const o = {};"
+              "for (const [k, s] of Object.entries(d.p)) { const r = new RegExp(s); o[k] = d.l.map((x) => r.test(x)); }"
+              "console.log(JSON.stringify(o));")
+    got = json.loads(subprocess.run([NODE, "-e", script], input=json.dumps({"p": js_src, "l": lines}), capture_output=True, text=True, check=True).stdout)
+    for k, p in pats.items():
+        want = [bool(p.search(x)) for x in lines]
+        diff = [x for x, a, b in zip(lines, want, got[k]) if a != b]
+        assert not diff, (k, diff[:5])
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_browser_scanner_equals_python_line_pass():
+    got = json.loads(subprocess.run([NODE, "-e", RUN, os.path.join(ROOT, "docs", "scan-rules.js"), os.path.join(ROOT, "docs", "scan-engine.js")],
+                                    input=json.dumps(FILES), capture_output=True, text=True, check=True).stdout)
+    assert len(FILES) > 100
+    for f in FILES:
+        lines = open(f, encoding="utf-8", errors="ignore").read().splitlines()
+        want = [list(h) for h in S.dedupe(S.regex_hits(lines, S.file_kind(f)), lines)]
+        assert got[f] == want, (os.path.relpath(f, ROOT), [h for h in want if h not in got[f]][:4], [h for h in got[f] if h not in want][:4])
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_browser_score_equals_python():
+    from pqc.scanner import grade, readiness_score
+    cases = [[], [("RSA", "CRITICAL")], [("RSA", "CRITICAL")] * 64, [("MD5", "HIGH")] * 3 + [("AES128", "MEDIUM")] * 5 + [("PQC", "INFO")] * 2,
+             [("SHA1", "HIGH")] * 7 + [("DES", "HIGH")] + [("ECDSA", "CRITICAL")] * 11, [("AES128", "MEDIUM")] * 9]
+    script = ("global.self = global; require(process.argv[1]); const E = require(process.argv[2]);"
+              "const c = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
+              "console.log(JSON.stringify(c.map((x) => E.score(x.map(([rule, risk]) => ({ rule, risk }))))));")
+    got = json.loads(subprocess.run([NODE, "-e", script, os.path.join(ROOT, "docs", "scan-rules.js"), os.path.join(ROOT, "docs", "scan-engine.js")],
+                                    input=json.dumps(cases), capture_output=True, text=True, check=True).stdout)
+    for c, g in zip(cases, got):
+        f = [{"rule": r, "risk": k} for r, k in c]
+        assert (g["score"], g["grade"]) == (readiness_score(f), grade(readiness_score(f))), c
