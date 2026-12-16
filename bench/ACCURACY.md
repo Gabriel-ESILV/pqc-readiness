@@ -13,32 +13,34 @@ How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-
 | 5 | `bench/round5/` (12 files) | 0.98 | 0.89 | 0.93 |
 | 6 | `bench/round6/` (13 files) | 1.00 | 0.95 | 1.00 |
 | 7 | `bench/round7/` (15 files) | 1.00 | 0.95 | 0.95 |
-| 8 (current) | `bench/round8/` (12 files) | 0.98 | 0.98 | 0.98 |
+| 8 | `bench/round8/` (12 files) | 0.98 | 0.98 | 0.98 |
+| 9 (current) | `bench/round9/` (12 files) | 0.96 | 0.98 | 0.98 |
 
-## Round 8 control: `bench/round8/` (never tuned on)
+## Round 9 control: `bench/round9/` (never tuned on)
 
-Written after the round-8 fixes (Java's `"XDH"`; Python post-quantum names without underscore such as `mldsa.MLDSA65PrivateKey`) and committed before the scanner was run on it (`9c0e9e3`), then measured once. C with OpenSSL, PHP, Ruby, Swift, Terraform, Node, Python with paramiko and pycryptodome, Go SSH, `openssl.cnf`, `sshd_config` and WebCrypto, with traps (URL paths that contain an algorithm name, prose, an algorithm that is disabled rather than used). Reviewing that single measurement showed two labels missing under the rules above (`ecdh.generateKeys()`, `ecdh.computeSecret()`: a variable named after the primitive); they were added in a separate commit. Raw measurement before that fix: precision 0.94, recall 0.98 (3 false alarms, 1 miss).
+Written after the round-9 fixes (Node `generateKeyPair("ec" | "dh")`; URLs and route paths in quoted strings are not uses) and committed before the scanner was run on it (`6b6ade2`), then measured once. BouncyCastle, Go JWT, the Rust `openssl` crate, Crypto++, GitHub Actions, Ansible, nginx, a production `.env`, Laravel, Android Keystore, Node and Python, with traps (documentation links, Next.js route matchers, URLs with and without quotes). The three errors were reviewed: all are the scanner's, no label was changed.
 
-**Precision 0.98 · recall 0.98 · F1 0.98** (12 files, 52 labelled uses: 51 found, 1 false alarms, 1 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 97% of the time.
+**Precision 0.96 · recall 0.98 · F1 0.97** (12 files, 51 labelled uses: 50 found, 2 false alarms, 1 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 89% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
-| C | 1.00 | 1.00 | 9 | 0 | 0 |
-| Config | 1.00 | 1.00 | 13 | 0 | 0 |
+| C++ | 1.00 | 0.75 | 3 | 0 | 1 |
+| Config | 0.89 | 1.00 | 16 | 2 | 0 |
 | Go | 1.00 | 1.00 | 5 | 0 | 0 |
-| JavaScript | 1.00 | 0.83 | 5 | 0 | 1 |
-| PHP | 1.00 | 1.00 | 4 | 0 | 0 |
+| Java | 1.00 | 1.00 | 6 | 0 | 0 |
+| Kotlin | 1.00 | 1.00 | 2 | 0 | 0 |
+| PHP | 1.00 | 1.00 | 3 | 0 | 0 |
 | Python | 1.00 | 1.00 | 4 | 0 | 0 |
-| Ruby | 1.00 | 1.00 | 4 | 0 | 0 |
-| Swift | 1.00 | 1.00 | 4 | 0 | 0 |
-| TypeScript | 0.75 | 1.00 | 3 | 1 | 0 |
+| Rust | 1.00 | 1.00 | 6 | 0 | 0 |
+| TypeScript | 1.00 | 1.00 | 5 | 0 | 0 |
 
 <details><summary>Every error</summary>
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
-| typescript/keys.ts | 7 | MD5 | — | MD5 |
-| javascript/upload.js | 8 | asym | ECDSA | — |
+| config/.env.production | 7 | MD5 | — | MD5 |
+| nginx/site.conf | 15 | MD5 | — | MD5 |
+| cpp/vault.cpp | 18 | DES | DES | — |
 
 </details>
 
@@ -46,38 +48,40 @@ Written after the round-8 fixes (Java's `"XDH"`; Python post-quantum names witho
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (91 files, 508 labelled uses: 508 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 95% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (103 files, 560 labelled uses: 560 found, 1 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 95% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
-| .cpp | 1.00 | 1.00 | 5 | 0 | 0 |
-| C | 1.00 | 1.00 | 16 | 0 | 0 |
+| C | 1.00 | 1.00 | 25 | 0 | 0 |
 | C# | 1.00 | 1.00 | 54 | 0 | 0 |
-| Config | 1.00 | 1.00 | 88 | 0 | 0 |
+| C++ | 1.00 | 1.00 | 5 | 0 | 0 |
+| Config | 1.00 | 1.00 | 101 | 0 | 0 |
 | Docker | 1.00 | 1.00 | 13 | 0 | 0 |
-| Go | 1.00 | 1.00 | 72 | 0 | 0 |
+| Go | 1.00 | 1.00 | 77 | 0 | 0 |
 | Java | 1.00 | 1.00 | 44 | 0 | 0 |
-| JavaScript | 1.00 | 1.00 | 28 | 0 | 0 |
+| JavaScript | 1.00 | 1.00 | 34 | 0 | 0 |
 | Kotlin | 1.00 | 1.00 | 16 | 0 | 0 |
-| PHP | 1.00 | 1.00 | 12 | 0 | 0 |
-| Python | 1.00 | 1.00 | 57 | 0 | 0 |
-| Ruby | 1.00 | 1.00 | 13 | 0 | 0 |
+| PHP | 1.00 | 1.00 | 16 | 0 | 0 |
+| Python | 1.00 | 1.00 | 61 | 0 | 0 |
+| Ruby | 1.00 | 1.00 | 17 | 0 | 0 |
 | Rust | 1.00 | 1.00 | 36 | 0 | 0 |
 | Shell | 1.00 | 1.00 | 13 | 0 | 0 |
-| Swift | 1.00 | 1.00 | 18 | 0 | 0 |
-| TypeScript | 1.00 | 1.00 | 23 | 0 | 0 |
+| Swift | 1.00 | 1.00 | 22 | 0 | 0 |
+| TypeScript | 0.96 | 1.00 | 26 | 1 | 0 |
 
 <details><summary>Every error</summary>
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
+| round8/typescript/keys.ts | 7 | MD5 | — | MD5 |
 
 </details>
 
 ## Known weaknesses
 
-- Node's `generateKeyPairSync("ec", …)` (and `"rsa"`, `"dsa"`) is not recognised: the key type is a lowercase word too common to match alone (the round-8 miss).
-- A URL path or route name that contains an algorithm name (`"/admin/audit/md5-usage"`) is reported: strings without spaces are read as identifiers (the round-8 false alarm).
+- A URL without quotes in a configuration file (`DOCS_URL=https://…/md5-removal` in a `.env`, `location = /legacy/md5-check` in nginx) is reported: only URLs in quoted strings are recognised as addresses (the 2 round-9 false alarms).
+- Crypto++'s `DES_EDE3` (triple DES) is not recognised (the round-9 miss).
+- An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable that holds one (round 8): telling them apart would need to know what the variable holds.
 - Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance("AES")`) is not seen.
-- Rounds 6 to 8 (169 uses in 40 files): 1 false alarm in all. The masks for prose, declarations and image names hold; each new corpus still finds one or two identifiers the rules do not know yet.
+- Rounds 6 to 9 (220 uses in 52 files): 3 false alarms in all, each a name that is not a use (a URL, a route key). Each new corpus still finds one identifier the rules do not know yet.
 

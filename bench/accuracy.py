@@ -19,10 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
-LANG = {".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
+LANG = {".cpp": "C++", ".h": "C", ".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
         ".rs": "Rust", ".c": "C", ".h": "C", ".conf": "Config", ".yaml": "Config", ".yml": "Config", ".properties": "Config"}
 
 
@@ -121,24 +121,24 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-8 fixes (Java's `\"XDH\"`; Python post-quantum names without underscore such as "
-                      "`mldsa.MLDSA65PrivateKey`) and committed before the scanner was run on it (`9c0e9e3`), then measured once. "
-                      "C with OpenSSL, PHP, Ruby, Swift, Terraform, Node, Python with paramiko and pycryptodome, Go SSH, "
-                      "`openssl.cnf`, `sshd_config` and WebCrypto, with traps (URL paths that contain an algorithm name, prose, "
-                      "an algorithm that is disabled rather than used). Reviewing that single measurement showed two labels "
-                      "missing under the rules above (`ecdh.generateKeys()`, `ecdh.computeSecret()`: a variable named after the "
-                      "primitive); they were added in a separate commit. Raw measurement before that fix: precision 0.94, "
-                      "recall 0.98 (3 false alarms, 1 miss).")
+                      "Written after the round-9 fixes (Node `generateKeyPair(\"ec\" | \"dh\")`; URLs and route paths in quoted "
+                      "strings are not uses) and committed before the scanner was run on it (`6b6ade2`), then measured once. "
+                      "BouncyCastle, Go JWT, the Rust `openssl` crate, Crypto++, GitHub Actions, Ansible, nginx, a production "
+                      "`.env`, Laravel, Android Keystore, Node and Python, with traps (documentation links, Next.js route "
+                      "matchers, URLs with and without quotes). The three errors were reviewed: all are the scanner's, no "
+                      "label was changed.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- Node's `generateKeyPairSync(\"ec\", …)` (and `\"rsa\"`, `\"dsa\"`) is not recognised: the key type is a "
-              "lowercase word too common to match alone (the round-8 miss).",
-              "- A URL path or route name that contains an algorithm name (`\"/admin/audit/md5-usage\"`) is reported: "
-              "strings without spaces are read as identifiers (the round-8 false alarm).",
+              "- A URL without quotes in a configuration file (`DOCS_URL=https://…/md5-removal` in a `.env`, "
+              "`location = /legacy/md5-check` in nginx) is reported: only URLs in quoted strings are recognised as "
+              "addresses (the 2 round-9 false alarms).",
+              "- Crypto++'s `DES_EDE3` (triple DES) is not recognised (the round-9 miss).",
+              "- An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable "
+              "that holds one (round 8): telling them apart would need to know what the variable holds.",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Rounds 6 to 8 (169 uses in 40 files): 1 false alarm in all. The masks for prose, declarations and image "
-              "names hold; each new corpus still finds one or two identifiers the rules do not know yet.", ""]
+              "- Rounds 6 to 9 (220 uses in 52 files): 3 false alarms in all, each a name that is not a use (a URL, a "
+              "route key). Each new corpus still finds one identifier the rules do not know yet.", ""]
     return "\n".join(lines)
 
 
