@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from datetime import date
 
-from .rules import RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
 
@@ -59,7 +59,8 @@ def mask_decl(code: str) -> str:
 
 
 def mask_prose(code: str) -> str:
-    return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 else m.group(0), code)
+    """Strings meant for humans (3+ plain words) and URLs or route paths are not uses."""
+    return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 or route_like(m.group(0)[1:-1]) else m.group(0), code)
 SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
 DOCKER_FROM = re.compile(r"^\s*FROM\s", re.IGNORECASE)
 DOCKER_STAGE = re.compile(r"--from=\S+", re.IGNORECASE)

@@ -9,7 +9,7 @@ Returns None if the file does not parse: the scanner then falls back to regexes.
 """
 import ast
 
-from .rules import RULES
+from .rules import RULES, route_like
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -113,6 +113,6 @@ def python_hits(source: str):
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:
                 hits.append((rule, node.lineno))
-            elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300:
+            elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not route_like(node.value):
                 hits += [(r.id, node.lineno) for r in RULES if r.pattern.search(node.value)]
     return hits

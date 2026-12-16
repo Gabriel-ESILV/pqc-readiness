@@ -61,13 +61,13 @@ RULES = [
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
        r"\bDiffie.?Hellman\b|\bDHE\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"
-       r"|(?<![A-Za-z0-9])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))"),
+       r"|(?<![A-Za-z0-9])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"),
     # --- Asymmetric: signatures -> ML-DSA (FIPS 204) / SLH-DSA (FIPS 205)
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
-       r"|secp(?:192|224|256|384|521)[kr]1|prime256v1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b"
+       r"|secp(?:192|224|256|384|521)[kr]1|prime256v1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
        r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"
        r"|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
        r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
@@ -103,3 +103,15 @@ FAMILY = {"RSA": "asym", "ECDH": "asym", "DH": "asym", "ECDSA": "asym", "DSA": "
 
 def family(rule_id: str) -> str:
     return FAMILY.get(rule_id, rule_id)
+
+
+# A URL or a route path in a string ("/admin/audit/md5-usage", "https://x.example/rsa/keys") names a page, not a use
+# of the algorithm. Paths to key and certificate files ("/etc/ssh/ssh_host_rsa_key", "certs/rsa.pem") stay readable.
+ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|/[\w.~%{}:-]+(?:/[\w.~%{}:-]*)+/?)")
+KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|dsa|ecdsa|ed25519)|host_\w+_key|_key\b", re.IGNORECASE)
+
+
+def route_like(text: str) -> bool:
+    """True for a whole string that is a URL or a route path, not a key or certificate file."""
+    return bool(ROUTE.fullmatch(text)) and not KEY_FILE.search(text)
+
