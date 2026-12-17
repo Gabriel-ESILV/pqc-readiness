@@ -23,8 +23,11 @@ def _norm(report):
 
 
 def _what(x):
-    """What a finding is, independent of where it sits: rule + the code itself (whitespace-insensitive)."""
-    return (x["rule"], " ".join(x.get("snippet", "").split()))
+    """What a finding is, independent of where it sits: rule + the code itself, without its comment and
+    whitespace-insensitive (removing `# legacy !` at the end of a line does not make the same code new)."""
+    from .scanner import file_kind, strip_comment
+    code = strip_comment(x.get("snippet", ""), file_kind(x.get("file", "")), False)[0]
+    return (x["rule"], " ".join(code.split()))
 
 
 def _minus(xs, ys, key):

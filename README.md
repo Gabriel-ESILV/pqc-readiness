@@ -194,6 +194,8 @@ pqc diff before.json after.json --fail-on critical
 
 It prints a Markdown summary: the score before and after; findings added and removed (line numbers are ignored, and code moved to another file counts as moved); dependencies added, removed, upgraded or replaced (`bcprov-jdk15on` → `bcprov-jdk18on` is one change); certificates and private keys added, removed or newly expired. `--fail-on critical|high|medium|any` exits with code 1 when the change adds a finding at that level or above, or a private key. `--json` writes the differences for other tools, `--out` the Markdown. A report made without dependency or certificate analysis (before 0.9, or with `--no-deps` / `--no-certs`) is not compared on that part, instead of everything showing as added.
 
+`--html page.html` writes a self-contained before/after page: score, what is fixed, what is left (with what to do), post-quantum cryptography in place, dependencies and certificates. Example on the demo app before and after a realistic migration (`samples/legacy_bank_app_migrated`): [before/after page](https://gabriel-esilv.github.io/pqc-readiness/diff.html).
+
 ## pre-commit hook
 
 Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, RC4…), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:

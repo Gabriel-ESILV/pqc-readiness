@@ -86,7 +86,7 @@ def _section(rep, title, intro):
     o = rep["overall"]
     lines = [f"## {title}", "", intro, "",
              f"**Precision {f(o['precision'])} · recall {f(o['recall'])} · F1 {f(o['f1'])}** "
-             f"({rep['n_files']} files, {rep['n_labels']} labelled uses: {o['tp']} found, {o['fp']} false alarms, {o['fn']} missed). "
+             f"({rep['n_files']} files, {rep['n_labels']} labelled uses: {o['tp']} found, {o['fp']} false alarm{'s' if o['fp'] != 1 else ''}, {o['fn']} missed). "
              f"Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right {rep['asym_exact_algorithm']:.0%} of the time.", "",
              "| Language | Precision | Recall | Found | False alarms | Missed |", "|---|---|---|---|---|---|"]
     lines += [f"| {k} | {f(v['precision'])} | {f(v['recall'])} | {v['tp']} | {v['fp']} | {v['fn']} |" for k, v in rep["by_language"].items()]

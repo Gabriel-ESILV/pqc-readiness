@@ -8,7 +8,7 @@ import html, os, re
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
 PAGES = []
 for lang, pre in (("en", ""), ("fr", "fr/")):
-    for page in ("index.html", "dashboard.html", "classement.html"):
+    for page in ("index.html", "dashboard.html", "classement.html", "diff.html"):
         alt = ("pqc-readiness: what is encrypted today can be read tomorrow; intercepted traffic, still unreadable, waiting for 2030"
                if lang == "en" else "pqc-readiness : ce qui est chiffré aujourd'hui pourra être lu demain ; un trafic intercepté, encore illisible, attend 2030")
         PAGES.append((os.path.join(DOCS, pre, page), "pqc-readiness",

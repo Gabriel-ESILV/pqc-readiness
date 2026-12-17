@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pqc-readiness — Before and after: what the migration changed</title>
+<meta name="description" content="Post-quantum migration measured with pqc diff: score 3 → 57, 9 uses of vulnerable cryptography fixed, 3 still to migrate.">
+<!-- share -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pqc-readiness">
+<meta property="og:title" content="pqc-readiness — Before and after: what the migration changed">
+<meta property="og:description" content="Post-quantum migration measured with pqc diff: score 3 → 57, 9 uses of vulnerable cryptography fixed, 3 still to migrate.">
+<meta property="og:url" content="https://gabriel-esilv.github.io/pqc-readiness/diff.html">
+<meta property="og:image" content="https://gabriel-esilv.github.io/pqc-readiness/img/pqc-og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pqc-readiness: what is encrypted today can be read tomorrow; intercepted traffic, still unreadable, waiting for 2030">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="pqc-readiness: what is encrypted today can be read tomorrow; intercepted traffic, still unreadable, waiting for 2030">
+<!-- /share -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2313233A%27/%3E%3Cpath d=%27M11 14v-3a5 5 0 0 1 10 0v3%27 fill=%27none%27 stroke=%27%23F2B254%27 stroke-width=%272.6%27/%3E%3Crect x=%278%27 y=%2714%27 width=%2716%27 height=%2711%27 rx=%272%27 fill=%27%23F2B254%27/%3E%3C/svg%3E">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --critical: #dc3c3d; --serious: #f18a59; --warning: #fbb315; --good: #0aac23; --info: #9c9c9c;
+  --good-text: #006c10; --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 24px 16px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+button.toggle {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tile .value { font-size: 32px; font-weight: 650; margin-top: 4px; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+.tile .hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.card { margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.chart { position: relative; width: 100%; }
+svg text { font-family: inherit; }
+.tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 320px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.tip b { font-weight: 650; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.chip {
+  font: inherit; font-size: 12px; border: 1px solid var(--border); background: var(--surface-1);
+  color: var(--text-primary); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
+input.search {
+  font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); min-width: 200px; flex: 1; max-width: 320px;
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top; }
+/* Dependencies and certificates: one block per row on narrow screens */
+@media (max-width: 640px) {
+  table.stack { min-width: 0; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack tr { display: block; border-bottom: 1px solid var(--grid); padding: 8px 0; }
+  table.stack td { display: block; position: relative; border: 0; padding: 3px 0 3px 104px; text-align: left; overflow-wrap: anywhere; min-height: 1.4em; }
+  table.stack td::before { content: attr(data-label); position: absolute; left: 0; top: 3px; width: 96px; color: var(--text-secondary); font-weight: 600; }
+  table.stack td.empty { display: block; }
+}
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.ok { color: var(--good-text); }
+.empty { color: var(--text-secondary); font-size: 13px; padding: 8px 0; }
+.findings li { margin: 4px 0; font-size: 13px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
+</style>
+<style>
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; margin-bottom: 16px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.scores { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.scores .from { font-size: 28px; font-weight: 600; color: var(--text-secondary); }
+.scores .to { font-size: 44px; font-weight: 700; }
+.scores .arrow { font-size: 22px; color: var(--text-secondary); }
+.scores .grade { font-size: 15px; font-weight: 600; margin-left: 4px; }
+.delta { font-size: 14px; font-weight: 600; }
+.scale { position: relative; height: 34px; margin: 18px 4px 14px; }
+.scale .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--critical), var(--serious) 40%, var(--warning) 60%, var(--good) 90%); opacity: .35; }
+.scale .span { position: absolute; top: 14px; height: 6px; border-radius: 3px; background: var(--series-1); }
+.scale .pin { position: absolute; top: 6px; width: 2px; height: 22px; background: var(--text-secondary); }
+.scale .pin.after { background: var(--series-1); width: 3px; }
+.scale .ticks { position: absolute; left: 0; right: 0; top: 26px; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); }
+.counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.counts .tile .value { font-size: 26px; }
+section.card { margin-bottom: 16px; }
+section.card h2 { font-size: 17px; margin: 0 0 4px; }
+.viz-root { --critical-text: #b3261e; }
+@media (prefers-color-scheme: dark) { .viz-root { --critical-text: #ff8a80; } }
+.newtag { font-size: 11px; font-weight: 700; color: var(--critical-text); border: 1px solid var(--critical-text); border-radius: 999px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+.fixed-algo { text-decoration: line-through; text-decoration-color: var(--good); text-decoration-thickness: 2px; }
+.muted { color: var(--text-secondary); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { color: var(--text-secondary); font-size: 12px; margin: 24px 0 8px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main class="wrap">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="lede"></p>
+    </div>
+  </header>
+
+  <div class="hero">
+    <section class="tile" aria-labelledby="scoreLabel">
+      <div class="label" id="scoreLabel"></div>
+      <div class="scores" id="scores"></div>
+      <div class="scale" id="scale" aria-hidden="true"></div>
+      <p class="sub" id="scaleNote"></p>
+    </section>
+    <div class="counts" id="counts"></div>
+  </div>
+
+  <section class="card" id="todoCard">
+    <h2 id="todoH"></h2><p class="sub" id="todoSub"></p>
+    <div class="table-wrap"><table id="todoTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="fixedCard">
+    <h2 id="fixedH"></h2><p class="sub" id="fixedSub"></p>
+    <div class="table-wrap"><table id="fixedTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="pqcCard">
+    <h2 id="pqcH"></h2><p class="sub" id="pqcSub"></p>
+    <div class="table-wrap"><table id="pqcTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="depsCard" hidden>
+    <h2 id="depsH"></h2><p class="sub" id="depsSub"></p>
+    <div class="table-wrap"><table id="depsTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="certsCard" hidden>
+    <h2 id="certsH"></h2>
+    <div class="table-wrap"><table id="certsTable" class="stack"></table></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+</div>
+<script>
+const DATA = {"before": {"target": "samples/legacy_bank_app", "score": 3, "grade": "F"}, "after": {"target": "samples/legacy_bank_app_migrated", "score": 57, "grade": "D", "findings": [{"rule": "ECDSA", "algorithm": "ECDSA / EdDSA", "risk": "CRITICAL", "file": "auth.py", "line": 8, "snippet": "signing_key = ec.generate_private_key(ec.SECP256R1())", "recommendation": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures."}, {"rule": "ECDSA", "algorithm": "ECDSA / EdDSA", "risk": "CRITICAL", "file": "auth.py", "line": 17, "snippet": "return jwt.encode({\"sub\": user}, signing_key, algorithm=\"ES256\")", "recommendation": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures."}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "file": "server.js", "line": 4, "snippet": "const context = tls.createSecureContext({ ecdhCurve: 'X25519MLKEM768:X25519', minVersion: 'TLSv1.3' });", "recommendation": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation)."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "Payment.java", "line": 8, "snippet": "Signature s = Signature.getInstance(\"ML-DSA-65\", \"BC\");", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "Payment.java", "line": 10, "snippet": "KEM kem = KEM.getInstance(\"ML-KEM-768\");", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "server.js", "line": 4, "snippet": "const context = tls.createSecureContext({ ecdhCurve: 'X25519MLKEM768:X25519', minVersion: 'TLSv1.3' });", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}]}, "fixed": [{"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");", "recommendation": "Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65."}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "file": "Payment.java", "line": 7, "snippet": "KeyAgreement ka = KeyAgreement.getInstance(\"ECDH\");", "recommendation": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation)."}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "file": "auth.py", "line": 5, "snippet": "private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)", "recommendation": "Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65."}, {"rule": "RSA", "algorithm": "RSA", "risk": "CRITICAL", "file": "auth.py", "line": 12, "snippet": "return jwt.encode({\"sub\": user}, private_key, algorithm=\"RS256\")", "recommendation": "Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65."}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "file": "server.js", "line": 2, "snippet": "const ecdh = crypto.createECDH('prime256v1');", "recommendation": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation)."}, {"rule": "DES", "algorithm": "DES / 3DES", "risk": "HIGH", "file": "Payment.java", "line": 5, "snippet": "Cipher c = Cipher.getInstance(\"DESede/CBC/PKCS5Padding\");", "recommendation": "AES-256-GCM."}, {"rule": "SHA1", "algorithm": "SHA-1", "risk": "HIGH", "file": "Payment.java", "line": 6, "snippet": "Signature s = Signature.getInstance(\"SHA1withRSA\");", "recommendation": "SHA-256 at least, SHA-384 for a quantum margin."}, {"rule": "MD5", "algorithm": "MD5", "risk": "HIGH", "file": "auth.py", "line": 9, "snippet": "return hashlib.md5(pwd.encode()).hexdigest()  # legacy !", "recommendation": "SHA-256 at least, SHA3-256 / SHA-384 advised."}, {"rule": "AES128", "algorithm": "AES-128", "risk": "MEDIUM", "file": "server.js", "line": 4, "snippet": "const cipher = crypto.createCipheriv('aes-128-gcm', key, iv);", "recommendation": "AES-256 (about 128-bit security against Grover)."}], "added": [{"rule": "ECDSA", "algorithm": "ECDSA / EdDSA", "risk": "CRITICAL", "file": "auth.py", "line": 17, "snippet": "return jwt.encode({\"sub\": user}, signing_key, algorithm=\"ES256\")", "recommendation": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures."}, {"rule": "ECDH", "algorithm": "ECDH / X25519", "risk": "CRITICAL", "file": "server.js", "line": 4, "snippet": "const context = tls.createSecureContext({ ecdhCurve: 'X25519MLKEM768:X25519', minVersion: 'TLSv1.3' });", "recommendation": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation)."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "Payment.java", "line": 8, "snippet": "Signature s = Signature.getInstance(\"ML-DSA-65\", \"BC\");", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "Payment.java", "line": 10, "snippet": "KEM kem = KEM.getInstance(\"ML-KEM-768\");", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}, {"rule": "PQC", "algorithm": "ML-KEM / ML-DSA / SLH-DSA", "risk": "INFO", "file": "server.js", "line": 4, "snippet": "const context = tls.createSecureContext({ ecdhCurve: 'X25519MLKEM768:X25519', minVersion: 'TLSv1.3' });", "recommendation": "Nothing to do: check that the implementation is FIPS-compliant."}], "deps": {"added": [], "removed": [{"file": "requirements.txt", "line": 3, "ecosystem": "pypi", "name": "rsa", "declared": "==4.9", "status": "classical", "minimum": null, "message": "classical RSA only: plan a replacement (ML-KEM / ML-DSA)", "source": null}], "changed": [[{"file": "pom.xml", "line": 7, "ecosystem": "maven", "name": "java", "declared": "17", "status": "upgrade", "minimum": "24", "message": "ML-KEM and ML-DSA APIs; hybrid X25519MLKEM768 in TLS by default from JDK 27 — upgrade to 24 or later (the language level does not say which JDK runs the application; Oracle backports these features to JDK 25, 21 and 17 updates)", "source": "https://openjdk.org/jeps/496"}, {"file": "pom.xml", "line": 7, "ecosystem": "maven", "name": "java", "declared": "24", "status": "ready", "minimum": "24", "message": "ML-KEM and ML-DSA APIs; hybrid X25519MLKEM768 in TLS by default from JDK 27 — already supports it (the language level does not say which JDK runs the application; Oracle backports these features to JDK 25, 21 and 17 updates)", "source": "https://openjdk.org/jeps/496"}], [{"file": "requirements.txt", "line": 1, "ecosystem": "pypi", "name": "cryptography", "declared": "==41.0.7", "status": "upgrade", "minimum": "48", "message": "ML-KEM and ML-DSA in the Python API — upgrade to 48 or later", "source": "https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/"}, {"file": "requirements.txt", "line": 1, "ecosystem": "pypi", "name": "cryptography", "declared": "==48.0.0", "status": "ready", "minimum": "48", "message": "ML-KEM and ML-DSA in the Python API — already supports it", "source": "https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/"}], [{"file": "pom.xml", "line": 12, "ecosystem": "maven", "name": "org.bouncycastle:bcprov-jdk15on", "declared": "1.70", "status": "upgrade", "minimum": "1.79", "message": "this artifact stopped before the post-quantum standards: move to org.bouncycastle:bcprov-jdk18on 1.79 or later", "source": "https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/"}, {"file": "pom.xml", "line": 12, "ecosystem": "maven", "name": "org.bouncycastle:bcprov-jdk18on", "declared": "1.80", "status": "ready", "minimum": "1.79", "message": "final ML-KEM, ML-DSA and SLH-DSA (FIPS 203–205) — already supports it", "source": "https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/"}]]}, "certs": {"added": [], "removed": [{"kind": "certificate", "file": "legacy-root-ca.crt", "subject": "Legacy Root CA", "issuer": "Legacy Root CA", "self_signed": true, "ca": true, "not_before": "2026-12-11", "not_after": "2027-01-10", "expired": false, "key": "RSA", "key_size": 1024, "signature": "sha1WithRSA", "risk": "CRITICAL", "issues": ["broken by a quantum computer (Shor): plan ML-DSA certificates when your PKI offers them", "RSA under 2048 bits is already breakable without a quantum computer", "signed with sha1WithRSA: a hash already broken without a quantum computer", "expires on 2027-01-10, in 24 days"]}], "expired": []}};
+const LANG = document.documentElement.lang === "fr" ? "fr" : "en";
+const S = {
+  en: {
+    title: "Before and after: what the migration changed",
+    lede: (a, b) => `Two scans of the same code base compared with pqc diff: ${a} → ${b}.`,
+    score: "Readiness score (0 to 100)", from: "before", to: "after", pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "unchanged",
+    scaleNote: "Grey mark: before. Blue mark: after.",
+    cFixed: "Fixed", cTodo: "Still to migrate", cNew: "New since the first scan", cPqc: "Post-quantum in place",
+    hFixed: "Every use of vulnerable cryptography that no longer appears.", hTodo: "Vulnerable uses left in the second scan.",
+    hNew: "Vulnerable uses that were not there before (often a rewritten line).", hPqc: "Uses of ML-KEM, ML-DSA, SLH-DSA or hybrid groups.",
+    todoH: "Still to migrate", todoSub: "What the second scan still finds, most urgent first, with what to do.",
+    fixedH: "Fixed", fixedSub: "Findings of the first scan that the second one no longer finds. Line numbers are ignored: a line that only moved is not counted as fixed.",
+    pqcH: "Post-quantum cryptography now in use", pqcSub: "Informational: nothing to do except check that the implementation is FIPS 203/204/205 compliant.",
+    depsH: "Dependencies", depsSub: "Libraries and platforms whose version or post-quantum status changed.",
+    certsH: "Certificates and keys",
+    head: ["Risk", "Algorithm", "Where", "Code", "What to do"], headF: ["Risk", "Algorithm", "Where it was", "Code"], headP: ["Algorithm", "Where", "Code"],
+    dhead: ["Change", "Dependency", "Before", "After", "Where"], khead: ["Change", "File", "What", "Status"],
+    risk: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Post-quantum" },
+    dstat: { upgrade: "▲ upgrade", classical: "⛔ classical only", check: "? check", ready: "✓ ready", pqc: "◆ post-quantum" },
+    newtag: "new", none: "Nothing.", noTodo: "Nothing left to migrate in this scan.",
+    added: "added", removed: "removed", changed: "changed", expired: "now expired", pkey: "private key",
+    notCompared: "Not compared: one of the reports has no analysis of this part.",
+    foot: "Made with pqc diff --html. Line numbers are ignored when comparing; the score counts each algorithm once, with a small extra penalty when it is used many times.",
+  },
+  fr: {
+    title: "Avant et après : ce que la migration a changé",
+    lede: (a, b) => `Deux scans de la même base de code comparés avec pqc diff : ${a} → ${b}.`,
+    score: "Score de maturité (0 à 100)", from: "avant", to: "après", pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "inchangé",
+    scaleNote: "Repère gris : avant. Repère bleu : après.",
+    cFixed: "Corrigés", cTodo: "Reste à migrer", cNew: "Nouveaux depuis le premier scan", cPqc: "Post-quantique en place",
+    hFixed: "Chaque usage de crypto vulnérable qui n'apparaît plus.", hTodo: "Usages vulnérables encore présents au second scan.",
+    hNew: "Usages vulnérables absents avant (souvent une ligne réécrite).", hPqc: "Usages de ML-KEM, ML-DSA, SLH-DSA ou de groupes hybrides.",
+    todoH: "Reste à migrer", todoSub: "Ce que le second scan trouve encore, le plus urgent d'abord, avec quoi faire.",
+    fixedH: "Corrigés", fixedSub: "Constats du premier scan que le second ne trouve plus. Les numéros de ligne sont ignorés : une ligne simplement déplacée ne compte pas comme corrigée.",
+    pqcH: "Cryptographie post-quantique désormais utilisée", pqcSub: "Pour information : rien à faire, sinon vérifier que l'implémentation est conforme aux FIPS 203/204/205.",
+    depsH: "Dépendances", depsSub: "Bibliothèques et plateformes dont la version ou le statut post-quantique a changé.",
+    certsH: "Certificats et clés",
+    head: ["Risque", "Algorithme", "Où", "Code", "Que faire"], headF: ["Risque", "Algorithme", "Où il était", "Code"], headP: ["Algorithme", "Où", "Code"],
+    dhead: ["Changement", "Dépendance", "Avant", "Après", "Où"], khead: ["Changement", "Fichier", "Quoi", "État"],
+    risk: { CRITICAL: "Critique", HIGH: "Élevé", MEDIUM: "Moyen", INFO: "Post-quantique" },
+    dstat: { upgrade: "▲ à mettre à jour", classical: "⛔ classique uniquement", check: "? à vérifier", ready: "✓ prêt", pqc: "◆ post-quantique" },
+    newtag: "nouveau", none: "Rien.", noTodo: "Plus rien à migrer dans ce scan.",
+    added: "ajouté", removed: "retiré", changed: "modifié", expired: "désormais expiré", pkey: "clé privée",
+    notCompared: "Non comparé : l'un des rapports n'analyse pas cette partie.",
+    foot: "Fait avec pqc diff --html. Les numéros de ligne sont ignorés pour comparer ; le score compte chaque algorithme une fois, avec une petite pénalité de plus quand il est très utilisé.",
+  },
+}[LANG];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RCSS = { CRITICAL: "--critical", HIGH: "--serious", MEDIUM: "--warning", INFO: "--good" };
+const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
+const badge = (r) => `<span class="badge"><span class="dot" style="background:var(${RCSS[r] || "--info"})"></span>${S.risk[r] || esc(r)}</span>`;
+const where = (f) => `<code>${esc(f.file)}:${f.line}</code>`;
+const row = (cells, heads) => `<tr>${cells.map((c, i) => `<td data-label="${esc(heads[i])}">${c}</td>`).join("")}</tr>`;
+const table = (id, heads, rows, empty) => {
+  $(id).innerHTML = `<thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+    (rows.length ? rows.join("") : `<tr><td colspan="${heads.length}" class="empty">${esc(empty)}</td></tr>`) + "</tbody>";
+};
+const byRisk = (a, b) => ORDER[a.risk] - ORDER[b.risk] || String(a.file).localeCompare(String(b.file)) || a.line - b.line;
+
+document.title = `pqc-readiness — ${S.title}`;
+$("title").textContent = S.title;
+$("lede").textContent = S.lede(DATA.before.target, DATA.after.target);
+
+// ---------- score
+const b = DATA.before.score, a = DATA.after.score, d = a - b;
+$("scoreLabel").textContent = S.score;
+$("scores").innerHTML = `<span class="from">${b}<span class="grade">${esc(DATA.before.grade)}</span></span><span class="arrow" aria-hidden="true">→</span>` +
+  `<span class="to">${a}<span class="grade">${esc(DATA.after.grade)}</span></span>` +
+  `<span class="delta" style="color:var(${d > 0 ? "--good-text" : d < 0 ? "--critical" : "--text-secondary"})">${d ? S.pts(d) : S.same}</span>` +
+  `<span class="visually-hidden">${S.from} ${b}/100, ${S.to} ${a}/100</span>`;
+$("scale").innerHTML = `<div class="track"></div><div class="span" style="left:${Math.min(a, b)}%;width:${Math.abs(d)}%"></div>` +
+  `<div class="pin" style="left:${b}%"></div><div class="pin after" style="left:calc(${a}% - 1px)"></div>` +
+  `<div class="ticks"><span>0</span><span>50</span><span>100</span></div>`;
+$("scaleNote").textContent = S.scaleNote;
+
+// ---------- counts
+const fixed = DATA.fixed.filter((f) => f.risk !== "INFO").sort(byRisk);
+const todo = DATA.after.findings.filter((f) => f.risk !== "INFO").sort(byRisk);
+const pqc = DATA.after.findings.filter((f) => f.risk === "INFO").sort(byRisk);
+const isNew = new Set(DATA.added.map((f) => `${f.file}|${f.line}|${f.rule}`));
+const nNew = todo.filter((f) => isNew.has(`${f.file}|${f.line}|${f.rule}`)).length;
+$("counts").innerHTML = [[S.cFixed, fixed.length, S.hFixed, "--good-text"], [S.cTodo, todo.length, S.hTodo, "--text-primary"],
+  [S.cNew, nNew, S.hNew, nNew ? "--critical-text" : "--text-primary"], [S.cPqc, pqc.length, S.hPqc, "--text-primary"]]
+  .map(([l, v, h, c]) => `<div class="tile"><div class="label">${esc(l)}</div><div class="value" style="color:var(${c})">${v}</div><div class="hint">${esc(h)}</div></div>`).join("");
+
+// ---------- tables
+$("todoH").textContent = `${S.todoH} (${todo.length})`; $("todoSub").textContent = S.todoSub;
+table("todoTable", S.head, todo.map((f) => row([badge(f.risk), `<b>${esc(f.algorithm)}</b>${isNew.has(`${f.file}|${f.line}|${f.rule}`) ? `<span class="newtag">${S.newtag}</span>` : ""}`,
+  where(f), `<code>${esc(f.snippet)}</code>`, esc(f.recommendation)], S.head)), S.noTodo);
+$("fixedH").textContent = `${S.fixedH} (${fixed.length})`; $("fixedSub").textContent = S.fixedSub;
+table("fixedTable", S.headF, fixed.map((f) => row([badge(f.risk), `<span class="fixed-algo">${esc(f.algorithm)}</span>`, where(f), `<code>${esc(f.snippet)}</code>`], S.headF)), S.none);
+$("pqcH").textContent = `${S.pqcH} (${pqc.length})`; $("pqcSub").textContent = S.pqcSub;
+table("pqcTable", S.headP, pqc.map((f) => row([`<b>${esc(f.algorithm)}</b>`, where(f), `<code>${esc(f.snippet)}</code>`], S.headP)), S.none);
+
+// ---------- dependencies
+if (DATA.deps !== undefined) {
+  $("depsCard").hidden = false; $("depsH").textContent = S.depsH; $("depsSub").textContent = S.depsSub;
+  const dd = DATA.deps, st = (x) => `<code>${esc(x.locked || x.declared || "—")}</code> ${S.dstat[x.status] || esc(x.status)}`;
+  if (!dd) table("depsTable", S.dhead, [], S.notCompared);
+  else table("depsTable", S.dhead, [
+    ...dd.changed.map(([x, y]) => row(["↻", `<code>${esc(x.name)}</code>${x.name !== y.name ? ` → <code>${esc(y.name)}</code>` : ""}`, st(x), st(y), `<code>${esc(y.file)}</code>`], S.dhead)),
+    ...dd.added.map((y) => row(["➕", `<code>${esc(y.name)}</code>`, "", st(y), `<code>${esc(y.file)}</code>`], S.dhead)),
+    ...dd.removed.map((x) => row(["➖", `<code>${esc(x.name)}</code>`, st(x), "", `<code>${esc(x.file)}</code>`], S.dhead)),
+  ], S.none);
+}
+// ---------- certificates
+if (DATA.certs !== undefined) {
+  $("certsCard").hidden = false; $("certsH").textContent = S.certsH;
+  const cd = DATA.certs;
+  const what = (c) => c.kind === "private-key" ? `🔑 ${S.pkey}${c.key ? ` (${esc(c.key)})` : ""}` : `${esc(c.subject)} (${esc(c.key)}${c.key_size && /^(RSA|DSA)$/.test(c.key) ? " " + c.key_size : ""}, ${esc(c.signature)})`;
+  if (!cd) table("certsTable", S.khead, [], S.notCompared);
+  else table("certsTable", S.khead, [
+    ...cd.removed.map((c) => row(["➖", `<code>${esc(c.file)}</code>`, what(c), S.removed], S.khead)),
+    ...cd.added.map((c) => row(["➕", `<code>${esc(c.file)}</code>`, what(c), c.kind === "private-key" ? badge("CRITICAL") : S.added], S.khead)),
+    ...cd.expired.map((c) => row(["⏰", `<code>${esc(c.file)}</code>`, what(c), S.expired], S.khead)),
+  ], S.none);
+}
+$("foot").textContent = S.foot;
+</script>
+</body>
+</html>

@@ -194,6 +194,8 @@ pqc diff avant.json apres.json --fail-on critical --lang fr
 
 Il affiche un résumé Markdown : le score avant et après ; les constats ajoutés et retirés (les numéros de ligne sont ignorés, et du code déplacé dans un autre fichier compte comme déplacé) ; les dépendances ajoutées, retirées, mises à jour ou remplacées (`bcprov-jdk15on` → `bcprov-jdk18on` compte pour un seul changement) ; les certificats et clés privées ajoutés, retirés ou nouvellement expirés. `--fail-on critical|high|medium|any` renvoie le code 1 si le changement ajoute un constat de ce niveau ou plus, ou une clé privée. `--json` écrit les différences pour d'autres outils, `--out` le Markdown. Un rapport fait sans analyse des dépendances ou des certificats (avant la 0.9, ou avec `--no-deps` / `--no-certs`) n'est pas comparé sur cette partie, au lieu de tout montrer comme ajouté.
 
+`--html page.html` écrit une page avant/après autonome : score, ce qui est corrigé, ce qui reste (avec quoi faire), la cryptographie post-quantique en place, les dépendances et les certificats. Exemple sur l'appli de démo avant et après une migration réaliste (`samples/legacy_bank_app_migrated`) : [page avant/après](https://gabriel-esilv.github.io/pqc-readiness/fr/diff.html).
+
 ## Hook pre-commit
 
 Bloque un commit qui **ajoute** de la cryptographie cassée par un ordinateur quantique (RSA, ECDSA, ECDH, DH, DSA) ou déjà faible (MD5, SHA-1, DES, RC4…), et toute clé privée. Seules les lignes ajoutées par le commit sont jugées : modifier un ancien fichier ne bloque pas sur son RSA existant, et un fichier simplement déplacé passe. Dans `.pre-commit-config.yaml` :

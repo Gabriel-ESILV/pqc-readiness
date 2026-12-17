@@ -30,7 +30,7 @@ self.PQC_RULES = {
     "en": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
     "fr": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."
    },
-   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9])|[Xx]25519|[Xx]448|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|[\\\"'][Xx][Dd][Hh][\\\"']|(?:CurveP(?:256|384|521))"
+   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9])|(?<![mM][lL][kK][eE][mM]768)(?<![sS][nN][tT][rR][uU][pP]761)[Xx]25519(?![Mm][Ll][Kk][Ee][Mm]|[Kk][yY][bB][eE][rR])|[Xx]448(?![Mm][Ll][Kk][Ee][Mm])|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|[\\\"'][Xx][Dd][Hh][\\\"']|(?:CurveP(?:256|384|521))"
   },
   {
    "id": "DH",
@@ -60,7 +60,7 @@ self.PQC_RULES = {
     "en": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
     "fr": "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."
    },
-   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9])|(?:Ecdsa[A-Z])|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|[Ee][dD]25519|\\\"[Ee][Ss](?:256[Kk]?|384|512)\\\"|'[Ee][Ss](?:256[Kk]?|384|512)'|[sS][eE][cC][pP](?:192|224|256|384|521)[krKR]1|[pP][rR][iI][mM][eE]256[vV]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:\\.ES(?:256|384|512)\\b|EC(?:Private|Public)Key|ECGenParameterSpec)|[Ee][dD]448|(?:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)|\\b[Ee][Ss](?:256[Kk]?|384|512)\\s*$"
+   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9])|(?:Ecdsa[A-Z])|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|[Ee][dD]25519|\\\"[Ee][Ss](?:256[Kk]?|384|512)\\\"|'[Ee][Ss](?:256[Kk]?|384|512)'|[sS][eE][cC][pP](?:192|224|256|384|521)[krKR]1(?![Mm][Ll][Kk][Ee][Mm])|[pP][rR][iI][mM][eE]256[vV]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:\\.ES(?:256|384|512)\\b|EC(?:Private|Public)Key|ECGenParameterSpec)|[Ee][dD]448|(?:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)|\\b[Ee][Ss](?:256[Kk]?|384|512)\\s*$"
   },
   {
    "id": "DSA",
@@ -75,7 +75,7 @@ self.PQC_RULES = {
     "en": "ML-DSA-65 (FIPS 204).",
     "fr": "ML-DSA-65 (FIPS 204)."
    },
-   "re": "\\b[dD][sS][aA]\\.[gG][eE][nN][eE][rR][aA][tT][eE]_[pP][rR][iI][vV][aA][tT][eE]_[kK][eE][yY]|[wW][iI][tT][hH][Dd][Ss][Aa]|\\b[Dd][Ss][Aa]\\b|(?:(?<![A-Z])DSAWith)"
+   "re": "\\b[dD][sS][aA]\\.[gG][eE][nN][eE][rR][aA][tT][eE]_[pP][rR][iI][vV][aA][tT][eE]_[kK][eE][yY]|[wW][iI][tT][hH][Dd][Ss][Aa]|(?<![Mm][Ll][-_])(?<![Ss][Ll][Hh][-_])\\b[Dd][Ss][Aa]\\b|(?:(?<![A-Z])DSAWith)"
   },
   {
    "id": "MD5",

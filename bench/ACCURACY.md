@@ -48,7 +48,7 @@ Written after the round-9 fixes (Node `generateKeyPair("ec" | "dh")`; URLs and r
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (103 files, 560 labelled uses: 560 found, 1 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 95% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (103 files, 560 labelled uses: 560 found, 1 false alarm, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 95% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|

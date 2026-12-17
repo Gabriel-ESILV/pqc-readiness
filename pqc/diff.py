@@ -9,6 +9,7 @@ that part, instead of reporting everything as added.
 Exit code: 0, or 1 with --fail-on LEVEL when the change adds a finding at that level or above, or a private key."""
 import argparse
 import json
+import os
 import sys
 
 from .i18n import add_lang_arg, pick, set_lang
@@ -22,6 +23,7 @@ TXT = {
     "after": {"en": "report after the change", "fr": "rapport après le changement"},
     "out": {"en": "also write the Markdown to this file", "fr": "écrire aussi le Markdown dans ce fichier"},
     "json": {"en": "write the differences as JSON to this file", "fr": "écrire les différences en JSON dans ce fichier"},
+    "html": {"en": "write a self-contained before/after HTML page to this file", "fr": "écrire une page HTML avant/après autonome dans ce fichier"},
     "fail": {"en": "exit code 1 if the change adds a finding at this level or above, or a private key",
              "fr": "code de sortie 1 si le changement ajoute un constat de ce niveau ou plus, ou une clé privée"},
     "title": {"en": "## What changed between the two reports", "fr": "## Ce qui a changé entre les deux rapports"},
@@ -187,6 +189,38 @@ def to_markdown(d, max_rows=30):
     return "\n".join(out) + "\n"
 
 
+HTML_TEMPLATE = os.path.join(os.path.dirname(__file__), "diff_template.html")
+HTML_TITLE = {"en": "Before and after: what the migration changed", "fr": "Avant et après : ce que la migration a changé"}
+HTML_DESC = {"en": "Post-quantum migration measured with pqc diff: score {b} → {a}, {f} uses of vulnerable cryptography fixed, {t} still to migrate.",
+             "fr": "Migration post-quantique mesurée avec pqc diff : score {b} → {a}, {f} usages de crypto vulnérable corrigés, {t} encore à migrer."}
+
+
+def to_html(d, before, after):
+    """A self-contained page: score before/after, what is fixed, what is left (with what to do), post-quantum in place,
+    dependencies and certificates. Styles and icon come from the dashboard template, so both pages look alike."""
+    import html as _html
+    from . import dashboard
+    from .i18n import lang
+    dash = open(dashboard.TEMPLATE_PATH, encoding="utf-8").read()
+    style = dash[dash.index("<style>"):dash.index("</style>") + len("</style>")]
+    icon = next(l for l in dash.splitlines() if l.startswith('<link rel="icon"'))
+    keep = ("rule", "algorithm", "risk", "file", "line", "snippet", "recommendation")
+    slim = lambda fs: [{k: f.get(k) for k in keep} for f in fs]
+    data = {"before": {"target": before.get("target", ""), "score": before["score"], "grade": before.get("grade")},
+            "after": {"target": after.get("target", ""), "score": after["score"], "grade": after.get("grade"), "findings": slim(after["findings"])},
+            "fixed": slim(d["findings"]["removed"]), "added": slim(d["findings"]["added"]),
+            "deps": d["dependencies"], "certs": d["certificates"]}
+    fixed = sum(1 for f in d["findings"]["removed"] if f["risk"] != "INFO")
+    todo = sum(1 for f in after["findings"] if f["risk"] != "INFO")
+    lg = lang()
+    desc = HTML_DESC[lg].format(b=before["score"], a=after["score"], f=fixed, t=todo)
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    tpl = open(HTML_TEMPLATE, encoding="utf-8").read()
+    return (tpl.replace("/*__DATA__*/null", payload).replace('lang="__LANG__"', f'lang="{lg}"')
+               .replace("__TITLE__", HTML_TITLE[lg]).replace("__DESC__", _html.escape(desc, quote=True))
+               .replace("__STYLE__", style).replace("__ICON__", icon))
+
+
 def failures(d, level):
     """What makes --fail-on LEVEL fail: added findings at that level or above, and added private keys."""
     if not level:
@@ -209,12 +243,14 @@ def main(argv=None):
     ap.add_argument("after", help=_("after"))
     ap.add_argument("--out", help=_("out"))
     ap.add_argument("--json", help=_("json"))
+    ap.add_argument("--html", help=_("html"))
     ap.add_argument("--fail-on", choices=LEVELS, help=_("fail"))
     add_lang_arg(ap)
     a = ap.parse_args(argv)
     set_lang(a.lang)
     load = lambda p: json.load(open(p, encoding="utf-8"))
-    d = compare(load(a.before), load(a.after))
+    before, after = load(a.before), load(a.after)
+    d = compare(before, after)
     md = to_markdown(d)
     print(md)
     if a.out:
@@ -222,6 +258,8 @@ def main(argv=None):
     if a.json:
         json.dump(dict(d, dependencies=d["dependencies"] and dict(d["dependencies"], changed=[{"before": x, "after": y} for x, y in d["dependencies"]["changed"]])),
                   open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if a.html:
+        open(a.html, "w", encoding="utf-8").write(to_html(d, before, after))
     bad = failures(d, a.fail_on)
     if bad:
         print(_("fail_msg", what=" + ".join(bad), lvl=a.fail_on), file=sys.stderr)

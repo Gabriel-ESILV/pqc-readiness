@@ -969,6 +969,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="prose">
       <p>Le dépôt contient une petite application de démonstration volontairement mal protégée : JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
       <p><a href="dashboard.html">Ouvrir le dashboard généré pour cette démo</a></p>
+      <p>La même application après une migration réaliste et pas terminée (échange de clés et algorithmes cassés d'abord, une partie des signatures pour plus tard), comparée avec <code>pqc diff --html</code> : score 3 → 57, 9 usages corrigés, 3 encore à migrer. <a href="diff.html">Voir la page avant/après</a></p>
     </div>
   </div>
 </section>
