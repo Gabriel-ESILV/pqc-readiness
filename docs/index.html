@@ -685,7 +685,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
 
     <figure class="figure">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard.">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard. The scan also inventories dependencies, certificates and private keys, exports CBOM and SARIF, and pqc diff compares two scans.">
         <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
         <g font-size="14">
           <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Input</text>
@@ -696,16 +696,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <rect x="10" y="40" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
           <text x="100" y="78" text-anchor="middle" font-weight="600" fill="#13233A">Code repository</text>
           <text x="100" y="100" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python, Java, JS/TS, Go,</text>
-          <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">C/C++, C#, YAML…</text>
+          <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">Rust, PHP, Docker, configs…</text>
           <rect x="232" y="40" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
           <text x="357" y="66" text-anchor="middle" font-weight="600" fill="#13233A">pqc scan</text>
           <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python: syntax tree (AST)</text>
           <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Others: patterns, comments removed</text>
-          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">10 rules · 1 finding per line and family</text>
+          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ dependencies, certificates, keys</text>
           <rect x="532" y="40" width="230" height="96" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
-          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventory (CBOM)</text>
+          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventory</text>
           <text x="647" y="94" text-anchor="middle" font-size="12.5" fill="#4E5D74">algorithm · risk · line</text>
-          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">migration · A–F grade</text>
+          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">A–F grade · CBOM · SARIF</text>
           <!-- tls -->
           <rect x="10" y="176" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
           <text x="100" y="214" text-anchor="middle" font-weight="600" fill="#13233A">Domain name</text>
@@ -722,8 +722,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <!-- dashboard -->
           <rect x="812" y="108" width="178" height="96" rx="5" fill="#13233A"/>
           <text x="901" y="146" text-anchor="middle" font-weight="600" fill="#fff">pqc dashboard</text>
-          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 HTML file</text>
-          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">offline, shareable</text>
+          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 HTML file, offline</text>
+          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">pqc diff: before/after</text>
           <g stroke="#4E5D74" stroke-width="1.6" fill="none">
             <path d="M190 88 L228 88" marker-end="url(#a2)"/>
             <path d="M482 88 L528 88" marker-end="url(#a2)"/>
@@ -735,6 +735,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </g>
       </svg>
     </figure>
+
+    <h3>Around the scan</h3>
+    <div class="prose">
+      <ul>
+        <li><b>Dependencies.</b> <code>pqc scan</code> also reads 7 kinds of manifest (<code>requirements.txt</code>, <code>pyproject.toml</code>, <code>package.json</code>, <code>go.mod</code>, <code>pom.xml</code>, <code>Cargo.toml</code>, <code>.csproj</code>) and their lock files, and says which libraries and platforms already support ML-KEM or ML-DSA, against the first version that does, with its source.</li>
+        <li><b>Certificates and private keys</b> left in the repository: key type and size, signature, expiry. A private key is described, never copied.</li>
+        <li><b>In CI.</b> A GitHub Action comments each pull request with what it adds and removes, sends alerts to GitHub code scanning (SARIF) and attaches the CBOM, the dashboard and the before/after page. A pre-commit hook stops a commit that adds vulnerable cryptography or a private key.</li>
+        <li><b>Before and after.</b> <code>pqc diff</code> compares two scans: what a migration fixed, what is left, what is new. <a href="diff.html">See it on the demo application</a>.</li>
+      </ul>
+    </div>
 
     <h3>Under the hood: how to tell whether a server is protected</h3>
     <div class="split">
@@ -965,6 +975,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
     <p class="note">The 10 points missing for the “protected” server come from its self-signed test certificate. A well-configured public site reaches 100. All three cases are replayed automatically on every code change (GitHub Actions).</p>
 
+    <h3>Scanner accuracy, measured blind</h3>
+    <div class="prose">
+      <p>The code scanner is measured like a classifier, on code written for the purpose and labelled by hand, line by line: <b>9 rounds</b> so far. Each round's files are committed to git before the scanner ever runs on them, then measured once; its errors become the next round's fixes, and a new blind corpus is written.</p>
+      <p>On the latest one (12 files: BouncyCastle, Go, Rust, Crypto++, GitHub Actions, Ansible, nginx, a <code>.env</code>, Laravel, Android, Node, Python), the scanner reaches <b>precision 0.96 and recall 0.98</b>: 50 of 51 real uses found, 2 false alarms (URLs without quotes) and 1 miss. Over the last four rounds: 3 false alarms in 220 uses. Every error is published in <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. The scanner on this page gives exactly the same findings as the command-line tool, checked on the 120 corpus files.</p>
+    </div>
+
     <h3>A “legacy” banking application</h3>
     <div class="prose">
       <p>The repository contains a small, deliberately badly protected demo application: RS256-signed JWTs, SHA1withRSA signatures, 3DES, MD5 for passwords, ECDH on P-256, AES-128. The scanner reports <b>10 findings</b>, 6 of them critical, for a score of <b>3/100 (grade F)</b>.</p>
@@ -1007,8 +1023,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Known limitations</h3>
     <div class="prose">
       <ul>
-        <li>Outside Python, detection relies on patterns: an algorithm name inside a string can trigger a false positive.</li>
-        <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code.</li>
+        <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a name that only mentions an algorithm (a route key such as <code>md5Audit</code>) can still raise an alert.</li>
+        <li>An identifier the rules do not know yet goes unnoticed: each new blind corpus still turns up one or two (recall 0.98).</li>
+        <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code. The dependency analysis says which versions <i>can</i> do post-quantum, not whether the code uses it.</li>
         <li>It is a <b>first-pass inventory</b> tool, not a compliance audit.</li>
       </ul>
     </div>
@@ -1017,10 +1034,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <pre style="font-family:var(--mono);font-size:14px;background:var(--ink);color:#E8EDF4;border-radius:6px;padding:18px;overflow-x:auto;line-height:1.6">git clone https://github.com/Gabriel-ESILV/pqc-readiness
 cd pqc-readiness && pip install -e .
 
-pqc scan my_project --out report              # code inventory
-pqc tls bank.com example.org --out tls         # server audit
-pqc dashboard --code report.json --tls tls.json
-pqc scan . --min-score 60                      # in CI: fails below 60</pre>
+pqc scan my_project --out report --cbom --sarif   # code, dependencies, certificates
+pqc tls bank.com example.org --out tls            # server audit
+pqc dashboard --code report.json --tls tls.json   # one HTML page
+pqc diff before.json after.json --html diff.html  # what a migration changed
+pqc scan . --min-score 60                         # in CI: fails below 60</pre>
+    <p class="note">On GitHub: <code>uses: Gabriel-ESILV/pqc-readiness@main</code> in a workflow (pull-request comment, code scanning, HTML pages). Before each commit: the <code>pqc-scan</code> pre-commit hook. Details in the <a href="https://github.com/Gabriel-ESILV/pqc-readiness#readme">README</a>.</p>
   </div>
 </section>
 

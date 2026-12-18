@@ -685,7 +685,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
 
     <figure class="figure">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture : un dépôt de code passe par l'analyse AST Python ou les motifs multi-langages puis par 10 règles, ce qui produit un inventaire avec un score A à F ; un nom de domaine passe par un ClientHello TLS 1.3 forgé dont la réponse est analysée, ce qui produit un score TLS ; les deux rapports JSON alimentent le dashboard HTML.">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture : un dépôt de code passe par l'analyse AST Python ou les motifs multi-langages puis par 10 règles, ce qui produit un inventaire avec un score A à F ; un nom de domaine passe par un ClientHello TLS 1.3 forgé dont la réponse est analysée, ce qui produit un score TLS ; les deux rapports JSON alimentent le dashboard HTML. Le scan inventorie aussi les dépendances, les certificats et les clés privées, exporte CBOM et SARIF, et pqc diff compare deux scans.">
         <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
         <g font-size="14">
           <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Entrée</text>
@@ -696,16 +696,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <rect x="10" y="40" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
           <text x="100" y="78" text-anchor="middle" font-weight="600" fill="#13233A">Dépôt de code</text>
           <text x="100" y="100" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python, Java, JS/TS, Go,</text>
-          <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">C/C++, C#, YAML…</text>
+          <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">Rust, PHP, Docker, configs…</text>
           <rect x="232" y="40" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
           <text x="357" y="66" text-anchor="middle" font-weight="600" fill="#13233A">pqc scan</text>
           <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python : arbre syntaxique (AST)</text>
           <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Autres : motifs, sans commentaires</text>
-          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">10 règles · 1 constat par ligne et famille</text>
+          <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ dépendances, certificats, clés</text>
           <rect x="532" y="40" width="230" height="96" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
-          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventaire (CBOM)</text>
+          <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventaire</text>
           <text x="647" y="94" text-anchor="middle" font-size="12.5" fill="#4E5D74">algorithme · risque · ligne</text>
-          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">migration · score A–F</text>
+          <text x="647" y="111" text-anchor="middle" font-size="12.5" fill="#4E5D74">score A–F · CBOM · SARIF</text>
           <!-- tls -->
           <rect x="10" y="176" width="180" height="96" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
           <text x="100" y="214" text-anchor="middle" font-weight="600" fill="#13233A">Nom de domaine</text>
@@ -722,8 +722,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <!-- dashboard -->
           <rect x="812" y="108" width="178" height="96" rx="5" fill="#13233A"/>
           <text x="901" y="146" text-anchor="middle" font-weight="600" fill="#fff">pqc dashboard</text>
-          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">1 fichier HTML</text>
-          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">hors ligne, partageable</text>
+          <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">fichier HTML hors ligne</text>
+          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">pqc diff : avant/après</text>
           <g stroke="#4E5D74" stroke-width="1.6" fill="none">
             <path d="M190 88 L228 88" marker-end="url(#a2)"/>
             <path d="M482 88 L528 88" marker-end="url(#a2)"/>
@@ -735,6 +735,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </g>
       </svg>
     </figure>
+
+    <h3>Autour du scan</h3>
+    <div class="prose">
+      <ul>
+        <li><b>Dépendances.</b> <code>pqc scan</code> lit aussi 7 sortes de manifestes (<code>requirements.txt</code>, <code>pyproject.toml</code>, <code>package.json</code>, <code>go.mod</code>, <code>pom.xml</code>, <code>Cargo.toml</code>, <code>.csproj</code>) et leurs fichiers de verrouillage, et indique quelles bibliothèques et plateformes gèrent déjà ML-KEM ou ML-DSA, face à la première version qui le fait, avec sa source.</li>
+        <li><b>Certificats et clés privées</b> restés dans le dépôt : type et taille de clé, signature, expiration. Une clé privée est décrite, jamais recopiée.</li>
+        <li><b>En CI.</b> Une GitHub Action commente chaque pull request avec ce qu'elle ajoute et retire, envoie les alertes à GitHub code scanning (SARIF) et joint la CBOM, le dashboard et la page avant/après. Un hook pre-commit bloque un commit qui ajoute de la crypto vulnérable ou une clé privée.</li>
+        <li><b>Avant et après.</b> <code>pqc diff</code> compare deux scans : ce qu'une migration a corrigé, ce qui reste, ce qui est nouveau. <a href="diff.html">Voir l'exemple sur l'application de démo</a>.</li>
+      </ul>
+    </div>
 
     <h3>Sous le capot : comment savoir si un serveur est protégé</h3>
     <div class="split">
@@ -965,6 +975,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
     <p class="note">Les 10 points manquants du serveur « protégé » viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
 
+    <h3>La fiabilité du scanner, mesurée à l'aveugle</h3>
+    <div class="prose">
+      <p>Le scanner de code est mesuré comme un classifieur, sur du code écrit pour l'occasion et étiqueté à la main, ligne par ligne : <b>9 manches</b> à ce jour. Les fichiers de chaque manche sont enregistrés dans git avant le moindre passage du scanner, puis mesurés une seule fois ; ses erreurs deviennent les corrections de la manche suivante, et un nouveau corpus à l'aveugle est écrit.</p>
+      <p>Sur le dernier (12 fichiers : BouncyCastle, Go, Rust, Crypto++, GitHub Actions, Ansible, nginx, un <code>.env</code>, Laravel, Android, Node, Python), le scanner atteint une <b>précision de 0,96 et un rappel de 0,98</b> : 50 usages réels sur 51 trouvés, 2 fausses alertes (des URL sans guillemets) et 1 manque. Sur les quatre dernières manches : 3 fausses alertes pour 220 usages. Chaque erreur est publiée dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur les 120 fichiers des corpus.</p>
+    </div>
+
     <h3>Une application bancaire « legacy »</h3>
     <div class="prose">
       <p>Le dépôt contient une petite application de démonstration volontairement mal protégée : JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
@@ -1007,8 +1023,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Limites assumées</h3>
     <div class="prose">
       <ul>
-        <li>Hors Python, la détection repose sur des motifs : un nom d'algorithme dans une chaîne de caractères peut déclencher un faux positif.</li>
-        <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code.</li>
+        <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un nom qui ne fait que mentionner un algorithme (une clé de route comme <code>md5Audit</code>) peut encore déclencher une alerte.</li>
+        <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu : chaque nouveau corpus à l'aveugle en révèle encore un ou deux (rappel 0,98).</li>
+        <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code. L'analyse des dépendances dit quelles versions <i>peuvent</i> faire du post-quantique, pas si le code s'en sert.</li>
         <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
       </ul>
     </div>
@@ -1017,10 +1034,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <pre style="font-family:var(--mono);font-size:14px;background:var(--ink);color:#E8EDF4;border-radius:6px;padding:18px;overflow-x:auto;line-height:1.6">git clone https://github.com/Gabriel-ESILV/pqc-readiness
 cd pqc-readiness && pip install -e .
 
-pqc scan mon_projet --out rapport              # inventaire du code
-pqc tls banque.fr impots.gouv.fr --out tls     # audit des serveurs
-pqc dashboard --code rapport.json --tls tls.json
-pqc scan . --min-score 60                      # en CI : échoue sous 60</pre>
+pqc scan mon_projet --out rapport --cbom --sarif   # code, dépendances, certificats
+pqc tls banque.fr impots.gouv.fr --out tls         # audit des serveurs
+pqc dashboard --code rapport.json --tls tls.json   # une page HTML
+pqc diff avant.json apres.json --html diff.html    # ce qu'une migration a changé
+pqc scan . --min-score 60                          # en CI : échoue sous 60</pre>
+    <p class="note">Sur GitHub : <code>uses: Gabriel-ESILV/pqc-readiness@main</code> dans un workflow (commentaire de pull request, code scanning, pages HTML, <code>lang: fr</code>). Avant chaque commit : le hook pre-commit <code>pqc-scan</code>. Détails dans le <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/README.fr.md">README</a>.</p>
   </div>
 </section>
 
