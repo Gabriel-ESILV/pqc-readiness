@@ -120,7 +120,7 @@ self.PQC_RULES = {
     "en": "AES-256-GCM.",
     "fr": "AES-256-GCM."
    },
-   "re": "\\b(3|[Tt][rR][iI][pP][lL][eE])?[Dd][Ee][Ss]([eE][dD][eE])?\\b|[Dd][Ee][Ss][eE][dD][eE]|[Tt][rR][iI][pP][lL][eE][Dd][Ee][Ss]|\\b[tT][dD][eE][sS]\\b|[Dd][Ee][Ss]-[Cc][Bb][Cc]3|(?:KEY_ALGORITHM_3DES\\b|3DES_EDE)|(?<=\\s)-[dD][eE][sS](?:3|-[eE][dD][eE]3)?\\b"
+   "re": "\\b(3|[Tt][rR][iI][pP][lL][eE])?[Dd][Ee][Ss]([eE][dD][eE])?\\b|(?<![A-Za-z0-9])[Dd][Ee][Ss]_[Ee][Dd][Ee]3?(?![A-Za-z0-9])|\\b[Ee][Vv][Pp]_[dD][eE][sS]_|[Dd][Ee][Ss][eE][dD][eE]|[Tt][rR][iI][pP][lL][eE][Dd][Ee][Ss]|\\b[tT][dD][eE][sS]\\b|[Dd][Ee][Ss]-[Cc][Bb][Cc]3|(?:KEY_ALGORITHM_3DES\\b|3DES_EDE)|(?<=\\s)-[dD][eE][sS](?:3|-[eE][dD][eE]3)?\\b"
   },
   {
    "id": "AES128",
@@ -238,6 +238,8 @@ self.PQC_RULES = {
   "SUPPRESS": "[pP][qQ][cC]:\\s*[iI][gG][nN][oO][rR][eE]",
   "DOCKER_FROM": "^\\s*[Ff][Rr][Oo][Mm]\\s",
   "DOCKER_STAGE": "--[fF][rR][oO][mM]=\\S+",
+  "URL": "\\b[a-zA-Z][a-z0-9+.-A-Z]*://[^\\s\\\"'`<>]+",
+  "LOCATION": "^(\\s*<?[lL][oO][cC][aA][tT][iI][oO][nN](?:[mM][aA][tT][cC][hH])?\\s+(?:[=~^*]+\\s*)?)(\\S+)",
   "ROUTE": "(?:https?://[^\\s\\\"'`]*|/[\\w.~%{}:-]+(?:/[\\w.~%{}:-]*)+/?)",
   "KEY_FILE": "\\.(?:[pP][eE][mM]|[kK][eE][yY]|[cC][rR][tT]|[cC][eE][rR]|[dD][eE][rR]|[pP]12|[pP][fF][xX]|[jJ][kK][sS]|[pP][uU][bB])\\b|[iI][dD]_(?:[rR][sS][aA]|[dD][sS][aA]|[eE][cC][dD][sS][aA]|[eE][dD]25519)|[hH][oO][sS][tT]_\\w+_[kK][eE][yY]|_[kK][eE][yY]\\b"
  }

@@ -14,6 +14,7 @@
   const STRING_LIT = new RegExp(RE.STRING_LIT, "g"), DECL_NAME = new RegExp(RE.DECL_NAME, "d");
   const SUPPRESS = new RegExp(RE.SUPPRESS), DOCKER_FROM = new RegExp(RE.DOCKER_FROM), DOCKER_STAGE = new RegExp(RE.DOCKER_STAGE, "g");
   const ROUTE = new RegExp(`^(?:${RE.ROUTE})$`), KEY_FILE = new RegExp(RE.KEY_FILE);
+  const URL = new RegExp(RE.URL, "g"), LOCATION = new RegExp(RE.LOCATION, "d");
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
 
@@ -55,6 +56,14 @@
     const [a, b] = m.indices[g];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
   }
+  // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
+  function maskUrl(code) {
+    code = code.replace(URL, (m) => "_".repeat(m.length));
+    const m = LOCATION.exec(code);
+    if (!m) return code;
+    const [a, b] = m.indices[2];
+    return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
+  }
   const maskDocker = (code) => (DOCKER_FROM.test(code) ? "" : code.replace(DOCKER_STAGE, "--from=_"));
   // Python's str.splitlines(): no empty line after a final line break
   const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
@@ -70,7 +79,7 @@
       }
       if (ext === ".dockerfile") code = maskDocker(code);
       if (isBlank(code) || IMPORT_LINE.test(code)) return;
-      code = maskDecl(maskProse(code));
+      code = maskDecl(maskProse(maskUrl(code)));
       RULES.forEach((r, order) => { if (r.rx.test(code)) hits.push([r, k + 1, order]); });
     });
     return hits;

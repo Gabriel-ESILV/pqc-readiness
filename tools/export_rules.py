@@ -103,7 +103,7 @@ def build():
         "extensions": sorted(S.EXTENSIONS),
         "weight": S.WEIGHT,
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
-                                                      (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"),
+                                                      (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "LOCATION"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")

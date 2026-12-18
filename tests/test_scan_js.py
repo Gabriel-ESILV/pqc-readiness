@@ -39,7 +39,7 @@ def test_rewritten_patterns_match_like_python():
     lines = sorted({ln for f in FILES for ln in open(f, encoding="utf-8", errors="ignore").read().splitlines()})
     lines += ["RSA", "rsa", "Rsa", "ecdsaKey", "EcdsaKey", "ECDSAKEY", "SHA1withRSA", "md5", "MD5", "Md5", "DES_EDE3", "des-ede3"]
     pats = {r.id: r.pattern for r in R.RULES}
-    pats.update({k: getattr(S, k) for k in ("IMPORT_LINE", "PROSE_WORD", "STRING_LIT", "DECL_NAME", "SUPPRESS", "DOCKER_FROM", "DOCKER_STAGE")})
+    pats.update({k: getattr(S, k) for k in ("IMPORT_LINE", "PROSE_WORD", "STRING_LIT", "DECL_NAME", "SUPPRESS", "DOCKER_FROM", "DOCKER_STAGE", "URL", "LOCATION")})
     pats.update({"ROUTE": R.ROUTE, "KEY_FILE": R.KEY_FILE})
     js_src = {k: export_rules.js(p) for k, p in pats.items()}
     script = ("const d = JSON.parse(require('fs').readFileSync(0, 'utf8')); const o = {};"

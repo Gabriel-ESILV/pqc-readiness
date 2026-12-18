@@ -104,6 +104,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
     (6, "bench/round6/", 13, 1.00, 0.95, 1.00),
     (7, "bench/round7/", 15, 1.00, 0.95, 0.95),
     (8, "bench/round8/", 12, 0.98, 0.98, 0.98),
+    (9, "bench/round9/", 12, 0.96, 0.98, 0.98),
 ]
 
 

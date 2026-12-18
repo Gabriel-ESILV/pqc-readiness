@@ -61,6 +61,18 @@ def mask_decl(code: str) -> str:
 def mask_prose(code: str) -> str:
     """Strings meant for humans (3+ plain words) and URLs or route paths are not uses."""
     return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 or route_like(m.group(0)[1:-1]) else m.group(0), code)
+# An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
+URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s\"'`<>]+", re.IGNORECASE)
+# nginx / Apache: the path of a `location` block names a page (`location = /legacy/md5-check`).
+LOCATION = re.compile(r"^(\s*<?location(?:match)?\s+(?:[=~^*]+\s*)?)(\S+)", re.IGNORECASE)
+
+
+def mask_url(code: str) -> str:
+    code = URL.sub(lambda m: "_" * len(m.group(0)), code)
+    m = LOCATION.match(code)
+    return code[:m.start(2)] + "_" * len(m.group(2)) + code[m.end(2):] if m else code
+
+
 SUPPRESS = re.compile(r"pqc:\s*ignore", re.IGNORECASE)
 DOCKER_FROM = re.compile(r"^\s*FROM\s", re.IGNORECASE)
 DOCKER_STAGE = re.compile(r"--from=\S+", re.IGNORECASE)
@@ -165,7 +177,7 @@ def regex_hits(lines, ext):
             code = mask_docker(code)
         if not code.strip() or IMPORT_LINE.match(code):
             continue
-        code = mask_decl(mask_prose(code))
+        code = mask_decl(mask_prose(mask_url(code)))
         hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
     return hits
 

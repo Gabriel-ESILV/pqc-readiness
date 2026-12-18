@@ -81,7 +81,7 @@ RULES = [
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
        r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-]|_\d)"),   # HmacSHA1; not ECDSA_SHA_256
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
-       r"\b(3|Triple)?DES(ede)?\b|DESede|TripleDES|\btdes\b|DES-CBC3|(?-i:KEY_ALGORITHM_3DES\b|3DES_EDE)|(?<=\s)-des(?:3|-ede3)?\b"),   # Go TLS_RSA_WITH_3DES_EDE_CBC_SHA, shell openssl -des3   # Android KeyProperties
+       r"\b(3|Triple)?DES(ede)?\b|(?<![A-Za-z0-9])DES_EDE3?(?![A-Za-z0-9])|\bEVP_des_|DESede|TripleDES|\btdes\b|DES-CBC3|(?-i:KEY_ALGORITHM_3DES\b|3DES_EDE)|(?<=\s)-des(?:3|-ede3)?\b"),   # Go TLS_RSA_WITH_3DES_EDE_CBC_SHA, shell openssl -des3   # Android KeyProperties
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
        r"AES[-_]?128|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
