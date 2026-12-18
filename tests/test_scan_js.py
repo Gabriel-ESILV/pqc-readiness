@@ -76,3 +76,16 @@ def test_browser_score_equals_python():
     for c, g in zip(cases, got):
         f = [{"rule": r, "risk": k} for r, k in c]
         assert (g["score"], g["grade"]) == (readiness_score(f), grade(readiness_score(f))), c
+
+
+@pytest.mark.skipif(NODE is None, reason="node not installed")
+def test_old_browser_is_detected_not_crashed():
+    """Without regex look-behind (Safari < 16.4), the engine compiles nothing and says so: the page shows a message."""
+    script = ("global.self = global; require(process.argv[1]); const R = RegExp;"
+              "global.RegExp = function (s, f) { if (/\\(\\?<[=!]/.test(String(s)) || /d/.test(f || '')) throw new SyntaxError('old'); return new R(s, f); };"
+              "const E = require(process.argv[2]); console.log(JSON.stringify([E.supported, E.scanText('rsa.generate_private_key()', 'a.py')]));")
+    out = subprocess.run([NODE, "-e", script, os.path.join(ROOT, "docs", "scan-rules.js"), os.path.join(ROOT, "docs", "scan-engine.js")],
+                         capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [False, []]
+    assert "too old for the in-page scanner" in open(os.path.join(ROOT, "docs", "index.html")).read()
+    assert "trop ancien pour le scanner" in open(os.path.join(ROOT, "docs", "fr", "index.html")).read()

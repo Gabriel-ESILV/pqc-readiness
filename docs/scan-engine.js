@@ -8,6 +8,13 @@
   else root.PQCScan = factory(root.PQC_RULES);
 })(typeof self !== "undefined" ? self : this, function (R) {
   "use strict";
+  // The rules need regex look-behind and match indices (Chrome 90, Firefox 88, Safari 16.4 or later). On an older
+  // browser nothing is compiled and the page says so, instead of a SyntaxError that would leave the demo silent.
+  try { new RegExp("(?<=a)(?<!b)c"); new RegExp("a", "d"); }
+  catch (e) {
+    return { supported: false, scanText: () => [], score: () => ({ score: 0, grade: "–" }), blankDocstrings: (t) => t,
+             fileKind: () => "", readable: () => false };
+  }
   const RE = {};
   for (const [k, v] of Object.entries(R.re)) RE[k] = v;
   const IMPORT_LINE = new RegExp(RE.IMPORT_LINE), PROSE_WORD = new RegExp(RE.PROSE_WORD, "g");
@@ -124,5 +131,5 @@
     }).join("\n");
   }
 
-  return { scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)) };
+  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)) };
 });

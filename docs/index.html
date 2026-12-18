@@ -1230,6 +1230,12 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const codeEl = document.getElementById("code"), langEl = document.getElementById("lang");
   function run() {
+    if (!window.PQCScan || PQCScan.supported === false) {   // old browser: say so rather than stay silent
+      document.getElementById("grade").textContent = "–"; document.getElementById("score").textContent = "–/100";
+      document.getElementById("summary").textContent = "";
+      document.getElementById("findings").innerHTML = `<li class="empty">This browser is too old for the in-page scanner: it needs Chrome 90, Firefox 88 or Safari 16.4 or later. The command-line tool works on any system with Python 3.10 or later.</li>`;
+      return;
+    }
     const { hits, score, grade } = scan(codeEl.value, langEl.value);
     const gEl = document.getElementById("grade");
     gEl.textContent = codeEl.value.trim() ? grade : "–";
