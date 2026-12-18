@@ -1,0 +1,10 @@
+ingress:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "ECDHE-RSA-AES128-GCM-SHA256:AES128-SHA"  # expect: ECDH, AES128, SHA1
+    cert-manager.io/private-key-algorithm: Ed25519  # expect: ECDSA
+    cert-manager.io/private-key-rotation-policy: Always
+config:
+  passwordHash: argon2id
+  legacyPasswordHash: md5  # expect: MD5
+  docsUrl: https://docs.acme.example/helm/values#des-removal

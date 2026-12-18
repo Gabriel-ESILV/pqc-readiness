@@ -1,0 +1,17 @@
+stages: [build, sign]
+
+build:
+  stage: build
+  script:
+    - make dist
+    - sha1sum dist/*.tar.gz > dist/SHA1SUMS  # expect: SHA1
+    - md5sum dist/*.tar.gz > dist/MD5SUMS  # expect: MD5
+
+sign:
+  stage: sign
+  script:
+    - cosign sign-blob --key env://COSIGN_KEY dist/app.tar.gz > dist/app.sig
+    - openssl dgst -sha256 -sign signing.key -out dist/app.sig2 dist/app.tar.gz
+    - echo "Signed; verify with https://docs.acme.example/releases/rsa-verification"
+  variables:
+    COSIGN_KEY_TYPE: ecdsa-p256  # expect: ECDSA

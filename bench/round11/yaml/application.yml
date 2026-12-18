@@ -1,0 +1,14 @@
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store: classpath:keystore.p12
+    key-store-type: PKCS12
+    ciphers: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384  # expect: ECDH, AES128
+    enabled-protocols: TLSv1.3,TLSv1.2
+jwt:
+  algorithm: PS256  # expect: RSA
+  jwks-uri: https://login.acme.example/.well-known/jwks-rsa.json
+management:
+  info:
+    docs: https://wiki.acme.example/security/sha1-removal
