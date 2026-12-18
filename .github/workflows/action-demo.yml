@@ -22,3 +22,8 @@ jobs:
           path: samples
           code-scanning: true
       - run: echo "Score ${{ steps.pqc.outputs.score }}/100 (grade ${{ steps.pqc.outputs.grade }})"
+      - name: Check the HTML pages
+        run: |
+          test -s "${{ steps.pqc.outputs.dashboard }}" && grep -q 'const DATA' "${{ steps.pqc.outputs.dashboard }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then test -s "${{ steps.pqc.outputs.diff }}"; fi
+          echo "dashboard: ${{ steps.pqc.outputs.dashboard }} · before/after: ${{ steps.pqc.outputs.diff || '(pull requests only)' }}"

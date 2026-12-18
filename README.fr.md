@@ -96,7 +96,7 @@ jobs:
           min-score: 60         # optionnel : échoue sous ce score
 ```
 
-Sorties : `score`, `grade`, `cbom`, `sarif`. `compare-base: false` désactive la comparaison avec la branche de base (elle coûte un second scan). Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+Sorties : `score`, `grade`, `cbom`, `sarif`, `dashboard`, `diff`. Le téléchargement `pqc-cbom` de l'exécution contient le rapport JSON, la CBOM, le fichier SARIF, le dashboard HTML et, sur les pull requests, la page avant/après (`pqc_diff.html`, la même page que [cette démo](https://gabriel-esilv.github.io/pqc-readiness/fr/diff.html)) ; `lang: fr` les écrit en français. `compare-base: false` désactive la comparaison avec la branche de base (elle coûte un second scan). Sans l'action : `pqc scan . --sarif` écrit `pqc_report.sarif` (SARIF 2.1.0, vérifié contre le schéma officiel dans les tests). Le code scanning est gratuit sur les dépôts publics ; les dépôts privés demandent GitHub Advanced Security. Voir [un exemple de rapport](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
 ## Tester un site sans rien installer
 

@@ -96,7 +96,7 @@ jobs:
           min-score: 60         # optional: fail below this score
 ```
 
-Outputs: `score`, `grade`, `cbom`, `sarif`. `compare-base: false` turns off the comparison with the base branch (it costs a second scan). Without the Action: `pqc scan . --sarif` writes `pqc_report.sarif` (SARIF 2.1.0, checked against the official schema in the tests). Code scanning is free on public repositories; private ones need GitHub Advanced Security. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
+Outputs: `score`, `grade`, `cbom`, `sarif`, `dashboard`, `diff`. The run's `pqc-cbom` download holds the JSON report, the CBOM, the SARIF file, the HTML dashboard and, on pull requests, the before/after page (`pqc_diff.html`, the same page as [this demo](https://gabriel-esilv.github.io/pqc-readiness/diff.html)); `lang: fr` writes them in French. `compare-base: false` turns off the comparison with the base branch (it costs a second scan). Without the Action: `pqc scan . --sarif` writes `pqc_report.sarif` (SARIF 2.1.0, checked against the official schema in the tests). Code scanning is free on public repositories; private ones need GitHub Advanced Security. See [an example report](https://github.com/Gabriel-ESILV/pqc-readiness/pull/1).
 
 ## Check a site without installing anything
 

@@ -24,6 +24,9 @@ inputs:
   code-scanning:
     description: "Upload the findings to GitHub code scanning (Security tab, annotations on pull requests). Needs permissions: security-events: write"
     default: "false"
+  lang:
+    description: "Language of the reports and HTML pages: en or fr"
+    default: "en"
   github-token:
     description: "Token used to comment (needs pull-requests: write)"
     default: ${{ github.token }}
@@ -41,6 +44,12 @@ outputs:
   sarif:
     description: "Path of the SARIF 2.1.0 report"
     value: ${{ steps.scan.outputs.sarif }}
+  dashboard:
+    description: "Path of the self-contained HTML dashboard"
+    value: ${{ steps.pages.outputs.dashboard }}
+  diff:
+    description: "Path of the before/after HTML page (pull requests with compare-base only; empty otherwise)"
+    value: ${{ steps.pages.outputs.diff }}
 
 runs:
   using: "composite"
@@ -57,6 +66,7 @@ runs:
       env:
         SCAN_PATH: ${{ inputs.path }}
         INCLUDE_TESTS: ${{ inputs.include-tests }}
+        PQC_LANG: ${{ inputs.lang }}
       run: |
         EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
         pqc scan "$SCAN_PATH" --out pqc_report --cbom --sarif $EXTRA
@@ -72,6 +82,7 @@ runs:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
         SCAN_PATH: ${{ inputs.path }}
         INCLUDE_TESTS: ${{ inputs.include-tests }}
+        PQC_LANG: ${{ inputs.lang }}
       run: |
         # Same scanner, same options, on the commit the pull request targets (the checkout is often shallow).
         case "$SCAN_PATH" in /*) echo "Absolute path: base comparison skipped"; exit 0;; esac
@@ -85,6 +96,21 @@ runs:
           python -c "import json; json.dump({'score': 100, 'grade': 'A', 'files_scanned': 0, 'findings': []}, open('$RUNNER_TEMP/pqc_base_report.json', 'w'))"
         fi
         git worktree remove --force "$RUNNER_TEMP/pqc_base"
+    - name: Build the HTML pages
+      id: pages
+      shell: bash
+      env:
+        PQC_LANG: ${{ inputs.lang }}
+      run: |
+        # Self-contained pages, attached to the run: the dashboard, and on pull requests the before/after page.
+        pqc dashboard --code pqc_report.json --out pqc_dashboard.html > /dev/null
+        echo "dashboard=pqc_dashboard.html" >> "$GITHUB_OUTPUT"
+        if [ -f "$RUNNER_TEMP/pqc_base_report.json" ]; then
+          pqc diff "$RUNNER_TEMP/pqc_base_report.json" pqc_report.json --html pqc_diff.html > /dev/null
+          echo "diff=pqc_diff.html" >> "$GITHUB_OUTPUT"
+        else
+          echo "diff=" >> "$GITHUB_OUTPUT"
+        fi
     - name: Write the summary and the comment
       shell: bash
       run: |
@@ -98,6 +124,8 @@ runs:
           pqc_report.sarif
           pqc_report.json
           pqc_report.md
+          pqc_dashboard.html
+          pqc_diff.html
     - name: Upload to GitHub code scanning
       if: inputs.code-scanning == 'true'
       uses: github/codeql-action/upload-sarif@v4
