@@ -1,0 +1,9 @@
+environment = "prod"
+# expect-next: RSA
+jwt_signing_alg = "RS256"
+# expect-next: SHA1
+legacy_webhook_hmac = "sha1"
+status_page_url = "https://status.acme.example/incidents/rsa-key-rotation"
+# expect-next: ECDSA
+ssh_key_type = "ecdsa"
+kms_key_spec = "SYMMETRIC_DEFAULT"

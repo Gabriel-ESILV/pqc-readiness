@@ -1,0 +1,23 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: payments
+spec:
+  host: payments.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: SIMPLE
+      minProtocolVersion: TLSV1_2
+      cipherSuites:
+        - ECDHE-ECDSA-AES128-GCM-SHA256  # expect: ECDH, AES128
+        - ECDHE-RSA-AES256-GCM-SHA384  # expect: ECDH
+        - AES256-SHA  # expect: SHA1
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments-config
+data:
+  JWT_ALG: "EdDSA"  # expect: ECDSA
+  RUNBOOK: "https://runbooks.acme.example/payments/md5-checksums"
+  CHECKSUM: "sha256"

@@ -1,0 +1,15 @@
+Host legacy-switch
+    HostName 10.0.4.12
+    # The switch firmware only offers these.
+    # expect-next: DH, SHA1
+    KexAlgorithms diffie-hellman-group14-sha1
+    # expect-next: RSA
+    HostKeyAlgorithms ssh-rsa
+    # expect-next: DES
+    Ciphers 3des-cbc
+    # expect-next: ECDSA
+    IdentityFile ~/.ssh/id_ed25519
+
+Host *
+    # expect-next: PQC, ECDH
+    KexAlgorithms mlkem768x25519-sha256,curve25519-sha256
