@@ -30,7 +30,7 @@ self.PQC_RULES = {
     "en": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
     "fr": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."
    },
-   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9])|(?<![mM][lL][kK][eE][mM]768)(?<![sS][nN][tT][rR][uU][pP]761)[Xx]25519(?![-_]?[Mm][Ll][-_]?[Kk][Ee][Mm]|[Kk][yY][bB][eE][rR])|(?:ecdh(?=[A-Z]))|[Xx]448(?![Mm][Ll][Kk][Ee][Mm])|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|[\\\"'][Xx][Dd][Hh][\\\"']|(?:CurveP(?:256|384|521))"
+   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9])|(?<![mM][lL][kK][eE][mM]768)(?<![sS][nN][tT][rR][uU][pP]761)[Xx]25519(?![-_]?[Mm][Ll][-_]?[Kk][Ee][Mm]|[Kk][yY][bB][eE][rR])|(?:ecdh(?=[A-Z])(?!Curve))|[Xx]448(?![Mm][Ll][Kk][Ee][Mm])|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|[\\\"'][Xx][Dd][Hh][\\\"']|(?:CurveP(?:256|384|521))"
   },
   {
    "id": "DH",

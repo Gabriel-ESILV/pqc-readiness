@@ -56,7 +56,7 @@ RULES = [
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
-       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|(?<!mlkem768)(?<!sntrup761)X25519(?![-_]?ML[-_]?KEM|Kyber)|(?-i:ecdh(?=[A-Z]))|X448(?!MLKEM)|curve25519|Curve25519\.KeyAgreement|P(?:256|384|521)\.KeyAgreement|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman|[\"']XDH[\"']"
+       r"(?<![A-Za-z0-9])ECDHE?(?![A-Za-z0-9])|(?<!mlkem768)(?<!sntrup761)X25519(?![-_]?ML[-_]?KEM|Kyber)|(?-i:ecdh(?=[A-Z])(?!Curve))|X448(?!MLKEM)|curve25519|Curve25519\.KeyAgreement|P(?:256|384|521)\.KeyAgreement|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman|[\"']XDH[\"']"
        r"|(?-i:CurveP(?:256|384|521))"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
