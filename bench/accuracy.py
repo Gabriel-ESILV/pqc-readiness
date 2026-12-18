@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
 LANG = {".cpp": "C++", ".h": "C", ".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
@@ -123,26 +123,23 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-10 fixes (addresses are not uses even without quotes, nor nginx / Apache `location` "
-                      "paths; Crypto++ `DES_EDE3` and OpenSSL `EVP_des_*`) and committed before the scanner was run on it "
-                      "(`a306f48`), then measured once. Aimed at post-quantum code, which earlier corpora barely had: liboqs, "
-                      "Botan, Go `crypto/mlkem`, Java's KEM API, the Rust `ml-kem` crate, Python `mlkem`, hybrid group names, "
-                      "plus Vault, Istio, an SSH client configuration, `.tfvars` and a C header. The eight errors were "
-                      "reviewed against the rules above: all are the scanner's, no label was changed.")
+                      "Written after the round-11 fixes (`EdDSA`, `DHKEM`, `ffdhe` groups, `ec_paramgen_curve`, camelCase `ecdh…` "
+                      "names, hybrid names with underscores, Python parameters named after the primitive) and committed before "
+                      "the scanner was run on it (`2312f27`), then measured once. Code from the migration period, classical and "
+                      "post-quantum side by side, with frameworks not seen before: .NET 10 `MLKem`, CryptoKit `MLKEM768` and "
+                      "X-Wing, Ktor, phpseclib, Spring, AWS ACM, GitLab CI, Helm, Python `ssl`, Go `crypto/tls`; traps: URLs "
+                      "without quotes in YAML, explanations in strings. The one error was reviewed: it is the scanner's.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- Classical names that post-quantum code still carries are missed: `EdDSA` as a JWT algorithm, Java's "
-              "`DHKEM`, the `ffdhe2048` group, OpenSSL's `ec_paramgen_curve`, and parameters or variables named after the "
-              "algorithm in a camel or snake case the rules do not split (`peer_x25519`, `ecdhShared`): 7 of the 58 uses "
-              "of round 10.",
-              "- A hybrid name written with underscores (`HYBRID_X25519_ML_KEM_768` in Botan) is reported as plain X25519 "
-              "(the round-10 false alarm).",
+              "- An elliptic-curve key named only `EC` (Ruby's `OpenSSL::PKey::EC.generate`) is missed: `EC` alone is too "
+              "short to match without context (the round-11 miss).",
               "- An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable "
               "that holds one (round 8): telling them apart would need to know what the variable holds.",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Rounds 6 to 10 (278 uses in 64 files): 4 false alarms in all. Precision holds; recall depends on how "
-              "far a corpus is from what the rules know: 0.95–0.98 on familiar code, 0.88 on round 10's post-quantum code.", ""]
+              "- Rounds 6 to 11 (334 uses in 76 files): 4 false alarms in all. Recall depends on how far a corpus is "
+              "from what the rules know: 0.88 on round 10, the first aimed at post-quantum code; 0.98 on round 11, "
+              "migration-period code written after fixing round 10.", ""]
     return "\n".join(lines)
 
 
