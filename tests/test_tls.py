@@ -1,6 +1,7 @@
 """Tests hors ligne du scanner TLS : on lance un serveur TLS local avec un certificat auto-signé."""
 import datetime as dt
 import socket
+import os
 import ssl
 import threading
 
@@ -65,8 +66,12 @@ def test_client_hello_is_well_formed():
     assert b"\x11\xec" in ch            # groupe hybride proposé
 
 
-@pytest.mark.skipif(not _openssl_has_pq(), reason="OpenSSL < 3.5 : pas de ML-KEM côté serveur local")
+# Skipped where Python's OpenSSL is older than 3.5 (GitHub's Ubuntu runners), except in the CI job that is there to
+# run it (PQC_REQUIRE_PQ_SERVER=1, a Debian 13 container): there a missing ML-KEM is a failure, not a skip.
+@pytest.mark.skipif(not _openssl_has_pq() and not os.environ.get("PQC_REQUIRE_PQ_SERVER"),
+                    reason="OpenSSL < 3.5 : pas de ML-KEM côté serveur local")
 def test_pq_supported_on_modern_server(tmp_path):
+    assert _openssl_has_pq(), f"PQC_REQUIRE_PQ_SERVER is set but Python uses {ssl.OPENSSL_VERSION}"
     srv, port = _server(tmp_path)
     try:
         res = probe_group("127.0.0.1", port, PQ_GROUP)

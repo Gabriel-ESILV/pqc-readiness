@@ -34,3 +34,20 @@ jobs:
           path: |
             rapport.md
             dashboard.html
+
+  # The "protected server" TLS case needs OpenSSL 3.5 (ML-KEM), which GitHub's Ubuntu runners do not have:
+  # replayed here in Debian 13, where Python is built against OpenSSL 3.5. A skip would fail the job.
+  tls-post-quantum:
+    runs-on: ubuntu-latest
+    container: python:3.13-slim-trixie
+    env:
+      PQC_REQUIRE_PQ_SERVER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: pip install -q -e ".[dev]"
+      - name: OpenSSL version
+        run: python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+      - name: The three TLS test servers
+        run: pytest -q -rs tests/test_tls.py
+
