@@ -109,6 +109,10 @@ def python_hits(source: str):
             name = _dotted(node)
             if name:
                 hits += [(r.id, node.lineno) for r in RULES if r.id != "PQC" and r.pattern.search(name)]
+        elif isinstance(node, ast.arg):
+            # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
+            # PQC included, since a parameter is never an import
+            hits += [(r.id, node.lineno) for r in RULES if r.pattern.search(node.arg)]
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:
