@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>pqc-readiness — 404</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2313233A%27/%3E%3Cpath d=%27M11 14v-3a5 5 0 0 1 10 0v3%27 fill=%27none%27 stroke=%27%23F2B254%27 stroke-width=%272.6%27/%3E%3Crect x=%278%27 y=%2714%27 width=%2716%27 height=%2711%27 rx=%272%27 fill=%27%23F2B254%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+:root { --bg:#F3F5F7;--bg2:#FFFFFF;--line:#D3DAE3;--ink:#13233A;--ink2:#4E5D74;--accent:#C9780F;--accent-text:#94570A;--focus:#2B66D9;
+   --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;--text:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--text); }
+main { max-width: 640px; margin: 0 auto; padding: 56px 22px 64px; display: grid; gap: 40px; }
+section + section { border-top: 1px solid var(--line); padding-top: 32px; }
+.code { font: 600 15px/1 var(--display); letter-spacing: .04em; color: var(--accent-text, var(--accent)); margin: 0 0 10px; }
+h1 { font: 600 clamp(26px, 6vw, 34px)/1.2 var(--display); margin: 0 0 12px; }
+p { margin: 0 0 14px; color: var(--ink2); }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2); color: var(--ink); text-decoration: none; }
+a:hover { border-color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+li:first-child a { border-color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="main">
+    <section lang="en" data-lang="en">
+      <p class="code">404</p>
+      <h1>This page does not exist</h1>
+      <p>The address may be mistyped, or the page has moved. Where to go from here:</p>
+      <ul>
+        <li><a href="/pqc-readiness/">pqc-readiness, in English</a></li>
+        <li><a href="/pqc-readiness/fr/">pqc-readiness, en français</a></li>
+        <li><a href="/pqc-readiness/#essayer">Scan a code snippet in your browser</a></li>
+        <li><a href="/pqc-readiness/dashboard.html">The demo dashboard</a></li>
+        <li><a href="/pqc-readiness/diff.html">Before and after a migration</a></li>
+        <li><a href="/pqc-readiness/classement.html">35 French websites put through the scanner</a></li>
+      </ul>
+    </section>
+    <section lang="fr" data-lang="fr">
+      <p class="code">404</p>
+      <h1>Cette page n'existe pas</h1>
+      <p>L'adresse contient peut-être une faute, ou la page a changé de place. Pour continuer&nbsp;:</p>
+      <ul>
+        <li><a href="/pqc-readiness/fr/">pqc-readiness, en français</a></li>
+        <li><a href="/pqc-readiness/">pqc-readiness, in English</a></li>
+        <li><a href="/pqc-readiness/fr/#essayer">Scanner un extrait de code dans le navigateur</a></li>
+        <li><a href="/pqc-readiness/fr/dashboard.html">Le dashboard de démo</a></li>
+        <li><a href="/pqc-readiness/fr/diff.html">Avant et après une migration</a></li>
+        <li><a href="/pqc-readiness/fr/classement.html">35 sites français passés au scanner</a></li>
+      </ul>
+    </section>
+</main>
+<script>
+// A French address (…/fr/…) shows the French text first.
+if (/\/fr(\/|$)/.test(location.pathname)) {
+  const m = document.getElementById("main"); m.prepend(m.querySelector('[data-lang="fr"]'));
+  document.documentElement.lang = "fr"; document.title = "pqc-readiness — 404 · page introuvable";
+}
+</script>
+</body>
+</html>
