@@ -35,3 +35,13 @@ def test_published_demo_dashboards_show_both_sections():
     for p in ("docs/dashboard.html", "docs/fr/dashboard.html", "samples/dashboard_demo.html"):
         code = _data(open(p).read())["code"]
         assert code["dependencies"] and code["certificates"], p
+
+
+def test_dashboard_and_diff_pages_print_cleanly():
+    """Printing or saving as PDF: light colours, no controls, folded tables opened and charts redrawn at page width
+    (checked by hand in Chromium's PDF output); every published page carries it."""
+    for p in ("docs/dashboard.html", "docs/fr/dashboard.html", "docs/diff.html", "docs/fr/diff.html", "samples/dashboard_demo.html"):
+        html = open(p, encoding="utf-8").read()
+        assert "@media print" in html and "--page: #fff !important" in html, p
+        if "dashboard" in p:
+            assert 'addEventListener("beforeprint"' in html and 'addEventListener("afterprint"' in html, p

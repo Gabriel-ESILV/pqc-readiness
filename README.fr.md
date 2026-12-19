@@ -117,7 +117,7 @@ pytest -q
 |---|---|
 | `pqc scan <dossier>` | Inventaire crypto (CBOM) : risque, recommandation de migration, score /100 et note A–F |
 | `pqc tls <domaines…>` | Audit TLS : support de **X25519MLKEM768**, version TLS, certificat, score /100 |
-| `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, dépendances et certificats, thème clair/sombre) |
+| `pqc dashboard --code … --tls …` | Dashboard HTML autonome (KPI, graphiques interactifs, constats filtrables, dépendances et certificats, thème clair/sombre, s'imprime ou s'enregistre proprement en PDF) |
 | `pqc diff avant.json apres.json` | Ce qui a changé entre deux scans : constats ajoutés, retirés ou déplacés, dépendances mises à jour ou remplacées, certificats et clés privées ajoutés ; `--fail-on critical` pour bloquer une régression |
 | `pqc bench` | Comparaison RSA / ECDSA / X25519 face à ML-KEM / ML-DSA (temps et tailles) |
 | `pqc hybrid` | Démo d'échange de clés hybride **X25519 + ML-KEM-768** combiné par HKDF |
