@@ -1,0 +1,104 @@
+"""A project scanned in the page (docs/scan-project.js) must pick the same files as `pqc scan`, give the same findings
+and score on every non-Python file (Python files: the tool reads their syntax tree, the page a line pass), write a
+report that `pqc dashboard` reads, and produce the same Markdown report sentence for sentence."""
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+
+from pqc import dashboard as D
+from pqc import scanner as S
+from pqc.i18n import set_lang
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which("node")
+DOCS = os.path.join(ROOT, "docs")
+pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
+
+LOAD = (f"global.self = global; require({json.dumps(os.path.join(DOCS, 'scan-rules.js'))});"
+        f"global.PQCScan = require({json.dumps(os.path.join(DOCS, 'scan-engine.js'))});"
+        f"const P = require({json.dumps(os.path.join(DOCS, 'scan-project.js'))});"
+        "const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));")
+
+
+def node(body, data):
+    out = subprocess.run([NODE, "-e", LOAD + body], input=json.dumps(data), capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def tree(root):
+    """Every file under root, relative, with '/' separators (what the browser gives)."""
+    out = []
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns if d != ".git"]
+        out += [os.path.relpath(os.path.join(dp, f), root).replace(os.sep, "/") for f in fns]
+    return sorted(out)
+
+
+@pytest.fixture
+def project(tmp_path):
+    """A project with folders the tool leaves out (tests, node_modules, a venv) and files it does not read."""
+    shutil.copytree(os.path.join(ROOT, "samples", "legacy_bank_app"), tmp_path / "bank")
+    for rel, text in {"tests/test_x.py": "import hashlib\nhashlib.md5(b'x')\n", "node_modules/a/i.js": "crypto.createHash('md5')\n",
+                      ".venv/lib/r.py": "from Crypto.PublicKey import RSA\n", "docs/notes.md": "RSA-2048 everywhere\n",
+                      "deploy/Dockerfile.prod": "RUN openssl genrsa 2048\n", "src/test/Keys.java": 'KeyPairGenerator.getInstance("RSA");\n'}.items():
+        p = tmp_path / "bank" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    return str(tmp_path / "bank")
+
+
+@pytest.mark.parametrize("include_tests", [False, True])
+def test_same_files_as_pqc_scan(include_tests, project):
+    for root in (project, ROOT):
+        want = sorted(os.path.relpath(p, root).replace(os.sep, "/") for p in S.iter_files(root, include_tests))
+        got = node("console.log(JSON.stringify(d.f.filter((f) => P.keep(f, d.t))))", {"f": tree(root), "t": include_tests})
+        assert got == want, set(got) ^ set(want)
+
+
+def test_folder_pruning_agrees_with_keep():
+    got = node("console.log(JSON.stringify([d.map((n) => P.enter(n, false)), d.map((n) => P.enter(n, true))]))",
+               ["src", "node_modules", "tests", "test", ".git", "venv", "build", "testing"])
+    assert got == [[True, False, False, False, False, False, False, True], [True, False, True, True, False, False, False, True]]
+
+
+def test_split_paths():
+    got = node("console.log(JSON.stringify(d.map(P.split)))", ["bank/app.py", "bank/src/a/B.java", "alone.go"])
+    assert got == [{"top": "bank", "rel": "app.py"}, {"top": "bank", "rel": "src/a/B.java"}, {"top": "", "rel": "alone.go"}]
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
+    set_lang(lang)
+    try:
+        n, want = S.scan(project)
+        rels = [os.path.relpath(p, project).replace(os.sep, "/") for p in S.iter_files(project)]
+        files = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8", errors="ignore").read()} for r in rels]
+        rep = node("console.log(JSON.stringify(P.report('bank', d.files, d.lang)))", {"files": files, "lang": lang})
+        assert rep["files_scanned"] == n and rep["target"] == "bank"
+        assert set(rep) == {"target", "files_scanned", "score", "grade", "findings", "dependencies", "certificates"}
+        strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
+        assert strip(rep["findings"]) == strip(want) and strip(want)
+        assert all(isinstance(f["threat"], str) and isinstance(f["recommendation"], str) for f in rep["findings"])
+        assert rep["score"] == S.readiness_score(rep["findings"]) and rep["grade"] == S.grade(rep["score"])
+        html = D.build(rep, None)            # the page draws itself from this payload (checked in a browser by hand)
+        assert f'"score": {rep["score"]}, "grade": "{rep["grade"]}"' in html
+    finally:
+        set_lang("en")
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_markdown_matches_pqc_scan(lang, project):
+    set_lang(lang)
+    try:
+        n, found = S.scan(project)
+        score = S.readiness_score(found)
+        rep = {"target": "bank", "files_scanned": n, "score": score, "grade": S.grade(score), "findings": found}
+        got = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.date))"],
+                             input=json.dumps({"r": rep, "l": lang, "date": S.date.today().isoformat()}),
+                             capture_output=True, text=True, check=True).stdout
+        assert got == S.to_markdown(project, n, found, score)
+    finally:
+        set_lang("en")

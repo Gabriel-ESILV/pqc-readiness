@@ -47,6 +47,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-02 | Observatory v1.1: both site names tested (www and apex), 14 dead domains removed (461 left), **world reference: Tranco top 10,000** (France 66 % vs world 62 %; .fr domains of the world top 10,000: 55 %); 84 sites give different results on their two names |
 | 2026-12-02 | **Observatory v1**: 475 French domains in 12 sectors, monthly GitHub Actions scan (1st of the month), site section with sectors, trend, movers, hosting effect, search |
 | 2026-12-01 | Live “Attack ML-KEM yourself” (LLL + BKZ in JS), Grover vs real AES-128. New result: **measured lattice-attack thresholds vs the 2016 estimate** (+6 to +8 in β, the estimate is conservative), estimator matching the Kyber spec within one bit |
+| 2026-12-19 | Site: **scan a whole project in the browser** (folder picker, file picker, drag and drop): same file selection, findings, score, JSON report and Markdown report as `pqc scan` on code (tests/test_scan_project_js.py); JSON downloadable for `pqc dashboard --code`, Markdown copied to the clipboard |
 
 ## The year
 

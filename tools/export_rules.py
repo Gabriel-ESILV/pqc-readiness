@@ -91,7 +91,7 @@ def js(p):
 
 
 def build():
-    from pqc.i18n import set_lang
+    from pqc.i18n import set_lang, MSG
     rules = []
     for r in R.RULES:
         rules.append({"id": r.id, "algorithm": r.algorithm, "risk": r.risk, "family": R.family(r.id),
@@ -102,6 +102,9 @@ def build():
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES,
         "extensions": sorted(S.EXTENSIONS),
         "weight": S.WEIGHT,
+        "skipDirs": sorted(S.SKIP_DIRS), "testDirs": ["test", "tests"],
+        # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
+        "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "LOCATION"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},

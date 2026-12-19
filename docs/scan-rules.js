@@ -230,6 +230,75 @@ self.PQC_RULES = {
   "MEDIUM": 4,
   "INFO": 0
  },
+ "skipDirs": [
+  ".git",
+  ".venv",
+  "__pycache__",
+  "build",
+  "dist",
+  "node_modules",
+  "test",
+  "tests",
+  "venv"
+ ],
+ "testDirs": [
+  "test",
+  "tests"
+ ],
+ "md": {
+  "md_title": {
+   "en": "# Post-quantum readiness report — `{name}`",
+   "fr": "# Rapport de maturité post-quantique — `{name}`"
+  },
+  "md_generated": {
+   "en": "_Generated on {date} — {files} files analysed_\n",
+   "fr": "_Généré le {date} — {files} fichiers analysés_\n"
+  },
+  "md_score": {
+   "en": "## PQC readiness score: **{score}/100 (grade {grade})**\n",
+   "fr": "## Score de maturité PQC : **{score}/100 (note {grade})**\n"
+  },
+  "md_table": {
+   "en": "| Risk | Occurrences |",
+   "fr": "| Risque | Occurrences |"
+  },
+  "md_plan": {
+   "en": "\n## Migration plan by algorithm\n",
+   "fr": "\n## Plan de migration par algorithme\n"
+  },
+  "md_threat": {
+   "en": "- **Threat:** {x}",
+   "fr": "- **Menace :** {x}"
+  },
+  "md_migration": {
+   "en": "- **Migration:** {x}",
+   "fr": "- **Migration :** {x}"
+  },
+  "md_more": {
+   "en": "  - … and {n} more",
+   "fr": "  - … et {n} autre(s)"
+  },
+  "risk_CRITICAL": {
+   "en": "CRITICAL",
+   "fr": "CRITIQUE"
+  },
+  "risk_HIGH": {
+   "en": "HIGH",
+   "fr": "ÉLEVÉ"
+  },
+  "risk_MEDIUM": {
+   "en": "MEDIUM",
+   "fr": "MOYEN"
+  },
+  "risk_INFO": {
+   "en": "INFO",
+   "fr": "INFO"
+  },
+  "risk_OK": {
+   "en": "OK",
+   "fr": "OK"
+  }
+ },
  "re": {
   "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|#include\\s|use\\s)",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",

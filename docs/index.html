@@ -197,6 +197,28 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .findings code.snip { display: block; font-size: 12.5px; color: var(--ink); background: var(--paper); padding: 4px 8px; border-radius: 3px; margin-top: 6px; overflow-x: auto; white-space: pre; }
 .empty { color: var(--ink-2); font-size: 15px; padding: 8px 0; }
 
+/* Project scan */
+.project { margin-top: 46px; }
+.project h3 { font-family: var(--cond); font-weight: 600; font-size: 24px; margin: 0 0 10px; }
+.drop { border: 2px dashed var(--rule); border-radius: 8px; background: var(--surface); padding: 26px 22px; text-align: center; margin: 18px 0; }
+.drop.over { border-color: var(--teal); background: var(--teal-wash); }
+.drop .drop-title { font-weight: 600; font-size: 17px; margin: 0 0 4px; }
+.drop .toolbar { justify-content: center; margin: 14px 0 0; }
+.pick { position: relative; font: 600 14px var(--sans); color: #fff; background: var(--ink); border-radius: 5px; padding: 8px 14px; cursor: pointer; }
+.pick:hover { background: var(--teal); }
+.pick:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.drop .tests { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+.drop .tests input { width: 16px; height: 16px; accent-color: var(--teal); }
+#pStatus:empty { display: none; }
+#pStatus { font-size: 15px; color: var(--ink-2); margin: 0 0 14px; }
+.project .panel .toolbar { margin: 4px 0 6px; }
+.pfile { border-top: 1px solid var(--rule); }
+.pfile summary { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 10px 0; cursor: pointer; }
+.pfile summary code { font-size: 13.5px; overflow-wrap: anywhere; margin-right: 4px; }
+.pfile .findings { padding: 0 0 8px 18px; }
+@media (max-width: 520px) { .pfile .findings { padding-left: 0; } .drop { padding: 20px 14px; } }
+
 /* Bytes */
 .bytes { display: flex; height: 38px; border-radius: 4px; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; margin: 8px 0 4px; }
 .bytes div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 6px; }
@@ -846,6 +868,36 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <ul class="findings" id="findings"></ul>
       </div>
     </div>
+
+    <div class="project" id="projet">
+      <h3>Scan a whole project</h3>
+      <div class="prose">
+        <p>Pick a folder or drop it below: the files are read and scanned in this page, nothing is uploaded. The page picks files the way <code>pqc scan</code> does (it leaves out <code>node_modules</code>, virtual environments, build folders and tests, and reads the same file types) and computes the same score. Two differences: it analyses code only, since dependency manifests and certificates need the command-line tool, and Python files go through the line-by-line pass rather than the syntax tree.</p>
+      </div>
+      <div class="drop" id="drop">
+        <p class="drop-title">Drop a project folder here</p>
+        <p class="small muted" style="margin:0">or pick it. Files over 1 MB are skipped.</p>
+        <div class="toolbar">
+          <label class="pick" id="pickDirLabel">Choose a folder<input type="file" id="pickDir" webkitdirectory multiple></label>
+          <label class="pick">Choose files<input type="file" id="pickFiles" multiple></label>
+          <label class="tests"><input type="checkbox" id="withTests"> Include test folders</label>
+        </div>
+      </div>
+      <p id="pStatus" role="status"></p>
+      <div class="panel" id="projOut" hidden>
+        <div class="score-line">
+          <span class="grade" id="pGrade">–</span>
+          <div><div class="score"><span id="pScore">–/100</span> <span class="small muted">· <code id="pName"></code></span></div><div class="small muted" id="pSummary"></div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" id="pJson">Download the JSON report</button>
+          <button type="button" id="pMd">Copy the Markdown report</button>
+          <span class="small muted" id="pCopied" role="status"></span>
+        </div>
+        <p class="small muted">The JSON report is the one <code>pqc scan</code> writes: <code>pqc dashboard --code pqc_report.json</code> turns it into the full dashboard.</p>
+        <div id="pFiles"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1071,6 +1123,8 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
 
 <script src="scan-rules.js"></script>
 <script src="scan-engine.js"></script>
+<script src="scan-project.js"></script>
+<script src="scan-project-ui.js" defer></script>
 <script>
 (() => {
   "use strict";

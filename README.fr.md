@@ -10,7 +10,7 @@
 - **Shor contre ML-KEM** : l'algorithme de Shor casse une clé RSA miniature (simulation exacte) pendant qu'un vrai échange ML-KEM-768 s'exécute, identique octet par octet à la référence.
 - **Attaquez ML-KEM vous-même** : l'attaque primale par réseaux (LLL, puis BKZ avec énumération) sur des clés ML-KEM miniatures. Le profil de Gram–Schmidt s'effondre jusqu'à faire sortir le secret ; agrandissez ensuite la clé.
 - **Grover contre un vrai AES-128** : 16 bits de clé inconnus, une simulation exacte à 65 536 amplitudes qui fait la course avec la force brute à budget d'oracle égal (201 appels contre 32 768).
-- Le classement de 35 sites français et un scanner de code dans le navigateur.
+- Le classement de 35 sites français et un scanner de code dans le navigateur : collez un extrait, ou choisissez tout un dossier de projet pour obtenir le même score et les mêmes rapports JSON/Markdown que `pqc scan` (code seulement), sans rien envoyer.
 
 **Outil d'audit de maturité post-quantique** : il inventorie la cryptographie d'un code source, teste si un site TLS est protégé, mesure ce que coûte la migration et présente le tout dans un dashboard.
 

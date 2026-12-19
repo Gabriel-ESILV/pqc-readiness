@@ -1,0 +1,69 @@
+/* scan-project.js — a whole project scanned in the browser: the same file selection as `pqc scan` (folders in
+ * SKIP_DIRS left out, only the file types it reads), the same report JSON (which `pqc dashboard --code` reads) and the
+ * same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py checks it against pqc/scanner.py.
+ * Only code is analysed here: dependency manifests and certificates need the command-line tool. Nothing leaves the page. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan);
+  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan);
+})(typeof self !== "undefined" ? self : this, function (R, E) {
+  "use strict";
+  const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
+  const SKIP = new Set(R.skipDirs), TESTS = new Set(R.testDirs);
+  const MAX_BYTES = 1 << 20;            // larger files are minified bundles or data, not code: counted as skipped
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);   // code-point order, like Python's sort on str
+
+  /** "project/src/app.py" -> {top: "project", rel: "src/app.py"}; a file picked on its own keeps its name. */
+  function split(path) {
+    const parts = path.split(/[\\/]/).filter(Boolean);
+    return parts.length > 1 ? { top: parts[0], rel: parts.slice(1).join("/") } : { top: "", rel: parts[0] || "" };
+  }
+
+  /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
+  function keep(rel, includeTests) {
+    const parts = rel.split("/");
+    for (const d of parts.slice(0, -1)) if (SKIP.has(d) && !(includeTests && TESTS.has(d))) return false;
+    return E.readable(parts[parts.length - 1]);
+  }
+
+  /** Should a folder be entered at all? Saves reading node_modules when a folder is dropped. */
+  const enter = (name, includeTests) => !SKIP.has(name) || (includeTests && TESTS.has(name));
+
+  function findings(rel, text, lang) {
+    const src = E.fileKind(rel) === ".py" ? E.blankDocstrings(text) : text;
+    return E.scanText(src, rel).map((h) => ({ rule: h.rule, algorithm: h.algorithm, risk: h.risk, threat: h.threat[lang],
+      recommendation: h.recommendation[lang], file: rel, line: h.line, snippet: h.snippet }));
+  }
+
+  /** The report JSON of `pqc scan` for already-read files: [{rel, text}]. */
+  function report(target, files, lang) {
+    const all = [];
+    files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
+    all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
+    const { score, grade } = E.score(all);
+    return { target, files_scanned: files.length, score, grade, findings: all, dependencies: [], certificates: [] };
+  }
+
+  const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
+
+  /** to_markdown() of pqc/scanner.py, sentence for sentence. */
+  function markdown(rep, lang, date) {
+    const n = {}; rep.findings.forEach((f) => { n[f.risk] = (n[f.risk] || 0) + 1; });
+    const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, files: rep.files_scanned }),
+      T("md_score", lang, { score: rep.score, grade: rep.grade }), T("md_table", lang, {}), "|---|---|"];
+    for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
+    out.push(T("md_plan", lang, {}));
+    const groups = new Map();
+    rep.findings.forEach((f) => { const k = f.risk + "\u0000" + f.algorithm; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
+    [...groups.values()].sort((a, b) => ORDER[a[0].risk] - ORDER[b[0].risk]).forEach((items) => {
+      const f = items[0];
+      out.push(`### [${T("risk_" + f.risk, lang, {})}] ${f.algorithm} — ${items.length} occurrence(s)`);
+      out.push(T("md_threat", lang, { x: f.threat }), T("md_migration", lang, { x: f.recommendation }));
+      items.slice(0, 10).forEach((it) => out.push(`  - \`${it.file}:${it.line}\` → \`${it.snippet}\``));
+      if (items.length > 10) out.push(T("md_more", lang, { n: items.length - 10 }));
+      out.push("");
+    });
+    return out.join("\n");
+  }
+
+  return { supported: E.supported, split, keep, enter, report, markdown, MAX_BYTES };
+});
