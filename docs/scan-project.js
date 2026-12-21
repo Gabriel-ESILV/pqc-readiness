@@ -1,12 +1,12 @@
 /* scan-project.js — a whole project scanned in the browser: the same file selection as `pqc scan` (folders in
  * SKIP_DIRS left out, only the file types it reads), the same report JSON (which `pqc dashboard --code` reads) and the
  * same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py checks it against pqc/scanner.py.
- * Dependency manifests and lock files are judged by scan-deps.js, like pqc/deps.py; certificates need the command-line
- * tool. Nothing leaves the page. */
+ * Dependency manifests and lock files are judged by scan-deps.js (pqc/deps.py), certificates and private keys by
+ * scan-certs.js (pqc/certs.py). Nothing leaves the page. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps);
-  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps);
-})(typeof self !== "undefined" ? self : this, function (R, E, DEPS) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts);
+  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts);
+})(typeof self !== "undefined" ? self : this, function (R, E, DEPS, CERTS) {
   "use strict";
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
   const SKIP = new Set(R.skipDirs), TESTS = new Set(R.testDirs);
@@ -28,7 +28,7 @@
 
   /** Should a folder be entered at all? Not when both the code scan and the dependency check leave it out
    *  (node_modules, virtual environments, build output): saves reading them when a folder is dropped. */
-  const enter = (name, includeTests) => !(SKIP.has(name) && !(includeTests && TESTS.has(name)) && (!DEPS || DEPS.SKIP_DIRS.has(name)));
+  const enter = (name, includeTests) => !(SKIP.has(name) && !(includeTests && TESTS.has(name)) && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
   function findings(rel, text, lang) {
@@ -37,14 +37,16 @@
       recommendation: h.recommendation[lang], file: rel, line: h.line, snippet: h.snippet }));
   }
 
-  /** The report JSON of `pqc scan` for already-read files: code [{rel, text}] and manifests or lock files [{rel, text}]. */
-  function report(target, files, lang, manifests) {
+  /** The report JSON of `pqc scan` for already-read files: code [{rel, text}], manifests or lock files [{rel, text}],
+   *  certificate and key files [{rel, bytes}]. */
+  function report(target, files, lang, manifests, certFiles, now) {
     const all = [];
     files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
     all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
     const { score, grade } = E.score(all);
     const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
-    return { target, files_scanned: files.length, score, grade, findings: all, dependencies, certificates: [] };
+    const certificates = CERTS && certFiles ? CERTS.scan(certFiles, lang, now) : [];
+    return { target, files_scanned: files.length, score, grade, findings: all, dependencies, certificates };
   }
 
   const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
@@ -66,10 +68,12 @@
       if (items.length > 10) out.push(T("md_more", lang, { n: items.length - 10 }));
       out.push("");
     });
-    return out.join("\n") + (DEPS && rep.dependencies && rep.dependencies.length ? DEPS.markdown(rep.dependencies, lang) : "");
+    return out.join("\n") + (DEPS && rep.dependencies && rep.dependencies.length ? DEPS.markdown(rep.dependencies, lang) : "")
+      + (CERTS && rep.certificates && rep.certificates.length ? CERTS.markdown(rep.certificates, lang) : "");
   }
 
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
+  const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, keep, enter, manifest, certificate, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

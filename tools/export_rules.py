@@ -92,6 +92,9 @@ def js(p):
 
 def build():
     from pqc import deps as D
+    from pqc import certs as C
+    from cryptography.hazmat._oid import _OID_NAMES
+    from cryptography.hazmat.primitives.asymmetric import ec
     from pqc.i18n import set_lang, MSG
     rules = []
     for r in R.RULES:
@@ -114,6 +117,11 @@ def build():
                  "txt": {k: {"en": v[0], "fr": v[1]} for k, v in D.TXT.items()},
                  "label": {k: {"en": v[0], "fr": v[1]} for k, v in D.LABEL.items()},
                  "md": D.MD, "platforms": sorted(D.PLATFORMS), "skipDirs": sorted(D.SKIP_DIRS)},
+        # certificates and private keys (pqc/certs.py), for the in-page project scan (docs/scan-certs.js)
+        "certs": {"exts": sorted(C.EXTS), "skipDirs": sorted(C.SKIP_DIRS), "maxBytes": C.MAX_BYTES, "soonDays": C.SOON_DAYS,
+                  "pubkeyOid": C.PUBKEY_OID, "sigOid": C.SIG_OID, "t": {k: {"en": v[0], "fr": v[1]} for k, v in C.T.items()},
+                  "md": C.MD, "oidNames": {o.dotted_string: n for o, n in sorted(_OID_NAMES.items(), key=lambda kv: kv[0].dotted_string)},
+                  "curves": {o.dotted_string: [c.name, c.key_size] for o, c in sorted(ec._OID_TO_CURVE.items(), key=lambda kv: kv[0].dotted_string)}},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},

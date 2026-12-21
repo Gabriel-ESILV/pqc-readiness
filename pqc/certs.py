@@ -168,21 +168,27 @@ def scan_certificates(root, now=None):
     return out
 
 
+MD = {   # the Markdown report's section (also exported to docs/scan-rules.js for the in-page project scan)
+    "head": {"en": "\n## Certificates and keys in the repository\n\nX.509 certificates and private keys found in the files (private keys are described, never copied). Not counted in the score.\n",
+             "fr": "\n## Certificats et clés dans le dépôt\n\nCertificats X.509 et clés privées trouvés dans les fichiers (les clés privées sont décrites, jamais copiées). Non comptés dans le score.\n"},
+    "cols": {"en": "| File | Subject | Key | Signature | Valid until | To know |", "fr": "| Fichier | Sujet | Clé | Signature | Valide jusqu'au | À savoir |"},
+    "sep": {"en": "; ", "fr": " ; "},
+    "private": {"en": "private key", "fr": "clé privée"},
+}
+
+
 def to_markdown(items):
     if not items:
         return ""
-    head = pick({"en": "\n## Certificates and keys in the repository\n\nX.509 certificates and private keys found in the files (private keys are described, never copied). Not counted in the score.\n",
-                 "fr": "\n## Certificats et clés dans le dépôt\n\nCertificats X.509 et clés privées trouvés dans les fichiers (les clés privées sont décrites, jamais copiées). Non comptés dans le score.\n"})
-    cols = pick({"en": "| File | Subject | Key | Signature | Valid until | To know |", "fr": "| Fichier | Sujet | Clé | Signature | Valide jusqu'au | À savoir |"})
-    rows = [head, cols, "|---|---|---|---|---|---|"]
-    sep = pick({"en": "; ", "fr": " ; "})
+    rows = [pick(MD["head"]), pick(MD["cols"]), "|---|---|---|---|---|---|"]
+    sep = pick(MD["sep"])
     for c in items:
         key = c["key"] + (f" {c['key_size']}" if c.get("key_size") and c["key"] in ("RSA", "DSA") else "")
         if c["kind"] == "certificate":
             subj = c["subject"].replace("|", "/") + (" (CA)" if c["ca"] else "")
             rows.append(f"| `{c['file']}` | {subj} | {key} | {c['signature']} | {c['not_after']} | {sep.join(c['issues'])} |")
         else:
-            rows.append(f"| `{c['file']}` | 🔑 {pick({'en': 'private key', 'fr': 'clé privée'})} | {key} | — | — | **{sep.join(c['issues'])}** |")
+            rows.append(f"| `{c['file']}` | 🔑 {pick(MD['private'])} | {key} | — | — | **{sep.join(c['issues'])}** |")
     return "\n".join(rows) + "\n"
 
 

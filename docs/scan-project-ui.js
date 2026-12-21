@@ -14,6 +14,8 @@
     depsAct: (n) => ` · ${n} dépendance${n > 1 ? "s" : ""} à traiter`,
     depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées d'après le fichier de verrouillage, face à la première version qui prend en charge le post-quantique. Non comptées dans le score.",
     depsCols: ["Statut", "Dépendance", "Version", "Que faire", "Où"], pulled: "indirecte", source: "source",
+    certsH: "Certificats et clés dans le projet", certsSub: "Certificats X.509 et clés privées trouvés dans les fichiers ; une clé privée est seulement décrite, jamais copiée. Non comptés dans le score.",
+    certsCols: ["Risque", "Sujet", "Clé", "Valide jusqu'au", "À savoir", "Fichier"], privKey: "Clé privée",
     st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
     skipped: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de plus de 1 Mo ignoré${n > 1 ? "s" : ""}`,
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
@@ -28,6 +30,8 @@
     depsAct: (n) => ` · ${n} dependenc${n > 1 ? "ies" : "y"} to act on`,
     depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version with post-quantum support. Not counted in the score.",
     depsCols: ["Status", "Dependency", "Version", "What to do", "Where"], pulled: "pulled in", source: "source",
+    certsH: "Certificates and keys in the project", certsSub: "X.509 certificates and private keys found in the files; a private key is described, never copied. Not counted in the score.",
+    certsCols: ["Risk", "Subject", "Key", "Valid until", "To know", "File"], privKey: "Private key",
     st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
     skipped: (n) => ` · ${n} file${n > 1 ? "s" : ""} over 1 MB skipped`,
     clean: "No vulnerable cryptography found in these files.",
@@ -91,21 +95,36 @@
     const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);
     const todo = picked.filter((x) => x.file.size <= PQCProject.MAX_BYTES).sort(byRel);
     const mani = items.filter((x) => PQCProject.manifest(x.rel) && x.file.size <= PQCProject.MAX_MANIFEST_BYTES).sort(byRel);
+    const certs = items.filter((x) => PQCProject.certificate(x.rel) && x.file.size <= 1e6).sort(byRel);   // larger: skipped, as in the tool
     out.hidden = true;
-    const files = [], manifests = [], all = todo.length + mani.length;
+    const files = [], manifests = [], certFiles = [], all = todo.length + mani.length + certs.length;
     let shown = 0, k = 0;
-    for (const [list, dest] of [[todo, files], [mani, manifests]]) {
+    for (const [list, dest, binary] of [[todo, files, false], [mani, manifests, false], [certs, certFiles, true]]) {
       for (const it of list) {
         k++;
         if (performance.now() - shown > 120) { status.textContent = L.reading(k, all); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
-        try { dest.push({ rel: it.rel, text: await it.file.text() }); } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
+        try {
+          if (binary) dest.push({ rel: it.rel, bytes: new Uint8Array(await it.file.arrayBuffer()) });
+          else dest.push({ rel: it.rel, text: await it.file.text() });
+        } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
       }
     }
     busy = false;
-    if (!files.length && !manifests.length) { status.textContent = L.none + (big.length ? L.skipped(big.length) : ""); last = null; return; }
-    last = PQCProject.report(top, files, LG, manifests);
+    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + (big.length ? L.skipped(big.length) : ""); last = null; return; }
+    last = PQCProject.report(top, files, LG, manifests, certFiles);
     status.textContent = "";
     render(last, big.length);
+  }
+
+  const CTAG = { CRITICAL: "crit", HIGH: "vuln", INFO: "safe" };
+  function renderCerts(items) {
+    const box = $("pCerts");
+    if (!items.length) { box.innerHTML = ""; return; }
+    const key = (c) => esc(c.key + (c.key_size && (c.key === "RSA" || c.key === "DSA") ? ` ${c.key_size}` : ""));
+    box.innerHTML = `<h4>${L.certsH}</h4><p class="small muted">${L.certsSub}</p><div class="dtable"><table><thead><tr>${L.certsCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
+      items.map((c) => c.kind === "certificate"
+        ? `<tr><td><span class="tag ${CTAG[c.risk]}">${L.risk[c.risk]}</span></td><td>${esc(c.subject || "—")}${c.ca ? " (CA)" : ""}</td><td data-l="${L.certsCols[2]}">${key(c)} · ${esc(c.signature)}</td><td data-l="${L.certsCols[3]}">${c.not_after}</td><td>${c.issues.map(esc).join("<br>")}</td><td data-l="${L.certsCols[5]}"><code>${esc(c.file)}</code></td></tr>`
+        : `<tr><td><span class="tag vuln">${L.privKey}</span></td><td>—</td><td data-l="${L.certsCols[2]}">${key(c)}</td><td data-l="${L.certsCols[3]}">—</td><td><b>${c.issues.map(esc).join("<br>")}</b></td><td data-l="${L.certsCols[5]}"><code>${esc(c.file)}</code></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   const DTAG = { upgrade: "vuln", classical: "crit", check: "vuln", ready: "safe", pqc: "safe" };
@@ -127,6 +146,7 @@
     const act = rep.dependencies.filter((d) => d.status === "upgrade" || d.status === "classical").length;
     $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (act ? L.depsAct(act) : "") + (skipped ? L.skipped(skipped) : "");
     renderDeps(rep.dependencies);
+    renderCerts(rep.certificates);
     $("pName").textContent = rep.target;
     const by = new Map();
     rep.findings.forEach((f) => { if (!by.has(f.file)) by.set(f.file, []); by.get(f.file).push(f); });

@@ -217,20 +217,20 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .pfile summary { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 10px 0; cursor: pointer; }
 .pfile summary code { font-size: 13.5px; overflow-wrap: anywhere; margin-right: 4px; }
 .pfile .findings { padding: 0 0 8px 18px; }
-#pDeps h4 { font-family: var(--cond); font-weight: 600; font-size: 19px; margin: 18px 0 4px; }
-#pDeps .dtable { overflow-x: auto; margin: 8px 0 14px; }
-#pDeps table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 620px; }
-#pDeps th, #pDeps td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid var(--rule); }
-#pDeps th { font-weight: 600; color: var(--ink-2); }
-#pDeps td code { font-size: 12.5px; overflow-wrap: anywhere; }
-#pDeps .tag { white-space: nowrap; }
+.ptab h4 { font-family: var(--cond); font-weight: 600; font-size: 19px; margin: 18px 0 4px; }
+.ptab .dtable { overflow-x: auto; margin: 8px 0 14px; }
+.ptab table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 620px; }
+.ptab th, .ptab td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid var(--rule); }
+.ptab th { font-weight: 600; color: var(--ink-2); }
+.ptab td code { font-size: 12.5px; overflow-wrap: anywhere; }
+.ptab .tag { white-space: nowrap; }
 @media (max-width: 640px) {
-  #pDeps table, #pDeps tbody, #pDeps tr, #pDeps td { display: block; min-width: 0; }
-  #pDeps thead { display: none; }
-  #pDeps tr { border-top: 1px solid var(--rule); padding: 10px 0; }
-  #pDeps td { border: 0; padding: 2px 0; }
-  #pDeps td:nth-child(1), #pDeps td:nth-child(2) { display: inline-block; margin-right: 8px; }
-  #pDeps td[data-l]::before { content: attr(data-l) " · "; color: var(--ink-2); font-size: 12.5px; }
+  .ptab table, .ptab tbody, .ptab tr, .ptab td { display: block; min-width: 0; }
+  .ptab thead { display: none; }
+  .ptab tr { border-top: 1px solid var(--rule); padding: 10px 0; }
+  .ptab td { border: 0; padding: 2px 0; }
+  .ptab td:nth-child(1), .ptab td:nth-child(2) { display: inline-block; margin-right: 8px; }
+  .ptab td[data-l]::before { content: attr(data-l) " · "; color: var(--ink-2); font-size: 12.5px; }
 }
 @media (max-width: 520px) { .pfile .findings { padding-left: 0; } .drop { padding: 20px 14px; } }
 
@@ -887,7 +887,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scanner tout un projet</h3>
       <div class="prose">
-        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build et les tests, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Deux différences : les certificats et les clés demandent l'outil en ligne de commande, et les fichiers Python passent par l'analyse ligne par ligne plutôt que par l'arbre syntaxique.</p>
+        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build et les tests, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Une différence demeure : les fichiers Python passent par l'analyse ligne par ligne plutôt que par l'arbre syntaxique.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Déposez un dossier de projet ici</p>
@@ -910,7 +910,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <span class="small muted" id="pCopied" role="status"></span>
         </div>
         <p class="small muted">Le rapport JSON est celui qu'écrit <code>pqc scan</code> : <code>pqc dashboard --code pqc_report.json</code> en fait le dashboard complet.</p>
-        <div id="pDeps"></div>
+        <div id="pDeps" class="ptab"></div>
+        <div id="pCerts" class="ptab"></div>
         <div id="pFiles"></div>
       </div>
     </div>
@@ -1140,6 +1141,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
 <script src="../scan-rules.js"></script>
 <script src="../scan-engine.js"></script>
 <script src="../scan-deps.js"></script>
+<script src="../scan-certs.js"></script>
 <script src="../scan-project.js"></script>
 <script src="../scan-project-ui.js" defer></script>
 <script>

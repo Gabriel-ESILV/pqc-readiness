@@ -483,6 +483,264 @@ self.PQC_RULES = {
    "venv"
   ]
  },
+ "certs": {
+  "exts": [
+   ".cer",
+   ".crt",
+   ".der",
+   ".key",
+   ".pem"
+  ],
+  "skipDirs": [
+   ".git",
+   ".venv",
+   "__pycache__",
+   "build",
+   "dist",
+   "node_modules",
+   "target",
+   "vendor",
+   "venv"
+  ],
+  "maxBytes": 1000000,
+  "soonDays": 90,
+  "pubkeyOid": {
+   "1.2.840.113549.1.1.1": "RSA",
+   "1.2.840.10045.2.1": "EC",
+   "1.3.101.112": "Ed25519",
+   "1.3.101.113": "Ed448",
+   "1.2.840.10040.4.1": "DSA",
+   "2.16.840.1.101.3.4.3.17": "ML-DSA-44",
+   "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
+   "2.16.840.1.101.3.4.3.19": "ML-DSA-87"
+  },
+  "sigOid": {
+   "1.2.840.113549.1.1.4": "md5WithRSA",
+   "1.2.840.113549.1.1.5": "sha1WithRSA",
+   "1.2.840.113549.1.1.11": "sha256WithRSA",
+   "1.2.840.113549.1.1.12": "sha384WithRSA",
+   "1.2.840.113549.1.1.13": "sha512WithRSA",
+   "1.2.840.113549.1.1.10": "RSASSA-PSS",
+   "1.2.840.10045.4.1": "ecdsa-with-SHA1",
+   "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+   "1.2.840.10045.4.3.3": "ecdsa-with-SHA384",
+   "1.2.840.10045.4.3.4": "ecdsa-with-SHA512",
+   "1.3.101.112": "Ed25519",
+   "1.3.101.113": "Ed448",
+   "1.2.840.10040.4.3": "dsa-with-SHA1",
+   "2.16.840.1.101.3.4.3.2": "dsa-with-SHA256",
+   "2.16.840.1.101.3.4.3.17": "ML-DSA-44",
+   "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
+   "2.16.840.1.101.3.4.3.19": "ML-DSA-87"
+  },
+  "t": {
+   "quantum": {
+    "en": "broken by a quantum computer (Shor): plan ML-DSA certificates when your PKI offers them",
+    "fr": "cassé par un ordinateur quantique (Shor) : prévoir des certificats ML-DSA quand votre PKI les proposera"
+   },
+   "pq": {
+    "en": "post-quantum signature",
+    "fr": "signature post-quantique"
+   },
+   "weak_rsa": {
+    "en": "RSA under 2048 bits is already breakable without a quantum computer",
+    "fr": "un RSA de moins de 2048 bits est déjà cassable sans ordinateur quantique"
+   },
+   "weak_sig": {
+    "en": "signed with {s}: a hash already broken without a quantum computer",
+    "fr": "signé en {s} : une empreinte déjà cassée sans ordinateur quantique"
+   },
+   "expired": {
+    "en": "expired on {d}",
+    "fr": "expiré le {d}"
+   },
+   "soon": {
+    "en": "expires on {d}, in {n} days",
+    "fr": "expire le {d}, dans {n} jours"
+   },
+   "private": {
+    "en": "private key committed to the repository: remove it from the history and replace it",
+    "fr": "clé privée versionnée dans le dépôt : la retirer de l'historique et la remplacer"
+   },
+   "encrypted": {
+    "en": "encrypted private key (algorithm not readable without its password)",
+    "fr": "clé privée chiffrée (algorithme illisible sans son mot de passe)"
+   }
+  },
+  "md": {
+   "head": {
+    "en": "\n## Certificates and keys in the repository\n\nX.509 certificates and private keys found in the files (private keys are described, never copied). Not counted in the score.\n",
+    "fr": "\n## Certificats et clés dans le dépôt\n\nCertificats X.509 et clés privées trouvés dans les fichiers (les clés privées sont décrites, jamais copiées). Non comptés dans le score.\n"
+   },
+   "cols": {
+    "en": "| File | Subject | Key | Signature | Valid until | To know |",
+    "fr": "| Fichier | Sujet | Clé | Signature | Valide jusqu'au | À savoir |"
+   },
+   "sep": {
+    "en": "; ",
+    "fr": " ; "
+   },
+   "private": {
+    "en": "private key",
+    "fr": "clé privée"
+   }
+  },
+  "oidNames": {
+   "0.9.2342.19200300.100.1.1": "userID",
+   "0.9.2342.19200300.100.1.25": "domainComponent",
+   "1.2.643.100.1": "OGRN",
+   "1.2.643.100.3": "SNILS",
+   "1.2.643.2.2.3": "GOST R 34.11-94 with GOST R 34.10-2001",
+   "1.2.643.3.131.1.1": "INN",
+   "1.2.643.7.1.1.3.2": "GOST R 34.10-2012 with GOST R 34.11-2012 (256 bit)",
+   "1.2.643.7.1.1.3.3": "GOST R 34.10-2012 with GOST R 34.11-2012 (512 bit)",
+   "1.2.840.10040.4.1": "dsaEncryption",
+   "1.2.840.10040.4.3": "dsa-with-sha1",
+   "1.2.840.10045.2.1": "id-ecPublicKey",
+   "1.2.840.10045.4.1": "ecdsa-with-SHA1",
+   "1.2.840.10045.4.3.1": "ecdsa-with-SHA224",
+   "1.2.840.10045.4.3.2": "ecdsa-with-SHA256",
+   "1.2.840.10045.4.3.3": "ecdsa-with-SHA384",
+   "1.2.840.10045.4.3.4": "ecdsa-with-SHA512",
+   "1.2.840.113549.1.1.1": "rsaEncryption",
+   "1.2.840.113549.1.1.10": "rsassaPss",
+   "1.2.840.113549.1.1.11": "sha256WithRSAEncryption",
+   "1.2.840.113549.1.1.12": "sha384WithRSAEncryption",
+   "1.2.840.113549.1.1.13": "sha512WithRSAEncryption",
+   "1.2.840.113549.1.1.14": "sha224WithRSAEncryption",
+   "1.2.840.113549.1.1.4": "md5WithRSAEncryption",
+   "1.2.840.113549.1.1.5": "sha1WithRSAEncryption",
+   "1.2.840.113549.1.9.1": "emailAddress",
+   "1.2.840.113549.1.9.2": "unstructuredName",
+   "1.2.840.113549.1.9.7": "challengePassword",
+   "1.3.101.110": "X25519",
+   "1.3.101.111": "X448",
+   "1.3.101.112": "ed25519",
+   "1.3.101.113": "ed448",
+   "1.3.14.3.2.26": "sha1",
+   "1.3.36.8.3.3": "Admissions",
+   "1.3.6.1.4.1.11129.2.4.2": "signedCertificateTimestampList",
+   "1.3.6.1.4.1.11129.2.4.3": "ctPoison",
+   "1.3.6.1.4.1.11129.2.4.5": "signedCertificateTimestampList",
+   "1.3.6.1.4.1.311.20.2.2": "msSmartcardLogin",
+   "1.3.6.1.4.1.311.21.7": "msCertificateTemplate",
+   "1.3.6.1.4.1.311.60.2.1.1": "jurisdictionLocalityName",
+   "1.3.6.1.4.1.311.60.2.1.2": "jurisdictionStateOrProvinceName",
+   "1.3.6.1.4.1.311.60.2.1.3": "jurisdictionCountryName",
+   "1.3.6.1.4.1.37476.3.2.1.99.7.224": "sha3_224",
+   "1.3.6.1.4.1.37476.3.2.1.99.7.256": "sha3_256",
+   "1.3.6.1.4.1.37476.3.2.1.99.7.384": "sha3_384",
+   "1.3.6.1.4.1.37476.3.2.1.99.7.512": "sha3_512",
+   "1.3.6.1.5.2.3.5": "pkInitKDC",
+   "1.3.6.1.5.5.7.1.1": "authorityInfoAccess",
+   "1.3.6.1.5.5.7.1.11": "subjectInfoAccess",
+   "1.3.6.1.5.5.7.1.24": "TLSFeature",
+   "1.3.6.1.5.5.7.2.1": "id-qt-cps",
+   "1.3.6.1.5.5.7.2.2": "id-qt-unotice",
+   "1.3.6.1.5.5.7.3.1": "serverAuth",
+   "1.3.6.1.5.5.7.3.2": "clientAuth",
+   "1.3.6.1.5.5.7.3.3": "codeSigning",
+   "1.3.6.1.5.5.7.3.4": "emailProtection",
+   "1.3.6.1.5.5.7.3.8": "timeStamping",
+   "1.3.6.1.5.5.7.3.9": "OCSPSigning",
+   "1.3.6.1.5.5.7.48.1": "OCSP",
+   "1.3.6.1.5.5.7.48.1.2": "OCSPNonce",
+   "1.3.6.1.5.5.7.48.1.5": "OCSPNoCheck",
+   "1.3.6.1.5.5.7.48.2": "caIssuers",
+   "1.3.6.1.5.5.7.48.5": "caRepository",
+   "2.16.840.1.101.3.4.2.1": "sha256",
+   "2.16.840.1.101.3.4.2.10": "sha3_512",
+   "2.16.840.1.101.3.4.2.2": "sha384",
+   "2.16.840.1.101.3.4.2.3": "sha512",
+   "2.16.840.1.101.3.4.2.4": "sha224",
+   "2.16.840.1.101.3.4.2.7": "sha3_224",
+   "2.16.840.1.101.3.4.2.8": "sha3_256",
+   "2.16.840.1.101.3.4.2.9": "sha3_384",
+   "2.16.840.1.101.3.4.3.1": "dsa-with-sha224",
+   "2.16.840.1.101.3.4.3.17": "ML-DSA-44",
+   "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
+   "2.16.840.1.101.3.4.3.19": "ML-DSA-87",
+   "2.16.840.1.101.3.4.3.2": "dsa-with-sha256",
+   "2.5.29.14": "subjectKeyIdentifier",
+   "2.5.29.15": "keyUsage",
+   "2.5.29.16": "privateKeyUsagePeriod",
+   "2.5.29.17": "subjectAltName",
+   "2.5.29.18": "issuerAltName",
+   "2.5.29.19": "basicConstraints",
+   "2.5.29.20": "cRLNumber",
+   "2.5.29.21": "cRLReason",
+   "2.5.29.24": "invalidityDate",
+   "2.5.29.27": "deltaCRLIndicator",
+   "2.5.29.28": "issuingDistributionPoint",
+   "2.5.29.29": "certificateIssuer",
+   "2.5.29.30": "nameConstraints",
+   "2.5.29.31": "cRLDistributionPoints",
+   "2.5.29.32": "certificatePolicies",
+   "2.5.29.33": "policyMappings",
+   "2.5.29.35": "authorityKeyIdentifier",
+   "2.5.29.36": "policyConstraints",
+   "2.5.29.37": "extendedKeyUsage",
+   "2.5.29.46": "freshestCRL",
+   "2.5.29.54": "inhibitAnyPolicy",
+   "2.5.29.9": "subjectDirectoryAttributes",
+   "2.5.4.10": "organizationName",
+   "2.5.4.11": "organizationalUnitName",
+   "2.5.4.12": "title",
+   "2.5.4.15": "businessCategory",
+   "2.5.4.16": "postalAddress",
+   "2.5.4.17": "postalCode",
+   "2.5.4.3": "commonName",
+   "2.5.4.4": "surname",
+   "2.5.4.42": "givenName",
+   "2.5.4.44": "generationQualifier",
+   "2.5.4.45": "x500UniqueIdentifier",
+   "2.5.4.46": "dnQualifier",
+   "2.5.4.5": "serialNumber",
+   "2.5.4.6": "countryName",
+   "2.5.4.65": "pseudonym",
+   "2.5.4.7": "localityName",
+   "2.5.4.8": "stateOrProvinceName",
+   "2.5.4.9": "streetAddress"
+  },
+  "curves": {
+   "1.2.840.10045.3.1.1": [
+    "secp192r1",
+    192
+   ],
+   "1.2.840.10045.3.1.7": [
+    "secp256r1",
+    256
+   ],
+   "1.3.132.0.10": [
+    "secp256k1",
+    256
+   ],
+   "1.3.132.0.33": [
+    "secp224r1",
+    224
+   ],
+   "1.3.132.0.34": [
+    "secp384r1",
+    384
+   ],
+   "1.3.132.0.35": [
+    "secp521r1",
+    521
+   ],
+   "1.3.36.3.3.2.8.1.1.11": [
+    "brainpoolP384r1",
+    384
+   ],
+   "1.3.36.3.3.2.8.1.1.13": [
+    "brainpoolP512r1",
+    512
+   ],
+   "1.3.36.3.3.2.8.1.1.7": [
+    "brainpoolP256r1",
+    256
+   ]
+  }
+ },
  "re": {
   "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|#include\\s|use\\s)",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",

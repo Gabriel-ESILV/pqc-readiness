@@ -20,6 +20,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
 LOAD = (f"global.self = global; require({json.dumps(os.path.join(DOCS, 'scan-rules.js'))});"
         f"global.PQCScan = require({json.dumps(os.path.join(DOCS, 'scan-engine.js'))});"
         f"global.PQCDeps = require({json.dumps(os.path.join(DOCS, 'scan-deps.js'))});"
+        f"global.PQCCerts = require({json.dumps(os.path.join(DOCS, 'scan-certs.js'))});"
         f"const P = require({json.dumps(os.path.join(DOCS, 'scan-project.js'))});"
         "const d = JSON.parse(require('fs').readFileSync(0, 'utf8'));")
 
@@ -61,11 +62,12 @@ def test_same_files_as_pqc_scan(include_tests, project):
 
 def test_folder_pruning_agrees_with_keep():
     from pqc import deps as DP
+    from pqc import certs as CE
     for name in ("node_modules", ".git", "venv", "build"):
-        assert name in S.SKIP_DIRS and name in DP.SKIP_DIRS
+        assert name in S.SKIP_DIRS and name in DP.SKIP_DIRS and name in CE.SKIP_DIRS
     got = node("console.log(JSON.stringify([d.map((n) => P.enter(n, false)), d.map((n) => P.enter(n, true))]))",
                ["src", "node_modules", "tests", "test", ".git", "venv", "build", "testing"])
-    # tests/ is entered even without --include-tests: the dependency check reads manifests there
+    # tests/ is entered even without --include-tests: the dependency and certificate checks read files there
     assert got == [[True, False, True, True, False, False, False, True], [True, False, True, True, False, False, False, True]]
 
 
@@ -83,9 +85,15 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         files = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8", errors="ignore").read()} for r in rels]
         from pqc.deps import scan_dependencies
         mani = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8", errors="replace").read()} for r in tree(project)]
-        rep = node("console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)))))",
-                   {"files": files, "lang": lang, "mani": mani})
+        import base64
+        from pqc.certs import scan_certificates
+        certs = [{"rel": r, "b64": base64.b64encode(open(os.path.join(project, r), "rb").read()).decode()} for r in tree(project)]
+        rep = node("const cf = d.certs.map((f) => ({rel: f.rel, bytes: new Uint8Array(Buffer.from(f.b64, 'base64'))}))"
+                   ".filter((f) => P.certificate(f.rel));"
+                   "console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)), cf)))",
+                   {"files": files, "lang": lang, "mani": mani, "certs": certs})
         assert rep["dependencies"] == scan_dependencies(project) and rep["dependencies"]
+        assert rep["certificates"] == scan_certificates(project) and rep["certificates"]
         assert rep["files_scanned"] == n and rep["target"] == "bank"
         assert set(rep) == {"target", "files_scanned", "score", "grade", "findings", "dependencies", "certificates"}
         strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
