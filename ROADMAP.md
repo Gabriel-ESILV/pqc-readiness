@@ -51,6 +51,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-19 | Dashboard and before/after pages **print and save as PDF**: light colours whatever the theme, no controls, folded tables opened, charts redrawn at page width, tables fitted to A4, rows kept whole |
 | 2026-12-21 | **Scanner round 12.** Round-11 miss fixed (Ruby `OpenSSL::PKey::EC` / `PKey::DH`, `generate_key("EC")`). New blind corpus (rustls/ring, Bouncy Castle lightweight API, OpenSSL 3.5, WebCrypto, jose, Go `crypto/mlkem`, cert-manager, Android Keystore) committed before the run, measured once: **precision 0.98, recall 0.89** (raw 0.88; one label broke the corpus rules and was removed in its own commit) |
 | 2026-12-21 | **Scanner round 13.** Round-12 errors fixed (Bouncy Castle `EC…` classes and `ECDSASigner`, OpenSSL 3 `"EC"`, code interpolated in URLs and messages, bare `PKCS1`). New blind corpus (SSH, key stores, KMS specs, JVM properties, Dockerfile, CI) committed before the run, measured once: **precision 1.00, recall 0.95** |
+| 2026-12-21 | **Scanner round 14.** Round-13 misses fixed (`ssh-dss`, `OPENSSL_KEYTYPE_EC`, pyca `EllipticCurve…Key`); one missing round-8 label fixed (`ssh-dss`, same rule). New blind corpus (auth and server configuration) committed before the run, measured once: **precision 1.00, recall 1.00** (50 uses): the corpus stayed within what the rules know |
 
 ## The year
 
@@ -76,7 +77,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner round 14 (optional): the round-13 misses (`ssh-dss`, `OPENSSL_KEYTYPE_EC`, `ec.EllipticCurvePrivateKey`); then a new control corpus.
+1. Scanner round 15 (optional): a corpus deliberately further from the rules (languages and libraries not yet covered).
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

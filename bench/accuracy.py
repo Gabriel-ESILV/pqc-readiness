@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
 LANG = {".cpp": "C++", ".h": "C", ".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
@@ -108,6 +108,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
     (10, "bench/round10/", 12, 0.98, 0.88, 0.88),
     (11, "bench/round11/", 12, 1.00, 0.98, 0.98),
     (12, "bench/round12/", 12, 0.98, 0.89, 0.89),
+    (13, "bench/round13/", 12, 1.00, 0.95, 0.95),
 ]
 
 
@@ -125,27 +126,27 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-13 fixes (Bouncy Castle `EC…` classes and `ECDSASigner`, the OpenSSL 3 `\"EC\"` key "
-                      "type, code interpolated inside a URL or a message, a bare `PKCS1` treated as a key format) and committed "
-                      "before the scanner was run on it (`f48cf69`), then measured once. Code around SSH and platform key stores, "
-                      "with APIs not seen before: paramiko, `golang.org/x/crypto/ssh`, PHP `openssl_*`, .NET `ECDsa` and "
-                      "`ECDiffieHellman`, the Secure Enclave, Botan TLS policies, AWS KMS and Azure Key Vault key specs, Terraform "
-                      "`tls_private_key`, JVM `jdk.tls` properties, a `.env` file, a Dockerfile and a release workflow; traps: "
-                      "messages naming algorithms, `description` and `designTokens`. The three errors were reviewed: they are the "
-                      "scanner's.")
+                      "Written after the round-14 fixes (`ssh-dss`, PHP `OPENSSL_KEYTYPE_EC`, pyca `EllipticCurve…Key` types) and "
+                      "committed before the scanner was run on it (`7672ee1`), then measured once. Authentication and server "
+                      "configuration: Django settings, jsonwebtoken, ASP.NET `SecurityAlgorithms`, RustCrypto `rsa` and `p256`, "
+                      "the JCA (`KeyFactory`, `SecretKeyFactory`, `Mac`), keytool, Apache `SSLOpenSSLConfCmd`, `openssl.cnf`, "
+                      "Kafka client properties, Kubernetes ingress annotations, golang-jwt, Tink key templates; traps: names "
+                      "imported under another name (`SigningKey`), environment variables ending in `_ES` / `_RS`, `bcrypt`, "
+                      "messages naming algorithms. No error: this corpus stayed within what the rules know, so the next one "
+                      "has to go further from it.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- An elliptic-curve key named only by `EC` inside a longer name the rules do not know is missed: PHP's "
-              "`OPENSSL_KEYTYPE_EC`, Python's `ec.EllipticCurvePrivateKey` in a signature (round 13). Known names are found "
-              "(Ruby `OpenSSL::PKey::EC`, Bouncy Castle `ECKeyPairGenerator`, OpenSSL 3 `\"EC\"`).",
-              "- The SSH name of DSA keys, `ssh-dss`, is missed (round 13).",
+              "- An elliptic-curve key behind an imported alias is not seen: `SigningKey` from `p256::ecdsa` names no "
+              "algorithm on the line where it is used. The corpus rules do not label it either (round 14): finding it would need "
+              "to follow imports.",
               "- An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable "
               "that holds one (round 8): telling them apart would need to know what the variable holds.",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Rounds 6 to 13 (460 uses in 100 files): 5 false alarms in all. Recall depends on how far a corpus is "
+              "- Rounds 6 to 14 (511 uses in 112 files): 5 false alarms in all. Recall depends on how far a corpus is "
               "from what the rules know: 0.88 on round 10, the first aimed at post-quantum code; 0.98 on round 11; 0.89 "
-              "on round 12, whose libraries name keys by class rather than by algorithm; 0.95 on round 13.", ""]
+              "on round 12, whose libraries name keys by class rather than by algorithm; 0.95 on round 13; 1.00 on round 14, "
+              "which stayed within what the rules know.", ""]
     return "\n".join(lines)
 
 
