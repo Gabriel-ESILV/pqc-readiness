@@ -23,7 +23,7 @@ pub fn signer(pkcs8: &[u8]) -> EcdsaKeyPair { // expect: ECDSA
     EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, pkcs8, &rng).unwrap() // expect: ECDSA
 }
 
-pub fn sha1_fingerprint(der: &[u8]) -> String { // expect: SHA1
+pub fn sha1_fingerprint(der: &[u8]) -> String {
     hex::encode(Sha1::digest(der)) // expect: SHA1
 }
 

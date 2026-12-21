@@ -23,6 +23,8 @@ neither the labels nor the scanner attempt. Key sizes chosen on another line fol
 A line is **not** labelled (nothing should be reported) when the name only appears in:
 
 - an import, a `using` or `use` declaration, a comment or a docstring;
+- the name of a function in its own definition (`def md5sum(path):`, `pub fn md5_of(...)`): the calls inside it are
+  what gets labelled. A type that names the primitive in the signature is still labelled (`-> RsaPrivateKey`);
 - prose meant for humans (log messages, error messages, UI text);
 - an unrelated identifier or word (`address`, `cursor`, `desktop`, `RSAT` …).
 
