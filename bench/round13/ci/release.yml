@@ -1,0 +1,17 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Signing key
+        run: openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out signing.key # expect: ECDSA
+      - name: Checksums
+        run: |
+          sha256sum dist/* > dist/SHA256SUMS
+          md5sum dist/* > dist/MD5SUMS # expect: MD5
+      - name: Report
+        run: echo "Artifacts signed; MD5 sums kept for the old mirror"
