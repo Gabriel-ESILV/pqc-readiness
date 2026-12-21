@@ -106,7 +106,7 @@ def build():
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
         "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
-                                                      (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "LOCATION"),
+                                                      (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")

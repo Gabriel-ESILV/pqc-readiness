@@ -60,15 +60,32 @@ def mask_decl(code: str) -> str:
 
 def mask_prose(code: str) -> str:
     """Strings meant for humans (3+ plain words) and URLs or route paths are not uses."""
-    return STRING_LIT.sub(lambda m: '""' if len(PROSE_WORD.findall(m.group(0))) >= 3 or route_like(m.group(0)[1:-1]) else m.group(0), code)
+    def sub(m):
+        text = m.group(0)
+        if len(PROSE_WORD.findall(text)) >= 3 or route_like(text[1:-1]):
+            return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
+        return text
+    return STRING_LIT.sub(sub, code)
 # An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s\"'`<>]+", re.IGNORECASE)
 # nginx / Apache: the path of a `location` block names a page (`location = /legacy/md5-check`).
 LOCATION = re.compile(r"^(\s*<?location(?:match)?\s+(?:[=~^*]+\s*)?)(\S+)", re.IGNORECASE)
 
 
+# Interpolations inside a URL are code: "https://…/#{Digest::MD5.hexdigest(e)}", `https://…/${md5(e)}`.
+INTERP = re.compile(r"#\{[^}]*\}|\$\{[^}]*\}")
+
+
+def _blank_url(url: str) -> str:
+    out, last = [], 0
+    for m in INTERP.finditer(url):
+        out += ["_" * (m.start() - last), m.group(0)]
+        last = m.end()
+    return "".join(out) + "_" * (len(url) - last)
+
+
 def mask_url(code: str) -> str:
-    code = URL.sub(lambda m: "_" * len(m.group(0)), code)
+    code = URL.sub(lambda m: _blank_url(m.group(0)), code)
     m = LOCATION.match(code)
     return code[:m.start(2)] + "_" * len(m.group(2)) + code[m.end(2):] if m else code
 

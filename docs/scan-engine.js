@@ -22,6 +22,7 @@
   const SUPPRESS = new RegExp(RE.SUPPRESS), DOCKER_FROM = new RegExp(RE.DOCKER_FROM), DOCKER_STAGE = new RegExp(RE.DOCKER_STAGE, "g");
   const ROUTE = new RegExp(`^(?:${RE.ROUTE})$`), KEY_FILE = new RegExp(RE.KEY_FILE);
   const URL = new RegExp(RE.URL, "g"), LOCATION = new RegExp(RE.LOCATION, "d");
+  const INTERP = new RegExp(RE.INTERP, "g");
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
 
@@ -55,7 +56,8 @@
   }
 
   const routeLike = (t) => ROUTE.test(t) && !KEY_FILE.test(t);
-  const maskProse = (code) => code.replace(STRING_LIT, (m) => ((m.match(PROSE_WORD) || []).length >= 3 || routeLike(m.slice(1, -1)) ? '""' : m));
+  const maskProse = (code) => code.replace(STRING_LIT, (m) => ((m.match(PROSE_WORD) || []).length >= 3 || routeLike(m.slice(1, -1))
+    ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
   function maskDecl(code) {
     const m = DECL_NAME.exec(code);
     if (!m) return code;
@@ -65,7 +67,11 @@
   }
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
   function maskUrl(code) {
-    code = code.replace(URL, (m) => "_".repeat(m.length));
+    code = code.replace(URL, (m) => {        // interpolations inside a URL are code (_blank_url in scanner.py)
+      let out = "", last = 0;
+      for (const i of m.matchAll(INTERP)) { out += "_".repeat(i.index - last) + i[0]; last = i.index + i[0].length; }
+      return out + "_".repeat(m.length - last);
+    });
     const m = LOCATION.exec(code);
     if (!m) return code;
     const [a, b] = m.indices[2];
