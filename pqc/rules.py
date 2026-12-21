@@ -69,6 +69,7 @@ RULES = [
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\bEdDSA\b|ec_paramgen_curve|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
        r"|secp(?:192|224|256|384|521)[kr]1(?!MLKEM)|prime256v1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
+       r"|(?-i:OPENSSL_KEYTYPE_EC\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)"   # PHP openssl_pkey_new, pyca types
        r"|(?-i:PKey::EC\b)|(?:generate_key|_keygen|_new_from_name)\([^)]*[\"']EC[\"']"   # Ruby OpenSSL::PKey::EC / generate_key("EC"), OpenSSL 3 EVP_PKEY_Q_keygen(…, "EC", …)
        r"|(?-i:\bECDSA(?=[A-Z][a-z])|\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable"
        r"|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\b)"   # Bouncy Castle lightweight API, ECDSASigner
@@ -78,7 +79,7 @@ RULES = [
        r"|(?-i:SigningMethodES(?:256|384|512)\b|ECDSAWith|KEY_ALGORITHM_EC\b)|\bES(?:256K?|384|512)\s*$"),   # jwt-go, Go x509.ECDSAWithSHA1, Android KeyProperties, JWT_ALGORITHM=ES256                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
-       r"\bdsa\.generate_private_key|withDSA|(?<!ML[-_])(?<!SLH[-_])\bDSA\b|(?-i:(?<![A-Z])DSAWith)"),   # Go x509.DSAWithSHA1
+       r"\bdsa\.generate_private_key|withDSA|(?<![A-Za-z0-9])ssh-dss\b|(?<!ML[-_])(?<!SLH[-_])\bDSA\b|(?-i:(?<![A-Z])DSAWith)"),   # Go x509.DSAWithSHA1
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
        r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=HMAC)MD5)"),        # HmacMD5, HMACMD5
