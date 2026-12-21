@@ -1,0 +1,32 @@
+# cert-manager certificates for the public API and the internal mesh.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: api-public
+spec:
+  secretName: api-public-tls
+  dnsNames: [api.example.org]
+  privateKey:
+    algorithm: ECDSA # expect: ECDSA
+    size: 384
+    rotationPolicy: Always
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mesh-legacy
+  annotations:
+    description: "Kept on RSA until the sidecars support ML-DSA"
+spec:
+  secretName: mesh-legacy-tls
+  commonName: mesh.internal
+  privateKey:
+    algorithm: RSA # expect: RSA
+    size: 2048
+    encoding: PKCS1
+  issuerRef:
+    name: internal-ca
+    kind: Issuer
