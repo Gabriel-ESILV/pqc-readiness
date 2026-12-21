@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "corpus")          # development corpus: the scanner was improved while looking at it
 # Each round: improve the scanner on the corpora of the previous rounds, then measure it once on a
 # new control corpus written afterwards. The control of round k becomes an improvement corpus in round k+1.
-ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)]
+ROUNDS = [os.path.join(HERE, f"round{k}") for k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)]
 CONTROL = ROUNDS[-1]
 TAG = re.compile(r"expect(-next)?:\s*([A-Z0-9_]+(?:\s*,\s*[A-Z0-9_]+)*)")
 LANG = {".cpp": "C++", ".h": "C", ".env": "Config", ".dockerfile": "Docker", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".swift": "Swift", "": "Config", ".sshconf": "Config", ".cnf": "Config", ".tf": "Config", ".php": "PHP", ".rb": "Ruby", ".kt": "Kotlin", ".py": "Python", ".java": "Java", ".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".cs": "C#",
@@ -106,6 +106,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
     (8, "bench/round8/", 12, 0.98, 0.98, 0.98),
     (9, "bench/round9/", 12, 0.96, 0.98, 0.98),
     (10, "bench/round10/", 12, 0.98, 0.88, 0.88),
+    (11, "bench/round11/", 12, 1.00, 0.98, 0.98),
 ]
 
 
@@ -123,23 +124,29 @@ def to_markdown(dev, ctrl):
     lines += [f"| {k} (current) | `bench/round{k}/` ({ctrl['n_files']} files) | {f(ctrl['overall']['precision'])} | "
               f"{f(ctrl['overall']['recall'])} | {f(ctrl['readable']['recall'])} |", ""]
     lines += _section(ctrl, f"Round {k} control: `bench/round{k}/` (never tuned on)",
-                      "Written after the round-11 fixes (`EdDSA`, `DHKEM`, `ffdhe` groups, `ec_paramgen_curve`, camelCase `ecdh…` "
-                      "names, hybrid names with underscores, Python parameters named after the primitive) and committed before "
-                      "the scanner was run on it (`2312f27`), then measured once. Code from the migration period, classical and "
-                      "post-quantum side by side, with frameworks not seen before: .NET 10 `MLKem`, CryptoKit `MLKEM768` and "
-                      "X-Wing, Ktor, phpseclib, Spring, AWS ACM, GitLab CI, Helm, Python `ssl`, Go `crypto/tls`; traps: URLs "
-                      "without quotes in YAML, explanations in strings. The one error was reviewed: it is the scanner's.")
+                      "Written after the round-12 fix (Ruby `OpenSSL::PKey::EC` and `PKey::DH`) and committed before the scanner "
+                      "was run on it (`bc52748`), then measured once. Libraries and APIs not seen before: rustls with aws-lc-rs "
+                      "and ring, the Bouncy Castle lightweight API, OpenSSL 3.5 `EVP_PKEY_Q_keygen`, WebCrypto, jose, Go "
+                      "`crypto/mlkem`, cert-manager, Android Keystore, webhook signatures; traps: messages and UI text naming "
+                      "algorithms, a URL built around a hash call. Raw result: precision 0.98, recall 0.88. One label broke the "
+                      "corpus rules (a function name in its own definition, `fn sha1_fingerprint`, unlabelled in every round "
+                      "since round 2) and was removed in a separate commit (`7617df6`); the rule is now written down. The other "
+                      "errors were reviewed: they are the scanner's.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
-              "- An elliptic-curve key named only `EC` (Ruby's `OpenSSL::PKey::EC.generate`) is missed: `EC` alone is too "
-              "short to match without context (the round-11 miss).",
+              "- Elliptic-curve keys named only by `EC` are missed: Bouncy Castle's lightweight classes (`ECKeyPairGenerator`, "
+              "`ECDomainParameters`, `ECNamedCurveTable`) and the `\"EC\"` key type of OpenSSL 3 `EVP_PKEY_Q_keygen` (round 12). "
+              "`EC` alone is too short to match without context; Ruby's `OpenSSL::PKey::EC`, the round-11 miss, is now found.",
+              "- A hash called inside a URL string (`\"https://…/#{Digest::MD5.hexdigest(email)}\"`) is masked with the URL (round 12).",
+              "- `encoding: PKCS1` in a cert-manager key is reported as RSA (the round-12 false alarm): it is an RSA key format, "
+              "but the labels count algorithm names only.",
               "- An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable "
               "that holds one (round 8): telling them apart would need to know what the variable holds.",
               "- Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; "
               "a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance(\"AES\")`) is not seen.",
-              "- Rounds 6 to 11 (334 uses in 76 files): 4 false alarms in all. Recall depends on how far a corpus is "
-              "from what the rules know: 0.88 on round 10, the first aimed at post-quantum code; 0.98 on round 11, "
-              "migration-period code written after fixing round 10.", ""]
+              "- Rounds 6 to 12 (399 uses in 88 files): 5 false alarms in all. Recall depends on how far a corpus is "
+              "from what the rules know: 0.88 on round 10, the first aimed at post-quantum code; 0.98 on round 11; 0.89 "
+              "on round 12, whose libraries name keys by class rather than by algorithm.", ""]
     return "\n".join(lines)
 
 

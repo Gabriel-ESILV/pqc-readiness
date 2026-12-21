@@ -1,24 +1,32 @@
 {
  "improvement": {
   "overall": {
-   "tp": 391,
-   "fp": 0,
+   "tp": 725,
+   "fp": 1,
    "fn": 0,
-   "precision": 1.0,
+   "precision": 0.9986225895316805,
    "recall": 1.0,
-   "f1": 1.0
+   "f1": 0.9993108201240524
   },
   "readable": {
-   "tp": 391,
-   "fp": 0,
+   "tp": 725,
+   "fp": 1,
    "fn": 0,
-   "precision": 1.0,
+   "precision": 0.9986225895316805,
    "recall": 1.0,
-   "f1": 1.0
+   "f1": 0.9993108201240524
   },
-  "asym_exact_algorithm": 0.9615384615384616,
+  "asym_exact_algorithm": 0.9382422802850356,
   "by_language": {
-   ".sh": {
+   ".hcl": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   ".tfvars": {
     "tp": 3,
     "fp": 0,
     "fn": 0,
@@ -27,7 +35,7 @@
     "f1": 1.0
    },
    "C": {
-    "tp": 16,
+    "tp": 35,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -35,136 +43,6 @@
     "f1": 1.0
    },
    "C#": {
-    "tp": 49,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Config": {
-    "tp": 68,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Go": {
-    "tp": 61,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Java": {
-    "tp": 35,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "JavaScript": {
-    "tp": 22,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Kotlin": {
-    "tp": 10,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "PHP": {
-    "tp": 9,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Python": {
-    "tp": 48,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Ruby": {
-    "tp": 10,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Rust": {
-    "tp": 29,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "Swift": {
-    "tp": 11,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "TypeScript": {
-    "tp": 20,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   }
-  },
-  "by_family": {
-   "AES128": {
-    "tp": 25,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "DES": {
-    "tp": 18,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "MD5": {
-    "tp": 37,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "PQC": {
-    "tp": 18,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   "SHA1": {
     "tp": 59,
     "fp": 0,
     "fn": 0,
@@ -172,48 +50,8 @@
     "recall": 1.0,
     "f1": 1.0
    },
-   "asym": {
-    "tp": 234,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   }
-  },
-  "errors": [],
-  "n_files": 63,
-  "n_labels": 391
- },
- "control": {
-  "overall": {
-   "tp": 54,
-   "fp": 0,
-   "fn": 3,
-   "precision": 1.0,
-   "recall": 0.9473684210526315,
-   "f1": 0.972972972972973
-  },
-  "readable": {
-   "tp": 54,
-   "fp": 0,
-   "fn": 0,
-   "precision": 1.0,
-   "recall": 1.0,
-   "f1": 1.0
-  },
-  "asym_exact_algorithm": 0.9428571428571428,
-  "by_language": {
-   ".cpp": {
-    "tp": 5,
-    "fp": 0,
-    "fn": 0,
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
-   },
-   ".sh": {
-    "tp": 7,
+   "C++": {
+    "tp": 14,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -221,15 +59,23 @@
     "f1": 1.0
    },
    "Config": {
-    "tp": 8,
+    "tp": 142,
     "fp": 0,
-    "fn": 3,
+    "fn": 0,
     "precision": 1.0,
-    "recall": 0.7272727272727273,
-    "f1": 0.8421052631578948
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Docker": {
+    "tp": 13,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
    },
    "Go": {
-    "tp": 5,
+    "tp": 91,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -237,7 +83,7 @@
     "f1": 1.0
    },
    "Java": {
-    "tp": 3,
+    "tp": 56,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -245,7 +91,7 @@
     "f1": 1.0
    },
    "JavaScript": {
-    "tp": 6,
+    "tp": 40,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -253,7 +99,7 @@
     "f1": 1.0
    },
    "Kotlin": {
-    "tp": 3,
+    "tp": 24,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -261,7 +107,7 @@
     "f1": 1.0
    },
    "PHP": {
-    "tp": 3,
+    "tp": 24,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -269,7 +115,7 @@
     "f1": 1.0
    },
    "Python": {
-    "tp": 4,
+    "tp": 77,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -277,7 +123,23 @@
     "f1": 1.0
    },
    "Ruby": {
-    "tp": 3,
+    "tp": 21,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Rust": {
+    "tp": 44,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Shell": {
+    "tp": 17,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -285,7 +147,187 @@
     "f1": 1.0
    },
    "Swift": {
-    "tp": 7,
+    "tp": 29,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TypeScript": {
+    "tp": 31,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.96875,
+    "recall": 1.0,
+    "f1": 0.9841269841269841
+   }
+  },
+  "by_family": {
+   "AES128": {
+    "tp": 52,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DES": {
+    "tp": 34,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "MD5": {
+    "tp": 57,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.9827586206896551,
+    "recall": 1.0,
+    "f1": 0.9913043478260869
+   },
+   "PQC": {
+    "tp": 57,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SHA1": {
+    "tp": 104,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "asym": {
+    "tp": 421,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "errors": [
+   {
+    "file": "round8/typescript/keys.ts",
+    "lang": "TypeScript",
+    "line": 7,
+    "family": "MD5",
+    "expected": null,
+    "found": "MD5",
+    "readable": true
+   }
+  ],
+  "n_files": 139,
+  "n_labels": 725
+ },
+ "control": {
+  "overall": {
+   "tp": 58,
+   "fp": 1,
+   "fn": 7,
+   "precision": 0.9830508474576272,
+   "recall": 0.8923076923076924,
+   "f1": 0.9354838709677421
+  },
+  "readable": {
+   "tp": 58,
+   "fp": 1,
+   "fn": 7,
+   "precision": 0.9830508474576272,
+   "recall": 0.8923076923076924,
+   "f1": 0.9354838709677421
+  },
+  "asym_exact_algorithm": 0.9375,
+  "by_language": {
+   "C": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.8571428571428571,
+    "f1": 0.923076923076923
+   },
+   "Config": {
+    "tp": 8,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.8888888888888888,
+    "recall": 1.0,
+    "f1": 0.9411764705882353
+   },
+   "Go": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Java": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 5,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "JavaScript": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Kotlin": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Python": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Ruby": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.888888888888889
+   },
+   "Rust": {
+    "tp": 6,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "Shell": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TypeScript": {
+    "tp": 5,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -297,13 +339,13 @@
    "AES128": {
     "tp": 3,
     "fp": 0,
-    "fn": 1,
+    "fn": 0,
     "precision": 1.0,
-    "recall": 0.75,
-    "f1": 0.8571428571428571
+    "recall": 1.0,
+    "f1": 1.0
    },
    "DES": {
-    "tp": 2,
+    "tp": 1,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -311,15 +353,15 @@
     "f1": 1.0
    },
    "MD5": {
-    "tp": 4,
+    "tp": 3,
     "fp": 0,
-    "fn": 0,
+    "fn": 1,
     "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0
+    "recall": 0.75,
+    "f1": 0.8571428571428571
    },
    "PQC": {
-    "tp": 2,
+    "tp": 9,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -327,7 +369,7 @@
     "f1": 1.0
    },
    "SHA1": {
-    "tp": 8,
+    "tp": 10,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -335,44 +377,89 @@
     "f1": 1.0
    },
    "asym": {
-    "tp": 35,
-    "fp": 0,
-    "fn": 2,
-    "precision": 1.0,
-    "recall": 0.9459459459459459,
-    "f1": 0.9722222222222222
+    "tp": 32,
+    "fp": 1,
+    "fn": 6,
+    "precision": 0.9696969696969697,
+    "recall": 0.8421052631578947,
+    "f1": 0.9014084507042254
    }
   },
   "errors": [
    {
-    "file": "docker/Dockerfile",
+    "file": "yaml/certificates.yaml",
     "lang": "Config",
-    "line": 3,
+    "line": 29,
     "family": "asym",
-    "expected": "RSA",
-    "found": null,
-    "readable": false
+    "expected": null,
+    "found": "RSA",
+    "readable": true
    },
    {
-    "file": "docker/Dockerfile",
-    "lang": "Config",
-    "line": 4,
-    "family": "AES128",
-    "expected": "AES128",
+    "file": "java/BcSigner.java",
+    "lang": "Java",
+    "line": 25,
+    "family": "asym",
+    "expected": "ECDSA",
     "found": null,
-    "readable": false
+    "readable": true
    },
    {
-    "file": "docker/Dockerfile",
-    "lang": "Config",
-    "line": 4,
+    "file": "java/BcSigner.java",
+    "lang": "Java",
+    "line": 26,
     "family": "asym",
-    "expected": "ECDH",
+    "expected": "ECDSA",
     "found": null,
-    "readable": false
+    "readable": true
+   },
+   {
+    "file": "java/BcSigner.java",
+    "lang": "Java",
+    "line": 27,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null,
+    "readable": true
+   },
+   {
+    "file": "java/BcSigner.java",
+    "lang": "Java",
+    "line": 28,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null,
+    "readable": true
+   },
+   {
+    "file": "java/BcSigner.java",
+    "lang": "Java",
+    "line": 39,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null,
+    "readable": true
+   },
+   {
+    "file": "c/keys.c",
+    "lang": "C",
+    "line": 11,
+    "family": "asym",
+    "expected": "ECDSA",
+    "found": null,
+    "readable": true
+   },
+   {
+    "file": "ruby/session.rb",
+    "lang": "Ruby",
+    "line": 18,
+    "family": "MD5",
+    "expected": "MD5",
+    "found": null,
+    "readable": true
    }
   ],
-  "n_files": 13,
-  "n_labels": 57
+  "n_files": 12,
+  "n_labels": 65
  }
 }

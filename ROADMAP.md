@@ -49,6 +49,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-01 | Live “Attack ML-KEM yourself” (LLL + BKZ in JS), Grover vs real AES-128. New result: **measured lattice-attack thresholds vs the 2016 estimate** (+6 to +8 in β, the estimate is conservative), estimator matching the Kyber spec within one bit |
 | 2026-12-19 | Site: **scan a whole project in the browser** (folder picker, file picker, drag and drop): same file selection, findings, score, JSON report and Markdown report as `pqc scan` on code (tests/test_scan_project_js.py); JSON downloadable for `pqc dashboard --code`, Markdown copied to the clipboard |
 | 2026-12-19 | Dashboard and before/after pages **print and save as PDF**: light colours whatever the theme, no controls, folded tables opened, charts redrawn at page width, tables fitted to A4, rows kept whole |
+| 2026-12-21 | **Scanner round 12.** Round-11 miss fixed (Ruby `OpenSSL::PKey::EC` / `PKey::DH`, `generate_key("EC")`). New blind corpus (rustls/ring, Bouncy Castle lightweight API, OpenSSL 3.5, WebCrypto, jose, Go `crypto/mlkem`, cert-manager, Android Keystore) committed before the run, measured once: **precision 0.98, recall 0.89** (raw 0.88; one label broke the corpus rules and was removed in its own commit) |
 
 ## The year
 
@@ -74,7 +75,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner round 12 (optional): Ruby's `OpenSSL::PKey::EC` (the round-11 miss); then a new control corpus.
+1. Scanner round 13 (optional): the round-12 misses (Bouncy Castle `EC…` classes, OpenSSL `"EC"` key type, a hash call inside a URL string, `encoding: PKCS1`); then a new control corpus.
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources
