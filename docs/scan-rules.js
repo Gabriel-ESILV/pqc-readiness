@@ -299,6 +299,190 @@ self.PQC_RULES = {
    "fr": "OK"
   }
  },
+ "deps": {
+  "milestones": {
+   "pypi cryptography": [
+    "48",
+    {
+     "en": "ML-KEM and ML-DSA in the Python API",
+     "fr": "ML-KEM et ML-DSA dans l'API Python"
+    },
+    "https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/"
+   ],
+   "npm node": [
+    "24.5.0",
+    {
+     "en": "X25519MLKEM768 in TLS by default (bundled OpenSSL 3.5); ML-KEM in WebCrypto from 24.7.0",
+     "fr": "X25519MLKEM768 en TLS par défaut (OpenSSL 3.5 intégré) ; ML-KEM dans WebCrypto dès 24.7.0"
+    },
+    "https://nodejs.org/en/blog/release/v24.5.0"
+   ],
+   "go go": [
+    "1.24",
+    {
+     "en": "crypto/mlkem, and X25519MLKEM768 in crypto/tls by default",
+     "fr": "crypto/mlkem, et X25519MLKEM768 dans crypto/tls par défaut"
+    },
+    "https://go.dev/doc/go1.24"
+   ],
+   "go golang.org/x/crypto": [
+    "0.38.0",
+    {
+     "en": "SSH key exchange mlkem768x25519-sha256",
+     "fr": "échange de clés SSH mlkem768x25519-sha256"
+    },
+    "https://words.filippo.io/2025-state/"
+   ],
+   "maven org.bouncycastle:bcprov-jdk18on": [
+    "1.79",
+    {
+     "en": "final ML-KEM, ML-DSA and SLH-DSA (FIPS 203–205)",
+     "fr": "ML-KEM, ML-DSA et SLH-DSA finaux (FIPS 203 à 205)"
+    },
+    "https://bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/"
+   ],
+   "maven java": [
+    "24",
+    {
+     "en": "ML-KEM and ML-DSA APIs; hybrid X25519MLKEM768 in TLS by default from JDK 27",
+     "fr": "API ML-KEM et ML-DSA ; X25519MLKEM768 hybride en TLS par défaut dès le JDK 27"
+    },
+    "https://openjdk.org/jeps/496"
+   ],
+   "cargo rustls": [
+    "0.23.27",
+    {
+     "en": "X25519MLKEM768 with the default aws-lc-rs provider (not with ring)",
+     "fr": "X25519MLKEM768 avec le fournisseur par défaut aws-lc-rs (pas avec ring)"
+    },
+    "https://hackernoon.com/x25519mlkem768-explained-how-the-web-is-preparing-for-quantum-attacks"
+   ],
+   "nuget dotnet": [
+    "10.0",
+    {
+     "en": "MLKem, MLDsa and SlhDsa in System.Security.Cryptography",
+     "fr": "MLKem, MLDsa et SlhDsa dans System.Security.Cryptography"
+    },
+    "https://learn.microsoft.com/dotnet/core/whats-new/dotnet-10/libraries"
+   ]
+  },
+  "renamed": {
+   "maven org.bouncycastle:bcprov-jdk15on": "org.bouncycastle:bcprov-jdk18on",
+   "maven org.bouncycastle:bcprov-jdk15to18": "org.bouncycastle:bcprov-jdk18on"
+  },
+  "pqcLibs": [
+   "cargo ml-dsa",
+   "cargo ml-kem",
+   "cargo oqs",
+   "cargo pqcrypto",
+   "cargo rustls-post-quantum",
+   "go github.com/cloudflare/circl",
+   "npm @noble/post-quantum",
+   "pypi liboqs-python"
+  ],
+  "classical": {
+   "pypi rsa": "RSA",
+   "pypi ecdsa": "ECDSA",
+   "npm node-rsa": "RSA",
+   "npm elliptic": "ECDSA / ECDH",
+   "cargo rsa": "RSA"
+  },
+  "txt": {
+   "ready": {
+    "en": "already supports it",
+    "fr": "le prend déjà en charge"
+   },
+   "upgrade": {
+    "en": "upgrade to {v} or later",
+    "fr": "passer à {v} ou plus"
+   },
+   "check": {
+    "en": "the range allows versions before and after {v}: check the lock file",
+    "fr": "la plage autorise des versions avant et après {v} : vérifier le fichier de verrouillage"
+   },
+   "check_runtime": {
+    "en": "the range allows versions before and after {v}: check the version that actually runs or builds it",
+    "fr": "la plage autorise des versions avant et après {v} : vérifier la version réellement utilisée pour l'exécuter ou le compiler"
+   },
+   "pqc": {
+    "en": "post-quantum library",
+    "fr": "bibliothèque post-quantique"
+   },
+   "classical": {
+    "en": "classical {a} only: plan a replacement (ML-KEM / ML-DSA)",
+    "fr": "{a} classique uniquement : prévoir un remplacement (ML-KEM / ML-DSA)"
+   },
+   "renamed": {
+    "en": "this artifact stopped before the post-quantum standards: move to {n} 1.79 or later",
+    "fr": "cet artefact s'est arrêté avant les standards post-quantiques : passer à {n} 1.79 ou plus"
+   },
+   "java_note": {
+    "en": "the language level does not say which JDK runs the application; Oracle backports these features to JDK 25, 21 and 17 updates",
+    "fr": "le niveau de langage ne dit pas quel JDK exécute l'application ; Oracle rétroporte ces fonctions dans des mises à jour des JDK 25, 21 et 17"
+   },
+   "go_note": {
+    "en": "the go directive is the minimum: a newer toolchain may build it",
+    "fr": "la directive go est un minimum : une chaîne d'outils plus récente peut compiler le projet"
+   }
+  },
+  "label": {
+   "upgrade": {
+    "en": "⬆️ upgrade",
+    "fr": "⬆️ à mettre à jour"
+   },
+   "classical": {
+    "en": "❌ classical only",
+    "fr": "❌ classique uniquement"
+   },
+   "check": {
+    "en": "❓ check",
+    "fr": "❓ à vérifier"
+   },
+   "ready": {
+    "en": "✅ ready",
+    "fr": "✅ prêt"
+   },
+   "pqc": {
+    "en": "🔐 post-quantum",
+    "fr": "🔐 post-quantique"
+   }
+  },
+  "md": {
+   "head": {
+    "en": "\n## Dependencies and post-quantum support\n\nVersions declared in the manifests, or installed according to the lock file when there is one, compared with the first version of each library that supports post-quantum cryptography (sources linked). Not counted in the score.\n",
+    "fr": "\n## Dépendances et post-quantique\n\nVersions déclarées dans les manifestes, ou installées d'après le fichier de verrouillage quand il existe, comparées à la première version de chaque bibliothèque qui prend en charge le post-quantique (sources en lien). Non comptées dans le score.\n"
+   },
+   "cols": {
+    "en": "| Dependency | Declared | Status | Details | Where |",
+    "fr": "| Dépendance | Déclarée | Statut | Détail | Où |"
+   },
+   "pulled": {
+    "en": "*(pulled in)*",
+    "fr": "*(indirecte)*"
+   },
+   "lowest": {
+    "en": "(lowest of ",
+    "fr": "(la plus ancienne de "
+   }
+  },
+  "platforms": [
+   "dotnet",
+   "go",
+   "java",
+   "node"
+  ],
+  "skipDirs": [
+   ".git",
+   ".venv",
+   "__pycache__",
+   "build",
+   "dist",
+   "node_modules",
+   "target",
+   "vendor",
+   "venv"
+  ]
+ },
  "re": {
   "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|#include\\s|use\\s)",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",

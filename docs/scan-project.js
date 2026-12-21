@@ -1,11 +1,12 @@
 /* scan-project.js — a whole project scanned in the browser: the same file selection as `pqc scan` (folders in
  * SKIP_DIRS left out, only the file types it reads), the same report JSON (which `pqc dashboard --code` reads) and the
  * same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py checks it against pqc/scanner.py.
- * Only code is analysed here: dependency manifests and certificates need the command-line tool. Nothing leaves the page. */
+ * Dependency manifests and lock files are judged by scan-deps.js, like pqc/deps.py; certificates need the command-line
+ * tool. Nothing leaves the page. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan);
-  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan);
-})(typeof self !== "undefined" ? self : this, function (R, E) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps);
+  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps);
+})(typeof self !== "undefined" ? self : this, function (R, E, DEPS) {
   "use strict";
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
   const SKIP = new Set(R.skipDirs), TESTS = new Set(R.testDirs);
@@ -25,8 +26,10 @@
     return E.readable(parts[parts.length - 1]);
   }
 
-  /** Should a folder be entered at all? Saves reading node_modules when a folder is dropped. */
-  const enter = (name, includeTests) => !SKIP.has(name) || (includeTests && TESTS.has(name));
+  /** Should a folder be entered at all? Not when both the code scan and the dependency check leave it out
+   *  (node_modules, virtual environments, build output): saves reading them when a folder is dropped. */
+  const enter = (name, includeTests) => !(SKIP.has(name) && !(includeTests && TESTS.has(name)) && (!DEPS || DEPS.SKIP_DIRS.has(name)));
+  const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
   function findings(rel, text, lang) {
     const src = E.fileKind(rel) === ".py" ? E.blankDocstrings(text) : text;
@@ -34,13 +37,14 @@
       recommendation: h.recommendation[lang], file: rel, line: h.line, snippet: h.snippet }));
   }
 
-  /** The report JSON of `pqc scan` for already-read files: [{rel, text}]. */
-  function report(target, files, lang) {
+  /** The report JSON of `pqc scan` for already-read files: code [{rel, text}] and manifests or lock files [{rel, text}]. */
+  function report(target, files, lang, manifests) {
     const all = [];
     files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
     all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
     const { score, grade } = E.score(all);
-    return { target, files_scanned: files.length, score, grade, findings: all, dependencies: [], certificates: [] };
+    const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
+    return { target, files_scanned: files.length, score, grade, findings: all, dependencies, certificates: [] };
   }
 
   const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
@@ -62,8 +66,10 @@
       if (items.length > 10) out.push(T("md_more", lang, { n: items.length - 10 }));
       out.push("");
     });
-    return out.join("\n");
+    return out.join("\n") + (DEPS && rep.dependencies && rep.dependencies.length ? DEPS.markdown(rep.dependencies, lang) : "");
   }
 
-  return { supported: E.supported, split, keep, enter, report, markdown, MAX_BYTES };
+  const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
+
+  return { supported: E.supported, split, keep, enter, manifest, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

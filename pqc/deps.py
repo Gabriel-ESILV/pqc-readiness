@@ -406,19 +406,25 @@ LABEL = {"upgrade": ("⬆️ upgrade", "⬆️ à mettre à jour"), "classical":
          "check": ("❓ check", "❓ à vérifier"), "ready": ("✅ ready", "✅ prêt"), "pqc": ("🔐 post-quantum", "🔐 post-quantique")}
 
 
+MD = {   # the Markdown report's section (also exported to docs/scan-rules.js for the in-page project scan)
+    "head": {"en": "\n## Dependencies and post-quantum support\n\nVersions declared in the manifests, or installed according to the lock file when there is one, compared with the first version of each library that supports post-quantum cryptography (sources linked). Not counted in the score.\n",
+             "fr": "\n## Dépendances et post-quantique\n\nVersions déclarées dans les manifestes, ou installées d'après le fichier de verrouillage quand il existe, comparées à la première version de chaque bibliothèque qui prend en charge le post-quantique (sources en lien). Non comptées dans le score.\n"},
+    "cols": {"en": "| Dependency | Declared | Status | Details | Where |", "fr": "| Dépendance | Déclarée | Statut | Détail | Où |"},
+    "pulled": {"en": "*(pulled in)*", "fr": "*(indirecte)*"},
+    "lowest": {"en": "(lowest of ", "fr": "(la plus ancienne de "},
+}
+
+
 def to_markdown(deps):
     if not deps:
         return ""
     L = lambda k: pick(dict(zip(("en", "fr"), LABEL[k])))
-    head = pick({"en": "\n## Dependencies and post-quantum support\n\nVersions declared in the manifests, or installed according to the lock file when there is one, compared with the first version of each library that supports post-quantum cryptography (sources linked). Not counted in the score.\n",
-                 "fr": "\n## Dépendances et post-quantique\n\nVersions déclarées dans les manifestes, ou installées d'après le fichier de verrouillage quand il existe, comparées à la première version de chaque bibliothèque qui prend en charge le post-quantique (sources en lien). Non comptées dans le score.\n"})
-    cols = pick({"en": "| Dependency | Declared | Status | Details | Where |", "fr": "| Dépendance | Déclarée | Statut | Détail | Où |"})
-    rows = [head, cols, "|---|---|---|---|---|"]
+    rows = [pick(MD["head"]), pick(MD["cols"]), "|---|---|---|---|---|"]
     for d in deps:
         det = d["message"] + (f" ([source]({d['source']}))" if d.get("source") else "")
-        dec = (f"`{d['declared']}`" if d["declared"] else pick({"en": "*(pulled in)*", "fr": "*(indirecte)*"}))
+        dec = (f"`{d['declared']}`" if d["declared"] else pick(MD["pulled"]))
         if d.get("locked"):
-            dec += f" → `{d['locked']}`" + (" " + pick({"en": "(lowest of ", "fr": "(la plus ancienne de "}) + ", ".join(d["locked_all"]) + ")" if d.get("locked_all") else "")
+            dec += f" → `{d['locked']}`" + (" " + pick(MD["lowest"]) + ", ".join(d["locked_all"]) + ")" if d.get("locked_all") else "")
         rows.append(f"| `{d['name']}` | {dec} | {L(d['status'])} | {det} | `{d['file']}:{d['line']}` |")
     return "\n".join(rows) + "\n"
 

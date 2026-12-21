@@ -9,8 +9,12 @@
   const L = FR ? {
     old: "Ce navigateur est trop ancien pour le scanner de la page : il faut Chrome 90, Firefox 88 ou Safari 16.4 au minimum. L'outil en ligne de commande fonctionne partout avec Python 3.10 ou plus.",
     reading: (i, n) => `Lecture de ${i} fichier${n > 1 ? "s" : ""} sur ${n}…`, selection: "sélection",
-    none: "Aucun fichier lu par pqc scan dans cette sélection. Il lit le code (Python, Java, JavaScript, Go, C, C#, Rust…) et les fichiers de configuration (Dockerfile, YAML, nginx, sshd_config…), en laissant de côté node_modules, les environnements virtuels, les dossiers de build et les tests.",
+    none: "Aucun fichier lu par pqc scan dans cette sélection. Il lit le code (Python, Java, JavaScript, Go, C, C#, Rust…) et les fichiers de configuration (Dockerfile, YAML, nginx, sshd_config…), en laissant de côté node_modules, les environnements virtuels, les dossiers de build et les tests, ainsi que les manifestes de dépendances (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
     summary: (n, f, c) => `${n} fichier${n > 1 ? "s" : ""} analysé${n > 1 ? "s" : ""}, ${f} résultat${f > 1 ? "s" : ""}, dont ${c} critique${c > 1 ? "s" : ""}`,
+    depsAct: (n) => ` · ${n} dépendance${n > 1 ? "s" : ""} à traiter`,
+    depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées d'après le fichier de verrouillage, face à la première version qui prend en charge le post-quantique. Non comptées dans le score.",
+    depsCols: ["Statut", "Dépendance", "Version", "Que faire", "Où"], pulled: "indirecte", source: "source",
+    st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
     skipped: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de plus de 1 Mo ignoré${n > 1 ? "s" : ""}`,
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
     more: (n) => `… et ${n} autre${n > 1 ? "s" : ""} fichier${n > 1 ? "s" : ""}, tous dans le rapport JSON.`,
@@ -19,8 +23,12 @@
   } : {
     old: "This browser is too old for the in-page scanner: it needs Chrome 90, Firefox 88 or Safari 16.4 or later. The command-line tool works on any system with Python 3.10 or later.",
     reading: (i, n) => `Reading file ${i} of ${n}…`, selection: "selection",
-    none: "No file that pqc scan reads was found in this selection. It reads code (Python, Java, JavaScript, Go, C, C#, Rust…) and configuration files (Dockerfile, YAML, nginx, sshd_config…), leaving out node_modules, virtual environments, build folders and tests.",
+    none: "No file that pqc scan reads was found in this selection. It reads code (Python, Java, JavaScript, Go, C, C#, Rust…) and configuration files (Dockerfile, YAML, nginx, sshd_config…), leaving out node_modules, virtual environments, build folders and tests, and dependency manifests (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
     summary: (n, f, c) => `${n} file${n > 1 ? "s" : ""} analysed, ${f} finding${f !== 1 ? "s" : ""}, ${c} critical`,
+    depsAct: (n) => ` · ${n} dependenc${n > 1 ? "ies" : "y"} to act on`,
+    depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version with post-quantum support. Not counted in the score.",
+    depsCols: ["Status", "Dependency", "Version", "What to do", "Where"], pulled: "pulled in", source: "source",
+    st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
     skipped: (n) => ` · ${n} file${n > 1 ? "s" : ""} over 1 MB skipped`,
     clean: "No vulnerable cryptography found in these files.",
     more: (n) => `… and ${n} more file${n > 1 ? "s" : ""}, all in the JSON report.`,
@@ -80,19 +88,34 @@
     const top = items.length && items.every((x) => x.top && x.top === items[0].top) ? items[0].top : L.selection;
     const picked = items.filter((x) => PQCProject.keep(x.rel, tests));
     const big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES);
-    const todo = picked.filter((x) => x.file.size <= PQCProject.MAX_BYTES).sort((a, b) => (a.rel < b.rel ? -1 : 1));
+    const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);
+    const todo = picked.filter((x) => x.file.size <= PQCProject.MAX_BYTES).sort(byRel);
+    const mani = items.filter((x) => PQCProject.manifest(x.rel) && x.file.size <= PQCProject.MAX_MANIFEST_BYTES).sort(byRel);
     out.hidden = true;
-    const files = [];
-    let shown = 0;
-    for (let i = 0; i < todo.length; i++) {
-      if (performance.now() - shown > 120) { status.textContent = L.reading(i + 1, todo.length); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
-      try { files.push({ rel: todo[i].rel, text: await todo[i].file.text() }); } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
+    const files = [], manifests = [], all = todo.length + mani.length;
+    let shown = 0, k = 0;
+    for (const [list, dest] of [[todo, files], [mani, manifests]]) {
+      for (const it of list) {
+        k++;
+        if (performance.now() - shown > 120) { status.textContent = L.reading(k, all); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
+        try { dest.push({ rel: it.rel, text: await it.file.text() }); } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
+      }
     }
     busy = false;
-    if (!files.length) { status.textContent = L.none + (big.length ? L.skipped(big.length) : ""); last = null; return; }
-    last = PQCProject.report(top, files, LG);
+    if (!files.length && !manifests.length) { status.textContent = L.none + (big.length ? L.skipped(big.length) : ""); last = null; return; }
+    last = PQCProject.report(top, files, LG, manifests);
     status.textContent = "";
     render(last, big.length);
+  }
+
+  const DTAG = { upgrade: "vuln", classical: "crit", check: "vuln", ready: "safe", pqc: "safe" };
+  function renderDeps(deps) {
+    const box = $("pDeps");
+    if (!deps.length) { box.innerHTML = ""; return; }
+    const ver = (d) => (d.declared ? `<code>${esc(d.declared)}</code>` : `<i>${L.pulled}</i>`) + (d.locked ? ` → <code>${esc(d.locked)}</code>` : "");
+    box.innerHTML = `<h4>${L.depsH}</h4><p class="small muted">${L.depsSub}</p><div class="dtable"><table><thead><tr>${L.depsCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
+      deps.map((d) => `<tr><td><span class="tag ${DTAG[d.status]}">${L.st[d.status]}</span></td><td><code>${esc(d.name)}</code></td><td data-l="${L.depsCols[2]}">${ver(d)}</td><td>${esc(d.message)}${
+        d.source ? ` (<a href="${esc(d.source)}" rel="noopener" target="_blank">${L.source}</a>)` : ""}</td><td data-l="${L.depsCols[4]}"><code>${esc(d.file)}:${d.line}</code></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   function render(rep, skipped) {
@@ -101,7 +124,9 @@
     g.style.color = rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
     $("pScore").textContent = `${rep.score}/100`;
     const crit = rep.findings.filter((f) => f.risk === "CRITICAL").length;
-    $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (skipped ? L.skipped(skipped) : "");
+    const act = rep.dependencies.filter((d) => d.status === "upgrade" || d.status === "classical").length;
+    $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (act ? L.depsAct(act) : "") + (skipped ? L.skipped(skipped) : "");
+    renderDeps(rep.dependencies);
     $("pName").textContent = rep.target;
     const by = new Map();
     rep.findings.forEach((f) => { if (!by.has(f.file)) by.set(f.file, []); by.get(f.file).push(f); });

@@ -91,6 +91,7 @@ def js(p):
 
 
 def build():
+    from pqc import deps as D
     from pqc.i18n import set_lang, MSG
     rules = []
     for r in R.RULES:
@@ -105,6 +106,14 @@ def build():
         "skipDirs": sorted(S.SKIP_DIRS), "testDirs": ["test", "tests"],
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
         "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
+        # dependency manifests and lock files (pqc/deps.py), for the in-page project scan (docs/scan-deps.js)
+        "deps": {"milestones": {f"{e} {n}": [m, {"en": w[0], "fr": w[1]}, src] for (e, n), (m, w, src) in D.MILESTONES.items()},
+                 "renamed": {f"{e} {n}": v for (e, n), v in D.RENAMED.items()},
+                 "pqcLibs": sorted(f"{e} {n}" for e, n in D.PQC_LIBS),
+                 "classical": {f"{e} {n}": v for (e, n), v in D.CLASSICAL_ONLY.items()},
+                 "txt": {k: {"en": v[0], "fr": v[1]} for k, v in D.TXT.items()},
+                 "label": {k: {"en": v[0], "fr": v[1]} for k, v in D.LABEL.items()},
+                 "md": D.MD, "platforms": sorted(D.PLATFORMS), "skipDirs": sorted(D.SKIP_DIRS)},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
