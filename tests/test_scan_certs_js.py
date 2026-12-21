@@ -131,3 +131,17 @@ def test_private_key_content_never_reaches_the_report(project):
     got = node("console.log(JSON.stringify(P.scan(files, 'en', Date.parse(d.now))))", {"files": files, "now": NOW.isoformat()})
     blob = json.dumps(got)
     assert "PRIVATE KEY-----" not in blob and "MII" not in blob
+
+
+def test_frozen_tables_agree_with_the_installed_cryptography():
+    """SIG_NAMES and CURVES are copied from `cryptography` so the page does not depend on its version; when the
+    installed version knows them, it must agree."""
+    from cryptography.hazmat._oid import _OID_NAMES
+    names = {o.dotted_string: n for o, n in _OID_NAMES.items()}
+    for o, n in C.SIG_NAMES.items():
+        if o in names:
+            assert names[o] == n
+    for o, (n, size) in C.CURVES.items():
+        curve = ec._OID_TO_CURVE.get(x509.ObjectIdentifier(o))
+        if curve is not None:
+            assert (curve.name, curve.key_size) == (n, size)

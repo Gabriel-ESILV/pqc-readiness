@@ -35,6 +35,17 @@ SIG_OID = {"1.2.840.113549.1.1.4": "md5WithRSA", "1.2.840.113549.1.1.5": "sha1Wi
            "1.2.840.10040.4.3": "dsa-with-SHA1", "2.16.840.1.101.3.4.3.2": "dsa-with-SHA256",
            "2.16.840.1.101.3.4.3.17": "ML-DSA-44", "2.16.840.1.101.3.4.3.18": "ML-DSA-65", "2.16.840.1.101.3.4.3.19": "ML-DSA-87"}
 
+# Signature algorithms named by `cryptography` but not above, and the named curves it loads: frozen here so that the
+# page's copy (docs/scan-rules.js) does not depend on the installed version
+SIG_NAMES = {"1.2.840.113549.1.1.14": "sha224WithRSAEncryption", "1.2.840.10045.4.3.1": "ecdsa-with-SHA224",
+             "2.16.840.1.101.3.4.3.1": "dsa-with-sha224", "1.2.643.2.2.3": "GOST R 34.11-94 with GOST R 34.10-2001",
+             "1.2.643.7.1.1.3.2": "GOST R 34.10-2012 with GOST R 34.11-2012 (256 bit)",
+             "1.2.643.7.1.1.3.3": "GOST R 34.10-2012 with GOST R 34.11-2012 (512 bit)"}
+CURVES = {"1.2.840.10045.3.1.1": ("secp192r1", 192), "1.2.840.10045.3.1.7": ("secp256r1", 256), "1.3.132.0.10": ("secp256k1", 256),
+          "1.3.132.0.33": ("secp224r1", 224), "1.3.132.0.34": ("secp384r1", 384), "1.3.132.0.35": ("secp521r1", 521),
+          "1.3.36.3.3.2.8.1.1.7": ("brainpoolP256r1", 256), "1.3.36.3.3.2.8.1.1.11": ("brainpoolP384r1", 384),
+          "1.3.36.3.3.2.8.1.1.13": ("brainpoolP512r1", 512)}
+
 T = {
     "quantum": ("broken by a quantum computer (Shor): plan ML-DSA certificates when your PKI offers them",
                 "cassé par un ordinateur quantique (Shor) : prévoir des certificats ML-DSA quand votre PKI les proposera"),
@@ -86,7 +97,7 @@ def _cert_entry(cert, rel, now):
     except Exception:                     # e.g. an algorithm this version of cryptography cannot load
         algo, size = PUBKEY_OID.get(pk_oid, pk_oid or "?"), None
     sig_oid = cert.signature_algorithm_oid.dotted_string
-    sig = SIG_OID.get(sig_oid, getattr(cert.signature_algorithm_oid, "_name", sig_oid))
+    sig = SIG_OID.get(sig_oid) or SIG_NAMES.get(sig_oid) or getattr(cert.signature_algorithm_oid, "_name", sig_oid)
     try:
         not_after, not_before = cert.not_valid_after_utc, cert.not_valid_before_utc
     except AttributeError:                # cryptography < 42
