@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-ciphers: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256" # expect: ECDH, AES128
+    nginx.ingress.kubernetes.io/ssl-ecdh-curve: "X25519MLKEM768:X25519" # expect: PQC, ECDH
+    nginx.ingress.kubernetes.io/auth-url: "https://auth.example.org/oauth2/auth"
+    description: "Shop front, TLS terminated by the ingress controller"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [shop.example.org]
+      secretName: shop-tls
+  rules:
+    - host: shop.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop
+                port:
+                  number: 8080
