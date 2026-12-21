@@ -61,13 +61,15 @@ RULES = [
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
        r"\bDiffie.?Hellman\b|\bDHE\b|\bDHKEM\b|\bffdhe(?:2048|3072|4096|6144|8192)\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"
-       r"|(?<![A-Za-z0-9])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"),
+       r"|(?<![A-Za-z0-9])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"
+       r"|(?-i:PKey::DH\b)|generate_(?:key|parameters)\(\s*[\"']DH[\"']"),   # Ruby: OpenSSL::PKey::DH.new, OpenSSL::PKey.generate_parameters("DH")
     # --- Asymmetric: signatures -> ML-DSA (FIPS 204) / SLH-DSA (FIPS 205)
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9])ECDSA(?![A-Za-z0-9])|(?-i:Ecdsa[A-Z])|withECDSA|Ed25519|\bEdDSA\b|ec_paramgen_curve|\"ES(?:256K?|384|512)\"|'ES(?:256K?|384|512)'"
        r"|secp(?:192|224|256|384|521)[kr]1(?!MLKEM)|prime256v1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
+       r"|(?-i:PKey::EC\b)|generate_key\(\s*[\"']EC[\"']"            # Ruby: OpenSSL::PKey::EC.generate, OpenSSL::PKey.generate_key("EC")
        r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"
        r"|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
        r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
