@@ -4,8 +4,8 @@ The corpora of bench/accuracy.py were written for the measurement. Real projects
 writing (git commit ids called `sha`, licence tables, generated files), so they are measured separately, here.
 
   python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real)
-  python -m bench.real sample     print the lines to judge: a fixed random sample per project, of the findings and of the
-                                  lines that name an algorithm but gave none (candidates for misses)
+  python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
+                                  and of the lines that name an algorithm but gave none (candidates for misses)
   python -m bench.real            compare the scanner with the verdicts and print the measure
   python -m bench.real --check    same, exit code 1 if a project got worse than the recorded floor (weekly CI)
 
@@ -25,7 +25,7 @@ from pqc.rules import family
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
 CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
-CAP = 30            # lines judged per project and per kind (findings, candidates): one large project must not decide the result
+CAP = {1: 30, 2: 30}  # lines judged per project and per kind (findings, candidates), 15 from round 3 on: one large project must not decide the result
 FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
 
 # A broad pattern per family, written without looking at the rules: a line that matches it and has no finding of that
@@ -91,9 +91,9 @@ def scan(p, candidates=False):
     return n, found, cand, text
 
 
-def draw(items, repo, kind):
-    items = sorted(items)
-    return sorted(random.Random(f"{repo}:{kind}").sample(items, CAP)) if len(items) > CAP else items
+def draw(items, p, kind):
+    items, cap = sorted(items), CAP.get(p["round"], 15)
+    return sorted(random.Random(f"{p['repo']}:{kind}").sample(items, cap)) if len(items) > cap else items
 
 
 def verdicts():
@@ -136,14 +136,14 @@ def main(argv=None):
     if args[:1] == ["fetch"]:
         return fetch()
     if args[:1] == ["sample"]:
-        done = {r["repo"] for r in verdicts()}
+        last = max(p["round"] for p in projects())
         for p in projects():
-            if p["repo"] in done:
+            if p["round"] != last:
                 continue
             n, found, cand, text = scan(p, candidates=True)
             print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {n} files read, {len(found)} findings, {len(cand)} candidate lines, not read: {S.unread_text(S.unread_code(folder(p))) or 'nothing'}")
             for kind, items in (("finding", found), ("candidate", cand)):
-                for rel, l, fam in draw(items, p["repo"], kind):
+                for rel, l, fam in draw(items, p, kind):
                     print(f"{kind[0].upper()} {fam:6s} {rel}:{l}\t{text[(rel, l)][:200]}")
         return None
     m = measure()
