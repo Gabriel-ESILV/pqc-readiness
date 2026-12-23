@@ -57,8 +57,8 @@ def diff(base, head):
 
 
 def _diff_md(d, max_rows=15):
-    s0, s1 = d["score"]
-    delta = s1 - s0
+    s0, s1 = ("–" if s is None else s for s in d["score"])          # a branch where no file was read has no score
+    delta = s1 - s0 if None not in d["score"] else 0
     out = ["", "#### What this pull request changes", ""]
     if not d["added"] and not d["removed"]:
         out.append("No cryptography added or removed." + (f" {d['moved']} finding(s) only moved to another file." if d["moved"] else ""))
@@ -111,16 +111,20 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
         groups.setdefault(x["rule"], []).append(x)
     rows = sorted(groups.items(), key=lambda kv: (ORDER.get(kv[1][0]["risk"], 9), kv[0]))
     crit = sum(1 for x in f if x["risk"] == "CRITICAL")
-    head = (f"{MARKER}\n### 🔐 Post-quantum readiness: **{report['score']}/100 (grade {report['grade']})**\n\n"
+    none = report["score"] is None
+    title = "no score, no file that pqc reads was found" if none else f"{report['score']}/100 (grade {report['grade']})"
+    head = (f"{MARKER}\n### 🔐 Post-quantum readiness: **{title}**\n\n"
             f"{report['files_scanned']} files scanned · {len(f)} findings · {crit} critical (broken by a quantum computer)\n")
+    if report.get("unread"):
+        head += "\n⚠️ Not read, the rules do not cover these languages (files): " + ", ".join(f"{k} ({v})" for k, v in report["unread"].items()) + "\n"
     d = diff(base, report) if base is not None else None
     if d:
-        delta = report["score"] - base["score"]
+        delta = 0 if none or base["score"] is None else report["score"] - base["score"]
         if delta:
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"
     if not f:
-        return head + "\nNo vulnerable cryptography found. 🎉\n" + "\n".join(_extras(report)) + ("\n" if _extras(report) else "")
+        return head + ("" if none else "\nNo vulnerable cryptography found. 🎉\n") + "\n".join(_extras(report)) + ("\n" if _extras(report) else "")
     lines = ["", "| Algorithm | Risk | Where | Migrate to |", "|---|---|---|---|"]
     if d:
         lines = ["", f"<details><summary>Full inventory of the branch ({len(f)} findings)</summary>", ""] + lines[1:]

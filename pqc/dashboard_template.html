@@ -208,10 +208,10 @@ const S = {
     risk: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Info" },
     light: "☀︎ Light theme", dark: "☾ Dark theme", gen: (d) => `Report generated on ${d}`,
     avg: "Average TLS score", nDom: (n) => `${n} domain(s) analysed`, ready: "Domains ready for post-quantum", pct: (p) => `${p}% support X25519MLKEM768`,
-    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} files analysed`, crit: "Critical uses (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA to migrate",
+    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} files analysed`, noFile: "No file that pqc reads was found", unread: (x) => `Not read, the rules do not cover these languages (files): ${x}`, crit: "Critical uses (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA to migrate",
     tlsAria: "TLS score by domain, out of 100", pq: "Post-quantum", yes: "yes", no: "no", Yes: "Yes", No: "No", cert: "Certificate", bitsExp: (b, d) => `${b} bits, expires on ${d}`,
     thead: ["Domain", "Score", "Post-quantum", "TLS", "Cipher suite", "Certificate", "Expiry", "Findings"], none: "Nothing to report",
-    codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings · score ${s}/100`, barAria: "Findings by risk level",
+    codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings` + (s == null ? "" : ` · score ${s}/100`), barAria: "Findings by risk level",
     nFind: (n, p) => `${n} finding(s) · ${p}%`, algoAria: "Occurrences by algorithm", migration: "Migration:",
     filter: "Filter: file, algorithm…", chead: ["Risk", "Algorithm", "Location", "Code", "Migration"], empty: "No findings for these filters.",
     depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version of each library with post-quantum support. Not counted in the score.",
@@ -229,10 +229,10 @@ const S = {
     risk: { CRITICAL: "Critique", HIGH: "Élevé", MEDIUM: "Moyen", INFO: "Info" },
     light: "☀︎ Thème clair", dark: "☾ Thème sombre", gen: (d) => `Rapport généré le ${d}`,
     avg: "Score TLS moyen", nDom: (n) => `${n} domaine(s) analysé(s)`, ready: "Domaines prêts pour le post-quantique", pct: (p) => `${p} % supportent X25519MLKEM768`,
-    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichiers analysés`, crit: "Usages critiques (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA à migrer",
+    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichiers analysés`, noFile: "Aucun fichier que pqc lit n'a été trouvé", unread: (x) => `Non lus, les règles ne couvrent pas ces langages (fichiers) : ${x}`, crit: "Usages critiques (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA à migrer",
     tlsAria: "Score TLS par domaine, sur 100", pq: "Post-quantique", yes: "oui", no: "non", Yes: "Oui", No: "Non", cert: "Certificat", bitsExp: (b, d) => `${b} bits, expire le ${d}`,
     thead: ["Domaine", "Score", "Post-quantique", "TLS", "Suite", "Certificat", "Expiration", "Constats"], none: "RAS",
-    codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats · score ${s}/100`, barAria: "Répartition des constats par niveau de risque",
+    codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats` + (s == null ? "" : ` · score ${s}/100`), barAria: "Répartition des constats par niveau de risque",
     nFind: (n, p) => `${n} constat(s) · ${p} %`, algoAria: "Occurrences par algorithme", migration: "Migration :",
     filter: "Filtrer : fichier, algorithme…", chead: ["Risque", "Algorithme", "Emplacement", "Code", "Migration"], empty: "Aucun constat pour ces filtres.",
     depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées quand un fichier de verrouillage existe, face à la première version de chaque bibliothèque qui prend en charge le post-quantique. Non comptées dans le score.",
@@ -320,7 +320,8 @@ function renderTiles() {
   }
   if (code) {
     const crit = code.findings.filter(f => f.risk === "CRITICAL").length;
-    tiles.push({ label: S.codeScore, value: `${code.score}<small>/100</small>`, hint: S.gradeFiles(code.grade || "?", code.files_scanned) });
+    tiles.push(code.score == null ? { label: S.codeScore, value: "–", hint: S.noFile }        // no file read: no score
+      : { label: S.codeScore, value: `${code.score}<small>/100</small>`, hint: S.gradeFiles(code.grade || "?", code.files_scanned) });
     tiles.push({ label: S.crit, value: `${crit}`, hint: S.critHint });
     const deps = code.dependencies || [], certs = code.certificates || [];
     if (deps.length) {
@@ -392,7 +393,8 @@ function renderCode() {
   if (!code) { card.style.display = "none"; return; }
   const F = code.findings;
   document.getElementById("codeSub").textContent =
-    S.codeSub(code.target, code.files_scanned, F.length, code.score);
+    S.codeSub(code.target, code.files_scanned, F.length, code.score) +
+    (Object.keys(code.unread || {}).length ? ". ⚠️ " + S.unread(Object.entries(code.unread).map(([k, v]) => `${k} (${v})`).join(", ")) : "");
   const counts = RISKS.map(r => ({ ...r, n: F.filter(f => f.risk === r.key).length })).filter(r => r.n);
   document.getElementById("riskLegend").innerHTML = RISKS.map(r =>
     `<span><span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</span>`).join("");

@@ -136,9 +136,11 @@ def _cert_state(c):
 
 def to_markdown(d, max_rows=30):
     (s0, s1), (g0, g1) = d["score"], d["grade"]
-    delta = s1 - s0
-    out = [_("title"), "", f"**{_('score')}: {s0}/100 ({g0}) → {s1}/100 ({g1})** "
-           + (f"({'+' if delta > 0 else '−'}{abs(delta)})" if delta else f"({_('unchanged')})"), ""]
+    known = s0 is not None and s1 is not None           # a report where no file was read has no score
+    delta = s1 - s0 if known else 0
+    show = lambda s, g: "–" if s is None else f"{s}/100 ({g})"
+    out = [_("title"), "", f"**{_('score')}: {show(s0, g0)} → {show(s1, g1)}** "
+           + (f"({'+' if delta > 0 else '−'}{abs(delta)})" if delta else f"({_('unchanged')})" if known else ""), ""]
 
     f = d["findings"]
     out += [_("findings"), ""]
@@ -213,7 +215,8 @@ def to_html(d, before, after):
     fixed = sum(1 for f in d["findings"]["removed"] if f["risk"] != "INFO")
     todo = sum(1 for f in after["findings"] if f["risk"] != "INFO")
     lg = lang()
-    desc = HTML_DESC[lg].format(b=before["score"], a=after["score"], f=fixed, t=todo)
+    show = lambda s: "–" if s is None else s
+    desc = HTML_DESC[lg].format(b=show(before["score"]), a=show(after["score"]), f=fixed, t=todo)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     tpl = open(HTML_TEMPLATE, encoding="utf-8").read()
     return (tpl.replace("/*__DATA__*/null", payload).replace('lang="__LANG__"', f'lang="{lg}"')

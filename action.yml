@@ -33,10 +33,10 @@ inputs:
 
 outputs:
   score:
-    description: "Post-quantum readiness score (0-100)"
+    description: "Post-quantum readiness score (0-100); empty when no file could be read"
     value: ${{ steps.scan.outputs.score }}
   grade:
-    description: "Grade A-F"
+    description: "Grade A-F; empty when no file could be read"
     value: ${{ steps.scan.outputs.grade }}
   cbom:
     description: "Path of the CycloneDX 1.6 CBOM"
@@ -72,7 +72,7 @@ runs:
         pqc scan "$SCAN_PATH" --out pqc_report --cbom --sarif $EXTRA
         python - <<'PY' >> "$GITHUB_OUTPUT"
         import json; r = json.load(open("pqc_report.json"))
-        print(f"score={r['score']}"); print(f"grade={r['grade']}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
+        print(f"score={'' if r['score'] is None else r['score']}"); print(f"grade={r['grade'] or ''}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
         PY
     - name: Scan the base branch
       if: github.event_name == 'pull_request' && inputs.compare-base == 'true'
@@ -153,5 +153,6 @@ runs:
         MIN: ${{ inputs.min-score }}
         SCORE: ${{ steps.scan.outputs.score }}
       run: |
+        if [ -z "$SCORE" ]; then echo "::error::No score: no file that pqc reads was found in this folder"; exit 1; fi
         if [ "$SCORE" -lt "$MIN" ]; then echo "::error::Post-quantum readiness $SCORE/100 is below the minimum $MIN"; exit 1; fi
         echo "Score $SCORE/100 >= $MIN"

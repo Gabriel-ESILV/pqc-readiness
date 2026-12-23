@@ -101,7 +101,7 @@ def build():
                       "recommendation": dict(zip(("en", "fr"), r.recommendation_i18n)), "re": js(r.pattern)})
     data = {
         "rules": rules,
-        "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES,
+        "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
         "extensions": sorted(S.EXTENSIONS),
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS), "testDirs": ["test", "tests"],

@@ -38,15 +38,15 @@
   }
 
   /** The report JSON of `pqc scan` for already-read files: code [{rel, text}], manifests or lock files [{rel, text}],
-   *  certificate and key files [{rel, bytes}]. */
-  function report(target, files, lang, manifests, certFiles, now) {
+   *  certificate and key files [{rel, bytes}], and unreadCode() of every path. */
+  function report(target, files, lang, manifests, certFiles, unread, now) {
     const all = [];
     files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
     all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
-    const { score, grade } = E.score(all);
+    const { score, grade } = files.length ? E.score(all) : { score: null, grade: null };      // no file read: no score
     const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
     const certificates = CERTS && certFiles ? CERTS.scan(certFiles, lang, now) : [];
-    return { target, files_scanned: files.length, score, grade, findings: all, dependencies, certificates };
+    return { target, files_scanned: files.length, score, grade, unread: unread || {}, findings: all, dependencies, certificates };
   }
 
   const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
@@ -55,7 +55,8 @@
   function markdown(rep, lang, date) {
     const n = {}; rep.findings.forEach((f) => { n[f.risk] = (n[f.risk] || 0) + 1; });
     const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, files: rep.files_scanned }),
-      T("md_score", lang, { score: rep.score, grade: rep.grade }), T("md_table", lang, {}), "|---|---|"];
+      rep.score === null ? T("md_noscore", lang, {}) : T("md_score", lang, { score: rep.score, grade: rep.grade }),
+      ...(Object.keys(rep.unread || {}).length ? [T("md_unread", lang, { x: unreadText(rep.unread) })] : []), T("md_table", lang, {}), "|---|---|"];
     for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
     out.push(T("md_plan", lang, {}));
     const groups = new Map();
@@ -72,8 +73,21 @@
       + (CERTS && rep.certificates && rep.certificates.length ? CERTS.markdown(rep.certificates, lang) : "");
   }
 
+  /** unread_code() of pqc/scanner.py: source files in languages the rules do not cover, {language: number of files}. */
+  function unreadCode(rels, includeTests) {
+    const n = {};
+    for (const rel of rels) {
+      const parts = rel.split("/");
+      if (parts.slice(0, -1).some((d) => SKIP.has(d) && !(includeTests && TESTS.has(d)))) continue;
+      const m = /[^.].*(\.[^.]+)$/.exec(parts[parts.length - 1].toLowerCase()), lang = m && R.unread[m[1]];
+      if (lang) n[lang] = (n[lang] || 0) + 1;
+    }
+    return Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])));
+  }
+  const unreadText = (u) => Object.entries(u).map(([k, v]) => `${k} (${v})`).join(", ");
+
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, certificate, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

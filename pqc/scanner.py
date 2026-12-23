@@ -26,13 +26,24 @@ EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
               ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 # files recognised by their name rather than their extension
-KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf"}
+KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf",
+               ".cargo_vcs_info.json": ".vcs"}       # the commit a crate was published from, as {"git": {"sha1": …}}: not read
+# other extensions of the same languages, read with the same comment syntax
+ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
+           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py"}
+# Source code in languages the rules were not written for: not read, and the report says so. A project written in Dart
+# must not get an A because nothing was looked at.
+UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy", ".gradle": "Groovy", ".clj": "Clojure", ".cljs": "Clojure",
+          ".ex": "Elixir", ".exs": "Elixir", ".erl": "Erlang", ".hs": "Haskell", ".ml": "OCaml", ".fs": "F#", ".fsx": "F#", ".vb": "Visual Basic",
+          ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia", ".ps1": "PowerShell", ".psm1": "PowerShell", ".vue": "Vue",
+          ".svelte": "Svelte", ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
+          ".f90": "Fortran", ".zig": "Zig", ".nim": "Nim", ".cls": "Apex", ".sql": "SQL"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
-                         r"|package\s|#include\s|use\s)")
+                         r"|package\s|#(?:include|import)\s|use\s)")
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
@@ -110,6 +121,16 @@ def iter_files(root, include_tests=False):
                 yield os.path.join(dirpath, name)
 
 
+def unread_code(root, include_tests=False):
+    """Source files in a language the rules do not cover, as {language: number of files}, most numerous first."""
+    skip = SKIP_DIRS - ({"tests", "test"} if include_tests else set())
+    n = Counter()
+    for _, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        n.update(UNREAD[e] for e in (os.path.splitext(f.lower())[1] for f in filenames) if e in UNREAD)
+    return dict(sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
 def file_kind(path: str) -> str:
     """Extension used to pick the comment syntax; a few configuration files are known by name."""
     name = os.path.basename(path).lower()
@@ -118,7 +139,8 @@ def file_kind(path: str) -> str:
     if (name in ("dockerfile", "containerfile") or re.fullmatch(r"(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile)", name)) \
             and not re.search(r"\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$", name):
         return ".dockerfile"                                # Dockerfile, Dockerfile.prod, api.Dockerfile, Containerfile
-    return KNOWN_NAMES.get(name) or os.path.splitext(name)[1]
+    ext = os.path.splitext(name)[1]
+    return KNOWN_NAMES.get(name) or ALIASES.get(ext, ext)
 
 
 def strip_comment(line: str, ext: str, in_block: bool):
@@ -244,12 +266,18 @@ def grade(score):
 
 
 # ---------------------------------------------------------------- Report
-def to_markdown(root, n_files, findings, score):
+def unread_text(unread):
+    """"Dart (120), Scala (3)"."""
+    return ", ".join(f"{k} ({v})" for k, v in (unread or {}).items())
+
+
+def to_markdown(root, n_files, findings, score, unread=None):
     counts = Counter(f["risk"] for f in findings)
     out = [
         t("md_title", name=os.path.basename(os.path.abspath(root))),
         t("md_generated", date=date.today().isoformat(), files=n_files),
-        t("md_score", score=score, grade=grade(score)),
+        t("md_score", score=score, grade=grade(score)) if score is not None else t("md_noscore"),
+    ] + ([t("md_unread", x=unread_text(unread))] if unread else []) + [
         t("md_table"), "|---|---|",
     ]
     for risk in (CRITICAL, HIGH, MEDIUM, INFO):
@@ -272,7 +300,9 @@ def to_markdown(root, n_files, findings, score):
 
 def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True):
     n_files, findings = scan(path, include_tests)
-    score = readiness_score(findings)
+    unread = unread_code(path, include_tests)
+    score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
+    mark = grade(score) if n_files else None
     dependencies = []
     if deps:
         from .deps import scan_dependencies, to_markdown as deps_markdown
@@ -282,18 +312,20 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
         from .certs import scan_certificates, to_markdown as certs_markdown
         certificates = scan_certificates(path)
     with open(out + ".json", "w", encoding="utf-8") as f:
-        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": grade(score),
+        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread,
                    "findings": findings, "dependencies": dependencies, "certificates": certificates}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
-        f.write(to_markdown(path, n_files, findings, score) + (deps_markdown(dependencies) if dependencies else "")
+        f.write(to_markdown(path, n_files, findings, score, unread) + (deps_markdown(dependencies) if dependencies else "")
                 + (certs_markdown(certificates) if certificates else ""))
     if cbom:
         from .cbom import write as write_cbom
-        write_cbom(out + ".cdx.json", path, findings, score, grade(score), dependencies, certificates)
+        write_cbom(out + ".cdx.json", path, findings, score, mark, dependencies, certificates)
     if sarif:
         from .sarif import write as write_sarif
         write_sarif(out + ".sarif", path, findings)
-    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=grade(score)))
+    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=mark) if n_files else t("scan_noscore", path=path))
+    if unread:
+        print(t("scan_unread", x=unread_text(unread)))
     print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else "")
           + (f" / {out}.sarif (GitHub code scanning)" if sarif else ""))
     return score
@@ -317,7 +349,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     set_lang(a.lang)
     score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs)
-    if a.min_score is not None and score < a.min_score:
+    if a.min_score is not None and (score is None or score < a.min_score):
         raise SystemExit(1)
 
 

@@ -48,7 +48,7 @@ RULES = [
     _r("RSA", "RSA", CRITICAL, SHOR,
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
-       r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9])|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?=[A-Z]))|Pkcs1v15"
+       r"(?<![A-Za-z0-9])RSA(?![A-Za-z0-9]|-MD(?![A-Za-z0-9]))|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?=[A-Z]))|Pkcs1v15"
        r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=(?:Signature|Encryption|Key|Public|Private|Pss|Oaep)))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, .rsaSignatureMessage…
        r"|PKCS1_OAEP|pkcs1_15|\"[RP]S(?:256|384|512)\"|'[RP]S(?:256|384|512)'|\b[RP]S(?:256|384|512)\s*$"
        r"|(?-i:\.[RP]S(?:256|384|512)\b|SigningMethod[RP]S(?:256|384|512)\b|RSASSA)"   # SignatureAlgorithm.RS256, jwt-go, Nimbus RSASSAVerifier
@@ -74,7 +74,7 @@ RULES = [
        r"|(?-i:\bECDSA(?=[A-Z][a-z])|\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable"
        r"|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\b)"   # Bouncy Castle lightweight API, ECDSASigner
        r"|(?-i:\.ES(?:256|384|512)\b|EC(?:Private|Public)Key|ECGenParameterSpec)"
-       r"|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
+       r"|(?-i:BEGIN EC (?:PRIVATE KEY|PARAMETERS))|Ed448|(?-i:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
        r"|\bEC_SIGN_|(?<![A-Za-z0-9])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
        r"|(?-i:SigningMethodES(?:256|384|512)\b|ECDSAWith|KEY_ALGORITHM_EC\b)|\bES(?:256K?|384|512)\s*$"),   # jwt-go, Go x509.ECDSAWithSHA1, Android KeyProperties, JWT_ALGORITHM=ES256                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
     _r("DSA", "DSA", CRITICAL, SHOR,
@@ -82,9 +82,13 @@ RULES = [
        r"\bdsa\.generate_private_key|withDSA|(?<![A-Za-z0-9])ssh-dss\b|(?<!ML[-_])(?<!SLH[-_])\bDSA\b|(?-i:(?<![A-Z])DSAWith)"),   # Go x509.DSAWithSHA1
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
-       r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=HMAC)MD5)"),        # HmacMD5, HMACMD5
+       r"(?<![A-Za-z0-9])md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=HMAC)MD5|(?<=[a-z])Md5(?![a-z0-9]))"),        # HmacMD5, HMACMD5, createMd5()
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"(?<![A-Za-z0-9])SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9]))|(?<=[A-Z0-9])[-_]SHA(?![A-Za-z0-9-]|_\d)"),   # HmacSHA1; not ECDSA_SHA_256
+       r"(?<![A-Za-z0-9])(?<!CIRCLE_)SHA-?1(?![0-9])|(?-i:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9])|(?<=[a-z])Sha1(?![a-z0-9]))"   # HmacSHA1, createSha1(); CIRCLE_SHA1 is a commit id
+       # a bare "SHA" means SHA-1 only at the end of a cipher-suite name (TLS_RSA_WITH_AES_128_CBC_SHA, DES-CBC3-SHA, RC4-SHA);
+       # elsewhere (head_sha, GITHUB_SHA, NULL_SHA) it is a git commit id
+       r"|(?<![A-Za-z0-9])(?:(?:CBC3?(?:[-_]40)?|RC4|SEED|3?DES(?:[-_]EDE)?|(?:AES|CAMELLIA|ARIA|RC4)[-_]?(?:40|56|128|256)|(?:WITH|ECDSA|ECNRA)_NULL|NULL_WITH|SRP)[-_]|NULL-)"
+       r"SHA(?![A-Za-z0-9-]|_\d)"),
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
        r"\b(3|Triple)?DES(ede)?\b|(?<![A-Za-z0-9])DES_EDE3?(?![A-Za-z0-9])|\bEVP_des_|DESede|TripleDES|\btdes\b|DES-CBC3|(?-i:KEY_ALGORITHM_3DES\b|3DES_EDE)|(?<=\s)-des(?:3|-ede3)?\b"),   # Go TLS_RSA_WITH_3DES_EDE_CBC_SHA, shell openssl -des3   # Android KeyProperties
     _r("AES128", "AES-128", MEDIUM, GROVER,

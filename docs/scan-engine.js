@@ -32,8 +32,8 @@
     if ((name === "dockerfile" || name === "containerfile" || /^(?:(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile))$/.test(name))
         && !/\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$/.test(name)) return ".dockerfile";
     if (R.knownNames[name]) return R.knownNames[name];
-    const i = name.lastIndexOf(".");
-    return i > 0 ? name.slice(i) : "";
+    const i = name.lastIndexOf("."), ext = i > 0 ? name.slice(i) : "";
+    return R.aliases[ext] || ext;
   }
 
   function stripComment(line, ext, inBlock) {

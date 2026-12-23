@@ -15,7 +15,7 @@ self.PQC_RULES = {
     "en": "Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
     "fr": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."
    },
-   "re": "(?<![A-Za-z0-9])[Rr][Ss][Aa](?![A-Za-z0-9])|[wW][iI][tT][hH][Rr][Ss][Aa]|[Rr][Ss][Aa]/[Ee][Cc][Bb]|[Rr][Ss][Aa][Ss][iI][gG][nN][aA][tT][uU][rR][eE][Pp][aA][dD][dD][iI][nN][gG]|(?:Rsa(?=[A-Z]))|[Pp][kK][cC][sS]1[vV]15|(?:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=(?:Signature|Encryption|Key|Public|Private|Pss|Oaep)))|[Pp][Kk][Cc][Ss]1_[Oo][Aa][Ee][Pp]|[pP][kK][cC][sS]1_15|\\\"[RPrp][Ss](?:256|384|512)\\\"|'[RPrp][Ss](?:256|384|512)'|\\b[RPrp][Ss](?:256|384|512)\\s*$|(?:\\.[RP]S(?:256|384|512)\\b|SigningMethod[RP]S(?:256|384|512)\\b|RSASSA)|\\b[gG][eE][nN][rR][sS][aA]\\b|(?<![A-Za-z0-9])[rR][sS][aA]:\\d{3,5}\\b"
+   "re": "(?<![A-Za-z0-9])[Rr][Ss][Aa](?![A-Za-z0-9]|-[Mm][Dd](?![A-Za-z0-9]))|[wW][iI][tT][hH][Rr][Ss][Aa]|[Rr][Ss][Aa]/[Ee][Cc][Bb]|[Rr][Ss][Aa][Ss][iI][gG][nN][aA][tT][uU][rR][eE][Pp][aA][dD][dD][iI][nN][gG]|(?:Rsa(?=[A-Z]))|[Pp][kK][cC][sS]1[vV]15|(?:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=(?:Signature|Encryption|Key|Public|Private|Pss|Oaep)))|[Pp][Kk][Cc][Ss]1_[Oo][Aa][Ee][Pp]|[pP][kK][cC][sS]1_15|\\\"[RPrp][Ss](?:256|384|512)\\\"|'[RPrp][Ss](?:256|384|512)'|\\b[RPrp][Ss](?:256|384|512)\\s*$|(?:\\.[RP]S(?:256|384|512)\\b|SigningMethod[RP]S(?:256|384|512)\\b|RSASSA)|\\b[gG][eE][nN][rR][sS][aA]\\b|(?<![A-Za-z0-9])[rR][sS][aA]:\\d{3,5}\\b"
   },
   {
    "id": "ECDH",
@@ -60,7 +60,7 @@ self.PQC_RULES = {
     "en": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
     "fr": "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."
    },
-   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9])|(?:Ecdsa[A-Z])|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|[Ee][dD]25519|\\b[Ee][dD][Dd][Ss][Aa]\\b|[eE][cC]_[pP][aA][rR][aA][mM][gG][eE][nN]_[cC][uU][rR][vV][eE]|\\\"[Ee][Ss](?:256[Kk]?|384|512)\\\"|'[Ee][Ss](?:256[Kk]?|384|512)'|[sS][eE][cC][pP](?:192|224|256|384|521)[krKR]1(?![Mm][Ll][Kk][Ee][Mm])|[pP][rR][iI][mM][eE]256[vV]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:OPENSSL_KEYTYPE_EC\\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)|(?:PKey::EC\\b)|(?:[gG][eE][nN][eE][rR][aA][tT][eE]_[kK][eE][yY]|_[kK][eE][yY][gG][eE][nN]|_[nN][eE][wW]_[fF][rR][oO][mM]_[nN][aA][mM][eE])\\([^)]*[\\\"'][Ee][Cc][\\\"']|(?:\\bECDSA(?=[A-Z][a-z])|\\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\\b)|(?:\\.ES(?:256|384|512)\\b|EC(?:Private|Public)Key|ECGenParameterSpec)|[Ee][dD]448|(?:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)|\\b[Ee][Ss](?:256[Kk]?|384|512)\\s*$"
+   "re": "(?<![A-Za-z0-9])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9])|(?:Ecdsa[A-Z])|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|[Ee][dD]25519|\\b[Ee][dD][Dd][Ss][Aa]\\b|[eE][cC]_[pP][aA][rR][aA][mM][gG][eE][nN]_[cC][uU][rR][vV][eE]|\\\"[Ee][Ss](?:256[Kk]?|384|512)\\\"|'[Ee][Ss](?:256[Kk]?|384|512)'|[sS][eE][cC][pP](?:192|224|256|384|521)[krKR]1(?![Mm][Ll][Kk][Ee][Mm])|[pP][rR][iI][mM][eE]256[vV]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:OPENSSL_KEYTYPE_EC\\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)|(?:PKey::EC\\b)|(?:[gG][eE][nN][eE][rR][aA][tT][eE]_[kK][eE][yY]|_[kK][eE][yY][gG][eE][nN]|_[nN][eE][wW]_[fF][rR][oO][mM]_[nN][aA][mM][eE])\\([^)]*[\\\"'][Ee][Cc][\\\"']|(?:\\bECDSA(?=[A-Z][a-z])|\\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\\b)|(?:\\.ES(?:256|384|512)\\b|EC(?:Private|Public)Key|ECGenParameterSpec)|(?:BEGIN EC (?:PRIVATE KEY|PARAMETERS))|[Ee][dD]448|(?:(?<![A-Za-z])ecdsa(?=(?:Signature|Key|Public|Private))|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)|\\b[Ee][Ss](?:256[Kk]?|384|512)\\s*$"
   },
   {
    "id": "DSA",
@@ -90,7 +90,7 @@ self.PQC_RULES = {
     "en": "SHA-256 at least, SHA3-256 / SHA-384 advised.",
     "fr": "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."
    },
-   "re": "(?<![A-Za-z0-9])[mM][dD]5(?![0-9])|(?:(?<=[a-z])MD5|(?<=HMAC)MD5)"
+   "re": "(?<![A-Za-z0-9])[mM][dD]5(?![0-9])|(?:(?<=[a-z])MD5|(?<=HMAC)MD5|(?<=[a-z])Md5(?![a-z0-9]))"
   },
   {
    "id": "SHA1",
@@ -105,7 +105,7 @@ self.PQC_RULES = {
     "en": "SHA-256 at least, SHA-384 for a quantum margin.",
     "fr": "SHA-256 minimum, SHA-384 pour la marge quantique."
    },
-   "re": "(?<![A-Za-z0-9])[Ss][Hh][Aa]-?1(?![0-9])|(?:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9]))|(?<=[A-Z0-9a-z])[-_][Ss][Hh][Aa](?![A-Za-z0-9-]|_\\d)"
+   "re": "(?<![A-Za-z0-9])(?<![Cc][Ii][Rr][Cc][Ll][Ee]_)[Ss][Hh][Aa]-?1(?![0-9])|(?:(?<=[a-z])SHA1(?![0-9])|(?<=HMAC)SHA1(?![0-9])|(?<=[a-z])Sha1(?![a-z0-9]))|(?<![A-Za-z0-9])(?:(?:[Cc][Bb][Cc]3?(?:[-_]40)?|[Rr][Cc]4|[Ss][Ee][Ee][Dd]|3?[Dd][Ee][Ss](?:[-_][Ee][Dd][Ee])?|(?:[Aa][Ee][Ss]|[Cc][Aa][Mm][Ee][Ll][Ll][Ii][Aa]|[Aa][Rr][Ii][Aa]|[Rr][Cc]4)[-_]?(?:40|56|128|256)|(?:[Ww][Ii][Tt][Hh]|[Ee][Cc][Dd][Ss][Aa]|[Ee][Cc][Nn][Rr][Aa])_[Nn][Uu][Ll][Ll]|[Nn][Uu][Ll][Ll]_[Ww][Ii][Tt][Hh]|[Ss][Rr][Pp])[-_]|[Nn][Uu][Ll][Ll]-)[Ss][Hh][Aa](?![A-Za-z0-9-]|_\\d)"
   },
   {
    "id": "DES",
@@ -191,7 +191,62 @@ self.PQC_RULES = {
  "knownNames": {
   "sshd_config": ".sshconf",
   "ssh_config": ".sshconf",
-  "openssl.cnf": ".cnf"
+  "openssl.cnf": ".cnf",
+  ".cargo_vcs_info.json": ".vcs"
+ },
+ "aliases": {
+  ".mjs": ".js",
+  ".cjs": ".js",
+  ".jsx": ".js",
+  ".tsx": ".ts",
+  ".mts": ".ts",
+  ".cts": ".ts",
+  ".cc": ".cpp",
+  ".cxx": ".cpp",
+  ".m": ".cpp",
+  ".mm": ".cpp",
+  ".hpp": ".h",
+  ".hh": ".h",
+  ".hxx": ".h",
+  ".kts": ".kt",
+  ".pyw": ".py"
+ },
+ "unread": {
+  ".dart": "Dart",
+  ".scala": "Scala",
+  ".sc": "Scala",
+  ".groovy": "Groovy",
+  ".gradle": "Groovy",
+  ".clj": "Clojure",
+  ".cljs": "Clojure",
+  ".ex": "Elixir",
+  ".exs": "Elixir",
+  ".erl": "Erlang",
+  ".hs": "Haskell",
+  ".ml": "OCaml",
+  ".fs": "F#",
+  ".fsx": "F#",
+  ".vb": "Visual Basic",
+  ".pl": "Perl",
+  ".pm": "Perl",
+  ".lua": "Lua",
+  ".r": "R",
+  ".jl": "Julia",
+  ".ps1": "PowerShell",
+  ".psm1": "PowerShell",
+  ".vue": "Vue",
+  ".svelte": "Svelte",
+  ".sol": "Solidity",
+  ".pas": "Pascal",
+  ".cbl": "COBOL",
+  ".cob": "COBOL",
+  ".cpy": "COBOL",
+  ".abap": "ABAP",
+  ".f90": "Fortran",
+  ".zig": "Zig",
+  ".nim": "Nim",
+  ".cls": "Apex",
+  ".sql": "SQL"
  },
  "extensions": [
   ".bash",
@@ -253,6 +308,14 @@ self.PQC_RULES = {
   "md_generated": {
    "en": "_Generated on {date} — {files} files analysed_\n",
    "fr": "_Généré le {date} — {files} fichiers analysés_\n"
+  },
+  "md_noscore": {
+   "en": "## PQC readiness score: **none**, no file that pqc reads was found\n",
+   "fr": "## Score de maturité PQC : **aucun**, aucun fichier que pqc lit n'a été trouvé\n"
+  },
+  "md_unread": {
+   "en": "> ⚠️ Not read, the rules do not cover these languages (files): {x}. The score says nothing about them.\n",
+   "fr": "> ⚠️ Non lus, les règles ne couvrent pas ces langages (fichiers) : {x}. Le score ne dit rien d'eux.\n"
   },
   "md_score": {
    "en": "## PQC readiness score: **{score}/100 (grade {grade})**\n",
@@ -633,7 +696,7 @@ self.PQC_RULES = {
   }
  },
  "re": {
-  "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|#include\\s|use\\s)",
+  "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|#(?:include|import)\\s|use\\s)",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",
   "PROSE_WORD": "(?<![\\w-])[a-z]+(?![\\w-])",
   "DECL_NAME": "\\b(?:function\\*?|fn|fun|def)\\s+([A-Za-z_]\\w*)|\\bfunc\\s+(?=[A-Za-z_]\\w*\\s*[(<])([A-Za-z_]\\w*)|\\bfunc\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)|^\\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\\s+)+(?:[\\w<>\\[\\],.?]+\\s+)?([A-Za-z_]\\w*)\\s*\\(|^(?:(?:static|inline|extern|const|unsigned|struct)\\s+)*[A-Za-z_]\\w*(?:\\s+|\\s*\\*+\\s*)\\**([A-Za-z_]\\w*)\\s*\\([^;]*$",

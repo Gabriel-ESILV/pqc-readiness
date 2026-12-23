@@ -17,6 +17,7 @@
     certsH: "Certificats et clés dans le projet", certsSub: "Certificats X.509 et clés privées trouvés dans les fichiers ; une clé privée est seulement décrite, jamais copiée. Non comptés dans le score.",
     certsCols: ["Risque", "Sujet", "Clé", "Valide jusqu'au", "À savoir", "Fichier"], privKey: "Clé privée",
     st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
+    unread: (x) => `Non lus, les règles ne couvrent pas ces langages (fichiers) : ${x}. Le score ne dit rien d'eux.`,
     skipped: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de plus de 1 Mo ignoré${n > 1 ? "s" : ""}`,
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
     more: (n) => `… et ${n} autre${n > 1 ? "s" : ""} fichier${n > 1 ? "s" : ""}, tous dans le rapport JSON.`,
@@ -33,6 +34,7 @@
     certsH: "Certificates and keys in the project", certsSub: "X.509 certificates and private keys found in the files; a private key is described, never copied. Not counted in the score.",
     certsCols: ["Risk", "Subject", "Key", "Valid until", "To know", "File"], privKey: "Private key",
     st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
+    unread: (x) => `Not read, the rules do not cover these languages (files): ${x}. The score says nothing about them.`,
     skipped: (n) => ` · ${n} file${n > 1 ? "s" : ""} over 1 MB skipped`,
     clean: "No vulnerable cryptography found in these files.",
     more: (n) => `… and ${n} more file${n > 1 ? "s" : ""}, all in the JSON report.`,
@@ -110,8 +112,9 @@
       }
     }
     busy = false;
-    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + (big.length ? L.skipped(big.length) : ""); last = null; return; }
-    last = PQCProject.report(top, files, LG, manifests, certFiles);
+    const unread = PQCProject.unreadCode(items.map((x) => x.rel), tests), others = Object.keys(unread).length ? " " + L.unread(PQCProject.unreadText(unread)) : "";
+    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + others + (big.length ? L.skipped(big.length) : ""); last = null; return; }
+    last = PQCProject.report(top, files, LG, manifests, certFiles, unread);
     status.textContent = "";
     render(last, big.length);
   }
@@ -139,12 +142,13 @@
 
   function render(rep, skipped) {
     const g = $("pGrade");
-    g.textContent = rep.grade;
-    g.style.color = rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
-    $("pScore").textContent = `${rep.score}/100`;
+    g.textContent = rep.grade || "–";
+    g.style.color = rep.score === null ? "var(--ink-2)" : rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
+    $("pScore").textContent = `${rep.score === null ? "–" : rep.score}/100`;
     const crit = rep.findings.filter((f) => f.risk === "CRITICAL").length;
     const act = rep.dependencies.filter((d) => d.status === "upgrade" || d.status === "classical").length;
     $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (act ? L.depsAct(act) : "") + (skipped ? L.skipped(skipped) : "");
+    $("pUnread").textContent = Object.keys(rep.unread).length ? "⚠️ " + L.unread(PQCProject.unreadText(rep.unread)) : "";
     renderDeps(rep.dependencies);
     renderCerts(rep.certificates);
     $("pName").textContent = rep.target;

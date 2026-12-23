@@ -45,6 +45,8 @@ def project(tmp_path):
     shutil.copytree(os.path.join(ROOT, "samples", "legacy_bank_app"), tmp_path / "bank")
     for rel, text in {"tests/test_x.py": "import hashlib\nhashlib.md5(b'x')\n", "node_modules/a/i.js": "crypto.createHash('md5')\n",
                       ".venv/lib/r.py": "from Crypto.PublicKey import RSA\n", "docs/notes.md": "RSA-2048 everywhere\n",
+                      "app/lib/main.dart": "final d = md5.convert(b);\n", "app/lib/b.dart": "void main() {}\n", "web/Login.vue": "<template/>\n",
+                      "tests/skipped.dart": "", "web/legacy.mjs": 'const h = createHash("md5");\n', "web/Form.tsx": 'const s = createHash("sha1");\n',
                       "deploy/Dockerfile.prod": "RUN openssl genrsa 2048\n", "src/test/Keys.java": 'KeyPairGenerator.getInstance("RSA");\n'}.items():
         p = tmp_path / "bank" / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -90,12 +92,13 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         certs = [{"rel": r, "b64": base64.b64encode(open(os.path.join(project, r), "rb").read()).decode()} for r in tree(project)]
         rep = node("const cf = d.certs.map((f) => ({rel: f.rel, bytes: new Uint8Array(Buffer.from(f.b64, 'base64'))}))"
                    ".filter((f) => P.certificate(f.rel));"
-                   "console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)), cf)))",
-                   {"files": files, "lang": lang, "mani": mani, "certs": certs})
+                   "console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)), cf, P.unreadCode(d.all, false))))",
+                   {"files": files, "lang": lang, "mani": mani, "certs": certs, "all": tree(project)})
         assert rep["dependencies"] == scan_dependencies(project) and rep["dependencies"]
         assert rep["certificates"] == scan_certificates(project) and rep["certificates"]
         assert rep["files_scanned"] == n and rep["target"] == "bank"
-        assert set(rep) == {"target", "files_scanned", "score", "grade", "findings", "dependencies", "certificates"}
+        assert set(rep) == {"target", "files_scanned", "score", "grade", "unread", "findings", "dependencies", "certificates"}
+        assert rep["unread"] == S.unread_code(project) == {"Dart": 2, "Vue": 1}
         strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
         assert strip(rep["findings"]) == strip(want) and strip(want)
         assert all(isinstance(f["threat"], str) and isinstance(f["recommendation"], str) for f in rep["findings"])
@@ -112,10 +115,29 @@ def test_markdown_matches_pqc_scan(lang, project):
     try:
         n, found = S.scan(project)
         score = S.readiness_score(found)
-        rep = {"target": "bank", "files_scanned": n, "score": score, "grade": S.grade(score), "findings": found}
+        unread = S.unread_code(project)
+        rep = {"target": "bank", "files_scanned": n, "score": score, "grade": S.grade(score), "unread": unread, "findings": found}
         got = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.date))"],
                              input=json.dumps({"r": rep, "l": lang, "date": S.date.today().isoformat()}),
                              capture_output=True, text=True, check=True).stdout
-        assert got == S.to_markdown(project, n, found, score)
+        assert got == S.to_markdown(project, n, found, score, unread) and "Dart (2), Vue (1)" in got
+    finally:
+        set_lang("en")
+
+
+@pytest.mark.parametrize("lang", ["en", "fr"])
+def test_no_score_when_no_file_is_read(lang, tmp_path):
+    """A project whose language is not covered gets no score and no grade, in the page as in the tool."""
+    (tmp_path / "bank").mkdir(); (tmp_path / "bank" / "main.dart").write_text("final d = md5.convert(b);\n")
+    root = str(tmp_path / "bank")
+    rep = node("console.log(JSON.stringify([P.report('bank', [], d.lang, [], [], P.unreadCode(d.all, false)), P.unreadCode(['tests/a.dart', '.sql', 'x/y.SQL'], true)]))",
+               {"lang": lang, "all": tree(root)})
+    assert rep[0]["score"] is None and rep[0]["grade"] is None and rep[0]["unread"] == S.unread_code(root) == {"Dart": 1}
+    assert rep[1] == {"Dart": 1, "SQL": 1}
+    set_lang(lang)
+    try:
+        md = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.date))"],
+                            input=json.dumps({"r": rep[0], "l": lang, "date": S.date.today().isoformat()}), capture_output=True, text=True, check=True).stdout
+        assert md == S.to_markdown(root, 0, [], None, {"Dart": 1}) and "/100" not in md
     finally:
         set_lang("en")

@@ -94,7 +94,7 @@ def build(target, findings, score, grade, dependencies=(), certificates=()):
             "tools": {"components": [{"type": "application", "name": "pqc-readiness", "version": TOOL_VERSION,
                                       "externalReferences": [{"type": "vcs", "url": "https://github.com/Gabriel-ESILV/pqc-readiness"}]}]},
             "component": {"type": "application", "bom-ref": "target", "name": str(target)},
-            "properties": [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}],
+            "properties": [] if score is None else [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}],
         },
         "components": components + (cbom_components(dependencies) if dependencies else [])
                       + (cert_components(certificates) if certificates else []),

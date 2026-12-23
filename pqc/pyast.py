@@ -8,6 +8,7 @@ We look for CALLS to cryptographic functions and a few constants ("RS256", etc.)
 Returns None if the file does not parse: the scanner then falls back to regexes.
 """
 import ast
+import re
 
 from .rules import RULES, route_like
 
@@ -38,6 +39,7 @@ STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
 HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1"}
 PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphincs")
 PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
+PEM_KEY = re.compile(r"-----BEGIN (?:RSA|EC|DSA) PRIVATE KEY-----")
 
 
 def _dotted(node):
@@ -114,6 +116,11 @@ def python_hits(source: str):
             # PQC included, since a parameter is never an import
             hits += [(r.id, node.lineno) for r in RULES if r.pattern.search(node.arg)]
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
+            if m:
+                line = node.lineno + node.value.count("\n", 0, m.start())
+                hits += [(r.id, line) for r in RULES if r.pattern.search(m.group(0))]
+                continue
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:
                 hits.append((rule, node.lineno))
