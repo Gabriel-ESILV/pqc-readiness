@@ -67,7 +67,7 @@ Written after the round-14 fixes (`ssh-dss`, PHP `OPENSSL_KEYTYPE_EC`, pyca `Ell
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 853 labelled uses: 853 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 854 labelled uses: 854 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Optimistic by construction.
 | JavaScript | 1.00 | 1.00 | 50 | 0 | 0 |
 | Kotlin | 1.00 | 1.00 | 29 | 0 | 0 |
 | PHP | 1.00 | 1.00 | 30 | 0 | 0 |
-| Python | 1.00 | 1.00 | 89 | 0 | 0 |
+| Python | 1.00 | 1.00 | 90 | 0 | 0 |
 | Ruby | 1.00 | 1.00 | 26 | 0 | 0 |
 | Rust | 1.00 | 1.00 | 50 | 0 | 0 |
 | Shell | 1.00 | 1.00 | 22 | 0 | 0 |

@@ -31,7 +31,7 @@ def connect(host, key):
 
 
 def sign_manifest(manifest: dict, seed: bytes) -> bytes:
-    signer = nacl.signing.SigningKey(seed)
+    signer = nacl.signing.SigningKey(seed)  # PyNaCl's generic name for an Ed25519 key, expect: ECDSA
     return signer.sign(json.dumps(manifest).encode())
 
 

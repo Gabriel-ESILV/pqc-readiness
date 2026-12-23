@@ -18,6 +18,15 @@ def test_projects_are_pinned_and_used_once():
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
 
 
+def test_the_broad_pattern_knows_the_names_the_first_rounds_missed():
+    new = ("DH_new(", "SSL_OP_SINGLE_DH_USE", "EC_KEY *k", "crypto_box_seal(", "nacl.sign.detached(", "MBEDTLS_PK_ECKEY", '"P-256"', "TLS_SRP_SHA_WITH_NULL", "publicEncrypt(", "forge.pki.OAEP")
+    for x in new:
+        assert real.WIDER["asym"].search(x) and not real.WIDE["asym"].search(x), x
+    assert real.WIDER["SHA1"].search("CALG_SHA)") and real.WIDER["AES128"].search("A128GCM")
+    # the draws of the first four rounds stay what they were
+    assert set(real.WIDER) == set(real.WIDE) and real.WIDE["MD5"].pattern == real.WIDER["MD5"].pattern
+
+
 def test_every_verdict_is_complete():
     rounds = {p["repo"]: p["round"] for p in real.projects()}
     seen = set()

@@ -3,7 +3,7 @@
 The corpora of bench/accuracy.py were written for the measurement. Real projects contain things nobody thinks of
 writing (git commit ids called `sha`, licence tables, generated files), so they are measured separately, here.
 
-  python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real), 6 GB;
+  python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real), 10 GB;
                                   fetch --judged takes only the files that hold a verdict, enough for the measure
   python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
                                   and of the lines that name an algorithm but gave none (candidates for misses)
@@ -40,6 +40,15 @@ WIDE = {
     "DES": r"(?i:3des|triple[-_ ]?des|desede|(?<![a-z0-9])des(?:3|[-_](?:cbc|ede|ecb)))|[\"']DES(?![A-Za-z])",
     "AES128": r"(?i:aes[-_]?128|aes.{0,40}(?<![0-9])128(?![0-9]))", "PQC": r"(?i:ml[-_]?kem|ml[-_]?dsa|slh[-_]?dsa|kyber|dilithium|sphincs|sntrup)",
 }
+# What it did not know in the first four rounds, learned from the interfaces of the libraries (bench/api.py) and added for the next ones: Diffie-Hellman written DH,
+# EC_KEY, NaCl's names, the curves of WebCrypto, the paddings of RSA, keys agreed from a password, short names of SHA-1 and AES-128
+FROM_ROUND_5 = {
+    "asym": r"(?<![A-Za-z0-9])(?:DH|EC)(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:DH|EC|Dh|Ec)(?=[A-Z][a-z]|_)|(?<=[a-z_])(?:DH|EC|Dh)(?![A-Za-z])|(?<=_)(?:dh|ec|ecc)(?![a-z])|(?<![A-Za-z0-9])ecc?_"
+            r"|(?i:crypto_(?:box|sign|kx|scalarmult)|(?<![a-z])nacl(?![a-z])|ecies|el_?gamal|mqv|schnorr|(?<![a-z])gost|j-?pake|spake|(?<![a-z])srp(?![a-z])|bls12|(?<![a-z0-9])sm2(?![a-z0-9])|x9[._]?6[23])"
+            r"|(?i:oaep|(?<![a-z])pss(?![a-z])|(?:public|private)_?(?:en|de)crypt|(?<![a-z0-9])p-?(?:256|384|521)(?![a-z0-9]))|(?<=_)PK_EC",
+    "SHA1": r"(?<=[A-Za-z0-9][-_])SHA(?![A-Za-z0-9])", "AES128": r"(?<![A-Za-z0-9])A128",
+}
+WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
 WIDE = {k: re.compile(v) for k, v in WIDE.items()}
 
 
@@ -103,7 +112,7 @@ def scan(p, candidates=False):
             code, block = S.strip_comment(raw, ext, block)
             if S.IMPORT_LINE.search(code):
                 continue
-            for fam, rx in WIDE.items():
+            for fam, rx in (WIDE if p["round"] < 5 else WIDER).items():
                 if (i, fam) not in here and rx.search(code):
                     cand.add((rel, i, fam))
         for rel_, l, f in [x for x in found | cand if x[0] == rel]:

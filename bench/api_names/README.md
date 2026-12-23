@@ -72,6 +72,11 @@ chosen, extracted and committed (`0551b54`) before the scanner was asked about a
 **77 %** is the honest figure: about one name in four of a library never looked at before is unknown to the scanner. Learning the first list by heart gained nine points
 on the second one, no more.
 
+The rules were extended again with this second list: 1,384 of the 1,421 names are now known (97 %), which measures nothing either. What is left out on purpose: `ecc_size`,
+`ecc_test` or `ecc_free` (a memory's error-correcting code uses the same names), the bare type `P256`, and the names of Fortezza's KEA, which nobody uses any more.
+On the 104 real projects this second list adds 75 findings, all read, all real: PyNaCl's `PrivateKey` and `SealedBox` in Salt and Zulip (the class does not say X25519, its
+package does), pgcrypto's `des_init` in PostgreSQL, `CALG_SHA` and `MBEDTLS_PK_ECKEY` in curl, the Russian curves in HAProxy, the SRP cipher suites in Tomcat.
+
 ## Limits
 
 - Functions weigh as much as each other: 215 functions of OpenSSL share the prefix `EC_`.

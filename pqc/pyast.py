@@ -35,6 +35,9 @@ CALLS = {
     "hashlib.sha1": "SHA1", "hashes.SHA1": "SHA1", "SHA1.new": "SHA1", "SHA.new": "SHA1",
     "algorithms.TripleDES": "DES", "DES3.new": "DES", "DES.new": "DES",
 }
+# packages whose own name says what their classes do: `from nacl.public import SealedBox`, `from ecdsa import VerifyingKey`
+PACKAGES = {"nacl.public": "ECDH", "nacl.signing": "ECDSA", "ecdsa": "ECDSA", "fastecdsa": "ECDSA", "coincurve": "ECDSA", "secp256k1": "ECDSA", "ed25519": "ECDSA", "ecies": "ECDH",
+            "rsa": "RSA", "pyDes": "DES"}
 STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
     "RS256": "RSA", "RS384": "RSA", "RS512": "RSA", "PS256": "RSA", "PS384": "RSA", "PS512": "RSA",
     "ES256": "ECDSA", "ES384": "ECDSA", "ES512": "ECDSA", "ES256K": "ECDSA", "EdDSA": "ECDSA",
@@ -123,7 +126,10 @@ def python_hits(source: str, entries=()):
                     tell(f"{full}\n{name}", node.lineno, lambda s: [rule] if any(_matches(x, key) for x in s.split("\n")) else [])
                     break
             else:
-                if _matches(full, "hashlib.new") and node.args and isinstance(node.args[0], ast.Constant):
+                package = next((p for p in PACKAGES if full.startswith(p + ".")), None)
+                if package:
+                    tell(full, node.lineno, lambda s: [PACKAGES[package]] if s.startswith(package + ".") else [])
+                elif _matches(full, "hashlib.new") and node.args and isinstance(node.args[0], ast.Constant):
                     tell(str(node.args[0].value), node.lineno, lambda s: [HASHLIB_NEW[s.lower()]] if s.lower() in HASHLIB_NEW else [])
                 elif _matches(full, "AESGCM.generate_key"):
                     for kw in node.keywords:

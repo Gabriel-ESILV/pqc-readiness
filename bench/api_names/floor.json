@@ -1,5 +1,5 @@
 {
- "OpenSSL": 0.99,
+ "OpenSSL": 0.998,
  "Mbed TLS": 1.0,
  "wolfCrypt": 1.0,
  "libsodium": 1.0,
@@ -18,5 +18,21 @@
  "PHP": 1.0,
  "Node.js": 1.0,
  "AWS KMS": 1.0,
- "OpenSSH": 1.0
+ "OpenSSH": 1.0,
+ "GnuTLS": 1.0,
+ "Libgcrypt": 0.975,
+ "NSS": 0.946,
+ "Nettle": 0.978,
+ "LibTomCrypt": 0.93,
+ "Botan": 1.0,
+ "Crypto++": 0.978,
+ "phpseclib": 0.963,
+ "node-forge": 1.0,
+ "PyNaCl": 1.0,
+ "JJWT": 1.0,
+ "Tink": 1.0,
+ "Swift Crypto": 0.948,
+ "HashiCorp Vault": 1.0,
+ "Google Cloud KMS": 1.0,
+ "Ruby OpenSSL": 1.0
 }
