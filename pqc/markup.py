@@ -32,11 +32,21 @@ SHOWN = re.compile(r"(?:[:@#]|v-bind:|v-)?(?:label|title|placeholder|tooltip|hin
 FOR_THE_PAGE = re.compile(r"class|id|style|for|name|href|src|srcset|to|icon|role|rel|target|slot|ref|key|d|(?:key-?)?path|points|fill|viewBox|lang|xmlns.*|data-.*|i18n.*")
 # Element UI's radio buttons and check boxes: their label is the value they stand for
 LABEL_IS_VALUE = re.compile(r"[a-z]+-(?:radio|checkbox)(?:-button)?")
-QUOTED = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"")
+QUOTED = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`")
+INSERTED = re.compile(r"\$" + BRACES)
 
 
 def blank(text: str) -> str:
     return re.sub(r"[^\n]", " ", text)
+
+
+def blank_words(m) -> str:
+    """A string without its words. The code a template holds stays: `${fingerprint('md5')} (MD5)`"""
+    text, out, at = m.group(0), [], 0
+    for x in INSERTED.finditer(text) if text[0] == "`" else ():
+        out += [blank(text[at:x.start()]), x.group(0)]
+        at = x.end()
+    return "".join(out) + blank(text[at:])
 
 
 def code_of(text: str, kind: str) -> str:
@@ -53,7 +63,7 @@ def code_of(text: str, kind: str) -> str:
         nonlocal at
         skip(start)
         part = text[start:end]
-        out.append(QUOTED.sub(lambda m: blank(m.group(0)), part) if shown else part)
+        out.append(QUOTED.sub(blank_words, part) if shown else part)
         at = end
 
     for m in (VUE if kind == ".vue" else SVELTE).finditer(text):

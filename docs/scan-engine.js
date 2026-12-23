@@ -34,7 +34,8 @@
   const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
-  const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g");
+  const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
+  const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
   const [BOUND, SHOWN, FOR_THE_PAGE, LABEL_IS_VALUE] = [`^(?:${MK.BOUND})`, `^(?:${MK.SHOWN})$`, `^(?:${MK.FOR_THE_PAGE})$`, `^(?:${MK.LABEL_IS_VALUE})$`].map((x) => new RegExp(x));
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
@@ -59,8 +60,12 @@
   /** code_of() of pqc/markup.py: a Vue or Svelte component, everything but its code turned into spaces (same lines). */
   function codeOf(text, kind) {
     let out = "", at = 0;
-    const blank = (t) => t.replace(/[^\n]/g, " "), skip = (to) => { out += blank(text.slice(at, to)); at = to; };
-    const keep = (from, to, shown) => { skip(from); const part = text.slice(from, to); out += shown ? part.replace(QUOTED, blank) : part; at = to; };
+    const blank = (t) => t.replace(/[^\n]/g, " "), blankWords = (t) => {             // the code a template holds stays: `${fingerprint('md5')} (MD5)`
+      let s = "", i = 0;
+      if (t[0] === "`") for (const x of t.matchAll(INSERTED)) { s += blank(t.slice(i, x.index)) + x[0]; i = x.index + x[0].length; }
+      return s + blank(t.slice(i));
+    }, skip = (to) => { out += blank(text.slice(at, to)); at = to; };
+    const keep = (from, to, shown) => { skip(from); const part = text.slice(from, to); out += shown ? part.replace(QUOTED, blankWords) : part; at = to; };
     for (const m of text.matchAll(kind === ".vue" ? VUE : SVELTE)) {
       if (m[1] === "script") keep(...m.indices[2]);
       else if (m[5] !== undefined) keep(...m.indices[5]);                            // {{ … }}, or { … } in Svelte
@@ -120,15 +125,16 @@
   }
 
   const routeLike = (t) => ROUTE.test(t) && !KEY_FILE.test(t);
-  /** is_prose(): three plain words (two in a message, given what comes before the string on the line), and no code. */
+  /** is_prose(): three plain words (two in a message, any text with a space in an error, given what comes before the string on the line), and no code. */
   function isProse(text, before = "") {
     const n = (text.match(PROSE_WORD) || []).length;
-    return n >= 2 && (n >= 3 || MESSAGE.test(before)) && !CODE_TEXT.test(text) && !(n < 5 && text.includes(" -") && TOOL.test(text));
+    if (n < 2 && !(text.includes(" ") && ORDINARY.test(text) && THROWN.test(before))) return false;
+    return (n !== 2 || MESSAGE.test(before)) && !CODE_TEXT.test(text) && !(n < 5 && text.includes(" -") && TOOL.test(text));
   }
   /** mask_label(): the text of a label or of a description; `after` is the next line of the file. */
   function maskLabel(code, ext, after) {
     const m = LABEL.exec(code) || ((ext === ".js" || ext === ".ts") && VALUE.test(after) ? CHOICE.exec(code) : null);
-    if (!m) return code;
+    if (!m) return code.replace(INNER_LABEL, '$1""');
     TEXT_AT.lastIndex = m[0].length;
     const text = TEXT_AT.exec(code);
     if (!text && !PLAIN_EXT.has(ext)) return code;                        // a variable, a call: code
@@ -194,6 +200,7 @@
     if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component: its code
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`, "g") : null;
+    const curves = EC_NAME.test(text) && CURVES.test(text);
     const multi = BRACE_IMPORT.has(ext) || ext === ".go", opens = ext === ".ps1" ? "<#" : "/*"; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
       // nothing to find here, and nothing that changes how the next lines are read
@@ -210,10 +217,11 @@
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
-      code = maskLabel(code.replace(BLOB, "_"), ext, lines[k + 1] ?? "");
+      code = maskLabel(code.replace(BLOB, "_").replace(TEXT_NAME, "_"), ext, lines[k + 1] ?? "");
       code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
+      if (curves && EC_NAME.test(code) && !COUNTRY.test(code)) code += CURVES_HERE;
       const rules = rulesOf(code);
       if (rules.length) found.push({ line: k + 1, raw: shown[k], code, rules });
     });

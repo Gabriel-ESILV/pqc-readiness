@@ -12,7 +12,7 @@ import re
 import warnings
 
 from .ignore import judge
-from .rules import RULES, matching, route_like
+from .rules import CURVES, CURVES_HERE, RULES, matching, route_like
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -93,7 +93,7 @@ def python_hits(source: str, entries=()):
     except (SyntaxError, ValueError):
         return None
 
-    aliases, hits, docs = {}, [], set()
+    aliases, hits, docs, curves = {}, [], set(), bool(CURVES.search(source))
     for node in ast.walk(tree):
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
             docs.add(id(node.value))             # a docstring, or a string used as a comment
@@ -154,6 +154,9 @@ def python_hits(source: str, entries=()):
                 continue
             if _named(node.value):
                 tell(node.value, node.lineno, _named)
+            elif node.value == "EC":                 # an elliptic-curve key, or Ecuador
+                if curves:
+                    tell('"EC"' + CURVES_HERE, node.lineno)
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
                 tell(node.value, node.lineno)

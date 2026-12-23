@@ -65,6 +65,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-23 | Accessibility: tables, commands and lists that scroll sideways on a phone can be reached and scrolled with the keyboard (`docs/scrollable.js`, both sites); axe-core reports no violation on any page, phone and desktop |
 | 2026-12-23 | **Scanner, real projects, round 4**: 26 more projects (104 in all), same protocol, list committed first. 311 findings read, 32 wrong: **precision 0.90** after 0.84, 0.84 and 0.87; recall at most 0.96; no false alarm in 12 of the 24 projects with findings. The intervals of the four rounds overlap, so the rise may still be luck. Fixed: IPsec's `rSA`, labels and descriptions, announced functions, Terraform names, usage texts, a variable named after the initials of its type, test file names. `needles_in()`: the literal parts of the rules are searched for once per file |
 | 2026-12-23 | **Names no benchmark could show** (`bench/api.py`, `bench/api_names`): 4,684 names read from the interfaces of 36 libraries, the registries of the standards and two clouds, asked one by one. Three lists, each measured before the rules were extended with it: 62 %, 77 %, 76 % known. Missing until then: Diffie-Hellman written `DH`, `EC_KEY`, NaCl's `crypto_box`, PyNaCl's classes (known by their package now), IPsec's `modp2048`, the key type `"EC"` and `P-256`, the usual curve of web keys. 2,510 more findings in 42 of the 104 projects. About one name in four of the next library will still be unknown. Page and tool compared on 392,792 files, with and without a list of names to ignore: same findings |
+| 2026-12-23 | **Scanner: Vue, Svelte and PowerShell files are read** (`pqc/markup.py`; the page reads them too, same findings on 414,000 files). In a component only the code counts: script, expressions, bound attributes, constants passed on. Files in UTF-16, frequent among older Windows scripts, were read as empty. Measured on 26 projects never opened, list committed first (round 5, these file types only): 158 findings read, 7 wrong, **precision 0.96**, recall at most 0.98. Then fixed: texts of the interface in the middle of a line, short error messages, `"EC"` told from Ecuador by the rest of its file (26 real uses found in 11 projects, no country). The commit hook's description promised RC4, which no rule knows: corrected |
 
 ## The year
 
@@ -90,7 +91,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner: files it does not open yet and that hold code. In the 104 projects: Vue 4,754 files in 11 projects, ERB 1,554 in 9, Dart 865 in 2, Gradle and Groovy 908 in 10, PowerShell 782 in 20, Svelte 424 in 3. Vue and PowerShell first.
+1. Scanner: files it does not open yet and that hold code. In the first 104 projects: ERB 1,554 files in 9 projects, Gradle and Groovy 908 in 10, Dart 865 in 2, `.cshtml` 2,607 in 4, HTML 7,788 in 69.
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

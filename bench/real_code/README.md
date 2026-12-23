@@ -21,7 +21,7 @@ first. Those 20 packages served to write the fixes, so they are not used below.
 | 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 |
 | 4 | 26: Helm, Rclone, Moby, PrestaShop, Matomo, Redmine, Chatwoot, nopCommerce, Duplicati, Home Assistant (Android), WordPress (Android), Spring Boot, Nextcloud (iOS), Firebase iOS SDK, systemd, Mosquitto, Godot, n8n, Immich, Uptime Kuma, Zulip, aiohttp, NetBox, Deno, Alacritty, terraform-azurerm-aks | 311 | 32 | 0.90 | 0.96 |
 
-All four were measured on 23 December 2026. The precision rose slowly, although every error of a round was fixed before the next: a new project brings its own
+All were measured on 23 December 2026. The precision rose slowly, although every error of a round was fixed before the next: a new project brings its own
 words. The rise is not proven either, the 95 % intervals overlap: 0.72 to 0.93, 0.75 to 0.93, 0.79 to 0.95 and 0.83 to 0.95. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
 `.ts` files are Qt translations in qBittorrent; `des` is a word in French and German; `rSA` is a security association in an IPsec implementation. That is also why
 false alarms come in clusters: in 14 of the 23 projects of round 3 with findings and in 12 of the 24 of round 4, none of the lines read was one.
@@ -44,6 +44,10 @@ their `.vue`, `.svelte`, `.ps1` and `.psm1` files are read. Its result stands ap
 
 The 26th project of the list, PocketBase, no longer has any such file at the pinned release. In 14,741 files the scanner reported 423 lines, most of them in the scripts: 12 of the 26 projects
 have none. The interface of an application chooses or shows an algorithm far more often than it uses one: the lists of a JWT form, the cipher suites a panel suggests, a fingerprint on a page.
+
+What it changed: a text shown to people is recognised in the middle of a line too (`{ label: 'ECC', value: … }`), and so is what an error carries when it is short (`throw "Invalid RSA JWK."`).
+`"EC"` is the name of elliptic-curve keys in Java and in web keys, and the code of Ecuador: the rest of the file now settles it. On the 130 projects that brought 26 real uses in 11 of them
+and no country. The lines of this round are part of the weekly check like the others.
 
 ## Protocol
 

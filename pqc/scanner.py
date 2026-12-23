@@ -21,7 +21,7 @@ from collections import Counter
 from datetime import date
 
 from . import markup
-from .rules import route_like, matching, may_match, needles_in, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, needles_in, about_curves, EC_NAME, CURVES, CURVES_HERE, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
@@ -85,6 +85,9 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
                      r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
+# …and what an error carries is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK." (not "AUTH CRAM-MD5", a name)
+THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*)\b[^\"'`;{}]*$")
+ORDINARY = re.compile(r"(?<![A-Za-z])[A-Za-z][a-z]{2,}(?![A-Za-z])")
 # What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
 TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString)\(\s*$")
 
@@ -97,9 +100,11 @@ TOOL = re.compile(r"\b(?:openssl|gpg2?|ssh-keygen|keytool|certtool|certutil|md5s
 
 
 def is_prose(text: str, before: str = "") -> bool:
-    """At least three plain words (two in a message), and no code."""
+    """At least three plain words (two in a message, any text with a space in an error), and no code."""
     n = len(PROSE_WORD.findall(text))
-    return n >= 2 and (n >= 3 or bool(MESSAGE.search(before))) and not CODE_TEXT.search(text) and not (n < 5 and " -" in text and TOOL.search(text))
+    if n < 2 and not (" " in text and ORDINARY.search(text) and THROWN.search(before)):
+        return False
+    return (n != 2 or bool(MESSAGE.search(before))) and not CODE_TEXT.search(text) and not (n < 5 and " -" in text and TOOL.search(text))
 
 
 # The name of a function where it is declared is the author's choice of words, not a use
@@ -132,7 +137,7 @@ PROTOTYPE = re.compile(
 # PowerShell: function global:New-RsaKey {, whatever the capitals
 PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|local|private):)?([A-Za-z_][\w-]*)", re.IGNORECASE)
 # …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
-SCREEN = re.compile(r"\bwrite-(?:host|verbose|debug|warning|information|error|progress|log\w*)\b[^|;]*$", re.IGNORECASE)
+SCREEN = re.compile(r"\bwrite-(?:host|verbose|debug|warning|information|error|progress|log\w*)\b[^|;]*$|\bShould(?:Process|Continue)\([^)]*$", re.IGNORECASE)
 # Terraform: the name given to a resource (resource "azurerm_disk_encryption_set" "des")
 TF_NAME = re.compile(r"^(\s*(?:resource|data)\s+\"[^\"]*\"\s+)\"[^\"]*\"")
 
@@ -196,11 +201,15 @@ def plain_prose(code: str) -> bool:
 
 # A text shown to people, however short: displayName: 'MD5 Hash', Usage: "Checksum (default/md5)", "description": "* `hmac-md5` - MD5 HMAC". Not
 # 'description': 'md5:9e107d9d…', a checksum of the text
-LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description)[\"']?\s*(?::|=>)|description\s*=(?!=))\s*)"
+LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*(?::|=>)|description\s*=(?!=))\s*)"
                    r"(?![\"'`]?\w+:[0-9a-f]{16})(?=\S)")
+# …and in the middle of a line: { label: 'ECC', value: item.ecc }
+INNER_LABEL = re.compile(r"(?<=[{,])(\s*[\"']?(?:label|placeholder|tooltip|title|caption|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*:\s*)(" + STRING_LIT.pattern + ")")
 # { name: 'RSA 2048', value: 'rsa_2048' } over two lines: the name is the label of a choice
 CHOICE = re.compile(r"^(\s*name\s*:\s*)(?=[\"'`])")
 VALUE = re.compile(r"\s*value\s*:")
+# the name of a text of the interface: I18N_FORM_SMTP_AUTHENTICATION_CRAM_MD5
+TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])I18N_\w+")
 # the usage of a command: printf("  [--tls-engine-kpass-sha1]\n")
 USAGE = re.compile(r"\[--?\w[\w-]*(?:[ =|][^\[\]]*)?\]")
 
@@ -209,7 +218,7 @@ def mask_label(code: str, ext: str = "", after: str = "") -> str:
     """The text of a label or of a description. `after`: the next line of the file."""
     m = LABEL.match(code) or (CHOICE.match(code) if ext in (".js", ".ts") and VALUE.match(after) else None)
     if not m:
-        return code
+        return INNER_LABEL.sub(r'\1""', code)
     text = TEMPLATE_LIT.match(code, m.end())
     if not text and ext not in PLAIN_EXT:            # a variable, a call: code
         return code
@@ -456,6 +465,7 @@ def code_lines(lines, ext):
         lines, ext = text.split("\n"), ".ts"
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
     names = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])") if names else None
+    curves = bool(EC_NAME.search(text) and CURVES.search(text))
     in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
     opens = "<#" if ext == ".ps1" else "/*"
     for lineno, raw in enumerate(lines, 1):
@@ -482,11 +492,13 @@ def code_lines(lines, ext):
         if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
-        code = mask_label(BLOB.sub("_", code), ext, lines[lineno] if lineno < len(lines) else "")
+        code = mask_label(TEXT_NAME.sub("_", BLOB.sub("_", code)), ext, lines[lineno] if lineno < len(lines) else "")
         code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)
-        yield lineno, names.sub("_", code) if names else code
+        if names:
+            code = names.sub("_", code)
+        yield lineno, code + CURVES_HERE if curves and about_curves(code) else code
 
 
 def regex_hits(lines, ext, entries=()):

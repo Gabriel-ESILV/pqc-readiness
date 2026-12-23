@@ -134,6 +134,8 @@ RULES = [
        r"|(?<![A-Za-z0-9])(?<!ERR_)crypto_sign(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.sign(?:ing)?(?![a-z]))|(?<![/\w])edwards(?:25519|448)|(?-i:Schnorr|SCHNORR|(?<=[_.:])schnorr|schnorr(?=[_.:(A-Z]))|(?<![A-Za-z0-9])bls12[-_]?3(?:77|81)"
        # the binary curves of ANSI X9.62, as certificates name them, and the Chinese signature with its hash
        r"|(?<![A-Za-z0-9])c2(?:pnb|tnb|onb)\d{3}[vwr]\d|(?-i:SM2[-_](?:SM3|with)|sm2(?=\.(?:do[A-Z]|generate|sign|verify|encrypt|decrypt))|(?<![A-Za-z])eccrypto(?![a-z])|sm2sig|curveSM2(?!MLKEM)|NID_sm2|(?<=Algorithm)ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z])eccsi_|(?<![A-Za-z])(?:ecc|ECC)-(?:nist|NIST|sec)(?![a-z]))"
+       # "EC" in a file that speaks of elliptic curves (see CURVES below), the other names of X9.62 (Encoding.X962, X962Parameters) and Bouncy Castle's package
+       r"|(?-i:(?:\"EC\"|'EC')(?=[^\n]*␟)|X962(?![0-9])|Math\.EC\.(?=[A-Z]))"
        # GOST R 34.10, the Russian signature, and its curves in TLS (GC256A); GOST alone is also a hash and a cipher
        r"|GOST[-_ ]?(?:R[-_ ]?)?34[-_.]?10|(?<![A-Za-z])gost(?:dsa|2001|2012_(?:256|512))|ECC-?GOST|(?<![A-Za-z0-9])gc(?:256[a-d]|512[a-c])(?![A-Za-z0-9])|(?-i:(?:PK|SIGN|VKO|Authentication|KeyExchange)[._]GOST(?![a-z])|(?:(?:im|ex)port|get_pk)_gost_|gost_(?:paramset|rs_value))"
        r"|(?-i:DSTU4145|BIP340|EC(?:G|KC)DSA|(?<![A-Za-z0-9])(?:ECDAA|ECNRA?(?![a-z])|ECVKO|ECCSI|SAKKE|BLS(?:Signer|Key|Private|Public))|Eccsi(?=[A-Z])|SM[29]_?(?:Engine|Signer|Key|Private|Public|Enc|Sig|DSA|PKE|P256)|(?<=_)SM2(?![A-Za-z0-9])|(?<![A-Za-z0-9])Id::(?:EC|SM2)(?![A-Za-z0-9])|kSec(?:Attr)?KeyTypeEC)|(?-i:[\"']SM2[\"'])"),
@@ -153,7 +155,7 @@ RULES = [
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
        r"(?<![A-Za-z0-9À-ɏ])md5(?![0-9])|(?<=hmac|cram)md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=[A-Z])MD5(?![0-9])|(?<=[a-z]{3})md5(?![A-Za-z0-9+/=])|(?<![A-Za-z0-9+/=])[a-z]?[abd-z]md5(?![A-Za-z0-9+/=])|(?<=[a-z0-9])Md5(?![a-z0-9])|X509_(?:issuer|subject)_name_hash_old|\bmd51(?:_array)?\()"),        # HmacMD5, HMACMD5, createMd5()
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"(?<![A-Za-z0-9À-ɏ])(?<!CIRCLE_)(?<!git[-_])(?<!commit[-_])S?SHA-?1(?![0-9])|(?<=hmac)sha1(?![0-9])|(?<=prf)sha1(?![0-9])"           # CIRCLE_SHA1, commit_sha1: a commit id
+       r"(?<![A-Za-z0-9À-ɏ])(?<!CIRCLE_)(?<!git[-_])(?<!commit[-_])(?<!extended[-_])S?SHA-?1(?![0-9])|(?<=hmac)sha1(?![0-9])|(?<=prf)sha1(?![0-9])"           # CIRCLE_SHA1, commit_sha1, extended_sha1: a commit id
        r"|(?-i:(?<=[a-z])(?<![Gg]it)(?<!ommit)SHA1(?![0-9])|(?<=[A-Z5])SHA1(?![0-9])|(?<=wc_)(?:Init)?Sha(?![a-z0-9])|(?<=[a-z0-9])Sha1(?![a-z0-9]))"  # withSHA1, RSASHA1, createSha1()
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])SHA_1(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])SHA_(?:CTX|DIGEST_LENGTH|Init|Update|Final|CBLOCK)(?![A-Za-z0-9À-ɏ])|(?<=[Ww]ith)SHA-?1(?![0-9])|getInstance\(\s*\"SHA\"\s*[,)]"
        r"|(?<![A-Za-z0-9])CALG_SHA(?![A-Za-z0-9_])|SCHANNEL[\\/]+Hashes[\\/]+SHA(?![A-Za-z0-9])|GNUTLS_(?:DIG|MAC|SIGN_(?:RSA|DSA))_SHA(?![A-Za-z0-9_]))"                                         # OAEPWithSHA-1AndMGF1Padding; "SHA" is SHA-1 in Java, Windows and GnuTLS
@@ -195,7 +197,7 @@ NEEDLES = {
     "ECDSA": ("ecdsa", "ed25519", "ed448", "eddsa", "ec_", "es256", "es384", "es512", "elliptic", "ecc", "nistp", "nistk", "nistb", "nistt", "secp", "sect1", "sect2", "sect4", "sect5", "prime", "brainpool",
               "getinstance", "generatekeypair", "_keygen", "generate_key", "_new_from_name", "keytype_ec", "pkey_ec", "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecp", "ecg", "ecfield",
               "ecalgorithm", "begin ec", "ec-hsm", ".signing", "algorithm_ec", "ckk_ec", "keytypeec", "id::ec", "crypto_", "nacl.", "edwards", "schnorr", "bls", "gost", "dstu4145",
-              "bip340", "ecdaa", "ecnr", "ecvko", "sakke", "sm2", "sm9", "pk_ec", "gcry_", "ec2n", "x9.6", "ansix9", "ansi_x9", "encoding.x9", "gc256", "gc512", "kcdsa", "ec::create",
+              "bip340", "x962", "math.ec.", "ecdaa", "ecnr", "ecvko", "sakke", "sm2", "sm9", "pk_ec", "gcry_", "ec2n", "x9.6", "ansix9", "ansi_x9", "encoding.x9", "gc256", "gc512", "kcdsa", "ec::create",
               "ec::load", "ec::convert", "p-192", "p-224", "p-256", "p-384", "p-521", "p192", "p224", "p256", "p384", "p521", "k256::", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec",
               "type::ec", "type_ec", "typeec", "key_ec", "ecjwk", "cka_ec", "ckf_ec", "c2pnb", "c2tnb", "c2onb"),
     "DSA": ("dsa", "dss"),
@@ -208,7 +210,7 @@ NEEDLES = {
 # Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
 VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
          ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg", "pki.p", "pk_ec", "gcry_", "gcry_cipher", "ansix9",
-         "ansi_x9", "encoding.x9", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp")
+         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp")
 
 
 def _least(words) -> tuple:
@@ -264,7 +266,20 @@ def family(rule_id: str) -> str:
 # A URL or a route path in a string ("/admin/audit/md5-usage", "https://x.example/rsa/keys", "github.com/x448/float16") names a page, not a use
 # of the algorithm. Paths to key and certificate files ("/etc/ssh/ssh_host_rsa_key", "certs/rsa.pem") stay readable.
 ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|(?:[A-Za-z0-9-]+\.)+[a-z]{2,}/[\w.~/@+-]+|/[\w.~%{}:*?()\[\]|-]+(?:/[\w.~%{}:*?()\[\]|-]*)+/?)")
-KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|dsa|ecdsa|ed25519)|host_\w+_key|_key\b", re.IGNORECASE)
+KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|dsa|ecdsa|ed25519)|host_\w+_key|_key\b|MachineKeys", re.IGNORECASE)
+
+# "EC" is the name of elliptic-curve keys in Java, in web keys and in Bouncy Castle, and the code of Ecuador. The rest of the file settles it: when it speaks
+# of elliptic curves, the scanner adds CURVES_HERE at the end of the lines with a quoted "EC", unless they are about a country, and the ECDSA rule asks for it.
+EC_NAME = re.compile(r"\"EC\"|'EC'")
+CURVES = re.compile(r"(?<![A-Za-z0-9])(?:EdDSA|OKP|kty|KeyPairGenerator|KeyFactory|[Jj]wk)(?![a-z0-9])|[Ee][Cc][Dd][Ss][Aa]|(?<![a-z])ecdh|(?<![A-Z])ECDH|(?:ED|[Ee]d)25519|(?:SECP|[Ss]ec[Pp])\d{3}"
+                    r"|[Pp]rime256|[Ee]lliptic|(?<![A-Za-z0-9])[Pp]-(?:256|384|521)(?![0-9])|(?<![A-Za-z])RSA(?=SSA|Private|Public|Key)")
+COUNTRY = re.compile(r"countr(?:y|ies)|(?<![a-z])(?:nation|region|territor|locale)|ecuador", re.IGNORECASE)
+CURVES_HERE = "␟"
+
+
+def about_curves(code: str) -> bool:
+    """In a file that speaks of elliptic curves: does this line hold "EC", the name of their keys?"""
+    return bool(EC_NAME.search(code)) and not COUNTRY.search(code)
 
 
 def route_like(text: str) -> bool:
