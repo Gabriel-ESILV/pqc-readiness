@@ -1,0 +1,15 @@
+[
+ {
+  "round": 1,
+  "date": "2026-12-23",
+  "projects": 26,
+  "files": 30105,
+  "findings": 2400,
+  "read": 521,
+  "false": 85,
+  "candidates_read": 298,
+  "missed": 63,
+  "precision": 0.837,
+  "recall_estimated": 0.959
+ }
+]
