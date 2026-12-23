@@ -189,6 +189,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
   border-radius: 5px; padding: 6px 10px; cursor: pointer;
 }
 .toolbar button:hover, .toolbar select:hover { border-color: var(--ink-2); }
+.toolbar button.main { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.toolbar button.main:hover { background: #22395c; }
 .score-line { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .score-line .grade { font-family: var(--cond); font-weight: 700; font-size: 64px; line-height: 1; }
 .score-line .score { font-family: var(--cond); font-weight: 600; font-size: 26px; }
@@ -892,7 +894,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scan a whole project</h3>
       <div class="prose">
-        <p>Pick a folder or drop it below: the files are read and scanned in this page, nothing is uploaded. The page picks files the way <code>pqc scan</code> does (it leaves out <code>node_modules</code>, virtual environments, build folders, test code, copies of third-party code and translation files, and reads the same file types) and computes the same score. It also checks dependency manifests and lock files (requirements.txt, pyproject.toml, package.json and its lock files, pom.xml, go.mod, Cargo.toml, .csproj) as the tool does. And it reads certificates and private keys (.pem, .crt, .cer, .der, .key): a private key is described, never copied. What only the command-line tool does: reading Python files through their syntax tree (the page goes line by line), reading files over 1 MB, and exporting CBOM and SARIF.</p>
+        <p>Pick a folder or drop it below: the files are read and scanned in this page, nothing is uploaded. The page picks files the way <code>pqc scan</code> does (it leaves out <code>node_modules</code>, virtual environments, build folders, test code, copies of third-party code and translation files, and reads the same file types) and computes the same score. It also checks dependency manifests and lock files (requirements.txt, pyproject.toml, package.json and its lock files, pom.xml, go.mod, Cargo.toml, .csproj) as the tool does. And it reads certificates and private keys (.pem, .crt, .cer, .der, .key): a private key is described, never copied. What only the command-line tool does: reading Python files through their syntax tree (the page goes line by line), reading files over 1 MB, and exporting SARIF for GitHub.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Drop a project folder here</p>
@@ -910,11 +912,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <div><div class="score"><span id="pScore">–/100</span> <span class="small muted">· <code id="pName"></code></span></div><div class="small muted" id="pSummary"></div><div class="small" id="pUnread"></div></div>
         </div>
         <div class="toolbar">
+          <button type="button" id="pDash" class="main">Open the full dashboard</button>
           <button type="button" id="pJson">Download the JSON report</button>
           <button type="button" id="pMd">Copy the Markdown report</button>
+          <button type="button" id="pCbom">Download the CBOM</button>
           <span class="small muted" id="pCopied" role="status"></span>
         </div>
-        <p class="small muted">The JSON report is the one <code>pqc scan</code> writes: <code>pqc dashboard --code pqc_report.json</code> turns it into the full dashboard.</p>
+        <p class="small muted">The dashboard opens in a new tab, built here from your files: print it or save it as a PDF from there. The JSON report is the one <code>pqc scan</code> writes; the CBOM is the CycloneDX 1.6 inventory some organisations ask for before a migration.</p>
         <div id="pDeps" class="ptab"></div>
         <div id="pCerts" class="ptab"></div>
         <div id="pFiles"></div>
@@ -1157,6 +1161,7 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
 <script src="scan-deps.js"></script>
 <script src="scan-certs.js"></script>
 <script src="scan-project.js"></script>
+<script src="scan-export.js"></script>
 <script src="scan-project-ui.js" defer></script>
 <script>
 (() => {
@@ -1446,5 +1451,6 @@ key = AESGCM.generate_key(bit_length=256)
 <script src="aes.js"></script>
 <script src="grover-lab.js"></script>
 <script src="observatory.js"></script>
+<script src="scrollable.js"></script>
 </body>
 </html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pqc-readiness — __TITLE__</title>
+<meta name="description" content="__DESC__">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2313233A%27/%3E%3Cpath d=%27M11 14v-3a5 5 0 0 1 10 0v3%27 fill=%27none%27 stroke=%27%23F2B254%27 stroke-width=%272.6%27/%3E%3Crect x=%278%27 y=%2714%27 width=%2716%27 height=%2711%27 rx=%272%27 fill=%27%23F2B254%27/%3E%3C/svg%3E">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --critical: #dc3c3d; --serious: #f18a59; --warning: #fbb315; --good: #0aac23; --info: #9c9c9c;
+  --good-text: #006c10; --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --info: #6f6f6f; --good-text: #53c556; --wash: rgba(51,140,237,0.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 24px 16px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 16px; margin-bottom: 20px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+button.toggle {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.tile .label { font-size: 13px; color: var(--text-secondary); }
+.tile .value { font-size: 32px; font-weight: 650; margin-top: 4px; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+.tile .hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+.card { margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.chart { position: relative; width: 100%; }
+svg text { font-family: inherit; }
+.tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none; max-width: 320px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+.tip b { font-weight: 650; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.chip {
+  font: inherit; font-size: 12px; border: 1px solid var(--border); background: var(--surface-1);
+  color: var(--text-primary); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
+input.search {
+  font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-1); color: var(--text-primary); min-width: 200px; flex: 1; max-width: 320px;
+}
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top; }
+/* Dependencies and certificates: one block per row on narrow screens */
+@media (max-width: 640px) {
+  table.stack { min-width: 0; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack tr { display: block; border-bottom: 1px solid var(--grid); padding: 8px 0; }
+  table.stack td { display: block; position: relative; border: 0; padding: 3px 0 3px 104px; text-align: left; overflow-wrap: anywhere; min-height: 1.4em; }
+  table.stack td::before { content: attr(data-label); position: absolute; left: 0; top: 3px; width: 96px; color: var(--text-secondary); font-weight: 600; }
+  table.stack td.empty { display: block; }
+}
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.ok { color: var(--good-text); }
+.empty { color: var(--text-secondary); font-size: 13px; padding: 8px 0; }
+.findings li { margin: 4px 0; font-size: 13px; }
+details summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+footer { color: var(--text-secondary); font-size: 12px; margin-top: 24px; }
+/* Printing or saving as PDF: light colours whatever the theme, no controls, tables at page width, rows kept whole.
+   The script below opens the folded tables and redraws the charts at page width before printing. */
+@page { margin: 14mm; }
+@media print {
+  .viz-root, :root[data-theme] .viz-root {
+    color-scheme: light !important; --page: #fff !important; --surface-1: #fff !important;
+    --text-primary: #191919 !important; --text-secondary: #555 !important; --grid: #e2e2e2 !important; --axis: #bbb !important;
+    --border: rgba(11,11,11,0.18) !important; --series-1: #257de0 !important; --info: #9c9c9c !important;
+    --good-text: #006c10 !important; --wash: rgba(37,125,224,0.08) !important; --critical-text: #b3261e !important;
+    background: #fff; padding: 0; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .wrap { max-width: none; }
+  button.toggle, .tip, details > summary, input.search:placeholder-shown, .filters .chip[aria-pressed="false"] { display: none !important; }
+  .filters .chip { border-color: transparent; background: none; padding: 0 6px 0 0; }
+  .tile, .card { box-shadow: none; }
+  .tile, .chart, .card-head, .hero, .counts { break-inside: avoid; }
+  h2, .card-head { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  table, table.stack { min-width: 0; font-size: 10.5px; }
+  th { white-space: normal; }
+  #codeTable, #tlsTable { table-layout: fixed; }
+  #codeTable th:nth-child(1) { width: 15%; } #codeTable th:nth-child(2) { width: 12%; } #codeTable th:nth-child(3) { width: 12%; }
+  #codeTable th:nth-child(4) { width: 32%; } #codeTable th:nth-child(5) { width: 29%; }
+  #tlsTable th:nth-child(1) { width: 15%; } #tlsTable th:nth-child(2) { width: 7%; } #tlsTable th:nth-child(3) { width: 10%; }
+  #tlsTable th:nth-child(4) { width: 7%; } #tlsTable th:nth-child(5) { width: 15%; } #tlsTable th:nth-child(6) { width: 9%; }
+  #tlsTable th:nth-child(7) { width: 9%; } #tlsTable th:nth-child(8) { width: 28%; }
+  .badge { white-space: normal; }
+  #tlsTable ul { padding-left: 14px; margin: 0; }
+  tr { break-inside: avoid; }
+  td { overflow-wrap: break-word; }
+  code { font-size: 9.5px; white-space: pre-wrap; overflow-wrap: break-word; }
+  svg { max-width: 100%; height: auto; }
+  footer { margin-top: 12px; }
+}
+html.printing .wrap { max-width: 680px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="h1"></h1>
+      <p class="sub" id="gen"></p>
+    </div>
+    <div class="tools"><button class="toggle" id="printBtn" type="button" data-i18n="print"></button><button class="toggle" id="themeBtn" type="button"></button></div>
+  </header>
+
+  <main>
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card" id="tlsCard">
+    <div class="card-head">
+      <div><h2 data-i18n="tlsH"></h2><p class="sub" data-i18n="tlsSub"></p></div>
+    </div>
+    <div class="chart" id="tlsChart"></div>
+    <details><summary data-i18n="details"></summary>
+      <div class="table-wrap"><table id="tlsTable"></table></div>
+    </details>
+  </section>
+
+  <section class="card" id="codeCard">
+    <div class="card-head">
+      <div><h2 data-i18n="codeH"></h2><p class="sub" id="codeSub"></p></div>
+      <div class="legend" id="riskLegend"></div>
+    </div>
+    <div class="chart" id="riskBar"></div>
+    <h2 style="margin-top:18px" data-i18n="algoH"></h2>
+    <p class="sub" style="margin-bottom:8px" data-i18n="algoSub"></p>
+    <div class="chart" id="algoChart"></div>
+    <h2 style="margin-top:18px" data-i18n="findH"></h2>
+    <div class="filters" id="riskFilters"></div>
+    <div class="table-wrap"><table id="codeTable"></table></div>
+  </section>
+
+  <section class="card" id="depsCard" hidden>
+    <div class="card-head">
+      <div><h2 data-i18n="depsH"></h2><p class="sub" data-i18n="depsSub"></p></div>
+    </div>
+    <div class="filters" id="depFilters" role="group"></div>
+    <div class="table-wrap"><table id="depsTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="certsCard" hidden>
+    <div class="card-head">
+      <div><h2 data-i18n="certsH"></h2><p class="sub" data-i18n="certsSub"></p></div>
+    </div>
+    <div class="table-wrap"><table id="certsTable" class="stack"></table></div>
+  </section>
+  </main>
+
+  <footer data-i18n="footer"></footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const LANG = document.documentElement.lang === "fr" ? "fr" : "en";
+const S = {
+  en: {
+    h1: "Post-quantum readiness", tlsH: "TLS score by domain", tlsSub: "Out of 100. ✅ = hybrid X25519MLKEM768 key exchange accepted",
+    details: "Show the detailed table", codeH: "Cryptographic inventory of the code", algoH: "Occurrences by algorithm", algoSub: "Colour = risk level",
+    findH: "Findings", footer: "Generated by pqc-readiness · Reference standards: NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)",
+    risk: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Info" },
+    print: "Print or save as PDF", left: { tests: (n) => `${n} test file(s)`, vendored: (n) => `${n} file(s) of copied third-party code`, translations: (n) => `${n} translation file(s)` }, leftOut: (x) => `Left out: ${x}`,
+    light: "☀︎ Light theme", dark: "☾ Dark theme", gen: (d) => `Report generated on ${d}`,
+    avg: "Average TLS score", nDom: (n) => `${n} domain(s) analysed`, ready: "Domains ready for post-quantum", pct: (p) => `${p}% support X25519MLKEM768`,
+    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} files analysed`, noFile: "No file that pqc reads was found", unread: (x) => `Not read, the rules do not cover these languages (files): ${x}`, crit: "Critical uses (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA to migrate",
+    tlsAria: "TLS score by domain, out of 100", pq: "Post-quantum", yes: "yes", no: "no", Yes: "Yes", No: "No", cert: "Certificate", bitsExp: (b, d) => `${b} bits, expires on ${d}`,
+    thead: ["Domain", "Score", "Post-quantum", "TLS", "Cipher suite", "Certificate", "Expiry", "Findings"], none: "Nothing to report",
+    codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings` + (s == null ? "" : ` · score ${s}/100`), barAria: "Findings by risk level",
+    nFind: (n, p) => `${n} finding(s) · ${p}%`, algoAria: "Occurrences by algorithm", migration: "Migration:",
+    filter: "Filter: file, algorithm…", chead: ["Risk", "Algorithm", "Location", "Code", "Migration"], empty: "No findings for these filters.",
+    depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version of each library with post-quantum support. Not counted in the score.",
+    dstat: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
+    dhead: ["Status", "Dependency", "Version", "What to do", "Where"], pulled: "pulled in", lowest: "oldest of", source: "source", dempty: "No dependency for these filters.",
+    depTile: "Dependencies to act on", depHint: (u, c) => `${u} to upgrade · ${c} classical only`,
+    certsH: "Certificates and keys in the repository", certsSub: "X.509 certificates and private keys found in the files. A private key is described, never copied. Not counted in the score.",
+    khead: ["Risk", "File", "Subject", "Key", "Signature", "Valid until", "To know"], pkey: "Private key", ca: "CA",
+    keyTile: "Private keys committed", keyHint: (n) => `${n} certificate(s) found`,
+  },
+  fr: {
+    h1: "Maturité post-quantique", tlsH: "Score TLS par domaine", tlsSub: "Sur 100. ✅ = échange hybride X25519MLKEM768 accepté",
+    details: "Voir le tableau détaillé", codeH: "Inventaire cryptographique du code", algoH: "Occurrences par algorithme", algoSub: "Couleur = niveau de risque",
+    findH: "Constats", footer: "Généré par pqc-readiness · Standards de référence : NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)",
+    risk: { CRITICAL: "Critique", HIGH: "Élevé", MEDIUM: "Moyen", INFO: "Info" },
+    print: "Imprimer ou enregistrer en PDF", left: { tests: (n) => `${n} fichier(s) de test`, vendored: (n) => `${n} fichier(s) de code tiers recopié`, translations: (n) => `${n} fichier(s) de traduction` }, leftOut: (x) => `Laissés de côté : ${x}`,
+    light: "☀︎ Thème clair", dark: "☾ Thème sombre", gen: (d) => `Rapport généré le ${d}`,
+    avg: "Score TLS moyen", nDom: (n) => `${n} domaine(s) analysé(s)`, ready: "Domaines prêts pour le post-quantique", pct: (p) => `${p} % supportent X25519MLKEM768`,
+    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichiers analysés`, noFile: "Aucun fichier que pqc lit n'a été trouvé", unread: (x) => `Non lus, les règles ne couvrent pas ces langages (fichiers) : ${x}`, crit: "Usages critiques (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA à migrer",
+    tlsAria: "Score TLS par domaine, sur 100", pq: "Post-quantique", yes: "oui", no: "non", Yes: "Oui", No: "Non", cert: "Certificat", bitsExp: (b, d) => `${b} bits, expire le ${d}`,
+    thead: ["Domaine", "Score", "Post-quantique", "TLS", "Suite", "Certificat", "Expiration", "Constats"], none: "RAS",
+    codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats` + (s == null ? "" : ` · score ${s}/100`), barAria: "Répartition des constats par niveau de risque",
+    nFind: (n, p) => `${n} constat(s) · ${p} %`, algoAria: "Occurrences par algorithme", migration: "Migration :",
+    filter: "Filtrer : fichier, algorithme…", chead: ["Risque", "Algorithme", "Emplacement", "Code", "Migration"], empty: "Aucun constat pour ces filtres.",
+    depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées quand un fichier de verrouillage existe, face à la première version de chaque bibliothèque qui prend en charge le post-quantique. Non comptées dans le score.",
+    dstat: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
+    dhead: ["Statut", "Dépendance", "Version", "Que faire", "Où"], pulled: "indirecte", lowest: "la plus ancienne de", source: "source", dempty: "Aucune dépendance pour ces filtres.",
+    depTile: "Dépendances à traiter", depHint: (u, c) => `${u} à mettre à jour · ${c} classique(s) uniquement`,
+    certsH: "Certificats et clés dans le dépôt", certsSub: "Certificats X.509 et clés privées trouvés dans les fichiers. Une clé privée est décrite, jamais copiée. Non comptés dans le score.",
+    khead: ["Risque", "Fichier", "Sujet", "Clé", "Signature", "Valide jusqu'au", "À savoir"], pkey: "Clé privée", ca: "AC",
+    keyTile: "Clés privées versionnées", keyHint: (n) => `${n} certificat(s) trouvé(s)`,
+  },
+}[LANG];
+document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = S[n.dataset.i18n]; });
+// Reports written by pqc-readiness ≤ 0.7 used French risk codes.
+const LEGACY = { "CRITIQUE": "CRITICAL", "ÉLEVÉ": "HIGH", "MOYEN": "MEDIUM" };
+const norm = (r) => LEGACY[r] || r;
+if (DATA.code) DATA.code.findings.forEach((f) => { f.risk = norm(f.risk); });
+(DATA.tls || []).forEach((r) => r.findings.forEach((f) => { f[0] = norm(f[0]); }));
+
+const RISKS = [
+  { key: "CRITICAL", label: S.risk.CRITICAL, css: "--critical", icon: "⛔" },
+  { key: "HIGH",     label: S.risk.HIGH,     css: "--serious",  icon: "▲" },
+  { key: "MEDIUM",   label: S.risk.MEDIUM,   css: "--warning",  icon: "●" },
+  { key: "INFO",     label: S.risk.INFO,     css: "--info",     icon: "ℹ" },
+];
+const RISK = Object.fromEntries(RISKS.map(r => [r.key, r]));
+const cssVar = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// Horizontal bar: rounded corner (4px) on the data end only.
+function hbarPath(x, y, w, h, r = 4) {
+  r = Math.min(r, w, h / 2);
+  if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function badge(riskKey) {
+  const r = RISK[riskKey] || { label: riskKey, css: "--good", icon: "✓" };
+  return `<span class="badge"><span class="dot" style="background:var(${r.css})"></span>${r.icon} ${esc(r.label)}</span>`;
+}
+
+// ---------------- Tooltip
+const tip = document.getElementById("tip");
+function showTip(html, evt) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = evt.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------------- Theme
+const themeBtn = document.getElementById("themeBtn");
+function currentDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function setThemeLabel() { themeBtn.textContent = currentDark() ? S.light : S.dark; }
+document.getElementById("printBtn").onclick = () => print();
+themeBtn.onclick = () => {
+  document.documentElement.dataset.theme = currentDark() ? "light" : "dark";
+  try { localStorage.setItem("pqc-theme", document.documentElement.dataset.theme); } catch (e) {}
+  setThemeLabel(); renderCharts();
+};
+try { const t = localStorage.getItem("pqc-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+setThemeLabel();
+
+// ---------------- KPI
+const tls = DATA.tls || [];
+const code = DATA.code;
+document.getElementById("gen").textContent = S.gen(DATA.generated);
+
+function renderTiles() {
+  const tiles = [];
+  if (tls.length) {
+    const avg = Math.round(tls.reduce((s, r) => s + r.score, 0) / tls.length);
+    const pq = tls.filter(r => r.pq_probe.supported).length;
+    tiles.push({ label: S.avg, value: `${avg}<small>/100</small>`, hint: S.nDom(tls.length) });
+    tiles.push({ label: S.ready, value: `${pq}<small>/${tls.length}</small>`, hint: S.pct(Math.round(100 * pq / tls.length)) });
+  }
+  if (code) {
+    const crit = code.findings.filter(f => f.risk === "CRITICAL").length;
+    tiles.push(code.score == null ? { label: S.codeScore, value: "–", hint: S.noFile }        // no file read: no score
+      : { label: S.codeScore, value: `${code.score}<small>/100</small>`, hint: S.gradeFiles(code.grade || "?", code.files_scanned) });
+    tiles.push({ label: S.crit, value: `${crit}`, hint: S.critHint });
+    const deps = code.dependencies || [], certs = code.certificates || [];
+    if (deps.length) {
+      const u = deps.filter(d => d.status === "upgrade").length, c = deps.filter(d => d.status === "classical").length;
+      tiles.push({ label: S.depTile, value: `${u + c}<small>/${deps.length}</small>`, hint: S.depHint(u, c) });
+    }
+    if (certs.length) {
+      const k = certs.filter(c => c.kind === "private-key").length;
+      tiles.push({ label: S.keyTile, value: `${k}`, hint: S.keyHint(certs.length - k) });
+    }
+  }
+  document.getElementById("tiles").innerHTML = tiles.map(t =>
+    `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="hint">${t.hint}</div></div>`).join("");
+}
+
+// ---------------- TLS: horizontal bars
+function renderTls() {
+  const card = document.getElementById("tlsCard");
+  if (!tls.length) { card.style.display = "none"; return; }
+  const box = document.getElementById("tlsChart");
+  box.innerHTML = "";
+  const rows = [...tls].sort((a, b) => b.score - a.score);
+  const W = box.clientWidth || 700, rowH = 30, barH = 14, left = Math.min(240, W * 0.38), right = 44, top = 4, bottom = 24;
+  const H = top + rows.length * rowH + bottom;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
+    "aria-label": S.tlsAria }, box);
+  const x = v => left + (W - left - right) * v / 100;
+  for (const t of [0, 25, 50, 75, 100]) {
+    el("line", { x1: x(t), x2: x(t), y1: top, y2: H - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, svg);
+    el("text", { x: x(t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, svg).textContent = t;
+  }
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const g = el("g", {}, svg);
+    const name = el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
+    name.textContent = `${r.pq_probe.supported ? "✅" : "❌"} ${r.target.replace(/:443$/, "")}${r.grade ? " · " + r.grade : ""}`;
+    el("path", { d: hbarPath(x(0), cy - barH / 2, x(r.score) - x(0), barH), fill: cssVar("--series-1") }, g);
+    el("text", { x: x(r.score) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = r.score;
+    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
+    const c = r.config || {};
+    const html = `<b>${esc(r.target)}</b> — ${r.score}/100<br>` +
+      `${S.pq}: ${r.pq_probe.supported ? `<span class='ok'>✅ ${S.yes}</span>` : `❌ ${S.no}`}<br>` +
+      `<span style="color:var(--text-secondary)">${esc(r.pq_probe.detail)}</span><br>` +
+      `TLS: ${esc(c.tls_version || "?")} · ${esc(c.cipher || "")}<br>` +
+      `${S.cert}: ${esc(c.cert_key || "?")} ${S.bitsExp(esc(c.cert_key_bits || ""), esc(c.cert_not_after || "?"))}`;
+    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
+    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
+  });
+
+  document.getElementById("tlsTable").innerHTML =
+    `<thead><tr>${S.thead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => {
+      const c = r.config || {};
+      return `<tr><td><code>${esc(r.target)}</code></td><td class="num">${r.score}</td>` +
+        `<td>${r.pq_probe.supported ? `<span class='badge ok'>✅ ${S.Yes}</span>` : `<span class='badge'>❌ ${S.No}</span>`}</td>` +
+        `<td>${esc(c.tls_version || "?")}</td><td><code>${esc(c.cipher || "")}</code></td>` +
+        `<td>${esc(c.cert_key || "?")} ${esc(c.cert_key_bits || "")}</td><td>${esc(c.cert_not_after || "?")}</td>` +
+        `<td><ul class="findings" style="margin:0;padding-left:16px">${r.findings.filter(f => f[0] !== "OK" && f[0] !== "INFO")
+          .map(f => `<li>${badge(f[0])} ${esc(f[1])}</li>`).join("") || `<li>${S.none}</li>`}</ul></td></tr>`;
+    }).join("") + "</tbody>";
+}
+
+// ---------------- Code: segmented bar + bars by algorithm + filterable table
+let activeRisks = new Set(RISKS.map(r => r.key));
+let query = "";
+
+function renderCode() {
+  const card = document.getElementById("codeCard");
+  if (!code) { card.style.display = "none"; return; }
+  const F = code.findings;
+  document.getElementById("codeSub").textContent =
+    S.codeSub(code.target, code.files_scanned, F.length, code.score) +
+    (Object.keys(code.unread || {}).length ? ". ⚠️ " + S.unread(Object.entries(code.unread).map(([k, v]) => `${k} (${v})`).join(", ")) : "") +
+    (Object.keys(code.left_out || {}).length ? ". " + S.leftOut(Object.entries(code.left_out).map(([k, v]) => S.left[k](v)).join(", ")) : "");
+  const counts = RISKS.map(r => ({ ...r, n: F.filter(f => f.risk === r.key).length })).filter(r => r.n);
+  document.getElementById("riskLegend").innerHTML = RISKS.map(r =>
+    `<span><span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</span>`).join("");
+
+  // Segmented bar (share of each risk level)
+  const box = document.getElementById("riskBar"); box.innerHTML = "";
+  const W = box.clientWidth || 700, H = 52, bh = 22, gap = 2;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": S.barAria }, box);
+  const total = F.length || 1;
+  let cx = 0;
+  counts.forEach((r, i) => {
+    const w = (W - gap * (counts.length - 1)) * r.n / total;
+    const last = i === counts.length - 1;
+    const d = last ? hbarPath(cx, 0, w, bh) : `M${cx},0h${w}v${bh}h${-w}Z`;
+    const p = el("path", { d, fill: cssVar(r.css) }, svg);
+    if (w > 70) el("text", { x: cx + 8, y: bh + 18, "font-size": 12, fill: cssVar("--text-secondary") }, svg)
+      .textContent = `${r.icon} ${r.label} · ${r.n}`;
+    const html = `<b>${r.icon} ${r.label}</b><br>${S.nFind(r.n, Math.round(100 * r.n / total))}`;
+    p.addEventListener("mousemove", e => showTip(html, e));
+    p.addEventListener("mouseleave", hideTip);
+    cx += w + gap;
+  });
+
+  // Bars by algorithm
+  const byAlgo = {};
+  F.forEach(f => { (byAlgo[f.algorithm] ??= { algo: f.algorithm, risk: f.risk, n: 0, rec: f.recommendation, threat: f.threat }).n++; });
+  const algos = Object.values(byAlgo).sort((a, b) => b.n - a.n);
+  const ab = document.getElementById("algoChart"); ab.innerHTML = "";
+  const AW = ab.clientWidth || 700, rowH = 28, barH = 14, left = Math.min(200, AW * 0.34), right = 36, bottom = 22;
+  const AH = algos.length * rowH + bottom;
+  const max = Math.max(...algos.map(a => a.n), 1);
+  const s2 = el("svg", { viewBox: `0 0 ${AW} ${AH}`, width: AW, height: AH, role: "img", "aria-label": S.algoAria }, ab);
+  const x = v => left + (AW - left - right) * v / max;
+  const step = max <= 5 ? 1 : Math.ceil(max / 5);
+  for (let t = 0; t <= max; t += step) {
+    el("line", { x1: x(t), x2: x(t), y1: 0, y2: AH - bottom, stroke: cssVar(t === 0 ? "--axis" : "--grid"), "stroke-width": 1 }, s2);
+    el("text", { x: x(t), y: AH - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, s2).textContent = t;
+  }
+  algos.forEach((a, i) => {
+    const cy = i * rowH + rowH / 2;
+    const g = el("g", {}, s2);
+    el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g).textContent = a.algo;
+    el("path", { d: hbarPath(x(0), cy - barH / 2, x(a.n) - x(0), barH), fill: cssVar(RISK[a.risk].css) }, g);
+    el("text", { x: x(a.n) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = a.n;
+    const hit = el("rect", { x: 0, y: cy - rowH / 2, width: AW, height: rowH, fill: "transparent" }, g);
+    const html = `<b>${esc(a.algo)}</b> — ${a.n} occurrence(s)<br>${RISK[a.risk].icon} ${RISK[a.risk].label} · ${esc(a.threat)}<br><b>${S.migration}</b> ${esc(a.rec)}`;
+    hit.addEventListener("mousemove", e => { showTip(html, e); hit.setAttribute("fill", cssVar("--wash")); });
+    hit.addEventListener("mouseleave", () => { hideTip(); hit.setAttribute("fill", "transparent"); });
+  });
+}
+
+function renderFilters() {
+  if (!code) return;
+  const box = document.getElementById("riskFilters");
+  box.innerHTML = RISKS.map(r => `<button class="chip" type="button" data-risk="${r.key}" aria-pressed="${activeRisks.has(r.key)}">` +
+    `<span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</button>`).join("") +
+    `<input class="search" type="search" placeholder="${S.filter}" value="${esc(query)}">`;
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const k = b.dataset.risk;
+    activeRisks.has(k) ? activeRisks.delete(k) : activeRisks.add(k);
+    b.setAttribute("aria-pressed", activeRisks.has(k)); renderCodeTable();
+  });
+  box.querySelector(".search").oninput = e => { query = e.target.value; renderCodeTable(); };
+}
+
+function renderCodeTable() {
+  if (!code) return;
+  const q = query.toLowerCase();
+  const rows = code.findings.filter(f => activeRisks.has(f.risk) &&
+    (!q || `${f.file} ${f.algorithm} ${f.snippet}`.toLowerCase().includes(q)));
+  document.getElementById("codeTable").innerHTML =
+    `<thead><tr>${S.chead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td>` +
+      `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${S.empty}</td></tr>`) + "</tbody>";
+}
+
+// ---------------- Dependencies: status chips + table
+const DSTAT = [
+  { key: "upgrade", css: "--serious", icon: "▲" }, { key: "classical", css: "--critical", icon: "⛔" },
+  { key: "check", css: "--warning", icon: "?" }, { key: "ready", css: "--good", icon: "✓" }, { key: "pqc", css: "--series-1", icon: "◆" },
+];
+const activeDeps = new Set(DSTAT.map(d => d.key));
+const dstatBadge = (k) => { const d = DSTAT.find(x => x.key === k); return `<span class="badge"><span class="dot" style="background:var(${d.css})"></span>${d.icon} ${S.dstat[k]}</span>`; };
+function renderDeps() {
+  const deps = (code && code.dependencies) || [];
+  if (!deps.length) return;
+  document.getElementById("depsCard").hidden = false;
+  const box = document.getElementById("depFilters");
+  box.setAttribute("aria-label", S.dhead[0]);
+  box.innerHTML = DSTAT.filter(d => deps.some(x => x.status === d.key)).map(d =>
+    `<button class="chip" type="button" data-dep="${d.key}" aria-pressed="true"><span class="sw" style="background:var(${d.css})"></span>${d.icon} ${S.dstat[d.key]} · ${deps.filter(x => x.status === d.key).length}</button>`).join("");
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const k = b.dataset.dep;
+    activeDeps.has(k) ? activeDeps.delete(k) : activeDeps.add(k);
+    b.setAttribute("aria-pressed", activeDeps.has(k)); renderDepsTable();
+  });
+  renderDepsTable();
+}
+function renderDepsTable() {
+  const deps = ((code && code.dependencies) || []).filter(d => activeDeps.has(d.status));
+  const ver = (d) => (d.declared ? `<code>${esc(d.declared)}</code>` : `<em>${S.pulled}</em>`) +
+    (d.locked && d.declared.replace(/^[=v ]+/, "") !== d.locked ? ` → <code>${esc(d.locked)}</code>` + (d.locked_all ? ` <span class="sub">(${S.lowest} ${d.locked_all.map(esc).join(", ")})</span>` : "") : "");
+  document.getElementById("depsTable").innerHTML =
+    `<thead><tr>${S.dhead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    (deps.map(d => `<tr><td data-label="${S.dhead[0]}">${dstatBadge(d.status)}</td><td data-label="${S.dhead[1]}"><code>${esc(d.name)}</code></td><td data-label="${S.dhead[2]}">${ver(d)}</td>` +
+      `<td data-label="${S.dhead[3]}">${esc(d.message)}${d.source ? ` (<a href="${esc(d.source)}" rel="noopener">${S.source}</a>)` : ""}</td><td data-label="${S.dhead[4]}"><code>${esc(d.file)}:${d.line}</code></td></tr>`).join("") ||
+      `<tr><td colspan="5" class="empty">${S.dempty}</td></tr>`) + "</tbody>";
+}
+
+// ---------------- Certificates and private keys
+function renderCerts() {
+  const certs = (code && code.certificates) || [];
+  if (!certs.length) return;
+  document.getElementById("certsCard").hidden = false;
+  const keyTxt = (c) => esc(c.key) + (c.key_size && /^(RSA|DSA)$/.test(c.key) ? ` ${c.key_size}` : "");
+  document.getElementById("certsTable").innerHTML =
+    `<thead><tr>${S.khead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    certs.map(c => (c.kind === "private-key"
+      ? `<tr><td>${badge("CRITICAL")}</td><td><code>${esc(c.file)}</code></td><td><b>🔑 ${S.pkey}</b></td><td>${keyTxt(c)}</td><td>—</td><td>—</td><td><b>${c.issues.map(esc).join(" · ")}</b></td></tr>`
+      : `<tr><td>${badge(c.risk)}</td><td><code>${esc(c.file)}</code></td><td>${esc(c.subject)}${c.ca ? ` <span class="sub">(${S.ca})</span>` : ""}</td>` +
+        `<td>${keyTxt(c)}</td><td>${esc(c.signature)}</td><td class="num">${esc(c.not_after)}</td><td>${c.issues.map(esc).join(" · ")}</td></tr>`)
+      .replace(/<td/g, ((i) => () => `<td data-label="${S.khead[i++] || ""}"`)(0))).join("") + "</tbody>";
+}
+
+// a table wider than its card scrolls sideways: it must be reachable with the keyboard too
+document.querySelectorAll(".table-wrap").forEach((w) => {
+  const h = w.closest(".card").querySelector("h2");
+  w.tabIndex = 0; w.setAttribute("role", "region"); if (h) w.setAttribute("aria-label", h.textContent);
+});
+
+function renderCharts() { renderTls(); renderCode(); }
+renderTiles(); renderCharts(); renderFilters(); renderCodeTable(); renderDeps(); renderCerts();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
+
+// ---------------- Printing / PDF: folded tables opened, light theme, charts redrawn at page width, all put back after
+let printed = null;
+addEventListener("beforeprint", () => {
+  if (printed) return;
+  const root = document.documentElement;
+  printed = { theme: root.dataset.theme, closed: [...document.querySelectorAll("details:not([open])")] };
+  printed.closed.forEach((d) => { d.open = true; });
+  root.dataset.theme = "light"; root.classList.add("printing"); hideTip(); renderCharts();
+});
+addEventListener("afterprint", () => {
+  if (!printed) return;
+  const root = document.documentElement;
+  printed.closed.forEach((d) => { d.open = false; });
+  if (printed.theme) root.dataset.theme = printed.theme; else delete root.dataset.theme;
+  root.classList.remove("printing"); printed = null; renderCharts();
+});
+</script>
+</body>
+</html>

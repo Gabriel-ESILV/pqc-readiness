@@ -4,7 +4,7 @@ The corpora of bench/accuracy.py were written for the measurement. Real projects
 writing (git commit ids called `sha`, licence tables, generated files), so they are measured separately, here.
 
   python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real), 6 GB;
-                                  fetch --judged takes only the files that hold a verdict, enough for the two commands below
+                                  fetch --judged takes only the files that hold a verdict, enough for the measure
   python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
                                   and of the lines that name an algorithm but gave none (candidates for misses)
   python -m bench.real            compare the scanner with the verdicts and print the measure
@@ -67,14 +67,20 @@ def fetch(judged=False):
         files = sorted({r["file"] for r in rows if r["repo"] == p["repo"] and in_scope(r["file"])})
         if judged and not files:
             continue
+        if judged and all(os.path.exists(os.path.join(d, f)) for f in files):
+            continue
         os.makedirs(d, exist_ok=True)
         git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, timeout=900).stdout.strip()
-        git("init", "-q")
-        if "origin" not in git("remote"):
-            git("remote", "add", "origin", f"https://github.com/{p['repo']}")
-        git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if judged else []), "origin", p["commit"])
-        assert git("rev-parse", "FETCH_HEAD") == p["commit"], p
-        git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD", *(["--", *files] if judged else []))
+        try:
+            git("init", "-q")
+            if "origin" not in git("remote"):
+                git("remote", "add", "origin", f"https://github.com/{p['repo']}")
+            git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if judged else []), "origin", p["commit"])
+            assert git("rev-parse", "FETCH_HEAD") == p["commit"], p
+            git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD", *(["--", *files] if judged else []))
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:       # a project moved or deleted: measured without it
+            print(f"::warning::{p['repo']}: not fetched ({(getattr(e, 'stderr', '') or str(e)).strip().splitlines()[-1][:200]})", flush=True)
+            continue
         if not judged:
             open(os.path.join(d, ".git", "pqc_ok"), "w").close()
         print("fetched", p["repo"], p["tag"], f"({len(files)} files)" if judged else "", flush=True)
@@ -123,9 +129,12 @@ def measure(rows=None):
     for p in projects():
         root = folder(p)
         mine = [r for r in rows if r["repo"] == p["repo"] and in_scope(r["file"])]
-        c = out[p["repo"]] = {"tp": 0, "fp": 0, "fn": 0, "language": p["language"], "round": p["round"]}
+        c = out[p["repo"]] = {"tp": 0, "fp": 0, "fn": 0, "absent": 0, "language": p["language"], "round": p["round"]}
         found = {}
         for r in mine:
+            if not os.path.exists(os.path.join(root, r["file"])):
+                c["absent"] += 1                 # not fetched: says nothing about the scanner
+                continue
             if r["file"] not in found:
                 found[r["file"]] = {(f["line"], family(f["rule"])) for f in S.scan_file(os.path.join(root, r["file"]), root)}
             hit = (int(r["line"]), r["family"]) in found[r["file"]]
@@ -169,7 +178,13 @@ def main(argv=None):
         show(f"ROUND {n}", total({k: c for k, c in m.items() if c["round"] == n}))
     t = total(m)
     show("ALL    ", t)
+    absent = sum(c["absent"] for c in m.values())
+    if absent:
+        print(f"{absent} lines not measured: their files were not fetched (python -m bench.real fetch --judged)")
     if "--check" in args:
+        if absent > 0.1 * (absent + t["tp"] + t["fp"] + t["fn"]):
+            print("::error::real code: more than a tenth of the lines could not be measured")
+            raise SystemExit(1)
         floor = json.load(open(os.path.join(HERE, "floor.json"), encoding="utf-8"))
         if t["precision"] < floor["precision"] or t["recall"] < floor["recall"]:
             print(f"::error::real code: below the recorded floor {floor}")

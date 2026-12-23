@@ -4,6 +4,8 @@ import os
 import re
 from collections import Counter
 
+import pytest
+
 from bench import real
 
 FAMILIES = set(real.WIDE)
@@ -50,3 +52,18 @@ def test_measure_counts_only_files_read_by_default(tmp_path, monkeypatch):
     rows = [row(f, *x) for f in ("a.go", "a_test.go", "vendor/a.go") for x in ((1, "MD5", "use"), (2, "SHA1", "no"), (3, "asym", "use"), (4, "asym", "use"))]
     t = real.total(real.measure(rows))
     assert (t["tp"], t["fp"], t["fn"]) == (2, 1, 1)
+
+
+def test_files_that_could_not_be_fetched_are_not_misses(tmp_path, monkeypatch, capsys):
+    p = {"round": 1, "repo": "a/b", "language": "Go", "tag": "v1", "commit": "0" * 40}
+    monkeypatch.setattr(real, "projects", lambda: [p]); monkeypatch.setattr(real, "CACHE", str(tmp_path))
+    os.makedirs(real.folder(p))
+    open(os.path.join(real.folder(p), "a.go"), "w").write("h := md5.New()\n" * 30)
+    row = lambda f, l: {"round": "1", "repo": "a/b", "kind": "finding", "file": f, "line": str(l), "family": "MD5", "verdict": "use", "why": ""}
+    rows = [row("a.go", i) for i in range(1, 31)] + [row("gone.go", 1)]
+    monkeypatch.setattr(real, "verdicts", lambda: rows)
+    t = real.main(["--check"])
+    assert (t["tp"], t["fn"]) == (30, 0) and "1 lines not measured" in capsys.readouterr().out
+    monkeypatch.setattr(real, "verdicts", lambda: rows + [row("gone.go", i) for i in range(2, 9)])
+    with pytest.raises(SystemExit):              # too much is missing to conclude
+        real.main(["--check"])

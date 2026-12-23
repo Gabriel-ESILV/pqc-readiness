@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 1"   # every Monday: catches a dependency update (cryptography, OpenSSL) that breaks something
 
 jobs:
   tests:
@@ -34,6 +37,33 @@ jobs:
           path: |
             rapport.md
             dashboard.html
+
+  # The scanner against the lines read one by one in 78 open-source projects (bench/real_code): fails if precision or
+  # recall falls below bench/real_code/floor.json. Only the files that hold a verdict are fetched, then kept in the cache.
+  real-code:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      PQC_REAL_CACHE: ${{ github.workspace }}/.real-code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: .real-code
+          key: real-code-${{ hashFiles('bench/real_code/projects.json', 'bench/real_code/verdicts.csv') }}
+      - name: Install
+        run: pip install -q -e .
+      - name: Fetch the judged files
+        run: python -m bench.real fetch --judged
+      - name: Measure
+        run: |
+          code=0; python -m bench.real --check > real.txt || code=$?
+          cat real.txt
+          { echo '### Scanner on real projects'; echo '```'; cat real.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
 
   # The "protected server" TLS case needs OpenSSL 3.5 (ML-KEM), which GitHub's Ubuntu runners do not have:
   # replayed here in Debian 13, where Python is built against OpenSSL 3.5. A skip would fail the job.

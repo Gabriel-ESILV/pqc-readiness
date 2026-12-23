@@ -23,6 +23,7 @@
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
     more: (n) => `… et ${n} autre${n > 1 ? "s" : ""} fichier${n > 1 ? "s" : ""}, tous dans le rapport JSON.`,
     line: "ligne", migrate: "Migrer vers : ", copied: "Rapport Markdown copié.", copyFail: "Copie bloquée ici : le rapport est téléchargé à la place (pqc_report.md).",
+    dashSaved: "Ce navigateur bloque les nouveaux onglets : le tableau de bord est téléchargé à la place (pqc_dashboard.html).", dashFail: "Le modèle du tableau de bord n'a pas pu être chargé : vérifiez la connexion et réessayez.",
     risk: { CRITICAL: "Critique", HIGH: "Élevé", MEDIUM: "Moyen", INFO: "Post-quantique" }, dropHere: "Déposez pour lancer le scan",
   } : {
     old: "This browser is too old for the in-page scanner: it needs Chrome 90, Firefox 88 or Safari 16.4 or later. The command-line tool works on any system with Python 3.10 or later.",
@@ -41,6 +42,7 @@
     clean: "No vulnerable cryptography found in these files.",
     more: (n) => `… and ${n} more file${n > 1 ? "s" : ""}, all in the JSON report.`,
     line: "line", migrate: "Migrate to: ", copied: "Markdown report copied.", copyFail: "Copying is blocked here: the report is downloaded instead (pqc_report.md).",
+    dashSaved: "This browser blocks new tabs: the dashboard is downloaded instead (pqc_dashboard.html).", dashFail: "The dashboard's template could not be loaded: check the connection and try again.",
     risk: { CRITICAL: "Critical", HIGH: "High", MEDIUM: "Medium", INFO: "Post-quantum" }, dropHere: "Drop to start the scan",
   };
   const TAG = { CRITICAL: "crit", HIGH: "vuln", MEDIUM: "vuln", INFO: "safe" }, ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
@@ -170,6 +172,7 @@
     }
     $("pCopied").textContent = "";
     out.hidden = false;
+    template().catch(() => {});                       // ready before the click
   }
 
   // ---- reports
@@ -188,6 +191,22 @@
     try { await navigator.clipboard.writeText(md); $("pCopied").textContent = L.copied; }
     catch (_) { $("pCopied").textContent = L.copyFail; save(md, "pqc_report.md", "text/markdown;charset=utf-8"); }
   });
+
+  // the dashboard of `pqc dashboard`, built here from the tool's template and opened in a new tab
+  const SRC = document.currentScript && document.currentScript.src;
+  let tpl = null;
+  const template = () => (tpl = tpl || fetch(new URL("dashboard-template.html", SRC || location.href)).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch((e) => { tpl = null; throw e; }));
+  const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"), hm = `${p(d.getHours())}:${p(d.getMinutes())}`; return FR ? `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${hm}` : `${today()} ${hm}`; };
+  $("pDash").addEventListener("click", async () => {
+    if (!last) return;
+    const tab = window.open("", "_blank");            // opened within the click: later, the browser would block it
+    try {
+      const html = PQCExport.dashboard(await template(), last, LG, stamp());
+      if (tab) { tab.opener = null; tab.location.replace(URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }))); $("pCopied").textContent = ""; }
+      else { save(html, "pqc_dashboard.html", "text/html;charset=utf-8"); $("pCopied").textContent = L.dashSaved; }
+    } catch (_) { if (tab) tab.close(); $("pCopied").textContent = L.dashFail; }
+  });
+  $("pCbom").addEventListener("click", () => { if (last) save(JSON.stringify(PQCExport.cbom(last), null, 2), "pqc_report.cdx.json", "application/json"); });
 
   // ---- inputs
   ["pickDir", "pickFiles"].forEach((id) => $(id).addEventListener("change", (e) => { if (e.target.files.length) scan(fromInput(e.target.files)); e.target.value = ""; }));

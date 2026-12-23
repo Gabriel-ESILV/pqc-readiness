@@ -1,4 +1,5 @@
-"""Write docs/scan-rules.js: the scanner's rules and line filters, for the in-browser scanner (docs/scan-engine.js).
+"""Write docs/scan-rules.js: the scanner's rules and line filters, for the in-browser scanner (docs/scan-engine.js),
+and docs/dashboard-template.html, the copy of the dashboard's template that the page fills (docs/scan-export.js).
 
 One source: everything comes from pqc/rules.py and pqc/scanner.py. Python's case-insensitive rules with
 case-sensitive parts `(?-i:…)` are rewritten for browsers that do not support regex modifiers: the pattern is
@@ -18,6 +19,7 @@ from pqc import rules as R  # noqa: E402
 from pqc import scanner as S  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "scan-rules.js")
+TEMPLATE_OUT = os.path.join(os.path.dirname(OUT), "dashboard-template.html")
 
 
 def _swap(c):
@@ -93,6 +95,8 @@ def js(p):
 def build():
     from pqc import deps as D
     from pqc import certs as C
+    from pqc import cbom as B
+    from pqc import dashboard as H
     from pqc.i18n import set_lang, MSG
     rules = []
     for r in R.RULES:
@@ -121,6 +125,9 @@ def build():
         "certs": {"exts": sorted(C.EXTS), "skipDirs": sorted(C.SKIP_DIRS), "maxBytes": C.MAX_BYTES, "soonDays": C.SOON_DAYS,
                   "pubkeyOid": C.PUBKEY_OID, "sigOid": C.SIG_OID, "t": {k: {"en": v[0], "fr": v[1]} for k, v in C.T.items()},
                   "md": C.MD, "oidNames": C.SIG_NAMES, "curves": {o: list(v) for o, v in C.CURVES.items()}},
+        # the dashboard's title and description, and the CycloneDX tables (docs/scan-export.js)
+        "dashboard": {"title": H.TITLE, "desc": H.DESC},
+        "cbom": {"version": B.TOOL_VERSION, "profile": {k: list(v) for k, v in B.PROFILE.items()}, "levels": B.PQC_LEVELS, "purl": D.PURL_TYPE},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (S, "IMPORT_OPEN"), (S, "DEP_ENTRY"), (S, "LINT"), (S, "BLOB"), (S, "SRC_FILE"),
@@ -136,5 +143,7 @@ def build():
 
 
 if __name__ == "__main__":
+    from pqc.dashboard import TEMPLATE_PATH
     open(OUT, "w", encoding="utf-8").write(build())
-    print("wrote", OUT)
+    open(TEMPLATE_OUT, "w", encoding="utf-8").write(open(TEMPLATE_PATH, encoding="utf-8").read())
+    print("wrote", OUT, "and", TEMPLATE_OUT)

@@ -189,6 +189,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
   border-radius: 5px; padding: 6px 10px; cursor: pointer;
 }
 .toolbar button:hover, .toolbar select:hover { border-color: var(--ink-2); }
+.toolbar button.main { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.toolbar button.main:hover { background: #22395c; }
 .score-line { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .score-line .grade { font-family: var(--cond); font-weight: 700; font-size: 64px; line-height: 1; }
 .score-line .score { font-family: var(--cond); font-weight: 600; font-size: 26px; }
@@ -892,7 +894,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scanner tout un projet</h3>
       <div class="prose">
-        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build, le code de test, les copies de code tiers et les fichiers de traduction, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Ce que seul l'outil en ligne de commande fait : lire les fichiers Python par leur arbre syntaxique (la page va ligne par ligne), lire les fichiers de plus de 1 Mo, et exporter en CBOM et en SARIF.</p>
+        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build, le code de test, les copies de code tiers et les fichiers de traduction, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Ce que seul l'outil en ligne de commande fait : lire les fichiers Python par leur arbre syntaxique (la page va ligne par ligne), lire les fichiers de plus de 1 Mo, et exporter en SARIF pour GitHub.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Déposez un dossier de projet ici</p>
@@ -910,11 +912,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <div><div class="score"><span id="pScore">–/100</span> <span class="small muted">· <code id="pName"></code></span></div><div class="small muted" id="pSummary"></div><div class="small" id="pUnread"></div></div>
         </div>
         <div class="toolbar">
+          <button type="button" id="pDash" class="main">Ouvrir le tableau de bord complet</button>
           <button type="button" id="pJson">Télécharger le rapport JSON</button>
           <button type="button" id="pMd">Copier le rapport Markdown</button>
+          <button type="button" id="pCbom">Télécharger le CBOM</button>
           <span class="small muted" id="pCopied" role="status"></span>
         </div>
-        <p class="small muted">Le rapport JSON est celui qu'écrit <code>pqc scan</code> : <code>pqc dashboard --code pqc_report.json</code> en fait le dashboard complet.</p>
+        <p class="small muted">Le tableau de bord s'ouvre dans un nouvel onglet, construit ici à partir de vos fichiers : imprimez-le ou enregistrez-le en PDF depuis cet onglet. Le rapport JSON est celui qu'écrit <code>pqc scan</code> ; le CBOM est l'inventaire CycloneDX 1.6 que certaines organisations demandent avant une migration.</p>
         <div id="pDeps" class="ptab"></div>
         <div id="pCerts" class="ptab"></div>
         <div id="pFiles"></div>
@@ -1157,6 +1161,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
 <script src="../scan-deps.js"></script>
 <script src="../scan-certs.js"></script>
 <script src="../scan-project.js"></script>
+<script src="../scan-export.js"></script>
 <script src="../scan-project-ui.js" defer></script>
 <script>
 (() => {
@@ -1446,5 +1451,6 @@ key = AESGCM.generate_key(bit_length=256)
 <script src="../aes.js"></script>
 <script src="../grover-lab.js"></script>
 <script src="../observatory.js"></script>
+<script src="../scrollable.js"></script>
 </body>
 </html>

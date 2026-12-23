@@ -817,6 +817,136 @@ self.PQC_RULES = {
    ]
   }
  },
+ "dashboard": {
+  "title": {
+   "en": "Post-quantum readiness dashboard",
+   "fr": "Dashboard de maturité post-quantique"
+  },
+  "desc": {
+   "en": {
+    "code": "Post-quantum readiness dashboard: cryptography found in the code, dependencies, certificates and TLS key exchange, with what to migrate first.",
+    "tls": "Post-quantum readiness of {n} TLS servers: which ones already negotiate the hybrid X25519MLKEM768 key exchange, and which ones still need to migrate."
+   },
+   "fr": {
+    "code": "Dashboard de maturité post-quantique : cryptographie trouvée dans le code, dépendances, certificats et échange de clés TLS, avec ce qu'il faut migrer en premier.",
+    "tls": "Maturité post-quantique de {n} serveurs TLS : lesquels négocient déjà l'échange de clés hybride X25519MLKEM768, et lesquels doivent encore migrer."
+   }
+  }
+ },
+ "cbom": {
+  "version": "0.7.0",
+  "profile": {
+   "RSA": [
+    "RSA",
+    "pke",
+    [
+     "encrypt",
+     "decrypt",
+     "sign",
+     "verify",
+     "keygen"
+    ],
+    0,
+    "1.2.840.113549.1.1.1"
+   ],
+   "ECDH": [
+    "ECDH",
+    "key-agree",
+    [
+     "keygen",
+     "keyderive"
+    ],
+    0,
+    null
+   ],
+   "DH": [
+    "DH",
+    "key-agree",
+    [
+     "keygen",
+     "keyderive"
+    ],
+    0,
+    "1.2.840.113549.1.3.1"
+   ],
+   "ECDSA": [
+    "ECDSA",
+    "signature",
+    [
+     "sign",
+     "verify",
+     "keygen"
+    ],
+    0,
+    "1.2.840.10045.4"
+   ],
+   "DSA": [
+    "DSA",
+    "signature",
+    [
+     "sign",
+     "verify",
+     "keygen"
+    ],
+    0,
+    "1.2.840.10040.4.1"
+   ],
+   "MD5": [
+    "MD5",
+    "hash",
+    [
+     "digest"
+    ],
+    0,
+    "1.2.840.113549.2.5"
+   ],
+   "SHA1": [
+    "SHA-1",
+    "hash",
+    [
+     "digest"
+    ],
+    0,
+    "1.3.14.3.2.26"
+   ],
+   "DES": [
+    "3DES",
+    "block-cipher",
+    [
+     "encrypt",
+     "decrypt"
+    ],
+    0,
+    "1.2.840.113549.3.7"
+   ],
+   "AES128": [
+    "AES-128",
+    "block-cipher",
+    [
+     "encrypt",
+     "decrypt"
+    ],
+    1,
+    "2.16.840.1.101.3.4.1"
+   ]
+  },
+  "levels": {
+   "512": 1,
+   "768": 3,
+   "1024": 5,
+   "44": 2,
+   "65": 3,
+   "87": 5
+  },
+  "purl": {
+   "pypi": "pypi",
+   "npm": "npm",
+   "go": "golang",
+   "maven": "maven",
+   "cargo": "cargo",
+   "nuget": "nuget"
+  }
+ },
  "re": {
   "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|(?:using\\s+)?namespace\\s|#(?:include|import)\\s|(?:pub(?:\\([^)]*\\))?\\s+)?use\\s|require(?:_relative)?\\s+[\\\"'])",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",

@@ -429,9 +429,11 @@ def to_markdown(deps):
     return "\n".join(rows) + "\n"
 
 
+PURL_TYPE = {"pypi": "pypi", "npm": "npm", "go": "golang", "maven": "maven", "cargo": "cargo", "nuget": "nuget"}
+
+
 def cbom_components(deps):
     """CycloneDX library components, with the post-quantum status as properties."""
-    purl_type = {"pypi": "pypi", "npm": "npm", "go": "golang", "maven": "maven", "cargo": "cargo", "nuget": "nuget"}
     comps = []
     for d in deps:
         if d["name"] in ("go", "node", "java", "dotnet"):
@@ -440,7 +442,7 @@ def cbom_components(deps):
             ctype = "library"
             n = d["name"].replace(":", "/") if d["ecosystem"] == "maven" else d["name"]
             v = d.get("locked") or (re.sub(r"^[^\d]*", "", d["declared"]) if re.fullmatch(r"[=v]*\d[\w.-]*", d["declared"]) else "")
-            purl = f"pkg:{purl_type[d['ecosystem']]}/{n}" + (f"@{v}" if v else "")
+            purl = f"pkg:{PURL_TYPE[d['ecosystem']]}/{n}" + (f"@{v}" if v else "")
         c = {"type": ctype, "bom-ref": f"dependency/{d['ecosystem']}/{d['name']}/{d['file']}", "name": d["name"],
              "properties": [{"name": "pqc-readiness:dependency-status", "value": d["status"]},
                             {"name": "pqc-readiness:declared", "value": d["declared"] or "(transitive)"},

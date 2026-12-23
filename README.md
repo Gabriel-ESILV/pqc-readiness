@@ -10,7 +10,7 @@
 - **Shor vs ML-KEM**: Shor's algorithm breaks a miniature RSA key (exact simulation) while a real ML-KEM-768 key exchange runs, byte for byte identical to the reference.
 - **Attack ML-KEM yourself**: the primal lattice attack (LLL, then BKZ with enumeration) on miniature ML-KEM keys. Watch the Gram–Schmidt profile collapse until the secret pops out, then make the key bigger.
 - **Grover vs real AES-128**: 16 unknown key bits, an exact 65,536-amplitude simulation racing brute force with the same oracle budget (201 calls vs 32,768).
-- A ranking of 35 French websites and an in-browser code scanner: paste a snippet, or pick a whole project folder and get the same score and JSON/Markdown reports as `pqc scan` (code, dependency manifests, certificates and keys), without uploading anything.
+- A ranking of 35 French websites and an in-browser code scanner: paste a snippet, or pick a whole project folder and get the same score and reports as `pqc scan` (code, dependency manifests, certificates and keys): JSON, Markdown, CycloneDX CBOM and the full dashboard, ready to save as a PDF. Nothing is installed or uploaded.
 
 **A post-quantum readiness audit tool**: it inventories the cryptography in a codebase, tests whether a TLS server is protected, measures what migration costs, and presents everything in a dashboard.
 
