@@ -10,7 +10,8 @@
   "candidates_read": 298,
   "missed": 63,
   "precision": 0.837,
-  "recall_estimated": 0.959
+  "recall_estimated": 0.959,
+  "precision_weighted": 0.824
  },
  {
   "round": 2,
@@ -23,6 +24,21 @@
   "candidates_read": 433,
   "missed": 96,
   "precision": 0.844,
-  "recall_estimated": 0.964
+  "recall_estimated": 0.964,
+  "precision_weighted": 0.852
+ },
+ {
+  "round": 3,
+  "date": "2026-12-23",
+  "projects": 26,
+  "files": 56472,
+  "findings": 8240,
+  "read": 299,
+  "false": 38,
+  "candidates_read": 225,
+  "missed": 14,
+  "precision": 0.873,
+  "recall_estimated": 0.978,
+  "precision_weighted": 0.775
  }
 ]
