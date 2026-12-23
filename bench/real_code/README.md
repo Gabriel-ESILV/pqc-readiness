@@ -29,11 +29,18 @@ false alarms come in clusters: in 14 of the 23 projects of round 3 with findings
 What the rounds changed beyond single rules: test code is recognised by file name too (a fifth of the files read were tests), copies of third-party code,
 translation files and lock files are left out, and the report counts what was left out.
 
+### Round 5: Vue, Svelte and PowerShell files only
+
+These file types were not opened until 23 December 2026: the report counted them as code it could not read. The scanner reads them since `2592dbf`. In the 104 projects
+above, used to write that part, they rarely hold cryptography (7 lines in 5,154 components, 18 in 123 scripts), so a new round of ordinary projects would have said
+nothing about them. The 26 projects of round 5 were therefore chosen because they are likely to use some in such files (certificate tools, administration panels, API clients), and only
+their `.vue`, `.svelte`, `.ps1` and `.psm1` files are read. Its result stands apart from the four rounds.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
    mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
-   list of a round is committed before any of its projects is scanned, and no project serves twice.
+   list of a round is committed before any of its projects is scanned, and no project serves twice. Round 5 has its own choice, explained above.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
    algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on) but gave no finding. The cap keeps one

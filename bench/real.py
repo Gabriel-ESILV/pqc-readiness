@@ -26,6 +26,7 @@ from pqc.rules import family
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
 CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
+ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
 CAP = {1: 30, 2: 30}  # lines judged per project and per kind (findings, candidates), 15 from round 3 on: one large project must not decide the result
 FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
 
@@ -41,12 +42,13 @@ WIDE = {
     "AES128": r"(?i:aes[-_]?128|aes.{0,40}(?<![0-9])128(?![0-9]))", "PQC": r"(?i:ml[-_]?kem|ml[-_]?dsa|slh[-_]?dsa|kyber|dilithium|sphincs|sntrup)",
 }
 # What it did not know in the first four rounds, learned from the interfaces of the libraries (bench/api.py) and added for the next ones: Diffie-Hellman written DH,
-# EC_KEY, NaCl's names, the curves of WebCrypto, the paddings of RSA, keys agreed from a password, short names of SHA-1 and AES-128
+# EC_KEY, NaCl's names, the curves of WebCrypto, the paddings of RSA, keys agreed from a password, short names of SHA-1 and AES-128; and, for browsers and Windows,
+# two libraries that say neither RSA nor ECDH, the classes that start with DES and SCHANNEL's Hashes\SHA
 FROM_ROUND_5 = {
     "asym": r"(?<![A-Za-z0-9])(?:DH|EC)(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:DH|EC|Dh|Ec)(?=[A-Z][a-z]|_)|(?<=[a-z_])(?:DH|EC|Dh)(?![A-Za-z])|(?<=_)(?:dh|ec|ecc)(?![a-z])|(?<![A-Za-z0-9])ecc?_"
             r"|(?i:crypto_(?:box|sign|kx|scalarmult)|(?<![a-z])nacl(?![a-z])|ecies|el_?gamal|mqv|schnorr|(?<![a-z])gost|j-?pake|spake|(?<![a-z])srp(?![a-z])|bls12|(?<![a-z0-9])sm2(?![a-z0-9])|x9[._]?6[23])"
-            r"|(?i:oaep|(?<![a-z])pss(?![a-z])|(?:public|private)_?(?:en|de)crypt|(?<![a-z0-9])p-?(?:256|384|521)(?![a-z0-9]))|(?<=_)PK_EC",
-    "SHA1": r"(?<=[A-Za-z0-9][-_])SHA(?![A-Za-z0-9])", "AES128": r"(?<![A-Za-z0-9])A128",
+            r"|(?i:oaep|(?<![a-z])pss(?![a-z])|(?:public|private)_?(?:en|de)crypt|(?<![a-z0-9])p-?(?:256|384|521)(?![a-z0-9]))|(?<=_)PK_EC|(?i:jsencrypt|eccrypto)",
+    "SHA1": r"(?<=[A-Za-z0-9][-_])SHA(?![A-Za-z0-9])|(?<=[\\/])SHA(?![A-Za-z0-9])", "DES": r"(?<![A-Za-z0-9])DES(?=[A-Z][a-z])", "AES128": r"(?<![A-Za-z0-9])A128",
 }
 WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
 WIDE = {k: re.compile(v) for k, v in WIDE.items()}
@@ -67,7 +69,7 @@ def in_scope(rel):
 
 def fetch(judged=False):
     """Each project at its pinned commit, without its history. A commit id is a hash of the content: nothing else can come.
-    With judged=True only the files that hold a verdict (about 700, instead of 300,000): enough for the measure."""
+    With judged=True only the files that hold a verdict (about 700, instead of 300,000): enough for the measure. For a round in ONLY, its types of file."""
     rows = verdicts()
     for p in projects():
         d = folder(p)
@@ -79,20 +81,25 @@ def fetch(judged=False):
         if judged and all(os.path.exists(os.path.join(d, f)) for f in files):
             continue
         os.makedirs(d, exist_ok=True)
-        git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, timeout=900).stdout.strip()
+        types, part = ONLY.get(p["round"]), judged or p["round"] in ONLY
+        git = lambda *a, stdin=None: subprocess.run(["git", "-C", d, *a], input=stdin, check=True, capture_output=True, text=True, timeout=900).stdout.strip()
         try:
             git("init", "-q")
             if "origin" not in git("remote"):
                 git("remote", "add", "origin", f"https://github.com/{p['repo']}")
-            git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if judged else []), "origin", p["commit"])
+            git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if part else []), "origin", p["commit"])
             assert git("rev-parse", "FETCH_HEAD") == p["commit"], p
-            git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD", *(["--", *files] if judged else []))
+            if types and not judged:
+                files = [f for f in git("ls-tree", "-r", "-z", "--name-only", "FETCH_HEAD").split("\0") if f.lower().endswith(types)]
+            # by name and to the letter: pages/[id].vue is a file, not a pattern
+            git("--literal-pathspecs", "-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD",
+                *(["--pathspec-from-file=-", "--pathspec-file-nul"] if part else []), stdin="\0".join(files) if part else None)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:       # a project moved or deleted: measured without it
             print(f"::warning::{p['repo']}: not fetched ({(getattr(e, 'stderr', '') or str(e)).strip().splitlines()[-1][:200]})", flush=True)
             continue
         if not judged:
             open(os.path.join(d, ".git", "pqc_ok"), "w").close()
-        print("fetched", p["repo"], p["tag"], f"({len(files)} files)" if judged else "", flush=True)
+        print("fetched", p["repo"], p["tag"], f"({len(files)} files)" if part else "", flush=True)
 
 
 def scan(p, candidates=False):
@@ -106,8 +113,9 @@ def scan(p, candidates=False):
         found |= {(rel, l, f) for l, f in here}
         if not candidates:
             continue
-        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
+        lines = S.read_text(path).splitlines()
         ext, block = S.file_kind(path), False
+        ext = ".ts" if ext in S.markup.KINDS else ext            # every line of a component, text included: what markup.py sets aside must be seen here
         for i, raw in enumerate(lines, 1):
             code, block = S.strip_comment(raw, ext, block)
             if S.IMPORT_LINE.search(code):
