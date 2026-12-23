@@ -102,7 +102,7 @@ About one name in four was missing again: the curves of web keys, the Diffie-Hel
 `dsaEncryption`).
 
 The rules were extended a third time: 663 of the 687 are now known. Left out: `aes`, `des` and `sha` as keywords of an IPsec proposal, `"EC"` or `"DH"` alone in quotes (Ecuador, a region),
-the drafts of HPKE and a few rare signatures. On the 104 real projects this third list adds 478 findings, all read, all real: web keys in Nextcloud, n8n, Gitea and Ghost, Salt's default
+the drafts of HPKE and a few rare signatures. On the 104 real projects this third list adds 478 findings, all read: one is a log message that names a constant, the others are real uses, such as web keys in Nextcloud, n8n, Gitea and Ghost, Salt's default
 `OAEP-SHA1`, the pre-computed groups and curves in Deno, the parsing of private keys in Spring Boot.
 
 ## What it changed
@@ -114,7 +114,7 @@ the drafts of HPKE and a few rare signatures. On the 104 real projects this thir
 | After the second list | 24,782 |
 | After the third list | 25,256 |
 
-2,510 lines in 42 of the 104 projects had been missed. `bench/real_code` had not seen them: its broader pattern, which finds the candidates for misses, did not know these names either.
+2,510 more lines in 42 of the 104 projects, nearly all of them real uses that had been missed. `bench/real_code` had not seen them: its broader pattern, which finds the candidates for misses, did not know these names either.
 It does from round 5 on.
 
 ## Limits

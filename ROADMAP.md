@@ -90,7 +90,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner: files it does not open yet and that hold code (Vue, Svelte, Dart, Groovy): count them in the 104 projects first, then decide.
+1. Scanner: files it does not open yet and that hold code. In the 104 projects: Vue 4,754 files in 11 projects, ERB 1,554 in 9, Dart 865 in 2, Gradle and Groovy 908 in 10, PowerShell 782 in 20, Svelte 424 in 3. Vue and PowerShell first.
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

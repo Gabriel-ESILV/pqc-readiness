@@ -38,6 +38,12 @@ def test_floor():
     assert not low, low
 
 
+def test_the_command_prints_the_three_lists(capsys):
+    api.main(["--check"])
+    out = capsys.readouterr().out
+    assert [out.count(x) for x in ("First list", "Second list", "Third list", "ALL")] == [1, 1, 1, 3] and "OpenSSL" in out and "Azure Key Vault" in out
+
+
 def test_a_name_is_read_in_a_line_of_code():
     assert api.found("EC_KEY_new", "call", ".c") == {"asym"} and api.found("EC_KEY_new", "const", ".c") == {"asym"}
     assert api.found("DHPublicKey", "class", ".java") == {"asym"} and api.found("Widget", "class", ".cs") == set()
