@@ -1,6 +1,6 @@
 # The names the cryptographic libraries use
 
-`python -m bench.api` asks the scanner about the public interface of 20 libraries, name by name.
+`python -m bench.api` asks the scanner about the public interface of 36 libraries, name by name.
 
 ## Why it exists
 
@@ -44,8 +44,37 @@ keep it from falling (`floor.json`).
 On the 104 projects of `bench/real_code` the new names add about 2,000 findings to 23,000. They were read by sampling every project; the handful that were wrong
 (a two-letter variable in minified JavaScript, a surname in a list, the name of a Go module) are fixed and tested.
 
+## Second list: 1,421 names, 16 libraries
+
+The rules had been written with the first list in hand, so another one was needed to know what they are worth: 16 libraries that had never been used to write a rule,
+chosen, extracted and committed (`0551b54`) before the scanner was asked about any of them. Each figure is a single measure.
+
+| Library | Names | Rules of `2a618f5`, before the first list | Rules of `362c211`, after it |
+|---|---|---|---|
+| GnuTLS 3.8 | 245 | 64 % | 79 % |
+| Libgcrypt 1.12 | 80 | 34 % | 36 % |
+| NSS 3.135 | 264 | 77 % | 81 % |
+| Nettle 4.0 | 187 | 81 % | 85 % |
+| LibTomCrypt 1.18 | 101 | 52 % | 57 % |
+| Botan 3.14 | 40 | 40 % | 62 % |
+| Crypto++ 8.9 | 91 | 49 % | 66 % |
+| phpseclib 3.0 | 138 | 70 % | 83 % |
+| node-forge 1.4 | 24 | 71 % | 71 % |
+| PyNaCl 1.6 | 46 | 24 % | 74 % |
+| JJWT 0.13 | 31 | 77 % | 100 % |
+| Tink for Java 1.24 | 55 | 91 % | 91 % |
+| Swift Crypto 5.4 | 58 | 95 % | 95 % |
+| HashiCorp Vault 2.2 (transit engine) | 20 | 100 % | 100 % |
+| Google Cloud KMS | 29 | 100 % | 100 % |
+| Ruby OpenSSL 4.1 | 12 | 100 % | 100 % |
+| **All** | **1,421** | **68 %** | **77 %** |
+
+**77 %** is the honest figure: about one name in four of a library never looked at before is unknown to the scanner. Learning the first list by heart gained nine points
+on the second one, no more.
+
 ## Limits
 
 - Functions weigh as much as each other: 215 functions of OpenSSL share the prefix `EC_`.
 - One name per line of code. How a project wraps or renames these functions is what `bench/real_code` measures.
+- The second list is not entirely foreign to the first: PyNaCl's bindings carry libsodium's names, which explains most of its jump from 24 % to 74 %.
 - Names of general functions that take the algorithm as an argument (`EVP_PKEY_Q_keygen`, `Signature.getInstance`) are not in the list.
