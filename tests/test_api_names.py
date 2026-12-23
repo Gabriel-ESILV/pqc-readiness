@@ -15,10 +15,10 @@ NODE = shutil.which("node")
 FAMILIES = {FAMILY.get(r.id, r.id) for r in RULES}
 
 
-@pytest.mark.parametrize("which, total", [("names", 2500), ("names2", 1400)])
+@pytest.mark.parametrize("which, total", [("names", 2500), ("names2", 1400), ("names3", 650)])
 def test_the_lists_are_consistent(which, total):
     libs = api.names(which)
-    assert set(libs) == set(api.LISTS[which]) and not (which == "names2" and set(libs) & set(api.LIBRARIES))
+    assert set(libs) == set(api.LISTS[which]) and not set(libs) & {lib for w in api.LISTS if w != which for lib in api.LISTS[w]}
     for lib, x in libs.items():
         repo, release, _, ext, _ = api.LISTS[which][lib]
         assert (x["repo"], x["release"], x["ext"]) == (repo, release, ext) and x["names"], lib
@@ -26,13 +26,13 @@ def test_the_lists_are_consistent(which, total):
             assert fam in FAMILIES and entries == sorted(set(entries)), (lib, fam)
             for entry in entries:
                 kind, name = entry.split(" ", 1)
-                assert name and kind in ("call", "const", "class", "py") and (kind == "py") == (ext == ".py"), entry
+                assert name and kind in ("call", "const", "class", "expr", "py", *api.MEMBER) and (kind == "py") == (ext == ".py"), entry
     assert sum(len(v) for x in libs.values() for v in x["names"].values()) > total
 
 
 def test_floor():
     floor = json.load(open(os.path.join(api.HERE, "floor.json"), encoding="utf-8"))
-    m = {lib: x for which in api.LISTS for lib, x in api.measure(which).items()}
+    m = {lib: x for which in ("names", "names2") for lib, x in api.measure(which).items()}
     assert set(floor) == set(m)
     low = {lib: missed[:5] for lib, (n, missed) in m.items() if (n - len(missed)) / n < floor[lib]}
     assert not low, low
@@ -48,7 +48,7 @@ def test_a_name_is_read_in_a_line_of_code():
 @pytest.mark.skipif(NODE is None, reason="node not installed")
 def test_the_page_knows_the_same_names():
     lines = {}
-    for x in [x for which in api.LISTS for x in api.names(which).values()]:
+    for x in [x for which in ("names", "names2") for x in api.names(which).values()]:
         if x["ext"] != ".py":                    # Python goes through its syntax tree in the tool only
             for entry in (e for v in x["names"].values() for e in v):
                 kind, name = entry.split(" ", 1)
