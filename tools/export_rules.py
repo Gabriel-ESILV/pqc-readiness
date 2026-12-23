@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pqc import ignore as I  # noqa: E402
+from pqc import markup as K  # noqa: E402
 from pqc import rules as R  # noqa: E402
 from pqc import scanner as S  # noqa: E402
 
@@ -111,6 +112,8 @@ def build():
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
         "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "cLike": sorted(S.C_LIKE), "initialsOf": list(S.INITIALS_OF), "minified": S.MINIFIED, "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
         "extensions": sorted(S.EXTENSIONS), "before": S.BEFORE,
+        # Vue and Svelte components (pqc/markup.py)
+        "markup": {"kinds": list(K.KINDS), "re": {k: js(getattr(K, k)) for k in ("VUE", "SVELTE", "ATTR", "EXPRESSION", "BOUND", "SHOWN", "FOR_THE_PAGE", "LABEL_IS_VALUE", "QUOTED")}},
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS),
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
@@ -139,6 +142,7 @@ def build():
                                                       (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "VENDOR_DIR"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "INVENTORY"), (S, "NOT_TEXT"), (S, "TEMPLATE_LIT"),
                                                       (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
                                                       (S, "IMPORT_START"), (S, "PROTOTYPE"), (S, "TF_NAME"), (S, "INITIALS"), (S, "LABEL"), (S, "CHOICE"), (S, "VALUE"), (S, "USAGE"), (S, "SHORT"), (S, "TOOL"),
+                                                      (S, "TRANSLATED"), (S, "SCREEN"), (S, "PS_DECL"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")

@@ -126,8 +126,14 @@
   const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, { n: v })).join(", ");
   const unreadText = (u) => Object.entries(u).map(([k, v]) => `${k} (${v})`).join(", ");
 
+  /** read_text() of pqc/scanner.py: UTF-8, or UTF-16 when the file starts with the mark of that encoding. */
+  function decode(buffer) {
+    const [a, b] = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+    return new TextDecoder(a === 0xff && b === 0xfe ? "utf-16le" : a === 0xfe && b === 0xff ? "utf-16be" : "utf-8").decode(buffer);
+  }
+
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, decode, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

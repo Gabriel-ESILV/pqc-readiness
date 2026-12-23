@@ -1,5 +1,5 @@
 /* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of code_lines(), settle(),
- * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py, with the rules and
+ * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py and of code_of() from pqc/markup.py, with the rules and
  * filters generated from the Python code (scan-rules.js, tools/export_rules.py) and the project's own words to ignore
  * (scan-ignore.js, loaded first). tests/test_scan_js.py runs it on
  * every corpus file and requires the same findings as Python. Python files: the command-line tool reads their syntax
@@ -33,6 +33,9 @@
   const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
   const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
+  const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
+  const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g");
+  const [BOUND, SHOWN, FOR_THE_PAGE, LABEL_IS_VALUE] = [`^(?:${MK.BOUND})`, `^(?:${MK.SHOWN})$`, `^(?:${MK.FOR_THE_PAGE})$`, `^(?:${MK.LABEL_IS_VALUE})$`].map((x) => new RegExp(x));
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
@@ -53,7 +56,50 @@
     return R.aliases[ext] || ext;
   }
 
+  /** code_of() of pqc/markup.py: a Vue or Svelte component, everything but its code turned into spaces (same lines). */
+  function codeOf(text, kind) {
+    let out = "", at = 0;
+    const blank = (t) => t.replace(/[^\n]/g, " "), skip = (to) => { out += blank(text.slice(at, to)); at = to; };
+    const keep = (from, to, shown) => { skip(from); const part = text.slice(from, to); out += shown ? part.replace(QUOTED, blank) : part; at = to; };
+    for (const m of text.matchAll(kind === ".vue" ? VUE : SVELTE)) {
+      if (m[1] === "script") keep(...m.indices[2]);
+      else if (m[5] !== undefined) keep(...m.indices[5]);                            // {{ … }}, or { … } in Svelte
+      else if (m[4] !== undefined) {                                                 // a tag
+        const from = m.indices[4][0];
+        for (const a of m[4].matchAll(ATTR)) {
+          const name = a[1], k = [2, 3, 4, 5].find((i) => a[i] !== undefined);
+          if (k === undefined) continue;
+          const shown = !!name && SHOWN.test(name) && !(name.endsWith("label") && LABEL_IS_VALUE.test(m[3]));
+          const [x, y] = a.indices[k].map((i) => i + from), start = name && a.indices[1][0] + from;
+          if (k > 3 || (kind === ".vue" && BOUND.test(name))) {
+            if (name && !shown) keep(start, x - 1);
+            keep(x, y, shown);
+          } else if (kind === ".svelte" && a[k].includes("{")) {
+            for (const e of a[k].matchAll(EXPRESSION)) keep(x + e.index + 1, x + e.index + e[0].length - 1, shown);
+          } else if (!shown && !FOR_THE_PAGE.test(name)) keep(start, y + 1);
+        }
+      }
+    }
+    skip(text.length);
+    return out;
+  }
+
+  function stripPowershell(line, inBlock) {
+    let out = "", i = 0, quote = null;
+    while (i < line.length) {
+      const c = line[i], nxt = line.slice(i + 1, i + 2);
+      if (inBlock) { inBlock = !(c === "#" && nxt === ">"); i += inBlock ? 1 : 2; }
+      else if (c === "`" && quote !== "'") { out += nxt === '"' || nxt === "'" ? "\\" + nxt : " "; i += 2; }
+      else if (quote) { if (c === quote) quote = null; out += c === "\\" ? "/" : c; i++; }
+      else if (c === "<" && nxt === "#") { inBlock = true; i += 2; }
+      else if (c === "#" && (!i || " \t;(){}|,".includes(line[i - 1]))) break;
+      else { if (c === '"' || c === "'") quote = c; out += c === "\\" ? "/" : c; i++; }
+    }
+    return [out, inBlock];
+  }
+
   function stripComment(line, ext, inBlock) {
+    if (ext === ".ps1") return stripPowershell(line, inBlock);
     if (!inBlock && !line.includes("/") && !line.includes("#")) return [line, false];        // no comment can start here
     let out = "", i = 0, quote = null;
     while (i < line.length) {
@@ -92,8 +138,11 @@
   function maskProse(code, ext) {
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
-    return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => (
-      isProse(m, all.slice(Math.max(0, at - R.before), at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m.includes("[-") ? m.replace(USAGE, "") : m));      // interpolated code stays, as in mask_prose()
+    return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => {
+      const before = all.slice(Math.max(0, at - R.before), at);
+      if (isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before))) return '"' + (m.match(INTERP) || []).join(" ") + '"';     // interpolated code stays, as in mask_prose()
+      return m.includes("[-") ? m.replace(USAGE, "") : m;
+    });
   }
   const textLine = (code) => (code.match(PROSE_WORD) || []).length >= 5 && !NOT_TEXT.test(code);
   function plainProse(code) {
@@ -104,7 +153,7 @@
   const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
   function maskDecl(code, ext) {
     code = code.replace(GO_RECEIVER, "$1");
-    const m = DECL_NAME.exec(code) || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) : null);
+    const m = (ext === ".ps1" ? PS_DECL : DECL_NAME).exec(code) || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) : null);
     if (!m) return ext === ".tf" || ext === ".hcl" ? code.replace(TF_NAME, '$1"_"') : code;
     const [a, b] = m.indices[m.findIndex((x, i) => i > 0 && x)];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
@@ -139,14 +188,16 @@
 
   /** The lines of a file that set off a rule, before what the project ignores: [{ line, raw, code, rules }]. */
   function readLines(lines, ext) {
-    const found = [], text = lines.join("\n"), low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
+    let text = lines.join("\n");
+    const found = [], shown = lines, low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
     if (!needles.length) return found;
+    if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component: its code
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`, "g") : null;
-    const multi = BRACE_IMPORT.has(ext) || ext === ".go"; let inBlock = false, goImports = false, braces = 0;
+    const multi = BRACE_IMPORT.has(ext) || ext === ".go", opens = ext === ".ps1" ? "<#" : "/*"; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
       // nothing to find here, and nothing that changes how the next lines are read
-      if (!inBlock && !braces && !goImports && !raw.includes("/*") && !hasOne(raw.toLowerCase(), needles) && !(multi && IMPORT_START.test(raw))) return;
+      if (!inBlock && !braces && !goImports && !raw.includes(opens) && !hasOne(raw.toLowerCase(), needles) && !(multi && IMPORT_START.test(raw))) return;
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
       if (BRACE_IMPORT.has(ext)) {
         if (braces > 0) { braces += depth(code); return; }
@@ -164,7 +215,7 @@
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
       const rules = rulesOf(code);
-      if (rules.length) found.push({ line: k + 1, raw, code, rules });
+      if (rules.length) found.push({ line: k + 1, raw: shown[k], code, rules });
     });
     return found;
   }
@@ -189,6 +240,7 @@
   /** The lines of one file's text that set off a rule; `name` picks the comment syntax ("app.js", "Dockerfile", "sshd_config"). */
   function readText(text, name) {
     const ext = fileKind(name);
+    if (text.startsWith("\ufeff")) text = text.slice(1);
     if ((ext === ".ts" && QT_TS.test(text)) || (ext === ".json" && INVENTORY.test(text))) return [];           // a Qt translation file; an earlier report
     return readLines(splitLines(text), ext);
   }
@@ -245,5 +297,5 @@
     return TRANSLATION.test(rel) ? "translations" : null;
   }
 
-  return { supported: true, scanText, readText, settle, wordFor, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut };
+  return { supported: true, scanText, readText, settle, wordFor, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut, codeOf };
 });

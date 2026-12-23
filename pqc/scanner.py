@@ -20,6 +20,7 @@ import re
 from collections import Counter
 from datetime import date
 
+from . import markup
 from .rules import route_like, matching, may_match, needles_in, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
@@ -27,7 +28,7 @@ from .i18n import t, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile", ".ps1", *markup.KINDS}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf",
                ".cargo_vcs_info.json": ".vcs",       # the commit a crate was published from, as {"git": {"sha1": …}}: not read
@@ -35,13 +36,13 @@ KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf
                "package-lock.json": ".lock", "npm-shrinkwrap.json": ".lock", "pnpm-lock.yaml": ".lock", "packages.lock.json": ".lock"}
 # other extensions of the same languages, read with the same comment syntax
 ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
-           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py"}
+           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1"}
 # Source code in languages the rules were not written for: not read, and the report says so. A project written in Dart
 # must not get an A because nothing was looked at.
 UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy", ".gradle": "Groovy", ".clj": "Clojure", ".cljs": "Clojure",
           ".ex": "Elixir", ".exs": "Elixir", ".erl": "Erlang", ".hs": "Haskell", ".ml": "OCaml", ".fs": "F#", ".fsx": "F#", ".vb": "Visual Basic",
-          ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia", ".ps1": "PowerShell", ".psm1": "PowerShell", ".vue": "Vue",
-          ".svelte": "Svelte", ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
+          ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia",
+          ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
           ".f90": "Fortran", ".zig": "Zig", ".nim": "Nim", ".cls": "Apex", ".sql": "SQL"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
@@ -49,7 +50,7 @@ SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "bu
 TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
 # Copies of other people's code: like node_modules, checked as dependencies. --include-vendored reads them.
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
-TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$")
+TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$|[._-][Tt]ests?\.psm?1$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
 TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
@@ -57,7 +58,7 @@ HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", "
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
-                         r"|package\s|(?:using\s+)?namespace\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"'])")
+                         r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"'])")
 # import { a, md5 } from "x"; use crate::{ crypto::{rsa_private_key}, … }; written over several lines
 IMPORT_OPEN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:use|import)\s[^;]*$")
 BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php"}
@@ -83,8 +84,9 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
 
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
-                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$"
-                     r"|(?<![A-Za-z0-9])(?:\$?t|tr|_|__|n?gettext|trans|translate|NSLocalizedString)\(\s*$")            # t("RSA private key"): interface text
+                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
+# What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
+TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString)\(\s*$")
 
 
 BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
@@ -127,6 +129,10 @@ PROTOTYPE = re.compile(
     r"^\s*[-+]\s*\([^()]*(?:\([^()]*\))?[^()]*\)\s*([A-Za-z_]\w*)"
     r"|^\s*(?!(?:return|else|throw|new|delete|case|goto|co_\w+|typedef|using|sizeof|await|yield|do)\b)(?:[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+|\s*[*&]+\s*)){1,5}([A-Za-z_]\w*)\s*\("
     r"(?=\s*(?:void\s*)?\)|\s*(?:(?:const|struct|unsigned|enum)\s+)*[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+(?:const\s+)?[*&]*\s*|\s*[*&]+\s*(?:const\s+)?)[A-Za-z_]\w*\s*[,)\[=])[^;{}]*\)[^;{}()]*;\s*$")
+# PowerShell: function global:New-RsaKey {, whatever the capitals
+PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|local|private):)?([A-Za-z_][\w-]*)", re.IGNORECASE)
+# …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
+SCREEN = re.compile(r"\bwrite-(?:host|verbose|debug|warning|information|error|progress|log\w*)\b[^|;]*$", re.IGNORECASE)
 # Terraform: the name given to a resource (resource "azurerm_disk_encryption_set" "des")
 TF_NAME = re.compile(r"^(\s*(?:resource|data)\s+\"[^\"]*\"\s+)\"[^\"]*\"")
 
@@ -138,9 +144,9 @@ def _blank(code: str, m, groups: int) -> str:
 
 def mask_decl(code: str, ext: str = "") -> str:
     code = GO_RECEIVER.sub(r"\1", code)
-    m = DECL_NAME.search(code)
+    m = PS_DECL.match(code) if ext == ".ps1" else DECL_NAME.search(code)
     if m:
-        return _blank(code, m, DECL_NAME.groups)
+        return _blank(code, m, m.re.groups)
     if ext in C_LIKE:
         m = PROTOTYPE.match(code)
         return _blank(code, m, PROTOTYPE.groups) if m else code
@@ -218,7 +224,8 @@ def mask_prose(code: str, ext: str = "") -> str:
     code = SRC_FILE.sub('""', code)
     def sub(m):
         text = m.group(0)
-        if is_prose(text, m.string[max(0, m.start() - BEFORE):m.start()]) or route_like(text[1:-1]):
+        before = m.string[max(0, m.start() - BEFORE):m.start()]
+        if is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)):
             return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return USAGE.sub("", text) if "[-" in text else text
     return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
@@ -325,8 +332,37 @@ def file_kind(path: str) -> str:
     return KNOWN_NAMES.get(name) or ALIASES.get(ext, ext)
 
 
+def strip_powershell(line: str, in_block: bool):
+    """The same for PowerShell: # to the end of the line, <# … #> over several. Its escape character is ` and \\ only separates folders: strings come out
+    written as in the other languages ("C:\\Keys\\" becomes "C:/Keys/", `" becomes \\")."""
+    out, i, quote = [], 0, None
+    while i < len(line):
+        c, nxt = line[i], line[i + 1: i + 2]
+        if in_block:
+            in_block = not (c == "#" and nxt == ">")
+            i += 1 if in_block else 2
+        elif c == "`" and quote != "'":              # an escaped character, or a line that goes on
+            out.append("\\" + nxt if nxt in ('"', "'") else " ")
+            i += 2
+        elif quote:
+            quote = None if c == quote else quote
+            out.append("/" if c == "\\" else c)
+            i += 1
+        elif c == "<" and nxt == "#":
+            in_block, i = True, i + 2
+        elif c == "#" and (not i or line[i - 1] in " \t;(){}|,"):         # not in the middle of a word
+            break
+        else:
+            quote = c if c in "\"'" else None
+            out.append("/" if c == "\\" else c)
+            i += 1
+    return "".join(out), in_block
+
+
 def strip_comment(line: str, ext: str, in_block: bool):
     """Strip comments from a line (respecting strings). Returns (code, in_block)."""
+    if ext == ".ps1":
+        return strip_powershell(line, in_block)
     if not in_block and "/" not in line and "#" not in line:        # no comment can start here
         return line, False
     out, i, quote = [], 0, None
@@ -378,11 +414,18 @@ def scan_file(path, root):
     return read_file(path, root)[0]
 
 
+def read_text(path) -> str:
+    """The text of a file: UTF-8, or UTF-16 when it starts with the mark of that encoding, as many older Windows scripts do."""
+    with open(path, "rb") as f:
+        data = f.read()
+    text = data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="ignore")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def read_file(path, root, ignore=Ignore()):
     """(findings, what the project's list or a `pqc: ignore` comment takes out) for a file."""
     try:
-        with open(path, encoding="utf-8", errors="ignore") as f:
-            text = f.read()
+        text = read_text(path)
     except OSError:
         return [], []
     rel = os.path.relpath(path, root)
@@ -408,12 +451,16 @@ def code_lines(lines, ext):
     needles = needles_in(text)
     if not needles:
         return
+    if ext in markup.KINDS:                    # a Vue or Svelte component: its code, read like TypeScript
+        text = markup.code_of(text, ext)
+        lines, ext = text.split("\n"), ".ts"
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
     names = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])") if names else None
     in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
+    opens = "<#" if ext == ".ps1" else "/*"
     for lineno, raw in enumerate(lines, 1):
         # nothing to find here, and nothing that changes how the next lines are read: no comment to open, no import over several lines
-        if not in_block and not braces and not go_imports and "/*" not in raw and not may_match(raw, needles) and not (multi and IMPORT_START.match(raw)):
+        if not in_block and not braces and not go_imports and opens not in raw and not may_match(raw, needles) and not (multi and IMPORT_START.match(raw)):
             continue
         code, in_block = strip_comment(raw, ext, in_block)
         if ext in BRACE_IMPORT_EXT:            # import { a, md5 } from "x" and use crate::{ … }; over several lines

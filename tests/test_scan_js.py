@@ -90,3 +90,13 @@ def test_old_browser_is_detected_not_crashed():
     assert json.loads(out) == [False, []]
     assert "too old for the in-page scanner" in open(os.path.join(ROOT, "docs", "index.html")).read()
     assert "trop ancien pour le scanner" in open(os.path.join(ROOT, "docs", "fr", "index.html")).read()
+
+
+@pytest.mark.parametrize("page, text", [("index.html", r"for (\d+) languages and configuration files to choose from"), ("fr/index.html", r"pour (\d+) langages et fichiers de configuration au choix")])
+def test_the_menu_of_languages(page, text):
+    """The number written above the menu is the number of its entries, and each entry has a file name the scanner reads."""
+    html = open(os.path.join(ROOT, "docs", page), encoding="utf-8").read()
+    menu = re.findall(r'<option value="(\w+)">', re.search(r'<select id="lang".*?</select>', html, re.S).group(0))
+    names = dict(re.findall(r'(\w+): "([^"]+)"', re.search(r"const FILES = \{(.*?)\};", html, re.S).group(1)))
+    assert int(re.search(text, html).group(1)) == len(menu) and set(menu) == set(names)
+    assert not [n for n in names.values() if S.file_kind(n) not in S.EXTENSIONS]

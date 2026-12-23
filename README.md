@@ -138,7 +138,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 **Measured accuracy:** the scanner was run on **104 open-source projects it had never seen** (14 languages, from curl and PostgreSQL to WordPress and Spring Boot), in four rounds of 26. Each list was committed before any scan, then lines were drawn at random and read one by one. Precision **0.84, 0.84, 0.87 and 0.90** (241 false alarms among 1,684 findings read), recall at most 0.96 to 0.98. So on a new project, about one finding in ten is wrong going by the last round, one in seven over the four; with 311 lines read, the true figure of the last round lies between 0.83 and 0.95. They come in clusters, where a word means something else: DSA is a European law in Discourse and a shared memory area in PostgreSQL, `sha1` a commit id in Git; in 12 of the 24 projects of the last round with findings, none of the lines read was a false alarm. Each round's errors were fixed before the next; with today's rules the same lines give 0.97 and 0.99, which flatters the scanner since they served to correct it. It was also asked about **4,684 names, one by one** (the interfaces of 36 cryptographic libraries, the registries of the standards, the values two clouds take): before the rules were extended with each of the three lists, they knew 62 %, 77 % and 76 % of it. They know them now; in a library never looked at before, about one name in four goes unnoticed ([bench/api_names](bench/api_names/README.md)). Before that, 14 rounds on code written for the purpose had given 0.96 to 1.00 (precision) and 0.77 to 1.00 (recall): too flattering, hence the real projects. Protocol, projects and every verdict: [bench/real_code](bench/real_code/README.md); every error of the written corpora: [bench/ACCURACY.md](bench/ACCURACY.md). The tests and the weekly CI fail if these scores drop.
 
-**Files read:** Python (syntax tree), Java, Kotlin, JavaScript, TypeScript, Go, Rust, Swift, C, C++, C#, PHP, Ruby, and configuration files: YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
+**Files read:** Python (syntax tree), Java, Kotlin, JavaScript, TypeScript, Vue and Svelte components, Go, Rust, Swift, C, C++, C#, PHP, Ruby, shell, PowerShell, and configuration files: YAML, JSON, `.conf` (nginx, HAProxy…), `.properties`, OpenSSL `.cnf`, `sshd_config` / `ssh_config`, Terraform (`.tf`, `.tfvars`, `.hcl`).
 
 **How it avoids false positives:**
 - **Python: AST analysis.** The tool detects real *calls* (`rsa.generate_private_key()`, `hashlib.md5()`…) and resolves aliases (`from hashlib import md5 as h`). Comments, docstrings and bare `import`s are ignored.
@@ -218,7 +218,7 @@ It prints a Markdown summary: the score before and after; findings added and rem
 
 ## pre-commit hook
 
-Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, RC4…), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:
+Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, 3DES), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:
 
 ```yaml
 repos:

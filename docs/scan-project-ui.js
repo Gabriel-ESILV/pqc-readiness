@@ -121,7 +121,7 @@
         if (performance.now() - shown > 120) { status.textContent = L.reading(k, all); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
         try {
           if (binary) dest.push({ rel: it.rel, bytes: new Uint8Array(await it.file.arrayBuffer()) });
-          else { const f = { rel: it.rel, text: await it.file.text() }; dest.push(dest === files ? PQCProject.read(f) : f); }
+          else { const f = { rel: it.rel, text: PQCProject.decode(await it.file.arrayBuffer()) }; dest.push(dest === files ? PQCProject.read(f) : f); }
         } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
       }
     }

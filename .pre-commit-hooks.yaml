@@ -1,6 +1,6 @@
 - id: pqc-scan
   name: post-quantum readiness
-  description: Blocks a commit whose added lines use cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, RC4...), and any committed private key.
+  description: Blocks a commit whose added lines use cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, 3DES), and any committed private key.
   entry: pqc-hook
   language: python
   types: [file]

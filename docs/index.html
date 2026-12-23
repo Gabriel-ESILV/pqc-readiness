@@ -867,7 +867,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Try it</p>
     <h2>Scan a code snippet</h2>
     <div class="prose">
-      <p>Paste code or pick an example. The analysis runs entirely in your browser: nothing is sent anywhere. It runs the real rules of <code>pqc scan</code>, generated from its code, for 22 languages and configuration files to choose from (from Python and Java to Dockerfiles, nginx and <code>sshd_config</code>): a test checks that the page and the tool give the same findings and the same score on all 120 files of the accuracy corpora. The command-line tool goes further on Python: it reads the syntax tree instead of matching patterns.</p>
+      <p>Paste code or pick an example. The analysis runs entirely in your browser: nothing is sent anywhere. It runs the real rules of <code>pqc scan</code>, generated from its code, for 25 languages and configuration files to choose from (from Python and Java to Dockerfiles, nginx and <code>sshd_config</code>): a test checks that the page and the tool give the same findings and the same score on every file of the accuracy corpora. The command-line tool goes further on Python: it reads the syntax tree instead of matching patterns.</p>
     </div>
 
     <div class="scanner figure">
@@ -879,6 +879,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <option value="java">Java</option>
             <option value="js">JavaScript</option>
             <option value="ts">TypeScript</option>
+            <option value="vue">Vue</option>
+            <option value="svelte">Svelte</option>
             <option value="go">Go</option>
             <option value="c">C</option>
             <option value="cpp">C++</option>
@@ -889,6 +891,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <option value="php">PHP</option>
             <option value="rb">Ruby</option>
             <option value="sh">Shell</option>
+            <option value="ps1">PowerShell</option>
             <option value="docker">Dockerfile</option>
             <option value="yaml">YAML (Kubernetes, CI, Ansible…)</option>
             <option value="tf">Terraform</option>
@@ -1343,9 +1346,9 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
   const TAG = { CRITICAL: "crit", HIGH: "vuln", MEDIUM: "vuln", INFO: "safe" };
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
   // one file name per choice: it decides the comment syntax and the masks, exactly as for a file in a repository
-  const FILES = { py: "snippet.py", java: "Snippet.java", js: "snippet.js", ts: "snippet.ts", go: "snippet.go", c: "snippet.c",
+  const FILES = { py: "snippet.py", java: "Snippet.java", js: "snippet.js", ts: "snippet.ts", vue: "Snippet.vue", svelte: "Snippet.svelte", go: "snippet.go", c: "snippet.c",
     cpp: "snippet.cpp", cs: "Snippet.cs", rs: "snippet.rs", kt: "Snippet.kt", swift: "Snippet.swift", php: "snippet.php", rb: "snippet.rb",
-    sh: "snippet.sh", docker: "Dockerfile", yaml: "snippet.yaml", tf: "main.tf", conf: "nginx.conf", env: ".env", sshd: "sshd_config",
+    sh: "snippet.sh", ps1: "snippet.ps1", docker: "Dockerfile", yaml: "snippet.yaml", tf: "main.tf", conf: "nginx.conf", env: ".env", sshd: "sshd_config",
     cnf: "openssl.cnf", properties: "application.properties" };
 
   function scan(text, lang) {
