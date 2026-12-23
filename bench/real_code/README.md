@@ -36,6 +36,15 @@ above, used to write that part, they rarely hold cryptography (7 lines in 5,154 
 nothing about them. The 26 projects of round 5 were therefore chosen because they are likely to use some in such files (certificate tools, administration panels, API clients), and only
 their `.vue`, `.svelte`, `.ps1` and `.psm1` files are read. Its result stands apart from the four rounds.
 
+| Files | Findings read | False alarms | Precision | Candidate lines read | Misses |
+|---|---|---|---|---|---|
+| Vue and Svelte components: Hoppscotch, IT Tools, 1Panel, Koel, NocoDB, GitLab, JumpServer, Halo, Kestra, Kong Manager, DataEase, wg-easy, Open WebUI, GitButler, Windmill | 72 | 6 | 0.92 | 34 | 0 |
+| PowerShell scripts: Scoop, Chocolatey, GitHub's runner images, Posh-ACME, CertificateDsc, CSS-Exchange, PSAppDeployToolkit, dbatools, Pester, .NET Arcade | 86 | 1 | 0.99 | 47 | 6 |
+| Both | 158 | 7 | **0.96** (95 % interval 0.91 to 0.99) | 81 | 6 (recall at most 0.98) |
+
+The 26th project of the list, PocketBase, no longer has any such file at the pinned release. In 14,741 files the scanner reported 423 lines, most of them in the scripts: 12 of the 26 projects
+have none. The interface of an application chooses or shows an algorithm far more often than it uses one: the lists of a JWT form, the cipher suites a panel suggests, a fingerprint on a page.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,

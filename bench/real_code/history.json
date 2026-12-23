@@ -54,5 +54,20 @@
   "precision": 0.897,
   "recall_estimated": 0.959,
   "precision_weighted": 0.927
+ },
+ {
+  "round": 5,
+  "date": "2026-12-23",
+  "only": ".vue .svelte .ps1 .psm1",
+  "projects": 26,
+  "files": 14741,
+  "findings": 423,
+  "read": 158,
+  "false": 7,
+  "candidates_read": 81,
+  "missed": 6,
+  "precision": 0.956,
+  "recall_estimated": 0.976,
+  "precision_weighted": 0.978
  }
 ]

@@ -89,11 +89,15 @@ def fetch(judged=False):
                 git("remote", "add", "origin", f"https://github.com/{p['repo']}")
             git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if part else []), "origin", p["commit"])
             assert git("rev-parse", "FETCH_HEAD") == p["commit"], p
-            if types and not judged:
-                files = [f for f in git("ls-tree", "-r", "-z", "--name-only", "FETCH_HEAD").split("\0") if f.lower().endswith(types)]
-            # by name and to the letter: pages/[id].vue is a file, not a pattern
-            git("--literal-pathspecs", "-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD",
-                *(["--pathspec-from-file=-", "--pathspec-file-nul"] if part else []), stdin="\0".join(files) if part else None)
+            if part:
+                tree = dict(reversed(x.split("\t", 1)) for x in git("ls-tree", "-r", "-z", "FETCH_HEAD").split("\0") if " blob " in x)
+                files = [f for f in (files if judged else tree) if f in tree and (judged or f.lower().endswith(types))]
+                # all their contents at once: the checkout would ask for them one by one
+                git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "--stdin", "origin", stdin="".join(tree[f].split()[2] + "\n" for f in files))
+            # by name and to the letter: pages/[id].vue is a file, not a pattern. Without any name, git would take the whole project
+            if files or not part:
+                git("--literal-pathspecs", "-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD",
+                    *(["--pathspec-from-file=-", "--pathspec-file-nul"] if part else []), stdin="\0".join(files) if part else None)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:       # a project moved or deleted: measured without it
             print(f"::warning::{p['repo']}: not fetched ({(getattr(e, 'stderr', '') or str(e)).strip().splitlines()[-1][:200]})", flush=True)
             continue

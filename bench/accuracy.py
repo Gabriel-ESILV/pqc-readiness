@@ -115,6 +115,7 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
 def _real_code():
     """The measure on open-source projects (bench/real.py), as recorded at the end of each round, before its errors were fixed."""
     h = json.load(open(os.path.join(HERE, "real_code", "history.json"), encoding="utf-8"))
+    part, h = [r for r in h if r.get("only")], [r for r in h if not r.get("only")]       # rounds about a few file types stand apart
     floor = json.load(open(os.path.join(HERE, "real_code", "floor.json"), encoding="utf-8"))
     read, false = sum(r["read"] for r in h), sum(r["false"] for r in h)
     lines = ["## On real projects", "",
@@ -126,6 +127,9 @@ def _real_code():
               f"{r['candidates_read']} | {r['missed']} | {r['recall_estimated']:.2f} |" for r in h]
     return lines + ["", f"Over the {len(h)} rounds, {false} of the {read:,} findings read were wrong: **about one in {round(read / false)}**. These are the honest figures, taken before the errors "
                     "of a round are fixed. \"Weighted\" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.", "",
+                    *(f"Round {r['round']} read only the {', '.join(f'`{x}`' for x in r['only'].split())} files of {r['projects']} other projects, as soon as the scanner could open them: {r['files']:,} files, "
+                      f"{r['findings']} findings, {r['read']} of them read, {r['false']} wrong, **precision {r['precision']:.2f}**; {r['candidates_read']} candidate lines read, {r['missed']} misses, "
+                      f"recall at most {r['recall_estimated']:.2f}.\n" for r in part),
                     f"With today's rules the same lines must give at least {floor['precision']:.3f} and {floor['recall']:.2f} (`python -m bench.real --check`, every week in CI). "
                     "That figure flatters the scanner: these lines served to correct it.", ""]
 

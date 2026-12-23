@@ -13,6 +13,8 @@
 
 Over the 4 rounds, 241 of the 1,684 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.
 
+Round 5 read only the `.vue`, `.svelte`, `.ps1`, `.psm1` files of 26 other projects, as soon as the scanner could open them: 14,741 files, 423 findings, 158 of them read, 7 wrong, **precision 0.96**; 81 candidate lines read, 6 misses, recall at most 0.98.
+
 With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
 
 ## On code written for the measurement
