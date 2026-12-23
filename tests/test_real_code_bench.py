@@ -13,8 +13,8 @@ FAMILIES = set(real.WIDE)
 
 def test_projects_are_pinned_and_used_once():
     P = real.projects()
-    assert len({p["repo"] for p in P}) == len(P) == 78
-    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26}
+    assert len({p["repo"] for p in P}) == len(P) == 104
+    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26, 4: 26}
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
 
 
