@@ -15,18 +15,19 @@ NODE = shutil.which("node")
 FAMILIES = {FAMILY.get(r.id, r.id) for r in RULES}
 
 
-def test_the_list_is_consistent():
-    libs = api.names()
-    assert set(libs) == set(api.LIBRARIES)
+@pytest.mark.parametrize("which, total", [("names", 2500), ("names2", 1400)])
+def test_the_lists_are_consistent(which, total):
+    libs = api.names(which)
+    assert set(libs) == set(api.LISTS[which]) and not (which == "names2" and set(libs) & set(api.LIBRARIES))
     for lib, x in libs.items():
-        repo, release, _, ext, _ = api.LIBRARIES[lib]
+        repo, release, _, ext, _ = api.LISTS[which][lib]
         assert (x["repo"], x["release"], x["ext"]) == (repo, release, ext) and x["names"], lib
         for fam, entries in x["names"].items():
             assert fam in FAMILIES and entries == sorted(set(entries)), (lib, fam)
             for entry in entries:
                 kind, name = entry.split(" ", 1)
                 assert name and kind in ("call", "const", "class", "py") and (kind == "py") == (ext == ".py"), entry
-    assert sum(len(v) for x in libs.values() for v in x["names"].values()) > 2500
+    assert sum(len(v) for x in libs.values() for v in x["names"].values()) > total
 
 
 def test_floor():

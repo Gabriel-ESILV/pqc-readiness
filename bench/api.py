@@ -5,7 +5,7 @@ a function that nobody there uses. This measure starts from the other end: the p
 given release. Which algorithm a name stands for is read from the library itself (its header file, its package, the class it
 extends, the build option that removes it), never decided with the scanner's own patterns.
 
-  python -m bench.api build DIR   fetch the interface files into DIR and write bench/api_names/names.json
+  python -m bench.api build DIR   fetch the interface files into DIR and write bench/api_names/names.json and names2.json
   python -m bench.api             ask the scanner about each name and print the share it recognises, per library
   python -m bench.api -v          same, with every name it does not recognise
   python -m bench.api --check     exit code 1 if a library fell below the recorded floor (tests)
@@ -27,9 +27,10 @@ ID = r"[A-Za-z_]\w*"
 # One line of code per kind of name. A constant is compared, a function called, a class built.
 CALL = {".c": "    ret = {}(ctx, buf, len);", ".php": "    $x = {}($a, $b);", ".go": "\tx, err := {}(a, b)", ".rs": "    let x = {}(a, b);", ".js": "  const x = {}(a, b);",
         ".cs": "        var x = {}(a, b);", ".java": "        Object x = {}(a, b);", ".swift": "    let x = {}(a, b)"}
-CLASS = {".java": "        {0} x = new {0}(a, b);", ".cs": "        {0} x = new {0}(a, b);"}
+CALL[".rb"] = "x = {}(a, b)"
+CLASS = {".java": "        {0} x = new {0}(a, b);", ".cs": "        {0} x = new {0}(a, b);", ".cpp": "    {} x(a, b);", ".php": "    $x = new {}($a, $b);", ".swift": "    let x: {}"}
 CONST = {".c": "    if (alg == {})", ".php": "    if ($alg === {}) {{", ".go": "\tcase {}:", ".rs": "    if alg == {} {{", ".js": "  const x = {{ name: \"{}\", key }};",
-         ".cs": "        if (alg == {})", ".java": "        if (key instanceof {})", ".swift": "    query[kSecAttr] = {}", ".json": "  \"KeySpec\": \"{}\","}
+         ".cs": "        if (alg == {})", ".java": "        x.with(key, {});", ".swift": "    query[kSecAttr] = {}", ".json": "  \"KeySpec\": \"{}\","}
 
 
 def read(root, *path):
@@ -328,8 +329,234 @@ LIBRARIES = {
 }
 
 
+# ---------------------------------------------------------------- Second list: libraries never used to write the rules
+def bare(text):
+    return re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
+
+
+def gnutls(root):
+    text = "\n".join(bare(read(p)) for p in list(tree(root, "lib/includes/gnutls", ".h")) + list(tree(root, "lib/includes/gnutls", ".h.in")))
+    for n in sorted(set(re.findall(r"\bGNUTLS_(?:PK|KX|SIGN|ECC_CURVE|GROUP|MAC|DIG|CIPHER)_\w+", text))):
+        if re.search(r"KYBER|MLKEM|MLDSA|_FLAG_|_(?:MAX|MIN|INVALID|UNKNOWN|NULL)$", n):
+            continue
+        for fam, pat in (("asym", r"GNUTLS_(?:ECC_CURVE|GROUP)_\w+|GNUTLS_(?:PK|KX|SIGN)_\w*(?:RSA|DSA|DSS|DH|EC|GOST)\w*"), ("MD5", r"GNUTLS_(?:MAC|DIG|SIGN)_(?:RSA_)?MD5\w*"),
+                         ("SHA1", r"GNUTLS_(?:MAC|DIG|SIGN)_(?:\w+_)?SHA1?"), ("DES", r"GNUTLS_CIPHER_3?DES_\w+"), ("AES128", r"GNUTLS_(?:CIPHER|MAC)_(?:AES|RIJNDAEL)_?(?:[A-Z]+_)?128\w*")):
+            if re.fullmatch(pat, n):
+                yield fam, "const", n
+    for n in sorted(set(re.findall(r"\b(gnutls_\w+)\s*\(", text))):
+        if re.search(r"_(?:rsa|dsa|ecc|ecdh|ecdsa|dh|dhe|gost)(?:_|$)", n):
+            yield "asym", "call", n
+
+
+def libgcrypt(root):
+    text = bare(read(root, "src/gcrypt.h.in"))
+    for n in sorted(set(re.findall(r"\bGCRY_(?:PK|MD|CIPHER|MAC|ECC|KEM)_\w+", text))):
+        for fam, pat in (("asym", r"GCRY_PK_(?!NONE|SPHINCS|MLDSA|KEM|DILITHIUM|USAGE|FLAG|GET|ML)\w+|GCRY_ECC_CURVE\w+|GCRY_KEM_(?:DHKEM|ECC|RAW_(?:X|BP|P))\w+"), ("MD5", r"GCRY_(?:MD|MAC_HMAC)_MD5"),
+                         ("SHA1", r"GCRY_(?:MD|MAC_HMAC)_SHA1"), ("DES", r"GCRY_CIPHER_3?DES"), ("AES128", r"GCRY_CIPHER_(?:AES|RIJNDAEL)(?:128)?")):        # without a size: 128 bits, says the header
+            if re.fullmatch(pat, n):
+                yield fam, "const", n
+    for n in sorted(set(re.findall(r"\b(gcry_(?:ecc|mpi_ec)_\w+)\s*\(", text))):
+        yield "asym", "call", n
+
+
+def nss(root):
+    for n in re.findall(r"\b([A-Z][A-Za-z0-9]*_\w+)\s*\(", bare(read(root, "lib/freebl/blapi.h"))):
+        for fam, pat in (("asym", r"(?:RSA|DSA|DH|KEA|EC|ECDH|ECDSA|X25519|ED|JPAKE)_\w+"), ("MD5", r"MD5_\w+"), ("SHA1", r"SHA1_\w+"), ("DES", r"DES_\w+")):
+            if re.fullmatch(pat, n):
+                yield fam, "call", n
+    for n in sorted(set(re.findall(r"\bSEC_OID_\w+", bare(read(root, "lib/util/secoidt.h"))))):
+        for fam, pat in (("asym", r"_RSA(?:_|$)|_DSA(?:_|$)|_DSS(?:_|$)|_EC(?:_|$)|_ECDSA(?:_|$)|_ECDHE?(?:_|$)|_(?:FF)?DHE?(?:_|$)|DIFFIE|_KEA(?:_(?!ANY)|$)|25519"), ("MD5", r"_MD5(?:_|$)"), ("SHA1", r"_SHA1(?:_|$)"),
+                         ("DES", r"_3?DES(?:_|$)"), ("AES128", r"_AES_128")):
+            if re.search(pat, n) and not re.search(r"ML_?DSA|MLKEM|KYBER", n):
+                yield fam, "const", n
+
+
+def botan(root):
+    dirs = "rsa dsa ecdsa ecgdsa eckcdsa ecdh dh elgamal curve25519 curve448 dlies ecies gost_3410 sm2 ec_group ecc_key dl_group dl_algo".split()
+    for sub, fam in [("pubkey/" + d, "asym") for d in dirs] + [("hash/md5", "MD5"), ("hash/sha1", "SHA1"), ("block/des", "DES")]:
+        for p in tree(root, "src/lib/" + sub, ".h"):
+            for n in re.findall(r"^class BOTAN_PUBLIC_API\([\d, ]+\) (\w+)(?: final)?\s*(?::|\{)", bare(read(p)), flags=re.M):
+                yield fam, "class", "Botan::" + n
+
+
+def cryptopp(root):
+    for h, fam in [(x, "asym") for x in "rsa eccrypto dsa dh dh2 mqv elgamal xed25519 ecp ec2n ecpoint".split()] + [("md5", "MD5"), ("sha", "SHA1"), ("des", "DES")]:
+        text = bare(read(root, h + ".h"))
+        for n in re.findall(r"^(?:class|struct)\s+(?:CRYPTOPP_(?:DLL|NO_VTABLE)\s+)*(\w+)[^;{]*\{", text, flags=re.M) + re.findall(r"^typedef\s[^;{]*?\b(\w+)\s*;", text, flags=re.M):
+            if h != "sha" or n == "SHA1":                                   # sha.h declares every SHA
+                yield fam, "class", "CryptoPP::" + n
+
+
+def libtomcrypt(root):
+    """Each group of functions sits between the #ifdef that removes the algorithm and its #endif."""
+    for h, wanted in (("tomcrypt_pk.h", {"LTC_MRSA": "asym", "LTC_MDH": "asym", "LTC_MECC": "asym", "LTC_MDSA": "asym"}), ("tomcrypt_hash.h", {"LTC_MD5": "MD5", "LTC_SHA1": "SHA1"}),
+                      ("tomcrypt_cipher.h", {"LTC_DES": "DES"})):
+        stack = []
+        for line in bare(read(root, "src/headers", h)).splitlines():
+            m = re.match(r"\s*#\s*(ifdef|if|ifndef|endif)\b\s*(\w*)", line)
+            if m:
+                stack.pop() if m.group(1) == "endif" else stack.append(m.group(2) if m.group(1) == "ifdef" else "")
+                continue
+            fam = next((wanted[s] for s in stack if s in wanted), None)
+            m = fam and re.match(r"(?:int|void|const \w+ ?\*?|unsigned long)\s+\*?(\w+)\s*\(", line)
+            if m:
+                yield fam, "call", m.group(1)
+
+
+def nettle(root):
+    for h, fam in (("rsa", "asym"), ("dsa", "asym"), ("ecc", "asym"), ("ecc-curve", "asym"), ("ecdsa", "asym"), ("eddsa", "asym"), ("curve25519", "asym"), ("curve448", "asym"), ("gostdsa", "asym"),
+                   ("md5", "MD5"), ("sha1", "SHA1"), ("des", "DES"), *((h, "AES128") for h in "aes cbc ccm cmac eax gcm nist-keywrap ocb siv-cmac siv-gcm xts".split())):
+        text = bare(read(root, h + ".h"))
+        for n in sorted(set(re.findall(r"^#define (\w+) nettle_\w+", text, flags=re.M)) | set(re.findall(r"\b(nettle_get_\w+)\s*\(", text))):
+            if fam != "AES128" or "aes128" in n:                             # these headers declare every size
+                yield fam, "call", n
+
+
+def phpseclib(root):
+    shared = re.findall(r"^\s+public static function (\w+)\(", read(root, "phpseclib/Crypt/Common/AsymmetricKey.php"), flags=re.M)
+    for cls in ("RSA", "EC", "DSA", "DH"):
+        own = re.findall(r"^\s+public static function (\w+)\(", read(root, f"phpseclib/Crypt/{cls}.php"), flags=re.M)
+        for n in sorted(set(own + shared)):
+            yield "asym", "call", f"{cls}::{n}"
+    for p in tree(root, "phpseclib/Crypt/EC/Curves", ".php"):
+        yield "asym", "const", "'" + os.path.basename(p)[:-4] + "'"
+    for n in ("DES", "TripleDES"):
+        yield "DES", "class", n
+
+
+def forge(root):
+    for f, fam, prefix in (("rsa", "asym", ""), ("ed25519", "asym", "forge.pki."), ("md5", "MD5", "forge.md."), ("sha1", "SHA1", "forge.md."), ("des", "DES", "")):
+        for n in re.findall(r"^([\w.]+) = (?:\w+\.\w+ = )*(?:async )?function", read(root, "lib", f + ".js"), flags=re.M):
+            if "prototype" not in n:
+                yield fam, "call", ("forge." + n if n.startswith("pki.") else prefix + n)
+
+
+def pynacl(root):
+    for mod in ("public", "signing"):
+        for n in re.findall(r"^class ([A-Z]\w*)", read(root, f"src/nacl/{mod}.py"), flags=re.M):
+            if n != "SignedMessage":
+                yield "asym", "py", f"from nacl.{mod} import {n}|{n}"
+                yield "asym", "py", f"import nacl.{mod}|nacl.{mod}.{n}"
+    for f in ("crypto_box", "crypto_sign", "crypto_kx", "crypto_scalarmult"):
+        for n in re.findall(r"^def (crypto_\w+)", read(root, f"src/nacl/bindings/{f}.py"), flags=re.M):
+            yield "asym", "py", f"import nacl.bindings|nacl.bindings.{n}"
+
+
+def jjwt(root):
+    base = "api/src/main/java/io/jsonwebtoken/"
+    for n in re.findall(r"^\s+([REP]S\d{3})\(", read(root, base + "SignatureAlgorithm.java"), flags=re.M):
+        yield "asym", "const", "SignatureAlgorithm." + n
+    text = read(root, base + "Jwts.java")
+    for cls, body in re.findall(r"public static final class (ENC|SIG|KEY) \{(.*?)^    \}", text, flags=re.M | re.S):
+        for n in re.findall(r"public static final [\w<>, ]+ ([A-Z0-9_]+) = ", body):
+            if re.match(r"RS|PS\d|ES|RSA|ECDH", n):
+                yield "asym", "const", f"Jwts.{cls}.{n}"
+            if re.search(r"A128", n):
+                yield "AES128", "const", f"Jwts.{cls}.{n}"
+
+
+def vault(root):
+    text = read(root, "sdk/helper/keysutil/policy.go")
+    for n in sorted(set(re.findall(r"^\s+(KeyType_\w+)", text, flags=re.M))):
+        for fam, pat in (("asym", r"_(?:RSA\d+|ECDSA_\w+|ED25519)$"), ("AES128", r"_AES128_")):
+            if re.search(pat, n):
+                yield fam, "const", "keysutil." + n
+    for n in sorted(set(re.findall(r"return \"([\w-]+)\"", text))):
+        for fam, pat in (("asym", r"rsa-\d+|ecdsa-\w+|ed25519"), ("AES128", r"aes128-\w+")):
+            if re.fullmatch(pat, n):
+                yield fam, "const", f'"{n}"'
+
+
+def swift_crypto(root):
+    """Public types nested in the namespaces P256, P384, P521, Curve25519 and Insecure, and the RSA types of the extras."""
+    def types(path):
+        stack, depth, out = [], 0, []
+        for line in bare(read(path)).splitlines():
+            m = re.match(r"\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:public )?(?:extension|(?:public )?(?:final )?(?:enum|struct|class)) ([\w.]+)", line)
+            if m and "{" in line:
+                stack.append((depth, m.group(1)))
+                out.append(".".join(n for _, n in stack))
+            depth += line.count("{") - line.count("}")
+            while stack and depth <= stack[-1][0]:
+                stack.pop()
+        return out
+    seen = set()
+    for f in ("Keys/EC/NISTCurvesKeys", "Keys/EC/Ed25519Keys", "Keys/EC/X25519Keys", "Keys/EC/Curve25519", "Signatures/ECDSA", "Key Agreement/ECDH"):
+        for n in types(os.path.join(root, "Sources/Crypto", f + ".swift")):
+            if re.match(r"P(?:256|384|521)|Curve25519", n) and n not in seen:
+                seen.add(n)
+                yield "asym", "class", n
+    for n in types(os.path.join(root, "Sources/Crypto/Insecure/Insecure_HashFunctions.swift")):
+        if n in ("Insecure.MD5", "Insecure.SHA1"):
+            yield n.split(".")[1], "class", n
+    for p in tree(root, "Sources/CryptoExtras/RSA", ".swift"):
+        for n in types(p):
+            if n.startswith("_RSA") and n not in seen:
+                seen.add(n)
+                yield "asym", "class", n
+
+
+def tink(root):
+    for d in ("signature", "hybrid", "jwt"):
+        for p in tree(root, "src/main/java/com/google/crypto/tink/" + d, ".java"):
+            n = os.path.basename(p)[:-5]
+            if os.path.basename(os.path.dirname(p)) == d and re.match(r"(?:Jwt)?(?:Ecdsa|Ed25519|RsaSsa|Ecies)", n):
+                yield "asym", "class", n
+    text = read(root, "src/main/java/com/google/crypto/tink/signature/PredefinedSignatureParameters.java")
+    for n in sorted(set(re.findall(r"public static final \w+Parameters\s+(\w+)\s*=", text))):
+        if re.match(r"ECDSA|ED25519|RSA", n):
+            yield "asym", "const", "PredefinedSignatureParameters." + n
+
+
+def google_kms(root):
+    """The algorithms of a key version, a list of the service's own interface."""
+    enum = re.search(r"enum CryptoKeyVersionAlgorithm \{(.*?)^  \}|enum CryptoKeyVersionAlgorithm \{(.*?)^    \}", read(root, "google/cloud/kms/v1/resources.proto"), flags=re.M | re.S)
+    for n in re.findall(r"^\s+([A-Z][A-Z0-9_]+) = \d+", enum.group(1) or enum.group(2), flags=re.M):
+        for fam, pat in (("asym", r"(?:RAW_)?(?:RSA|EC)_\w+|KEY_AGREEMENT_\w+"), ("SHA1", r"\w+_SHA1"), ("AES128", r"AES_128_\w+")):
+            if re.fullmatch(pat, n):
+                yield fam, "const", n
+
+
+def ruby_openssl(root):
+    for f, cls in (("rsa", "RSA"), ("dsa", "DSA"), ("dh", "DH"), ("ec", "EC")):
+        text = read(root, "ext/openssl", f"ossl_pkey_{f}.c")
+        for var, name in [("c" + cls, cls)] + [("c" + a, f"{cls}::{b}") for a, b in re.findall(rf"c(\w+) = rb_define_class_under\(c{cls}, \"(\w+)\"", text)]:
+            yield "asym", "call", f"OpenSSL::PKey::{name}.new"
+            for n in re.findall(rf"rb_define_singleton_method\({var}, \"(\w+)\"", text):
+                yield "asym", "call", f"OpenSSL::PKey::{name}.{n}"
+    digests, ciphers = (re.search(r"%w\(([\w ]+)\)\.each", read(root, "lib/openssl", f + ".rb")).group(1).split() for f in ("digest", "cipher"))
+    for n in {"MD5", "SHA1"} & set(digests):                             # a class per hash and per cipher, created from these two lists
+        yield n, "call", f"OpenSSL::Digest::{n}.new"
+    if "DES" in ciphers:
+        yield "DES", "call", "OpenSSL::Cipher::DES.new"
+    if re.search(r"%w\(128 192 256\)\.each.*?const_set\(\"AES#\{keylen\}\"", read(root, "lib/openssl/cipher.rb"), flags=re.S):
+        yield "AES128", "call", "OpenSSL::Cipher::AES128.new"
+
+
+# Chosen, extracted and committed before the scanner was asked about any of them
+SECOND = {
+    "GnuTLS": ("gnutls/gnutls", "3.8.14", ["lib/includes/gnutls"], ".c", gnutls),
+    "Libgcrypt": ("gpg/libgcrypt", "libgcrypt-1.12.5", ["src/gcrypt.h.in"], ".c", libgcrypt),
+    "NSS": ("nss-dev/nss", "NSS_3_135_RTM", ["lib/freebl/blapi.h", "lib/util/secoidt.h"], ".c", nss),
+    "Nettle": ("gnutls/nettle", "nettle_4.0_release_20260205", ["*.h"], ".c", nettle),
+    "LibTomCrypt": ("libtom/libtomcrypt", "v1.18.2", ["src/headers"], ".c", libtomcrypt),
+    "Botan": ("randombit/botan", "3.14.1", ["src/lib/pubkey", "src/lib/hash", "src/lib/block"], ".cpp", botan),
+    "Crypto++": ("weidai11/cryptopp", "CRYPTOPP_8_9_0", ["*.h"], ".cpp", cryptopp),
+    "phpseclib": ("phpseclib/phpseclib", "3.0.60", ["phpseclib/Crypt"], ".php", phpseclib),
+    "node-forge": ("digitalbazaar/forge", "v1.4.5", ["lib"], ".js", forge),
+    "PyNaCl": ("pyca/pynacl", "1.6.2", ["src/nacl"], ".py", pynacl),
+    "JJWT": ("jwtk/jjwt", "0.13.0", ["api/src/main/java/io/jsonwebtoken"], ".java", jjwt),
+    "Tink": ("tink-crypto/tink-java", "v1.24.0", ["src/main/java/com/google/crypto/tink/signature", "src/main/java/com/google/crypto/tink/hybrid", "src/main/java/com/google/crypto/tink/jwt"], ".java", tink),
+    "Swift Crypto": ("apple/swift-crypto", "5.4.0", ["Sources/Crypto", "Sources/CryptoExtras"], ".swift", swift_crypto),
+    "HashiCorp Vault": ("hashicorp/vault", "v2.2.3", ["sdk/helper/keysutil/policy.go"], ".go", vault),
+    "Google Cloud KMS": ("googleapis/googleapis", "172e6463a2dfae51c381cbeff940454b04f62bff", ["google/cloud/kms/v1/resources.proto"], ".json", google_kms),
+    "Ruby OpenSSL": ("ruby/openssl", "v4.1.0", ["ext/openssl", "lib/openssl"], ".rb", ruby_openssl),
+}
+LISTS = {"names": LIBRARIES, "names2": SECOND}
+
+
 def fetch(cache):
-    for repo, tag, paths, _, _ in LIBRARIES.values():
+    for repo, tag, paths, _, _ in [x for lib in LISTS.values() for x in lib.values()]:
         d = os.path.join(cache, repo.replace("/", "__") + "@" + tag)
         if os.path.exists(os.path.join(d, ".done")):
             continue
@@ -344,15 +571,16 @@ def fetch(cache):
 
 def build(cache):
     fetch(cache)
-    out = {}
-    for lib, (repo, tag, paths, ext, names) in LIBRARIES.items():
-        found = group(names(os.path.join(cache, repo.replace("/", "__") + "@" + tag)))
-        out[lib] = {"repo": repo, "release": tag, "ext": ext, "names": {fam: [f"{k} {n}" for k, n in sorted(found[fam])] for fam in sorted(found)}}
-        print(f"{lib:28s} {', '.join(f'{f} {len(x)}' for f, x in sorted(found.items()))}")
     os.makedirs(HERE, exist_ok=True)
-    with open(os.path.join(HERE, "names.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=0, ensure_ascii=False)
-        f.write("\n")
+    for file, libraries in LISTS.items():
+        out = {}
+        for lib, (repo, tag, paths, ext, names) in libraries.items():
+            found = group(names(os.path.join(cache, repo.replace("/", "__") + "@" + tag)))
+            out[lib] = {"repo": repo, "release": tag, "ext": ext, "names": {fam: [f"{k} {n}" for k, n in sorted(found[fam])] for fam in sorted(found)}}
+            print(f"{lib:28s} {', '.join(f'{f} {len(x)}' for f, x in sorted(found.items()))}")
+        with open(os.path.join(HERE, file + ".json"), "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=0, ensure_ascii=False)
+            f.write("\n")
 
 
 # ---------------------------------------------------------------- The scanner's answer
@@ -370,15 +598,15 @@ def found(name, kind, ext):
     return {family(r) for r, _, _ in S.regex_hits([line_of(name, kind, ext)], ext)}
 
 
-def names():
-    with open(os.path.join(HERE, "names.json"), encoding="utf-8") as f:
+def names(which="names"):
+    with open(os.path.join(HERE, which + ".json"), encoding="utf-8") as f:
         return json.load(f)
 
 
-def measure():
+def measure(which="names"):
     """{library: (names, names not recognised as [family, name])}"""
     out = {}
-    for lib, x in names().items():
+    for lib, x in names(which).items():
         missed, n = [], 0
         for fam, xs in x["names"].items():
             for entry in xs:
@@ -394,14 +622,18 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["build"]:
         return build(os.path.abspath(args[1]))
-    m = measure()
-    for lib, (n, missed) in m.items():
-        print(f"{lib:28s} {n - len(missed):4d} of {n:4d}  {(n - len(missed)) / n:6.1%}")
-        if "-v" in args:
-            for fam, name in missed:
-                print(f"      {fam:6s} {name}")
-    n, k = sum(x[0] for x in m.values()), sum(len(x[1]) for x in m.values())
-    print(f"{'ALL':28s} {n - k:4d} of {n:4d}  {(n - k) / n:6.1%}")
+    m = {}
+    for i, which in enumerate(LISTS):
+        part = measure(which)
+        print(("" if i == 0 else "\n") + ("First list", "Second list")[i])
+        for lib, (n, missed) in part.items():
+            print(f"  {lib:28s} {n - len(missed):4d} of {n:4d}  {(n - len(missed)) / n:6.1%}")
+            if "-v" in args:
+                for fam, name in missed:
+                    print(f"        {fam:6s} {name}")
+        n, k = sum(x[0] for x in part.values()), sum(len(x[1]) for x in part.values())
+        print(f"  {'ALL':28s} {n - k:4d} of {n:4d}  {(n - k) / n:6.1%}")
+        m.update(part)
     if "--check" in args:
         floor = json.load(open(os.path.join(HERE, "floor.json"), encoding="utf-8"))
         low = [lib for lib, (a, b) in m.items() if (a - len(b)) / a < floor.get(lib, 0)]
