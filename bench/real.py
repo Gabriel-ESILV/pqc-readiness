@@ -31,12 +31,15 @@ FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
 # A broad pattern per family, written without looking at the rules: a line that matches it and has no finding of that
 # family is a candidate miss, to be read. What names an algorithm in a way these patterns do not know stays invisible.
 WIDE = {
-    "asym": r"(?<![a-z0-9])(?:rsa|dsa|dss|ecc|ecdsa|ecdhe?|dhe)(?![a-z0-9])|rsa(?=[A-Z_])|(?<=[a-z_])R[Ss][Aa](?![a-z])|ed25519|ed448|eddsa|curve25519|x25519"
-            r"|x448|secp\d{3}|prime\d{3}v|brainpool|nistp|elliptic|diffie|(?<![A-Za-z0-9])[RPE]S(?:256|384|512)(?![0-9])|pkcs#?_?1(?![0-9])",
-    "MD5": r"md5", "SHA1": r"sha[-_]?1(?![0-9])|[\"']SHA[\"']", "DES": r"3des|triple[-_ ]?des|desede|(?<![a-z0-9])des(?:3|[-_](?:cbc|ede|ecb))|[\"']DES",
-    "AES128": r"aes[-_]?128|aes.{0,40}(?<![0-9])128(?![0-9])", "PQC": r"ml[-_]?kem|ml[-_]?dsa|slh[-_]?dsa|kyber|dilithium|sphincs|sntrup",
+    "asym": r"(?i:(?<![a-z0-9])(?:rsa|dsa|dss|ecc|ecdsa|ecdhe?|dhe)(?![a-z0-9]))|(?<![A-Za-z])(?:rsa|dsa|ecdsa|ecdh)(?=[A-Z])"      # rsaKey
+            r"|(?<=[a-z0-9])(?:R(?:SA|sa)|DSA|Dsa|E(?:CDSA|cdsa|CDH|cdh))(?![a-z])|(?<![A-Za-z])(?:RSA|DSA|ECDSA|ECDH)(?=[A-Z][a-z])"  # isRsa, RSAKey
+            r"|(?<![A-Za-z])(?:Rsa|Dsa|Ecdsa|Ecdh)(?![a-z])|(?i:ed25519|ed448|eddsa|curve25519|x25519|x448|secp\d{3}|prime\d{3}v|brainpool)"
+            r"|(?i:nistp|elliptic|diffie|pkcs#?_?1(?![0-9]))|(?<![A-Za-z0-9])[RPE]S(?:256|384|512)(?![0-9])",
+    "MD5": r"(?i:md5)", "SHA1": r"(?i:sha[-_]?1(?![0-9]))|[\"']SHA[\"']",
+    "DES": r"(?i:3des|triple[-_ ]?des|desede|(?<![a-z0-9])des(?:3|[-_](?:cbc|ede|ecb)))|[\"']DES(?![A-Za-z])",
+    "AES128": r"(?i:aes[-_]?128|aes.{0,40}(?<![0-9])128(?![0-9]))", "PQC": r"(?i:ml[-_]?kem|ml[-_]?dsa|slh[-_]?dsa|kyber|dilithium|sphincs|sntrup)",
 }
-WIDE = {k: re.compile(v, re.IGNORECASE) for k, v in WIDE.items()}
+WIDE = {k: re.compile(v) for k, v in WIDE.items()}
 
 
 def projects():
