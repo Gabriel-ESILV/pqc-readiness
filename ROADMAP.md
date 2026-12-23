@@ -58,6 +58,9 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-23 | Dashboard and before/after pages: scanned text such as `<!--<script>` in a snippet left the page blank; fixed. `tools/rebuild_pages.py` rebuilds the published examples |
 | 2026-12-23 | Site: the in-page project scan **opens the full dashboard** in a new tab (the tool's own template, filled in the page; a print button leads to the PDF) and **exports the CBOM** (`docs/scan-export.js`, port of `pqc/cbom.py`). `tests/test_scan_export_js.py` requires the same page data and the same components as the command-line tool, and a valid CycloneDX 1.6 file. The text on what only the tool does is now right: Python's syntax tree, files over 1 MB, SARIF |
 | 2026-12-23 | **Weekly CI** (Mondays, 05:41 UTC): the tests with the latest dependencies, and a new job that measures the scanner on the lines judged in the 78 real projects (only their files are fetched, 107 MB instead of 6 GB, then cached); fails below `bench/real_code/floor.json` |
+| 2026-12-23 | **Names to ignore in a project: `pqc-ignore.txt`.** One name per line, with an optional folder or file and the reason (`dsa in src/: shared memory areas`), read by `pqc scan`, the Action, the commit hook and the page (`pqc/ignore.py`, `docs/scan-ignore.js`). The name is masked in the code before the rules apply, alone or inside another name, but never in a name that is cryptography whatever the project (`EdDSA`, `dsa_private_key`, `HMAC-SHA1`, cipher suites). Every report (JSON, Markdown, terminal, dashboard, CBOM, pull request comment) lists the entries, their reasons and what they take out; `pqc diff`, the before/after page and the comment count newly ignored findings apart, never as fixed, and give the score with them. The page proposes the names found in the files (one for 96 % of the findings of the 78 projects), updates the score at once, shows the lines taken out and downloads the file. PostgreSQL: 993 findings, 529 of them shared memory areas, gone with two lines. Page and tool compared with and without a list on the 260,144 files other than Python: same findings |
+| 2026-12-23 | **A file on a single line no longer slows the scan down.** The text before each string was read again from the start of the line: 27 s in the tool and 3 s in the page for a JSON file of 780 KB, now 0.5 s and 0.1 s, same findings on the 78 projects |
+| 2026-12-23 | Dashboard: on a phone, the long algorithm names of the chart are no longer cut. READMEs: the roadmap still announced the CBOM, the Action and the dependency analysis as to do |
 | 2026-12-23 | Accessibility: tables, commands and lists that scroll sideways on a phone can be reached and scrolled with the keyboard (`docs/scrollable.js`, both sites); axe-core reports no violation on any page, phone and desktop |
 
 ## The year
@@ -84,7 +87,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner, real projects, round 4 (optional): 26 other projects, same protocol (`bench/real_code/README.md`), to see whether precision goes above 0.87; and a way to dismiss a word for a whole project (DSA in PostgreSQL).
+1. Scanner, real projects, round 4 (optional): 26 other projects, same protocol (`bench/real_code/README.md`), to see whether precision goes above 0.87.
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

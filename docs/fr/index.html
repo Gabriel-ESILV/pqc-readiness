@@ -224,6 +224,30 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .pfile summary { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 10px 0; cursor: pointer; }
 .pfile summary code { font-size: 13.5px; overflow-wrap: anywhere; margin-right: 4px; }
 .pfile .findings { padding: 0 0 8px 18px; }
+.pignore { border-top: 1px solid var(--rule); }
+.pignore summary { padding: 12px 0; cursor: pointer; font-weight: 600; font-size: 15px; }
+.pignore .words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.pignore .words button { display: inline-flex; align-items: baseline; gap: 8px; font: 500 14px var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 5px; padding: 7px 10px; cursor: pointer; }
+.pignore .words button:hover { border-color: var(--ink-2); }
+.pignore .words button b { font-weight: 500; }
+.pignore .words button span { font-size: 12.5px; color: var(--ink-2); }
+.pignore .words button[aria-pressed="true"] { background: var(--teal-wash); border-color: var(--teal); }
+.pignore .words button[aria-pressed="true"] b { text-decoration: line-through; }
+.pignore .words button[aria-pressed="true"] span { color: #0A5549; }
+.pignore label { display: block; font-size: 14px; margin-bottom: 6px; }
+.pignore textarea { width: 100%; resize: vertical; font: 14px/1.6 var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+.pignore #pIgnMsg { margin: 6px 0 10px; min-height: 1.6em; }
+.pignore .toolbar { margin-bottom: 14px; }
+.pignore .seen { margin: 0 0 14px; }
+.pignore .seen summary { font-weight: 500; font-size: 14px; padding: 2px 0 8px; }
+.seen-file { margin: 0 0 10px; }
+.seen-file > code { font-size: 13px; overflow-wrap: anywhere; font-weight: 500; }
+.seen-file ul { list-style: none; margin: 2px 0 0; padding: 0; }
+.seen-file li { display: flex; gap: 10px; font-size: 13px; padding: 1px 0; }
+.seen-file .line { font-family: var(--mono); color: var(--ink-2); min-width: 4ch; text-align: right; flex: none; }
+.seen-file li code { overflow-wrap: anywhere; min-width: 0; }
+.seen-file p { margin: 0 0 0 calc(4ch + 10px); font-size: 13px; }
+@media (max-width: 640px) { .pignore textarea { font-size: 16px; } }        /* smaller, iOS zooms in on focus */
 .ptab h4 { font-family: var(--cond); font-weight: 600; font-size: 19px; margin: 18px 0 4px; }
 .ptab .dtable { overflow-x: auto; margin: 8px 0 14px; }
 .ptab table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 620px; }
@@ -235,7 +259,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
   .ptab table, .ptab tbody, .ptab tr, .ptab td { display: block; min-width: 0; }
   .ptab thead { display: none; }
   .ptab tr { border-top: 1px solid var(--rule); padding: 10px 0; }
-  .ptab td { border: 0; padding: 2px 0; }
+  .ptab td { border: 0; padding: 2px 0; overflow-wrap: anywhere; }
   .ptab td:nth-child(1), .ptab td:nth-child(2) { display: inline-block; margin-right: 8px; }
   .ptab td[data-l]::before { content: attr(data-l) " · "; color: var(--ink-2); font-size: 12.5px; }
 }
@@ -786,6 +810,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <li><b>Dépendances.</b> <code>pqc scan</code> lit aussi 7 sortes de manifestes (<code>requirements.txt</code>, <code>pyproject.toml</code>, <code>package.json</code>, <code>go.mod</code>, <code>pom.xml</code>, <code>Cargo.toml</code>, <code>.csproj</code>) et leurs fichiers de verrouillage, et indique quelles bibliothèques et plateformes gèrent déjà ML-KEM ou ML-DSA, face à la première version qui le fait, avec sa source.</li>
         <li><b>Certificats et clés privées</b> restés dans le dépôt : type et taille de clé, signature, expiration. Une clé privée est décrite, jamais recopiée.</li>
         <li><b>En CI.</b> Une GitHub Action commente chaque pull request avec ce qu'elle ajoute et retire, envoie les alertes à GitHub code scanning (SARIF) et joint la CBOM, le dashboard et la page avant/après. Un hook pre-commit bloque un commit qui ajoute de la crypto vulnérable ou une clé privée.</li>
+        <li><b>Vos exceptions, au grand jour.</b> Une ligne marquée <code>pqc: ignore</code>, ou un nom inscrit dans <code>pqc-ignore.txt</code> parce qu'il veut dire autre chose dans votre projet, n'est plus compté. Chaque rapport dit quand même ce qui a été ignoré, combien de fois et pourquoi, et ne le présente jamais comme corrigé.</li>
         <li><b>Avant et après.</b> <code>pqc diff</code> compare deux scans : ce qu'une migration a corrigé, ce qui reste, ce qui est nouveau. <a href="diff.html">Voir l'exemple sur l'application de démo</a>.</li>
       </ul>
     </div>
@@ -880,7 +905,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </div>
         <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code à analyser</label>
         <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
-        <p class="small muted" style="margin-top:8px">Astuce : ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé.</p>
+        <p class="small muted" style="margin-top:8px">Astuce : ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé. Pour un nom qui veut dire autre chose dans tout un projet, <a href="#projet">scannez le projet</a> : la page construit la liste avec vous.</p>
       </div>
       <div class="panel" aria-live="polite">
         <div class="score-line">
@@ -921,6 +946,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <p class="small muted">Le tableau de bord s'ouvre dans un nouvel onglet, construit ici à partir de vos fichiers : imprimez-le ou enregistrez-le en PDF depuis cet onglet. Le rapport JSON est celui qu'écrit <code>pqc scan</code> ; le CBOM est l'inventaire CycloneDX 1.6 que certaines organisations demandent avant une migration.</p>
         <div id="pDeps" class="ptab"></div>
         <div id="pCerts" class="ptab"></div>
+        <details class="pignore" id="pIgnore" hidden>
+          <summary>Un de ces noms n'est pas de la cryptographie dans votre projet ?</summary>
+          <p class="small muted">Dans PostgreSQL, <code>dsa</code> désigne une zone de mémoire, pas une signature. Touchez un nom trouvé dans vos fichiers pour ne plus le compter ici : le score suit. Les clés, les signatures et les noms d'autres algorithmes (dsa_private_key, EdDSA, HMAC-SHA1) restent comptés.</p>
+          <div class="words" id="pWords" role="group" aria-label="Noms trouvés dans vos fichiers"></div>
+          <label for="pList">La liste du projet : un nom par ligne, puis la raison. Si le nom sert aussi pour de vrai quelque part, limitez-le à un dossier ou à un fichier : <code>dsa in src/: mémoire partagée</code>.</label>
+          <textarea id="pList" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="dsa: zones de mémoire partagée, pas la signature"></textarea>
+          <p class="small muted" id="pIgnMsg" role="status"></p>
+          <details class="seen" id="pSeen" hidden><summary id="pSeenH"></summary><div id="pSeenList"></div></details>
+          <div class="toolbar"><button type="button" id="pIgnSave">Télécharger pqc-ignore.txt</button><span class="small muted">À placer à la racine du projet : l'outil, l'Action GitHub, le hook de commit et cette page l'appliquent.</span></div>
+        </details>
         <div id="pFiles"></div>
       </div>
     </div>
@@ -1063,7 +1098,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <tr><td>3 : PostgreSQL, WordPress, Kafka, Mastodon…</td><td class="num">38 sur 299</td><td class="num"><b>0,87</b></td><td class="num">0,98</td></tr>
     </tbody></table></div>
     <div class="prose">
-      <p>Sur un projet qu'il n'a jamais vu, <b>environ un constat sur sept est donc faux</b>. Les erreurs viennent par paquets : dans 14 des 23 projets de la dernière manche où quelque chose a été trouvé, aucune des lignes lues n'était une fausse alerte, alors que dans d'autres un mot veut dire autre chose. DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL ; <code>sha1</code> est un identifiant de commit dans Git. Le rappel est un maximum : un manque ne se voit que si une recherche plus large connaît le nom. Avec les règles d'aujourd'hui, les mêmes lignes donnent 0,97 et 0,99, mais ce chiffre flatte le scanner, puisqu'elles ont servi à le corriger.</p>
+      <p>Sur un projet qu'il n'a jamais vu, <b>environ un constat sur sept est donc faux</b>. Les erreurs viennent par paquets : dans 14 des 23 projets de la dernière manche où quelque chose a été trouvé, aucune des lignes lues n'était une fausse alerte, alors que dans d'autres un mot veut dire autre chose. DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL ; <code>sha1</code> est un identifiant de commit dans Git. Quand un nom n'est pas de la cryptographie dans votre projet, <a href="#projet">une ligne suffit à le dire</a>. Le rappel est un maximum : un manque ne se voit que si une recherche plus large connaît le nom. Avec les règles d'aujourd'hui, les mêmes lignes donnent 0,97 et 0,99, mais ce chiffre flatte le scanner, puisqu'elles ont servi à le corriger.</p>
       <p>Avant cela, <b>14 manches</b> sur du code écrit pour l'occasion et étiqueté à la main ont donné une précision de 0,96 à 1,00 et un rappel de 0,77 à 1,00 (la dernière : 50 usages sur 50, aucune fausse alerte). Ces scores étaient trop flatteurs, d'où les vrais projets. Chaque verdict et chaque erreur sont publiés dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur les 260 000 fichiers de ces projets autres que Python.</p>
     </div>
 
@@ -1157,6 +1192,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
 </footer>
 
 <script src="../scan-rules.js"></script>
+<script src="../scan-ignore.js"></script>
 <script src="../scan-engine.js"></script>
 <script src="../scan-deps.js"></script>
 <script src="../scan-certs.js"></script>

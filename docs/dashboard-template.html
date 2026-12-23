@@ -175,6 +175,15 @@ html.printing .wrap { max-width: 680px; }
     <h2 style="margin-top:18px" data-i18n="findH"></h2>
     <div class="filters" id="riskFilters"></div>
     <div class="table-wrap"><table id="codeTable"></table></div>
+    <div id="ignoredBox" hidden>
+      <h2 style="margin-top:18px" id="ignH" data-i18n="ignH"></h2>
+      <p class="sub" style="margin-bottom:8px" data-i18n="ignSub"></p>
+      <div class="table-wrap" data-name="ignH"><table id="ignoredTable" class="stack"></table></div>
+      <p class="sub" id="ignWrong" style="margin-top:8px"></p>
+      <details id="ignMore" class="noprint"><summary id="ignMoreH" data-i18n="ignMore"></summary>
+        <div class="table-wrap" data-name="ignMoreH"><table id="ignoredList"></table></div>
+      </details>
+    </div>
   </section>
 
   <section class="card" id="depsCard" hidden>
@@ -216,6 +225,10 @@ const S = {
     codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings` + (s == null ? "" : ` · score ${s}/100`), barAria: "Findings by risk level",
     nFind: (n, p) => `${n} finding(s) · ${p}%`, algoAria: "Occurrences by algorithm", migration: "Migration:",
     filter: "Filter: file, algorithm…", chead: ["Risk", "Algorithm", "Location", "Code", "Migration"], empty: "No findings for these filters.",
+    ignN: (n) => `Ignored at the project's request, not counted: ${n}`, ignH: "Ignored by this project",
+    ignSub: "Not counted in the score: words of pqc-ignore.txt that mean something else here, and lines marked pqc: ignore.",
+    ighead: ["Ignored", "Findings", "Reason"], ignLines: "lines marked", onLine: "on each line", noReason: "no reason given", ignMore: "Show these findings", ilhead: ["Risk", "Algorithm", "Location", "Code", "Ignored by"],
+    ignRest: (n) => `… and ${n} more in the JSON report`, ignWrong: (n, x) => `pqc-ignore.txt, line ${n} not understood: ${x}`,
     depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version of each library with post-quantum support. Not counted in the score.",
     dstat: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
     dhead: ["Status", "Dependency", "Version", "What to do", "Where"], pulled: "pulled in", lowest: "oldest of", source: "source", dempty: "No dependency for these filters.",
@@ -238,6 +251,10 @@ const S = {
     codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats` + (s == null ? "" : ` · score ${s}/100`), barAria: "Répartition des constats par niveau de risque",
     nFind: (n, p) => `${n} constat(s) · ${p} %`, algoAria: "Occurrences par algorithme", migration: "Migration :",
     filter: "Filtrer : fichier, algorithme…", chead: ["Risque", "Algorithme", "Emplacement", "Code", "Migration"], empty: "Aucun constat pour ces filtres.",
+    ignN: (n) => `Ignorés à la demande du projet, non comptés : ${n}`, ignH: "Ignoré par ce projet",
+    ignSub: "Non compté dans le score : les mots de pqc-ignore.txt qui désignent autre chose ici, et les lignes marquées pqc: ignore.",
+    ighead: ["Ignoré", "Constats", "Raison"], ignLines: "lignes marquées", onLine: "sur chaque ligne", noReason: "aucune raison donnée", ignMore: "Voir ces constats", ilhead: ["Risque", "Algorithme", "Emplacement", "Code", "Ignoré par"],
+    ignRest: (n) => `… et ${n} de plus dans le rapport JSON`, ignWrong: (n, x) => `pqc-ignore.txt, ligne ${n} non comprise : ${x}`,
     depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées quand un fichier de verrouillage existe, face à la première version de chaque bibliothèque qui prend en charge le post-quantique. Non comptées dans le score.",
     dstat: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
     dhead: ["Statut", "Dépendance", "Version", "Que faire", "Où"], pulled: "indirecte", lowest: "la plus ancienne de", source: "source", dempty: "Aucune dépendance pour ces filtres.",
@@ -389,6 +406,7 @@ function renderTls() {
 }
 
 // ---------------- Code: segmented bar + bars by algorithm + filterable table
+const IGN = (code && code.ignored && code.ignored.findings) || [];        // what the project asks not to count
 let activeRisks = new Set(RISKS.map(r => r.key));
 let query = "";
 
@@ -399,7 +417,8 @@ function renderCode() {
   document.getElementById("codeSub").textContent =
     S.codeSub(code.target, code.files_scanned, F.length, code.score) +
     (Object.keys(code.unread || {}).length ? ". ⚠️ " + S.unread(Object.entries(code.unread).map(([k, v]) => `${k} (${v})`).join(", ")) : "") +
-    (Object.keys(code.left_out || {}).length ? ". " + S.leftOut(Object.entries(code.left_out).map(([k, v]) => S.left[k](v)).join(", ")) : "");
+    (Object.keys(code.left_out || {}).length ? ". " + S.leftOut(Object.entries(code.left_out).map(([k, v]) => S.left[k](v)).join(", ")) : "") +
+    (IGN.length ? ". " + S.ignN(IGN.length) : "");
   const counts = RISKS.map(r => ({ ...r, n: F.filter(f => f.risk === r.key).length })).filter(r => r.n);
   document.getElementById("riskLegend").innerHTML = RISKS.map(r =>
     `<span><span class="sw" style="background:var(${r.css})"></span>${r.icon} ${r.label}</span>`).join("");
@@ -428,7 +447,7 @@ function renderCode() {
   F.forEach(f => { (byAlgo[f.algorithm] ??= { algo: f.algorithm, risk: f.risk, n: 0, rec: f.recommendation, threat: f.threat }).n++; });
   const algos = Object.values(byAlgo).sort((a, b) => b.n - a.n);
   const ab = document.getElementById("algoChart"); ab.innerHTML = "";
-  const AW = ab.clientWidth || 700, rowH = 28, barH = 14, left = Math.min(200, AW * 0.34), right = 36, bottom = 22;
+  const AW = ab.clientWidth || 700, rowH = 28, barH = 14, left = Math.min(200, AW * 0.37), right = 36, bottom = 22;
   const AH = algos.length * rowH + bottom;
   const max = Math.max(...algos.map(a => a.n), 1);
   const s2 = el("svg", { viewBox: `0 0 ${AW} ${AH}`, width: AW, height: AH, role: "img", "aria-label": S.algoAria }, ab);
@@ -441,7 +460,13 @@ function renderCode() {
   algos.forEach((a, i) => {
     const cy = i * rowH + rowH / 2;
     const g = el("g", {}, s2);
-    el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g).textContent = a.algo;
+    const name = el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
+    name.textContent = a.algo;
+    if (name.getComputedTextLength() > left - 12 && a.algo.includes(" / ")) {        // on a phone, a long name goes on two lines
+      const [one, ...rest] = a.algo.split(" / ");
+      name.textContent = ""; name.setAttribute("font-size", 11); name.setAttribute("y", cy - 2);
+      el("tspan", { x: left - 10 }, name).textContent = one + " /"; el("tspan", { x: left - 10, dy: 12 }, name).textContent = rest.join(" / ");
+    }
     el("path", { d: hbarPath(x(0), cy - barH / 2, x(a.n) - x(0), barH), fill: cssVar(RISK[a.risk].css) }, g);
     el("text", { x: x(a.n) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = a.n;
     const hit = el("rect", { x: 0, y: cy - rowH / 2, width: AW, height: rowH, fill: "transparent" }, g);
@@ -475,6 +500,22 @@ function renderCodeTable() {
     (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td>` +
       `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
       `<tr><td colspan="5" class="empty">${S.empty}</td></tr>`) + "</tbody>";
+}
+
+// ---------------- Ignored by the project: each word with its reason, then the findings themselves
+function renderIgnored() {
+  const ig = (code && code.ignored) || {}, MARK = "pqc: ignore", SHOW = 200;
+  const rows = (ig.entries || []).map(e => [`<code>${esc(e.where ? `${e.word} in ${e.where}` : e.word)}</code>`, e.findings, e.reason ? esc(e.reason) : `<em>${S.noReason}</em>`]);
+  if (ig.lines) rows.push([`${S.ignLines} <code>${MARK}</code>`, ig.lines, S.onLine]);
+  if (!rows.length && !(ig.wrong || []).length) return;
+  document.getElementById("ignoredBox").hidden = false;
+  document.getElementById("ignoredTable").innerHTML = rows.length ? `<thead><tr>${S.ighead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map((c, i) => `<td data-label="${S.ighead[i]}">${c}</td>`).join("")}</tr>`).join("") + "</tbody>" : "";
+  document.getElementById("ignWrong").innerHTML = (ig.wrong || []).map(([n, x]) => "⚠️ " + esc(S.ignWrong(n, x))).join("<br>");
+  document.getElementById("ignMore").hidden = !IGN.length;
+  document.getElementById("ignoredList").innerHTML = `<thead><tr>${S.ilhead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    IGN.slice(0, SHOW).map(f => `<tr><td>${badge(norm(f.risk))}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td><td><code>${esc(f.snippet)}</code></td><td><code>${esc(f.ignored_by)}</code></td></tr>`).join("") +
+    (IGN.length > SHOW ? `<tr><td colspan="5" class="empty">${S.ignRest(IGN.length - SHOW)}</td></tr>` : "") + "</tbody>";
 }
 
 // ---------------- Dependencies: status chips + table
@@ -527,12 +568,12 @@ function renderCerts() {
 
 // a table wider than its card scrolls sideways: it must be reachable with the keyboard too
 document.querySelectorAll(".table-wrap").forEach((w) => {
-  const h = w.closest(".card").querySelector("h2");
+  const h = w.dataset.name ? document.getElementById(w.dataset.name) : w.closest(".card").querySelector("h2");
   w.tabIndex = 0; w.setAttribute("role", "region"); if (h) w.setAttribute("aria-label", h.textContent);
 });
 
 function renderCharts() { renderTls(); renderCode(); }
-renderTiles(); renderCharts(); renderFilters(); renderCodeTable(); renderDeps(); renderCerts();
+renderTiles(); renderCharts(); renderFilters(); renderCodeTable(); renderIgnored(); renderDeps(); renderCerts();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 120); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setThemeLabel(); renderCharts(); });
 
@@ -541,7 +582,7 @@ let printed = null;
 addEventListener("beforeprint", () => {
   if (printed) return;
   const root = document.documentElement;
-  printed = { theme: root.dataset.theme, closed: [...document.querySelectorAll("details:not([open])")] };
+  printed = { theme: root.dataset.theme, closed: [...document.querySelectorAll("details:not([open]):not(.noprint)")] };
   printed.closed.forEach((d) => { d.open = true; });
   root.dataset.theme = "light"; root.classList.add("printing"); hideTip(); renderCharts();
 });

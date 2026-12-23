@@ -21,8 +21,9 @@ import export_rules  # noqa: E402
 FILES = sorted(p for p in glob.glob(os.path.join(ROOT, "bench", "**", "*"), recursive=True) + glob.glob(os.path.join(ROOT, "samples", "**", "*"), recursive=True)
                if os.path.isfile(p) and S.file_kind(p) in S.EXTENSIONS)
 
+IGNORE = "global.PQCIgnore = require(" + json.dumps(os.path.join(ROOT, "docs", "scan-ignore.js")) + ");"
 RUN = """
-global.self = global; require(process.argv[1]); const E = require(process.argv[2]);
+global.self = global; require(process.argv[1]); """ + IGNORE + """ const E = require(process.argv[2]);
 const files = JSON.parse(require("fs").readFileSync(0, "utf8")); const out = {};
 for (const f of files) out[f] = E.scanText(require("fs").readFileSync(f, "utf8"), f).map((x) => [x.rule, x.line]);
 console.log(JSON.stringify(out));
@@ -59,7 +60,7 @@ def test_browser_scanner_equals_python_line_pass():
     assert len(FILES) > 100
     for f in FILES:
         lines = open(f, encoding="utf-8", errors="ignore").read().splitlines()
-        want = [list(h) for h in S.dedupe(S.regex_hits(lines, S.file_kind(f)), lines)]
+        want = [list(h) for h in S.settle(S.regex_hits(lines, S.file_kind(f)), lines)[0]]
         assert got[f] == want, (os.path.relpath(f, ROOT), [h for h in want if h not in got[f]][:4], [h for h in got[f] if h not in want][:4])
 
 
@@ -68,7 +69,7 @@ def test_browser_score_equals_python():
     from pqc.scanner import grade, readiness_score
     cases = [[], [("RSA", "CRITICAL")], [("RSA", "CRITICAL")] * 64, [("MD5", "HIGH")] * 3 + [("AES128", "MEDIUM")] * 5 + [("PQC", "INFO")] * 2,
              [("SHA1", "HIGH")] * 7 + [("DES", "HIGH")] + [("ECDSA", "CRITICAL")] * 11, [("AES128", "MEDIUM")] * 9]
-    script = ("global.self = global; require(process.argv[1]); const E = require(process.argv[2]);"
+    script = ("global.self = global; require(process.argv[1]); " + IGNORE + " const E = require(process.argv[2]);"
               "const c = JSON.parse(require('fs').readFileSync(0, 'utf8'));"
               "console.log(JSON.stringify(c.map((x) => E.score(x.map(([rule, risk]) => ({ rule, risk }))))));")
     got = json.loads(subprocess.run([NODE, "-e", script, os.path.join(ROOT, "docs", "scan-rules.js"), os.path.join(ROOT, "docs", "scan-engine.js")],
@@ -83,7 +84,7 @@ def test_old_browser_is_detected_not_crashed():
     """Without regex look-behind (Safari < 16.4), the engine compiles nothing and says so: the page shows a message."""
     script = ("global.self = global; require(process.argv[1]); const R = RegExp;"
               "global.RegExp = function (s, f) { if (/\\(\\?<[=!]/.test(String(s)) || /d/.test(f || '')) throw new SyntaxError('old'); return new R(s, f); };"
-              "const E = require(process.argv[2]); console.log(JSON.stringify([E.supported, E.scanText('rsa.generate_private_key()', 'a.py')]));")
+              + IGNORE + "const E = require(process.argv[2]); console.log(JSON.stringify([E.supported, E.scanText('rsa.generate_private_key()', 'a.py')]));")
     out = subprocess.run([NODE, "-e", script, os.path.join(ROOT, "docs", "scan-rules.js"), os.path.join(ROOT, "docs", "scan-engine.js")],
                          capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [False, []]

@@ -22,6 +22,11 @@ def _norm(report):
     return [dict(x, risk=normalize_risk(x["risk"])) for x in report["findings"]]   # reports from ≤ 0.7 use French codes
 
 
+def _ignored(report):
+    """Findings the project asks not to count; None for a report made before they were kept."""
+    return (report["ignored"] or {}).get("findings", []) if "ignored" in report else None
+
+
 def _what(x):
     """What a finding is, independent of where it sits: rule + the code itself, without its comment and
     whitespace-insensitive (removing `# legacy !` at the end of a line does not make the same code new)."""
@@ -45,24 +50,52 @@ def _minus(xs, ys, key):
 
 def diff(base, head):
     """Findings added and removed by a change. Line numbers are ignored (they shift with every edit);
-    the same code moved to another file is reported as moved, not as removed + added."""
+    the same code moved to another file is reported as moved, not as removed + added. A finding the project now asks to
+    ignore (a word in pqc-ignore.txt, a `pqc: ignore` comment) is not fixed: it is counted apart."""
     b, h = _norm(base), _norm(head)
     where = lambda x: (x["file"],) + _what(x)
     added, removed = _minus(h, b, where), _minus(b, h, where)
     moved_in = _minus(added, removed, _what)        # added code that did not exist anywhere before
     moved_out = _minus(removed, added, _what)
     moved = len(added) - len(moved_in)
-    return {"added": moved_in, "removed": moved_out, "moved": moved,
-            "score": (base["score"], head["score"])}
+    before, after = _ignored(base), _ignored(head)
+    known = before is not None and after is not None
+    now, again = (_minus(after, before, _what), _minus(before, after, _what)) if known else ([], [])
+    out = {"added": _minus(moved_in, again, _what), "removed": _minus(moved_out, now, _what), "moved": moved,
+           "ignored": now, "restored": again, "score": (base["score"], head["score"])}
+    if None not in out["score"]:
+        from .scanner import readiness_score
+        same_terms = readiness_score(h + now) if now else head["score"]              # the score if they were still counted
+        out["progress"] = same_terms - (readiness_score(b + again) if again else base["score"])
+        if now:
+            out["score_counting"] = same_terms
+    return out
+
+
+def ignored_labels(findings):
+    """[(entry of pqc-ignore.txt or `pqc: ignore`, number of findings)], most numerous first."""
+    return Counter(x["ignored_by"] for x in findings).most_common()
+
+
+def _label(x):
+    from .ignore import MARK
+    return "lines marked `pqc: ignore`" if x == MARK else "`" + x.replace("`", "'") + "`"          # the path comes from the pull request too
 
 
 def _diff_md(d, max_rows=15):
     s0, s1 = ("–" if s is None else s for s in d["score"])          # a branch where no file was read has no score
     delta = s1 - s0 if None not in d["score"] else 0
     out = ["", "#### What this pull request changes", ""]
+    ignored = []
+    if d["ignored"]:
+        same = d.get("score_counting")
+        ignored += ["", f"⚠️ **{len(d['ignored'])} newly ignored**, which is not a fix: " + ", ".join(f"{_label(k)} ({n})" for k, n in ignored_labels(d["ignored"]))
+                    + ("." if same is None or same == s1 else f". With them, the score would be {same}.")]
+    if d["restored"]:
+        ignored += ["", f"{len(d['restored'])} no longer ignored: " + ", ".join(f"{_label(k)} ({n})" for k, n in ignored_labels(d["restored"])) + "."]
     if not d["added"] and not d["removed"]:
         out.append("No cryptography added or removed." + (f" {d['moved']} finding(s) only moved to another file." if d["moved"] else ""))
-        return out
+        return out + ignored
     crit_add = sum(1 for x in d["added"] if x["risk"] == "CRITICAL")
     parts = []
     if d["added"]:
@@ -72,7 +105,7 @@ def _diff_md(d, max_rows=15):
     if d["moved"]:
         parts.append(f"{d['moved']} moved")
     out.append(" · ".join(parts) + f" · score {s0} → {s1}" + (f" ({'+' if delta > 0 else '−'}{abs(delta)})" if delta else " (unchanged)"))
-    out += ["", "| | Algorithm | Risk | Where | Code |", "|---|---|---|---|---|"]
+    out += ignored + ["", "| | Algorithm | Risk | Where | Code |", "|---|---|---|---|---|"]
     for sign, xs in (("➕", d["added"]), ("➖", d["removed"])):
         xs = sorted(xs, key=lambda x: (ORDER.get(x["risk"], 9), x["file"], x["line"]))
         for x in xs[:max_rows]:
@@ -81,6 +114,17 @@ def _diff_md(d, max_rows=15):
         if len(xs) > max_rows:
             out.append(f"| {sign} | … and {len(xs) - max_rows} more | | | |")
     return out
+
+
+def _not_counted(report):
+    """What the project asks to ignore, with its reasons: they come from the pull request, so they stay in code spans
+    (no link, no mention)."""
+    from .ignore import MARK, rows
+    ig = report.get("ignored") or {}
+    out = [f"{_label(label)} ({n}" + ("" if label == MARK else ", " + (f"`{' '.join(reason.replace('`', chr(39)).split())[:120]}`" if reason else "no reason given")) + ")"
+           for label, n, reason in rows(ig)]
+    wrong = [f"\n⚠️ `pqc-ignore.txt`, line {n} not understood: `{x.replace('`', chr(39))[:120]}`\n" for n, x in ig.get("wrong", [])[:5]]
+    return ("\nNot counted, at the project's request: " + ", ".join(out[:20]) + (f" and {len(out) - 20} more" if len(out) > 20 else "") + "\n" if out else "") + "".join(wrong)
 
 
 def _extras(report):
@@ -117,9 +161,10 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
             f"{report['files_scanned']} files scanned · {len(f)} findings · {crit} critical (broken by a quantum computer)\n")
     if report.get("unread"):
         head += "\n⚠️ Not read, the rules do not cover these languages (files): " + ", ".join(f"{k} ({v})" for k, v in report["unread"].items()) + "\n"
+    head += _not_counted(report)
     d = diff(base, report) if base is not None else None
     if d:
-        delta = 0 if none or base["score"] is None else report["score"] - base["score"]
+        delta = d.get("progress", 0)               # on equal terms: ignoring more is not progress
         if delta:
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"
@@ -135,7 +180,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
         lines += ["", "</details>"]
     lines += _extras(report)
     tail = ["", "<sub>Score: each distinct vulnerable algorithm costs 20 (critical), 8 (high) or 4 (medium) points, up to ×2 with wide use. "
-            "Add `# pqc: ignore` at the end of a line to dismiss an accepted use."]
+            "Add `# pqc: ignore` at the end of a line to dismiss an accepted use, or a word that means something else in the whole project to `pqc-ignore.txt`."]
     if cbom_name:
         pages = [name for name, f in (("HTML dashboard", "pqc_dashboard.html"), ("before/after page", "pqc_diff.html")) if os.path.exists(f)]
         tail.append(f"{', '.join(pages + ['CycloneDX 1.6 CBOM'])} attached to the workflow run as `{cbom_name}`.")

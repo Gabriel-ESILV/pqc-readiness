@@ -52,6 +52,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin: 24px 0 8px; }
       <div class="scores" id="scores"></div>
       <div class="scale" id="scale" aria-hidden="true"></div>
       <p class="sub" id="scaleNote"></p>
+      <p class="sub" id="ignoredNote" hidden></p>
     </section>
     <div class="counts" id="counts"></div>
   </div>
@@ -64,6 +65,11 @@ footer { color: var(--text-secondary); font-size: 12px; margin: 24px 0 8px; }
   <section class="card" id="fixedCard">
     <h2 id="fixedH"></h2><p class="sub" id="fixedSub"></p>
     <div class="table-wrap"><table id="fixedTable" class="stack"></table></div>
+  </section>
+
+  <section class="card" id="ignoredCard" hidden>
+    <h2 id="ignoredH"></h2><p class="sub" id="ignoredSub"></p>
+    <div class="table-wrap"><table id="ignoredTable" class="stack"></table></div>
   </section>
 
   <section class="card" id="pqcCard">
@@ -98,6 +104,9 @@ const S = {
     hNew: "Vulnerable uses that were not there before (often a rewritten line).", hPqc: "Uses of ML-KEM, ML-DSA, SLH-DSA or hybrid groups.",
     todoH: "Still to migrate", todoSub: "What the second scan still finds, most urgent first, with what to do.",
     fixedH: "Fixed", fixedSub: "Findings of the first scan that the second one no longer finds. Line numbers are ignored: a line that only moved is not counted as fixed.",
+    ignoredNote: (n, s) => `⚠️ ${n} finding(s) are now ignored at the project's request, which is not a fix.` + (s == null ? "" : ` With them, the score would be ${s}.`),
+    ignoredH: "Newly ignored, not fixed", ignoredSub: "The code is still there: the project asks not to count it since the first scan, with a word in pqc-ignore.txt or a line marked pqc: ignore.",
+    ihead: ["Ignored", "Findings", "Reason"], lines: "lines marked", onLine: "on each line", noReason: "no reason given",
     pqcH: "Post-quantum cryptography now in use", pqcSub: "Informational: nothing to do except check that the implementation is FIPS 203/204/205 compliant.",
     depsH: "Dependencies", depsSub: "Libraries and platforms whose version or post-quantum status changed.",
     certsH: "Certificates and keys",
@@ -120,6 +129,9 @@ const S = {
     hNew: "Usages vulnérables absents avant (souvent une ligne réécrite).", hPqc: "Usages de ML-KEM, ML-DSA, SLH-DSA ou de groupes hybrides.",
     todoH: "Reste à migrer", todoSub: "Ce que le second scan trouve encore, le plus urgent d'abord, avec quoi faire.",
     fixedH: "Corrigés", fixedSub: "Constats du premier scan que le second ne trouve plus. Les numéros de ligne sont ignorés : une ligne simplement déplacée ne compte pas comme corrigée.",
+    ignoredNote: (n, s) => `⚠️ ${n} constat(s) désormais ignoré(s) à la demande du projet : ce n'est pas une correction.` + (s == null ? "" : ` Avec eux, le score serait de ${s}.`),
+    ignoredH: "Désormais ignorés, pas corrigés", ignoredSub: "Le code est toujours là : depuis le premier scan, le projet demande de ne plus le compter, par un mot de pqc-ignore.txt ou une ligne marquée pqc: ignore.",
+    ihead: ["Ignoré", "Constats", "Raison"], lines: "lignes marquées", onLine: "sur chaque ligne", noReason: "aucune raison donnée",
     pqcH: "Cryptographie post-quantique désormais utilisée", pqcSub: "Pour information : rien à faire, sinon vérifier que l'implémentation est conforme aux FIPS 203/204/205.",
     depsH: "Dépendances", depsSub: "Bibliothèques et plateformes dont la version ou le statut post-quantique a changé.",
     certsH: "Certificats et clés",
@@ -153,16 +165,20 @@ $("lede").textContent = S.lede(DATA.before.target, DATA.after.target);
 
 // ---------- score
 const b = DATA.before.score, a = DATA.after.score, known = b !== null && a !== null, d = known ? a - b : 0;
+const ign = DATA.ignored || { n: 0 }, real = known ? ign.progress ?? d : 0;       // ignoring more is not progress: no green
 const shown = (s, g) => (s === null ? "–" : `${s}<span class="grade">${esc(g)}</span>`);       // no file read: no score
 $("scoreLabel").textContent = S.score;
 $("scores").innerHTML = `<span class="from">${shown(b, DATA.before.grade)}</span><span class="arrow" aria-hidden="true">→</span>` +
   `<span class="to">${shown(a, DATA.after.grade)}</span>` +
-  (known ? `<span class="delta" style="color:var(${d > 0 ? "--good-text" : d < 0 ? "--critical" : "--text-secondary"})">${d ? S.pts(d) : S.same}</span>` +
+  (known ? `<span class="delta" style="color:var(${real > 0 ? "--good-text" : real < 0 ? "--critical" : "--text-secondary"})">${d ? S.pts(d) : S.same}</span>` +
   `<span class="visually-hidden">${S.from} ${b}/100, ${S.to} ${a}/100</span>` : "");
 if (known) $("scale").innerHTML = `<div class="track"></div><div class="span" style="left:${Math.min(a, b)}%;width:${Math.abs(d)}%"></div>` +
   `<div class="pin" style="left:${b}%"></div><div class="pin after" style="left:calc(${a}% - 1px)"></div>` +
   `<div class="ticks"><span>0</span><span>50</span><span>100</span></div>`;
 $("scaleNote").textContent = S.scaleNote;
+if (ign.n) {
+  $("ignoredNote").hidden = false; $("ignoredNote").textContent = S.ignoredNote(ign.n, ign.score === a ? null : ign.score);
+}
 
 // ---------- counts
 const fixed = DATA.fixed.filter((f) => f.risk !== "INFO").sort(byRisk);
@@ -180,6 +196,11 @@ table("todoTable", S.head, todo.map((f) => row([badge(f.risk), `<b>${esc(f.algor
   where(f), `<code>${esc(f.snippet)}</code>`, esc(f.recommendation)], S.head)), S.noTodo);
 $("fixedH").textContent = `${S.fixedH} (${fixed.length})`; $("fixedSub").textContent = S.fixedSub;
 table("fixedTable", S.headF, fixed.map((f) => row([badge(f.risk), `<span class="fixed-algo">${esc(f.algorithm)}</span>`, where(f), `<code>${esc(f.snippet)}</code>`], S.headF)), S.none);
+if (ign.n) {
+  $("ignoredCard").hidden = false; $("ignoredH").textContent = `${S.ignoredH} (${ign.n})`; $("ignoredSub").textContent = S.ignoredSub;
+  table("ignoredTable", S.ihead, ign.rows.map(([label, n, reason]) => row([label === null ? `${S.lines} <code>pqc: ignore</code>` : `<code>${esc(label)}</code>`, n,
+    label === null ? S.onLine : reason ? esc(reason) : `<em>${S.noReason}</em>`], S.ihead)), S.none);
+}
 $("pqcH").textContent = `${S.pqcH} (${pqc.length})`; $("pqcSub").textContent = S.pqcSub;
 table("pqcTable", S.headP, pqc.map((f) => row([`<b>${esc(f.algorithm)}</b>`, where(f), `<code>${esc(f.snippet)}</code>`], S.headP)), S.none);
 

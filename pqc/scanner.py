@@ -8,7 +8,9 @@ Reliability:
   - Python files: AST analysis (real calls, resolved aliases, comments/imports ignored);
   - other languages: regex, after stripping comments and import lines;
   - one finding per line and per family (e.g. `createECDH('prime256v1')` = 1 ECDH finding);
-  - `# pqc: ignore` or `// pqc: ignore` at the end of a line dismisses an accepted false positive.
+  - `# pqc: ignore` or `// pqc: ignore` at the end of a line dismisses an accepted false positive;
+  - a word that means something else in the whole project goes in its `pqc-ignore.txt` (pqc/ignore.py). Both stay
+    counted and listed in the reports.
 """
 import argparse
 import json
@@ -19,6 +21,7 @@ from collections import Counter
 from datetime import date
 
 from .rules import route_like, matching, may_match, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
 
@@ -81,6 +84,9 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
                      r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$"
                      r"|(?<![A-Za-z0-9])(?:\$?t|tr|_|__|n?gettext|trans|translate|NSLocalizedString)\(\s*$")            # t("RSA private key"): interface text
+
+
+BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
 
 
 def is_prose(text: str, before: str = "") -> bool:
@@ -149,7 +155,7 @@ def mask_prose(code: str, ext: str = "") -> str:
     code = SRC_FILE.sub('""', code)
     def sub(m):
         text = m.group(0)
-        if is_prose(text, m.string[:m.start()]) or route_like(text[1:-1]):
+        if is_prose(text, m.string[max(0, m.start() - BEFORE):m.start()]) or route_like(text[1:-1]):
             return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return text
     return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
@@ -301,28 +307,37 @@ QT_TS = re.compile(r"\ufeff?\s*<(?:\?xml|!DOCTYPE TS)")
 
 
 def scan_file(path, root):
+    """The findings of a file."""
+    return read_file(path, root)[0]
+
+
+def read_file(path, root, ignore=Ignore()):
+    """(findings, what the project's list or a `pqc: ignore` comment takes out) for a file."""
     try:
         with open(path, encoding="utf-8", errors="ignore") as f:
             text = f.read()
     except OSError:
-        return []
+        return [], []
     rel = os.path.relpath(path, root)
     lines = text.splitlines()
     ext = file_kind(path)
+    entries = ignore.at(rel)
 
     if ext == ".ts" and QT_TS.match(text):          # a Qt translation file, in XML: not TypeScript
-        return []
-    hits = python_hits(text) if ext == ".py" else None
+        return [], []
+    hits = python_hits(text, entries) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
-        hits = regex_hits(lines, ext)
-    return [_finding(rule_id, rel, lineno, lines[lineno - 1] if 0 < lineno <= len(lines) else "")
-            for rule_id, lineno in dedupe(hits, lines)]
+        hits = regex_hits(lines, ext, entries)
+    kept, out = settle(hits, lines, ignore.marks)
+    raw = lambda n: lines[n - 1] if 0 < n <= len(lines) else ""
+    return ([_finding(rule_id, rel, n, raw(n)) for rule_id, n in kept],
+            [dict(_finding(rule_id, rel, n, raw(n)), ignored_by=by) for rule_id, n, by in out])
 
 
-def regex_hits(lines, ext):
-    """(rule id, line number) for every rule matching a line, after comments, imports, prose, routes and declared
-    names are masked. docs/scan-engine.js is a line-by-line port of this function and of dedupe() (tests/test_scan_js.py)."""
-    hits, in_block, go_imports, braces = [], False, False, 0
+def code_lines(lines, ext):
+    """(line number, code) of the lines where a rule may match, after comments, imports, prose, routes and declared
+    names are masked. docs/scan-engine.js is a line-by-line port of this function and of settle() (tests/test_scan_js.py)."""
+    in_block, go_imports, braces = False, False, 0
     for lineno, raw in enumerate(lines, 1):
         code, in_block = strip_comment(raw, ext, in_block)
         if ext in BRACE_IMPORT_EXT:            # import { a, md5 } from "x" and use crate::{ … }; over several lines
@@ -344,32 +359,46 @@ def regex_hits(lines, ext):
         if not may_match(code) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
-        code = mask_git(mask_decl(mask_prose(mask_url(BLOB.sub("_", code)), ext)))
-        hits += [(rule_id, lineno) for rule_id in matching(code)]
-    return hits
+        yield lineno, mask_git(mask_decl(mask_prose(mask_url(BLOB.sub("_", code)), ext)))
 
 
-def dedupe(hits, lines):
-    """One finding per line and threat family (the first rule in RULES order wins); `pqc: ignore` lines dropped."""
-    out, seen = [], set()
+def regex_hits(lines, ext, entries=()):
+    """(rule id, line number, entry of the project's list that takes it out or None) for every rule matching a line."""
+    return [(rule_id, lineno, by) for lineno, code in code_lines(lines, ext) for rule_id, by in judge(code, matching, entries)]
+
+
+def settle(hits, lines, marks=True):
+    """One finding per line and threat family (the first rule in RULES order wins): ([(rule, line)] to report,
+    [(rule, line, by)] taken out by the project's list or by a `pqc: ignore` comment)."""
     order = {r.id: i for i, r in enumerate(RULES)}
-    for rule_id, lineno in sorted(hits, key=lambda h: (h[1], order[h[0]])):
-        raw = lines[lineno - 1] if 0 < lineno <= len(lines) else ""
+    kept, out = {}, {}
+    for rule_id, lineno, by in sorted(hits, key=lambda h: (h[1], order[h[0]])):
+        if marks and 0 < lineno <= len(lines) and SUPPRESS.search(lines[lineno - 1]):
+            by = MARK
         key = (lineno, family(rule_id))
-        if key in seen or SUPPRESS.search(raw):
-            continue
-        seen.add(key)
-        out.append((rule_id, lineno))
-    return out
+        if by:
+            out.setdefault(key, (rule_id, lineno, by))
+        else:
+            kept.setdefault(key, (rule_id, lineno))
+    return list(kept.values()), [v for k, v in out.items() if k not in kept]
 
 
 def scan(root, include_tests=False, include_vendored=False):
-    findings, n_files = [], 0
+    """(number of files read, findings)."""
+    return scan_project(root, include_tests, include_vendored)[:2]
+
+
+def scan_project(root, include_tests=False, include_vendored=False, ignore=Ignore()):
+    """(number of files read, findings, findings taken out by the project's list or by a `pqc: ignore` comment)."""
+    findings, out, n_files = [], [], 0
     for path in iter_files(root, include_tests, include_vendored):
         n_files += 1
-        findings.extend(scan_file(path, root))
-    findings.sort(key=lambda f: (RISK_ORDER[f["risk"]], f["file"], f["line"]))
-    return n_files, findings
+        kept, ignored = read_file(path, root, ignore)
+        findings += kept
+        out += ignored
+    for xs in (findings, out):
+        xs.sort(key=lambda f: (RISK_ORDER[f["risk"]], f["file"], f["line"]))
+    return n_files, findings, out
 
 
 # ---------------------------------------------------------------- Score
@@ -404,7 +433,30 @@ def left_text(left):
     return ", ".join(t("md_left_" + k, n=v) for k, v in (left or {}).items())
 
 
-def to_markdown(root, n_files, findings, score, unread=None, left=None):
+def md_text(s):
+    """A sentence written by the project, safe in a Markdown table: no markup, no link, no mention."""
+    return re.sub(r"([\\`*_\[\]<>|@#!])", r"\\\1", " ".join(s.split()))
+
+
+def md_code(s):
+    """A name or a path in a code span of a Markdown table."""
+    return "`" + s.replace("`", "'").replace("|", "\\|") + "`"
+
+
+def ignored_md(ignored):
+    """What the project asks not to count: a table, or nothing."""
+    rows = ignored_rows(ignored or {})
+    if not rows and not (ignored or {}).get("wrong"):
+        return []
+    out = [t("md_ignored"), "|---|---|---|"] if rows else []
+    for label, n, reason in rows:
+        out.append(f"| {t('md_ignored_lines') if label == MARK else md_code(label)} | {n} | {t('md_ignored_online') if label == MARK else md_text(reason) or t('md_ignored_noreason')} |")
+    for k, (n, text) in enumerate(ignored.get("wrong", [])):
+        out.append(("" if k else "\n") + t("md_ignored_wrong", n=n, x=text.replace("`", "'")[:120]))
+    return out
+
+
+def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=None):
     counts = Counter(f["risk"] for f in findings)
     out = [
         t("md_title", name=os.path.basename(os.path.abspath(root))),
@@ -415,6 +467,7 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None):
     ]
     for risk in (CRITICAL, HIGH, MEDIUM, INFO):
         out.append(f"| {t('risk_' + risk)} | {counts.get(risk, 0)} |")
+    out += ignored_md(ignored)
     out.append(t("md_plan"))
     by_algo = {}
     for f in findings:
@@ -431,9 +484,11 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None):
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False):
-    n_files, findings = scan(path, include_tests, include_vendored)
+def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False, ignore=True):
+    listed = load_ignore(path) if ignore else EVERYTHING
+    n_files, findings, taken_out = scan_project(path, include_tests, include_vendored, listed)
     unread, left = unread_code(path, include_tests, include_vendored), left_out(path, include_tests, include_vendored)
+    ignored = ignored_summary(listed, taken_out, path)
     score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
     mark = grade(score) if n_files else None
     dependencies = []
@@ -445,14 +500,14 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
         from .certs import scan_certificates, to_markdown as certs_markdown
         certificates = scan_certificates(path)
     with open(out + ".json", "w", encoding="utf-8") as f:
-        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread, "left_out": left,
+        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread, "left_out": left, "ignored": ignored,
                    "findings": findings, "dependencies": dependencies, "certificates": certificates}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
-        f.write(to_markdown(path, n_files, findings, score, unread, left) + (deps_markdown(dependencies) if dependencies else "")
+        f.write(to_markdown(path, n_files, findings, score, unread, left, ignored) + (deps_markdown(dependencies) if dependencies else "")
                 + (certs_markdown(certificates) if certificates else ""))
     if cbom:
         from .cbom import write as write_cbom
-        write_cbom(out + ".cdx.json", path, findings, score, mark, dependencies, certificates)
+        write_cbom(out + ".cdx.json", path, findings, score, mark, dependencies, certificates, ignored)
     if sarif:
         from .sarif import write as write_sarif
         write_sarif(out + ".sarif", path, findings)
@@ -461,6 +516,10 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
         print(t("scan_unread", x=unread_text(unread)))
     if left:
         print(t("md_left", x=left_text(left)).strip("> \n").replace("`", ""))
+    if ignored_rows(ignored):
+        print(t("scan_ignored", x=", ".join(f"{t('md_ignored_lines').replace('`', '') if label == MARK else label} ({n})" for label, n, _ in ignored_rows(ignored))))
+    for n, text in ignored.get("wrong", []):
+        print(t("md_ignored_wrong", n=n, x=text[:120]).replace("`", ""))
     print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else "")
           + (f" / {out}.sarif (GitHub code scanning)" if sarif else ""))
     return score
@@ -471,6 +530,7 @@ def add_args(p):
     p.add_argument("--out", default="pqc_report", help=t("scan_out"))
     p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
     p.add_argument("--include-vendored", action="store_true", help=t("scan_vendored"))
+    p.add_argument("--no-ignore", action="store_true", help=t("scan_noignore"))
     p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
     p.add_argument("--sarif", action="store_true", help=t("scan_sarif"))
     p.add_argument("--no-deps", action="store_true", help=t("scan_nodeps"))
@@ -484,7 +544,7 @@ def main(argv=None):
     add_args(p)
     a = p.parse_args(argv)
     set_lang(a.lang)
-    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs, a.include_vendored)
+    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs, a.include_vendored, not a.no_ignore)
     if a.min_score is not None and (score is None or score < a.min_score):
         raise SystemExit(1)
 

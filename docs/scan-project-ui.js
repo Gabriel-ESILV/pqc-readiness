@@ -1,5 +1,6 @@
 /* scan-project-ui.js — the "Scan a whole project" block: folder or file picker, drag and drop, progress, the
- * findings file by file, the JSON report (read by `pqc dashboard --code`) and the Markdown report of `pqc scan`.
+ * findings file by file, the names to ignore in the project (pqc-ignore.txt: read, edited and downloaded here), the JSON
+ * report (read by `pqc dashboard --code`) and the Markdown report of `pqc scan`.
  * The work is done by scan-project.js; files are read with the File API and never leave the page. */
 (() => {
   "use strict";
@@ -18,6 +19,10 @@
     certsCols: ["Risque", "Sujet", "Clé", "Valide jusqu'au", "À savoir", "Fichier"], privKey: "Clé privée",
     st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
     left: { tests: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de test laissé${n > 1 ? "s" : ""} de côté`, vendored: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de code tiers recopié laissé${n > 1 ? "s" : ""} de côté`, translations: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de traduction laissé${n > 1 ? "s" : ""} de côté` },
+    ignored: (n) => ` · ${n} ignoré${n > 1 ? "s" : ""} à la demande du projet`, lines: "lignes marquées pqc: ignore",
+    ignNow: (n, x) => `${n} résultat${n > 1 ? "s" : ""} non compté${n > 1 ? "s" : ""} : ${x}.`, ignWhy: "Ajoutez la raison après les deux-points : elle figure dans les rapports.",
+    ignWrong: (n) => `Ligne ${n} non comprise : écrivez « nom: raison », ou « nom in dossier/: raison ».`, ignFound: "La liste pqc-ignore.txt de ce projet est appliquée.",
+    chip: (w, n) => `${w} ${n} résultat${n > 1 ? "s" : ""}, ne pas compter`, seen: (n) => (n > 1 ? `Vérifier les ${n} lignes qui ne sont plus comptées` : "Vérifier la ligne qui n'est plus comptée"), moreLines: (n) => `… et ${n} autre${n > 1 ? "s" : ""} ligne${n > 1 ? "s" : ""} dans ce fichier`,
     unread: (x) => `Non lus, les règles ne couvrent pas ces langages (fichiers) : ${x}. Le score ne dit rien d'eux.`,
     skipped: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de plus de 1 Mo ignoré${n > 1 ? "s" : ""}`,
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
@@ -37,6 +42,10 @@
     certsCols: ["Risk", "Subject", "Key", "Valid until", "To know", "File"], privKey: "Private key",
     st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
     left: { tests: (n) => ` · ${n} test file${n > 1 ? "s" : ""} left out`, vendored: (n) => ` · ${n} file${n > 1 ? "s" : ""} of copied third-party code left out`, translations: (n) => ` · ${n} translation file${n > 1 ? "s" : ""} left out` },
+    ignored: (n) => ` · ${n} ignored at the project's request`, lines: "lines marked pqc: ignore",
+    ignNow: (n, x) => `${n} finding${n > 1 ? "s" : ""} not counted: ${x}.`, ignWhy: "Add the reason after the colon: it appears in the reports.",
+    ignWrong: (n) => `Line ${n} not understood: write “name: reason”, or “name in folder/: reason”.`, ignFound: "This project's pqc-ignore.txt is applied.",
+    chip: (w, n) => `${w} ${n} finding${n === 1 ? "" : "s"}, do not count`, seen: (n) => (n > 1 ? `Check the ${n} lines no longer counted` : "Check the line no longer counted"), moreLines: (n) => `… and ${n} more line${n > 1 ? "s" : ""} in this file`,
     unread: (x) => `Not read, the rules do not cover these languages (files): ${x}. The score says nothing about them.`,
     skipped: (n) => ` · ${n} file${n > 1 ? "s" : ""} over 1 MB skipped`,
     clean: "No vulnerable cryptography found in these files.",
@@ -50,7 +59,7 @@
   const $ = (id) => document.getElementById(id);
   const out = $("projOut"), drop = $("drop"), status = $("pStatus");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  let last = null, busy = false;
+  let last = null, busy = false, big = 0;
 
   if (!window.PQCProject || !PQCProject.supported) {
     box.querySelectorAll("input, button").forEach((el) => { el.disabled = true; });
@@ -97,31 +106,93 @@
     const tests = $("withTests").checked;
     const top = items.length && items.every((x) => x.top && x.top === items[0].top) ? items[0].top : L.selection;
     const picked = items.filter((x) => PQCProject.keep(x.rel, tests));
-    const big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES);
+    big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES).length;
     const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);
     const todo = picked.filter((x) => x.file.size <= PQCProject.MAX_BYTES).sort(byRel);
     const mani = items.filter((x) => PQCProject.manifest(x.rel) && x.file.size <= PQCProject.MAX_MANIFEST_BYTES).sort(byRel);
     const certs = items.filter((x) => PQCProject.certificate(x.rel) && x.file.size <= 1e6).sort(byRel);   // larger: skipped, as in the tool
+    const own = items.find((x) => x.rel === PQCIgnore.NAME && x.file.size <= 1e6);       // the project's own list
     out.hidden = true;
     const files = [], manifests = [], certFiles = [], all = todo.length + mani.length + certs.length;
     let shown = 0, k = 0;
-    for (const [list, dest, binary] of [[todo, files, false], [mani, manifests, false], [certs, certFiles, true]]) {
-      for (const it of list) {
+    for (const [from, dest, binary] of [[todo, files, false], [mani, manifests, false], [certs, certFiles, true]]) {
+      for (const it of from) {
         k++;
         if (performance.now() - shown > 120) { status.textContent = L.reading(k, all); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
         try {
           if (binary) dest.push({ rel: it.rel, bytes: new Uint8Array(await it.file.arrayBuffer()) });
-          else dest.push({ rel: it.rel, text: await it.file.text() });
+          else { const f = { rel: it.rel, text: await it.file.text() }; dest.push(dest === files ? PQCProject.read(f) : f); }
         } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
       }
     }
+    let text = null;
+    if (own) try { text = await own.file.text(); } catch (_) { /* unreadable: no list */ }
     busy = false;
     const unread = PQCProject.unreadCode(items.map((x) => x.rel), tests), others = Object.keys(unread).length ? " " + L.unread(PQCProject.unreadText(unread)) : "";
-    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + others + (big.length ? L.skipped(big.length) : ""); last = null; return; }
-    last = PQCProject.report(top, files, LG, manifests, certFiles, unread, PQCProject.leftOut(items.map((x) => x.rel), tests));
+    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + others + (big ? L.skipped(big) : ""); last = null; return; }
+    if (text !== null || !last || last.target !== top) list.value = text || "";          // the same folder again (tests included…): keep what was typed
+    code = files; found = text !== null;
+    last = PQCProject.report(top, files, LG, manifests, certFiles, unread, PQCProject.leftOut(items.map((x) => x.rel), tests), undefined, names());
     status.textContent = "";
-    render(last, big.length);
+    render();
   }
+
+  // ---- names that are not cryptography in this project: pqc-ignore.txt, edited here
+  const list = $("pList"), chips = new Map(), SHOW_WORDS = 12;
+  let code = [], first = [], applied = "", found = false;
+  const names = () => (list.value.trim() ? { file: PQCIgnore.NAME, ...PQCIgnore.parse(list.value) } : null);
+  const whole = (e) => (e.where || e.word === "*" ? null : e.word.toLowerCase());        // the name of an entry that applies everywhere
+  const key = (l) => (l ? l.entries.map((e) => e.label).join("\n") : "");
+
+  function renderWords(l) {                      // the names that set off the findings, each one a switch
+    const n = new Map(PQCProject.words(code, l)), off = new Map(((l && l.entries) || []).map((e, i) => [whole(e), last.ignored.entries[i].findings]).filter(([w]) => w));
+    const next = [...n.keys()].filter((w) => !first.includes(w)).slice(0, 4);             // set off the same lines, once the first one is ignored
+    const wanted = [...new Set([...first.slice(0, SHOW_WORDS), ...off.keys(), ...(off.size ? next : [])])];
+    chips.forEach((b, w) => { if (!wanted.includes(w)) { b.remove(); chips.delete(w); } });
+    for (const w of wanted) {
+      if (!chips.has(w)) {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.w = w; b.append(document.createElement("b"), " ", document.createElement("span"));
+        b.firstChild.textContent = w;
+        $("pWords").append(b); chips.set(w, b);
+      }
+      const b = chips.get(w), k = off.has(w) ? off.get(w) : n.get(w) || 0;
+      b.setAttribute("aria-pressed", off.has(w)); b.lastChild.textContent = k; b.setAttribute("aria-label", L.chip(w, k));
+    }
+  }
+  function renderNote(l) {
+    const rows = PQCIgnore.rows(last.ignored), n = last.ignored.findings ? last.ignored.findings.length : 0, bad = (l && l.wrong) || [];
+    $("pIgnMsg").textContent = [found ? L.ignFound : "", n ? L.ignNow(n, rows.map(([k, c]) => `${k === PQCIgnore.MARK ? L.lines : k} (${c})`).join(", ")) : "",
+      ...bad.slice(0, 3).map(([k]) => L.ignWrong(k)), l && l.entries.some((e) => !e.reason) ? L.ignWhy : ""].filter(Boolean).join(" ");
+    list.rows = Math.min(10, Math.max(3, list.value.split("\n").length));
+    $("pSeen").hidden = !n; $("pSeenH").textContent = L.seen(n);
+    if ($("pSeen").open) renderSeen();
+  }
+  function renderSeen() {                        // what a name takes out, to spot its real uses
+    const by = new Map(), SHOW = 6;
+    (last.ignored.findings || []).forEach((f) => { if (!by.has(f.file)) by.set(f.file, []); by.get(f.file).push(f); });
+    const files = [...by.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    $("pSeenList").innerHTML = files.slice(0, SHOW_FILES).map(([file, fs]) => `<div class="seen-file"><code>${esc(file)}</code><ul>${fs.sort((a, b) => a.line - b.line).slice(0, SHOW).map((f) =>
+      `<li><span class="line">${f.line}</span><code>${esc(f.snippet)}</code></li>`).join("")}</ul>${fs.length > SHOW ? `<p class="small muted">${L.moreLines(fs.length - SHOW)}</p>` : ""}</div>`).join("")
+      + (files.length > SHOW_FILES ? `<p class="small muted">${L.more(files.length - SHOW_FILES)}</p>` : "");
+  }
+  $("pSeen").addEventListener("toggle", () => { if ($("pSeen").open && last) renderSeen(); });
+  function apply() {                             // the list changed: the findings are sorted again, nothing is read again
+    if (!last) return;
+    const l = names();
+    last = { ...last, ...PQCProject.judge(code, LG, l) };
+    if (key(l) !== applied) { applied = key(l); renderScore(); renderFiles(); renderWords(l); }
+    renderNote(l);
+  }
+  let typing = 0;
+  list.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(apply, 250); });
+  $("pWords").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const w = b.dataset.w, same = (x) => { const m = PQCIgnore.parse(x).entries[0]; return m && whole(m) === w; };
+    list.value = b.getAttribute("aria-pressed") === "true" ? list.value.split("\n").filter((x) => !same(x)).join("\n") : list.value.replace(/\s*$/, (_, at) => (at ? "\n" : "")) + `${w}: \n`;
+    found = false; apply();
+  });
+  $("pIgnSave").addEventListener("click", () => save(list.value.replace(/\s*$/, "\n"), PQCIgnore.NAME, "text/plain;charset=utf-8"));
 
   const CTAG = { CRITICAL: "crit", HIGH: "vuln", INFO: "safe" };
   function renderCerts(items) {
@@ -132,6 +203,7 @@
       items.map((c) => c.kind === "certificate"
         ? `<tr><td><span class="tag ${CTAG[c.risk]}">${L.risk[c.risk]}</span></td><td>${esc(c.subject || "—")}${c.ca ? " (CA)" : ""}</td><td data-l="${L.certsCols[2]}">${key(c)} · ${esc(c.signature)}</td><td data-l="${L.certsCols[3]}">${c.not_after}</td><td>${c.issues.map(esc).join("<br>")}</td><td data-l="${L.certsCols[5]}"><code>${esc(c.file)}</code></td></tr>`
         : `<tr><td><span class="tag vuln">${L.privKey}</span></td><td>—</td><td data-l="${L.certsCols[2]}">${key(c)}</td><td data-l="${L.certsCols[3]}">—</td><td><b>${c.issues.map(esc).join("<br>")}</b></td><td data-l="${L.certsCols[5]}"><code>${esc(c.file)}</code></td></tr>`).join("")}</tbody></table></div>`;
+    if (window.watchScroll) window.watchScroll(box.querySelector(".dtable"));
   }
 
   const DTAG = { upgrade: "vuln", classical: "crit", check: "vuln", ready: "safe", pqc: "safe" };
@@ -142,37 +214,45 @@
     box.innerHTML = `<h4>${L.depsH}</h4><p class="small muted">${L.depsSub}</p><div class="dtable"><table><thead><tr>${L.depsCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
       deps.map((d) => `<tr><td><span class="tag ${DTAG[d.status]}">${L.st[d.status]}</span></td><td><code>${esc(d.name)}</code></td><td data-l="${L.depsCols[2]}">${ver(d)}</td><td>${esc(d.message)}${
         d.source ? ` (<a href="${esc(d.source)}" rel="noopener" target="_blank">${L.source}</a>)` : ""}</td><td data-l="${L.depsCols[4]}"><code>${esc(d.file)}:${d.line}</code></td></tr>`).join("")}</tbody></table></div>`;
+    if (window.watchScroll) window.watchScroll(box.querySelector(".dtable"));
   }
 
-  function render(rep, skipped) {
-    const g = $("pGrade");
+  function render() {
+    const l = names();
+    first = PQCProject.words(code, null).map(([w]) => w); applied = key(l);
+    chips.forEach((b) => b.remove()); chips.clear(); $("pFiles").innerHTML = "";
+    renderScore(); renderDeps(last.dependencies); renderCerts(last.certificates); renderFiles(); renderWords(l); renderNote(l);
+    $("pIgnore").hidden = !first.length && !l; $("pIgnore").open = !!l;
+    $("pCopied").textContent = "";
+    out.hidden = false;
+    template().catch(() => {});                       // ready before the click
+  }
+
+  function renderScore() {
+    const g = $("pGrade"), rep = last, ignored = rep.ignored.findings ? rep.ignored.findings.length : 0;
     g.textContent = rep.grade || "–";
     g.style.color = rep.score === null ? "var(--ink-2)" : rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
     $("pScore").textContent = `${rep.score === null ? "–" : rep.score}/100`;
     const crit = rep.findings.filter((f) => f.risk === "CRITICAL").length;
     const act = rep.dependencies.filter((d) => d.status === "upgrade" || d.status === "classical").length;
-    $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (act ? L.depsAct(act) : "") + Object.entries(rep.left_out).map(([k, n]) => L.left[k](n)).join("") + (skipped ? L.skipped(skipped) : "");
+    $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (ignored ? L.ignored(ignored) : "") + (act ? L.depsAct(act) : "") + Object.entries(rep.left_out).map(([k, n]) => L.left[k](n)).join("") + (big ? L.skipped(big) : "");
     $("pUnread").textContent = Object.keys(rep.unread).length ? "⚠️ " + L.unread(PQCProject.unreadText(rep.unread)) : "";
-    renderDeps(rep.dependencies);
-    renderCerts(rep.certificates);
     $("pName").textContent = rep.target;
-    const by = new Map();
-    rep.findings.forEach((f) => { if (!by.has(f.file)) by.set(f.file, []); by.get(f.file).push(f); });
+  }
+
+  function renderFiles() {
+    const by = new Map(), list = $("pFiles"), open = new Set([...list.querySelectorAll("details[open]")].map((d) => d.dataset.file));
+    last.findings.forEach((f) => { if (!by.has(f.file)) by.set(f.file, []); by.get(f.file).push(f); });
     const worst = (fs) => Math.min(...fs.map((f) => ORDER[f.risk]));
     const groups = [...by.entries()].sort((a, b) => worst(a[1]) - worst(b[1]) || b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1));
-    const list = $("pFiles");
-    if (!groups.length) list.innerHTML = `<p class="empty">${L.clean}</p>`;
-    else {
-      list.innerHTML = groups.slice(0, SHOW_FILES).map(([file, fs], i) => {
-        const counts = Object.keys(ORDER).map((r) => [r, fs.filter((f) => f.risk === r).length]).filter(([, n]) => n);
-        return `<details class="pfile"${i < 3 ? " open" : ""}><summary><code>${esc(file)}</code>${counts.map(([r, n]) =>
-          `<span class="tag ${TAG[r]}">${n} ${esc(L.risk[r].toLowerCase())}${FR && n > 1 ? "s" : ""}</span>`).join("")}</summary><ul class="findings">${fs.map((h) =>
-          `<li><div class="head"><span class="tag ${TAG[h.risk]}">${L.risk[h.risk]}</span><b>${esc(h.algorithm)}</b><span class="line">${L.line} ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.recommendation : L.migrate + h.recommendation)}</div><code class="snip" tabindex="0">${esc(h.snippet)}</code></li>`).join("")}</ul></details>`;
-      }).join("") + (groups.length > SHOW_FILES ? `<p class="small muted">${L.more(groups.length - SHOW_FILES)}</p>` : "");
-    }
-    $("pCopied").textContent = "";
-    out.hidden = false;
-    template().catch(() => {});                       // ready before the click
+    if (!groups.length) { list.innerHTML = `<p class="empty">${L.clean}</p>`; return; }
+    const kept = groups.some(([file]) => open.has(file)), show = (file, i) => (kept ? open.has(file) : i < 3);       // what was open stays open
+    list.innerHTML = groups.slice(0, SHOW_FILES).map(([file, fs], i) => {
+      const counts = Object.keys(ORDER).map((r) => [r, fs.filter((f) => f.risk === r).length]).filter(([, n]) => n);
+      return `<details class="pfile" data-file="${esc(file)}"${show(file, i) ? " open" : ""}><summary><code>${esc(file)}</code>${counts.map(([r, n]) =>
+        `<span class="tag ${TAG[r]}">${n} ${esc(L.risk[r].toLowerCase())}${FR && n > 1 ? "s" : ""}</span>`).join("")}</summary><ul class="findings">${fs.map((h) =>
+        `<li><div class="head"><span class="tag ${TAG[h.risk]}">${L.risk[h.risk]}</span><b>${esc(h.algorithm)}</b><span class="line">${L.line} ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.recommendation : L.migrate + h.recommendation)}</div><code class="snip" tabindex="0">${esc(h.snippet)}</code></li>`).join("")}</ul></details>`;
+    }).join("") + (groups.length > SHOW_FILES ? `<p class="small muted">${L.more(groups.length - SHOW_FILES)}</p>` : "");
   }
 
   // ---- reports

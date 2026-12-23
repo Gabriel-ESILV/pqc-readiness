@@ -145,10 +145,30 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 - **Other languages (Java, JS/TS, Go, C/C++, C#…): regex**, applied after stripping comments (`//`, `/* */`, `#`) and import lines.
 - **One finding per line and family.** `createECDH('prime256v1')` counts once, as ECDH. `SHA1withRSA` counts twice (RSA and SHA-1), since those are two separate problems.
 - **Prose is not a use.** A string written for humans (a log line, an error message) is ignored, so `log("rotated the RSA key")` raises no alert.
-- **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum.
+- **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum. For a whole project, see [below](#names-that-mean-something-else-in-your-project).
 - **Your code first.** Test code (`tests/` folders, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), copies of third-party code (`vendor/`, `third_party/`, `Pods/`…) and translation files are left out by default, and the report says how many. `--include-tests` and `--include-vendored` bring the first two back. Lock files are read by the dependency check only.
 
-**Scoring (independent of project size):**
+### Names that mean something else in your project
+
+In PostgreSQL, `dsa` is a memory area, not a signature. Say it once, in a file called `pqc-ignore.txt` at the root of the project: one name per line, then the reason.
+
+```
+# names that are not cryptography here
+dsa in src/: dynamic shared memory areas, not the signature
+sha1 in bin/release.sh: commit ids
+* in docs/: examples for the documentation
+```
+
+- **Read everywhere:** `pqc scan`, the GitHub Action, the commit hook and [the page](https://gabriel-esilv.github.io/pqc-readiness/#projet), in the scanned folder or above it in the same Git repository. The page proposes the names found in your files and builds the list with you.
+- **What it covers:** the name alone or inside another (`dsa_free`, `ParallelQueryDSA`), capitals or not, everywhere or in a folder or file (`*` stands for any name, `**` for any depth). `*` as a name means everything in that folder.
+- **What stays counted whatever the list says:** keys, signatures and other algorithms built on the name (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`), TLS cipher suites, certificates and private key files.
+- **Nothing disappears silently:** every report gives each entry, its reason and the number of findings it takes out, as well as the lines marked `pqc: ignore`. `pqc diff` and the pull request comment never present an ignored finding as fixed. `--no-ignore` counts everything.
+
+Prefer a folder when the name is also used for real somewhere. In PostgreSQL 19, `dsa` alone takes out 549 findings of 993, 20 of which are the fields of a real DSA key in `contrib/pgcrypto`; limited to `src/` and `contrib/pg_stash_advice/`, it takes out the 529 others and nothing else.
+
+### Score
+
+It does not depend on the size of the project:
 - Each *distinct* vulnerable algorithm costs its risk weight: critical 20, high 8, medium 4.
 - That cost is increased by at most ×2 depending on how widely it is used, on a log scale.
 - Example: RSA used once gives 80/100; RSA used 500 times gives 60/100 (floor reached at 64 uses), not 0.
@@ -210,7 +230,7 @@ repos:
         # verbose: true               # show the warnings of commits that pass
 ```
 
-A reviewed line is kept with `# pqc: ignore` (or `// pqc: ignore`) at its end; a one-off skip with `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` judges only staged changes; for whole files, use `args: [--all]` or `pqc scan`.
+A reviewed line is kept with `# pqc: ignore` (or `// pqc: ignore`) at its end, a name that means something else with a line in [`pqc-ignore.txt`](#names-that-mean-something-else-in-your-project); a one-off skip with `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` judges only staged changes; for whole files, use `args: [--all]` or `pqc scan`.
 
 ## TLS scanner
 
@@ -261,11 +281,11 @@ RSA or ECDSA certificates are reported but **not penalized**: ML-DSA certificate
 - [x] v0.2: TLS scanner (`X25519MLKEM768` probe via a handcrafted ClientHello)
 - [x] v0.5: HTML dashboard
 - [x] v0.6: Python AST analysis, deduplication, `pqc: ignore`, recalibrated scores, `pqc` CLI, GitHub CI
-- [ ] CBOM export in **CycloneDX 1.6** format
-- [ ] Reusable GitHub Action (report on every pull request)
-- [ ] Dependency analysis (`requirements.txt`, `pom.xml`, `package.json`) and X.509 certificates
-- [ ] Prioritization with **Mosca's theorem** (data lifetime + migration time > time until the quantum threat?)
+- [x] v0.7 to v0.9: CycloneDX 1.6 CBOM, GitHub Action, dependencies and X.509 certificates, `pqc diff`, commit hook, observatory, scan in the browser, Mosca's theorem on the site
+- [x] Accuracy measured on 78 real projects; names to ignore in a project (`pqc-ignore.txt`)
 - [ ] Benchmark with `liboqs` (C) for realistic timings
+
+The full history is in [ROADMAP.md](ROADMAP.md).
 
 ## Limitations
 

@@ -1,19 +1,20 @@
-/* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of regex_hits(), dedupe(),
+/* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of code_lines(), settle(),
  * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py, with the rules and
- * filters generated from the Python code (scan-rules.js, tools/export_rules.py). tests/test_scan_js.py runs it on
+ * filters generated from the Python code (scan-rules.js, tools/export_rules.py) and the project's own words to ignore
+ * (scan-ignore.js, loaded first). tests/test_scan_js.py runs it on
  * every corpus file and requires the same findings as Python. Python files: the command-line tool reads their syntax
  * tree; here they go through the same line-by-line pass as other languages. Nothing leaves the page. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES);
-  else root.PQCScan = factory(root.PQC_RULES);
-})(typeof self !== "undefined" ? self : this, function (R) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCIgnore);
+  else root.PQCScan = factory(root.PQC_RULES, root.PQCIgnore);
+})(typeof self !== "undefined" ? self : this, function (R, IGN) {
   "use strict";
   // The rules need regex look-behind and match indices (Chrome 90, Firefox 88, Safari 16.4 or later). On an older
   // browser nothing is compiled and the page says so, instead of a SyntaxError that would leave the demo silent.
   try { new RegExp("(?<=a)(?<!b)c"); new RegExp("a", "d"); }
   catch (e) {
     return { supported: false, scanText: () => [], score: () => ({ score: 0, grade: "–" }), blankDocstrings: (t) => t,
-             fileKind: () => "", readable: () => false, whyLeftOut: () => null };
+             fileKind: () => "", readable: () => false, whyLeftOut: () => null, readText: () => [], settle: () => ({ kept: [], ignored: [] }), wordFor: () => null };
   }
   const RE = {};
   for (const [k, v] of Object.entries(R.re)) RE[k] = v;
@@ -77,7 +78,7 @@
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => (
-      isProse(m, all.slice(0, at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
+      isProse(m, all.slice(Math.max(0, at - R.before), at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
   }
   const textLine = (code) => (code.match(PROSE_WORD) || []).length >= 5 && !NOT_TEXT.test(code);
   function plainProse(code) {
@@ -110,8 +111,12 @@
   // Python's str.splitlines(): no empty line after a final line break
   const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
 
-  function regexHits(lines, ext) {
-    const hits = []; let inBlock = false, goImports = false, braces = 0;
+  /** The rules a piece of code sets off: matching() of pqc/rules.py. */
+  const rulesOf = (code) => { const low = code.toLowerCase(); return RULES.filter((r) => hasOne(low, r.needles) && r.rx.test(code)); };
+
+  /** The lines of a file that set off a rule, before what the project ignores: [{ line, raw, code, rules }]. */
+  function readLines(lines, ext) {
+    const found = []; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
       if (BRACE_IMPORT.has(ext)) {
@@ -126,28 +131,50 @@
       if (!mayMatch(code) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       code = maskGit(maskDecl(maskProse(maskUrl(code.replace(BLOB, "_")), ext)));
-      const low = code.toLowerCase();
-      RULES.forEach((r, order) => { if (hasOne(low, r.needles) && r.rx.test(code)) hits.push([r, k + 1, order]); });
+      const rules = rulesOf(code);
+      if (rules.length) found.push({ line: k + 1, raw, code, rules });
     });
-    return hits;
+    return found;
   }
 
-  function dedupe(hits, lines) {
-    const out = [], seen = new Set();
-    hits.sort((a, b) => a[1] - b[1] || a[2] - b[2]).forEach(([r, n]) => {
-      const key = n + "|" + r.family;
-      if (seen.has(key) || SUPPRESS.test(lines[n - 1] || "")) return;
-      seen.add(key); out.push({ rule: r.id, algorithm: r.algorithm, risk: r.risk, family: r.family, line: n,
-                                threat: r.threat, recommendation: r.recommendation, snippet: (lines[n - 1] || "").trim().slice(0, 160) });
-    });
-    return out;
+  /** settle() of pqc/scanner.py: one finding per line and family, apart from what the project's list (entries that apply
+   *  to this file) or a `pqc: ignore` comment takes out: { kept, ignored }. */
+  function settle(found, entries = []) {
+    const kept = [], ignored = [];
+    for (const { line, raw, code, rules } of found) {
+      const marked = SUPPRESS.test(raw), here = new Map(), out = new Map();
+      for (const [r, by] of marked || !entries.length ? rules.map((r) => [r, marked ? IGN.MARK : null]) : IGN.judge(code, rules, rulesOf, entries)) {
+        const to = by ? out : here;
+        if (!to.has(r.family)) to.set(r.family, { rule: r.id, algorithm: r.algorithm, risk: r.risk, family: r.family, line,
+          threat: r.threat, recommendation: r.recommendation, snippet: raw.trim().slice(0, 160), ...(by ? { ignored_by: by } : {}) });
+      }
+      kept.push(...here.values());
+      out.forEach((f, family) => { if (!here.has(family)) ignored.push(f); });
+    }
+    return { kept, ignored };
   }
 
-  /** Findings for one file's text; `name` picks the comment syntax (e.g. "app.js", "Dockerfile", "sshd_config"). */
-  function scanText(text, name) {
-    const ext = fileKind(name), lines = splitLines(text);
+  /** The lines of one file's text that set off a rule; `name` picks the comment syntax ("app.js", "Dockerfile", "sshd_config"). */
+  function readText(text, name) {
+    const ext = fileKind(name);
     if (ext === ".ts" && QT_TS.test(text)) return [];           // a Qt translation file, in XML: not TypeScript
-    return dedupe(regexHits(lines, ext), lines);
+    return readLines(splitLines(text), ext);
+  }
+  /** Findings for one file's text. */
+  const scanText = (text, name, entries) => settle(readText(text, name), entries).kept;
+
+  /** The word that sets off a rule in a line of code: once ignored, the rule no longer applies there. null when no single
+   *  word does it. Offered in the page, so that nobody has to guess what to write in pqc-ignore.txt. */
+  let partRx = null;
+  function wordFor(rule, code) {
+    const r = RULES.find((x) => x.id === rule), m = r && r.rx.exec(code);
+    if (!m) return null;
+    partRx = partRx || [`${R.ignore.starts}[A-Za-z0-9]+?${R.ignore.ends}`, `(?:${R.ignore.longer})[A-Za-z0-9]*?${R.ignore.ends}`].map((x) => new RegExp(x, "g"));
+    const from = m.index, to = from + m[0].length, over = (x) => x.index < to && x.index + x[0].length > from;
+    const known = (w) => /[a-z]/.test(w) && r.needles.some((n) => w.includes(n) || (w.length > 2 && n.includes(w)));
+    const parts = (rx) => [...code.matchAll(rx)].filter(over).map((x) => x[0].toLowerCase());
+    const tries = [...parts(partRx[0]).filter(known), m[0].trim().toLowerCase(), ...parts(partRx[1])];       // dsa, then md5sum, then dsa_sign
+    return tries.find((w) => /^[a-z0-9_][a-z0-9_.+-]*$/.test(w) && /[a-z]/.test(w) && !rulesOf(IGN.mask(IGN.entry(w), code)).includes(r)) || null;
   }
 
   // readiness_score() and grade() of pqc/scanner.py; Python's round() goes to the even neighbour on .5
@@ -185,5 +212,5 @@
     return TRANSLATION.test(rel) ? "translations" : null;
   }
 
-  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut };
+  return { supported: true, scanText, readText, settle, wordFor, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut };
 });

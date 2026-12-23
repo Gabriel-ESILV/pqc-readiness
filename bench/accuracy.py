@@ -155,7 +155,7 @@ def to_markdown(dev, ctrl):
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
               "- **Words with another meaning.** DSA is the Digital Services Act in Discourse and dynamic shared memory in PostgreSQL, `sha1` a commit id in Git, "
-              "`dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it.",
+              "`dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it, a line in `pqc-ignore.txt` dismisses the word in a folder or in the whole project.",
               "- An elliptic-curve key behind an imported alias is not seen: `SigningKey` from `p256::ecdsa` names no "
               "algorithm on the line where it is used. The corpus rules do not label it either (round 14): finding it would need "
               "to follow imports.",

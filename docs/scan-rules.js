@@ -391,6 +391,7 @@ self.PQC_RULES = {
   ".yml",
   ".zsh"
  ],
+ "before": 400,
  "weight": {
   "CRITICAL": 20,
   "HIGH": 8,
@@ -434,6 +435,26 @@ self.PQC_RULES = {
   "md_left_translations": {
    "en": "{n} translation files",
    "fr": "{n} fichiers de traduction"
+  },
+  "md_ignored": {
+   "en": "\n| Ignored by this project, not counted | Findings | Reason |",
+   "fr": "\n| Ignoré par ce projet, non compté | Constats | Raison |"
+  },
+  "md_ignored_lines": {
+   "en": "lines marked `pqc: ignore`",
+   "fr": "lignes marquées `pqc: ignore`"
+  },
+  "md_ignored_online": {
+   "en": "on each line",
+   "fr": "sur chaque ligne"
+  },
+  "md_ignored_noreason": {
+   "en": "no reason given",
+   "fr": "aucune raison donnée"
+  },
+  "md_ignored_wrong": {
+   "en": "⚠️ `pqc-ignore.txt`, line {n} not understood: `{x}`. Write `word: reason`, or `word in folder/: reason`.",
+   "fr": "⚠️ `pqc-ignore.txt`, ligne {n} non comprise : `{x}`. Écrire `mot: raison`, ou `mot in dossier/: raison`."
   },
   "md_unread": {
    "en": "> ⚠️ Not read, the rules do not cover these languages (files): {x}. The score says nothing about them.\n",
@@ -483,6 +504,14 @@ self.PQC_RULES = {
    "en": "OK",
    "fr": "OK"
   }
+ },
+ "ignore": {
+  "name": "pqc-ignore.txt",
+  "mark": "pqc: ignore",
+  "starts": "(?:(?<![A-Za-z0-9À-ɏ])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))",
+  "ends": "(?:(?![A-Za-z0-9À-ɏ])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))",
+  "longer": "(?:(?<![A-Za-z0-9À-ɏ])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))(?:(?:TLS|SSL)_(?:[A-Z0-9]+_)+WITH_[A-Z0-9_]+|(?:[A-Z0-9]+-){2,}(?:SHA(?:256|384)?|MD5)(?![A-Za-z0-9-])|(?:[dD][iI][fF][fF][iI][eE]-[hH][eE][lL][lL][mM][aA][nN]-[gG][rR][oO][uU][pP][a-z0-9-A-Z]*[sS][hH][aA]1|(?:[hH][mM][aA][cC]|[cC][rR][aA][mM]|[pP][bB][kK][dD][fF]2|[rR][sS][aA]|[eE][cC][dD][sS][aA]|[dD][sS][aA])[-_ ]?(?:[wW][iI][tT][hH][-_ ]?)?(?:[sS][hH][aA][-_]?1(?![0-9])|[mM][dD]5)|(?:[sS][hH][aA][-_]?1|[mM][dD]5)[-_]?(?:[wW][iI][tT][hH][-_]?)?(?:[rR][sS][aA]|[eE][cC][dD][sS][aA]|[dD][sS][aA]|[hH][mM][aA][cC])|(?:[rR][sS][aA]|[eE][cdCD]?[dD][sS][aA]|[dD][sS][aA]|[eE][cC][dD][hH]|[dD][hH])[-_.]?(?:[pP][rR][iI][vV]|[pP][uU][bB]|[kK][eE][yY]|[sS][iI][gG][nN]|[vV][eE][rR][iI][fF]|[gG][eE][nN]|[pP][aA][rR][aA][mM])|(?:[sS][sS][hH]|[iI][dD])[-_](?:[rR][sS][aA]|[dD][sS][aA]|[dD][sS][sS])|(?:[eE][cC]|[eE][dD]|[mM][lL]|[sS][lL][hH]|[fF][nN])[-_ ]?[dD][sS][aA]|[eE][cC][-_ ]?[dD][hH][eE]?|(?:3|[tT][rR][iI][pP][lL][eE])[-_ ]?[dD][eE][sS]|[dD][eE][sS][-_]?[eE][dD][eE]|[dD][eE][sS][-_/](?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB]|[oO][fF][bB])|[aA][eE][sS][-_ ]?128|[sS][hH][aA][-_ ]?1(?![0-9])))",
+  "entry": "(\\*|[A-Za-z0-9_][A-Za-z0-9_.+-]*)(?:\\s+in\\s+([^:#]*[^:#\\s]))?(?:\\s*:\\s*(.*)|\\s+#\\s*(.*))?"
  },
  "deps": {
   "milestones": {

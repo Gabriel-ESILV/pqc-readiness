@@ -145,10 +145,30 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 - **Autres langages (Java, JS/TS, Go, C/C++, C#…), regex.** Elles s'appliquent après retrait des commentaires (`//`, `/* */`, `#`) et des lignes d'import.
 - **Un seul constat par ligne et par famille.** `createECDH('prime256v1')` compte une seule fois, en ECDH. `SHA1withRSA` compte deux fois (RSA et SHA-1), car ce sont deux problèmes distincts.
 - **La prose n'est pas un usage.** Une chaîne écrite pour des humains (ligne de log, message d'erreur) est ignorée : `log("rotated the RSA key")` ne déclenche pas d'alerte.
-- **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier.
+- **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier. Pour tout un projet, voir [plus bas](#les-noms-qui-veulent-dire-autre-chose-dans-votre-projet).
 - **Votre code d'abord.** Le code de test (dossiers `tests/`, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), les copies de code tiers (`vendor/`, `third_party/`, `Pods/`…) et les fichiers de traduction sont laissés de côté par défaut, et le rapport dit combien. `--include-tests` et `--include-vendored` réintègrent les deux premiers. Les fichiers de verrouillage ne sont lus que par le contrôle des dépendances.
 
-**Calcul du score (indépendant de la taille du projet) :**
+### Les noms qui veulent dire autre chose dans votre projet
+
+Dans PostgreSQL, `dsa` désigne une zone de mémoire, pas une signature. Dites-le une fois, dans un fichier `pqc-ignore.txt` à la racine du projet : un nom par ligne, puis la raison.
+
+```
+# noms qui ne sont pas de la cryptographie ici
+dsa in src/: zones de mémoire partagée, pas la signature
+sha1 in bin/release.sh: numéros de commit
+* in docs/: exemples de la documentation
+```
+
+- **Lu partout :** par `pqc scan`, l'Action GitHub, le hook de commit et [la page](https://gabriel-esilv.github.io/pqc-readiness/fr/#projet), dans le dossier scanné ou au-dessus dans le même dépôt Git. La page propose les noms trouvés dans vos fichiers et construit la liste avec vous.
+- **Ce qu'il couvre :** le nom seul ou à l'intérieur d'un autre (`dsa_free`, `ParallelQueryDSA`), en majuscules ou non, partout ou dans un dossier ou un fichier (`*` remplace un nom, `**` n'importe quelle profondeur). `*` à la place du nom veut dire tout ce que contient ce dossier.
+- **Ce qui reste compté quoi que dise la liste :** les clés, les signatures et les autres algorithmes construits sur le nom (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`), les suites de chiffrement TLS, les certificats et les fichiers de clés privées.
+- **Rien ne disparaît en silence :** chaque rapport donne chaque entrée, sa raison et le nombre de constats qu'elle retire, ainsi que les lignes marquées `pqc: ignore`. `pqc diff` et le commentaire de pull request ne présentent jamais un constat ignoré comme corrigé. `--no-ignore` compte tout.
+
+Préférez un dossier quand le nom sert aussi pour de vrai quelque part. Dans PostgreSQL 19, `dsa` seul retire 549 constats sur 993, dont 20 sont les champs d'une vraie clé DSA dans `contrib/pgcrypto` ; limité à `src/` et `contrib/pg_stash_advice/`, il retire les 529 autres et rien de plus.
+
+### Score
+
+Il ne dépend pas de la taille du projet :
 - Chaque algorithme vulnérable *distinct* coûte son poids de risque : critique 20, élevé 8, moyen 4.
 - Ce coût est majoré au plus ×2 selon l'étendue de l'usage, sur une échelle logarithmique.
 - Exemple : RSA utilisé une fois donne 80/100 ; RSA utilisé 500 fois donne 60/100 (plancher atteint dès 64 usages), et non 0.
@@ -210,7 +230,7 @@ repos:
         # verbose: true               # afficher les avertissements des commits qui passent
 ```
 
-Une ligne relue se garde avec `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne ; une exception ponctuelle avec `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` ne juge que les changements indexés ; pour des fichiers entiers, `args: [--all]` ou `pqc scan`.
+Une ligne relue se garde avec `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne, un nom qui veut dire autre chose avec une ligne dans [`pqc-ignore.txt`](#les-noms-qui-veulent-dire-autre-chose-dans-votre-projet) ; une exception ponctuelle avec `SKIP=pqc-scan git commit …`. `pre-commit run --all-files` ne juge que les changements indexés ; pour des fichiers entiers, `args: [--all]` ou `pqc scan`.
 
 ## Scanner TLS
 
@@ -261,11 +281,11 @@ Le certificat RSA ou ECDSA est signalé mais **non pénalisé** : les certificat
 - [x] v0.2 : scanner TLS (sonde `X25519MLKEM768` par ClientHello forgé à la main)
 - [x] v0.5 : dashboard HTML
 - [x] v0.6 : analyse AST Python, déduplication, `pqc: ignore`, scores recalibrés, CLI `pqc`, CI GitHub
-- [ ] Export CBOM au format **CycloneDX 1.6**
-- [ ] GitHub Action réutilisable (rapport sur chaque pull request)
-- [ ] Analyse des dépendances (`requirements.txt`, `pom.xml`, `package.json`) et des certificats X.509
-- [ ] Priorisation par **théorème de Mosca** (durée de vie de la donnée + temps de migration > délai avant la menace quantique ?)
+- [x] v0.7 à v0.9 : CBOM CycloneDX 1.6, Action GitHub, dépendances et certificats X.509, `pqc diff`, hook de commit, observatoire, scan dans le navigateur, théorème de Mosca sur le site
+- [x] Fiabilité mesurée sur 78 vrais projets ; noms à ignorer dans un projet (`pqc-ignore.txt`)
 - [ ] Benchmark avec `liboqs` (C) pour des temps réalistes
+
+Tout l'historique est dans [ROADMAP.md](ROADMAP.md) (en anglais).
 
 ## Limites
 

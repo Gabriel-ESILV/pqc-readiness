@@ -98,7 +98,7 @@ Optimistic by construction.
 
 ## Known weaknesses
 
-- **Words with another meaning.** DSA is the Digital Services Act in Discourse and dynamic shared memory in PostgreSQL, `sha1` a commit id in Git, `dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it.
+- **Words with another meaning.** DSA is the Digital Services Act in Discourse and dynamic shared memory in PostgreSQL, `sha1` a commit id in Git, `dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it, a line in `pqc-ignore.txt` dismisses the word in a folder or in the whole project.
 - An elliptic-curve key behind an imported alias is not seen: `SigningKey` from `p256::ecdsa` names no algorithm on the line where it is used. The corpus rules do not label it either (round 14): finding it would need to follow imports.
 - An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable that holds one (round 8): telling them apart would need to know what the variable holds.
 - Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance("AES")`) is not seen.

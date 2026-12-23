@@ -60,3 +60,23 @@ def test_same_result_with_and_without_the_needles():
     for l in lines:
         every = [r.id for r in RULES if r.pattern.search(l)]
         assert matching(l) == every and may_match(l) >= bool(every)
+
+
+def test_a_file_on_a_single_line_stays_fast(tmp_path):
+    """A minified JSON of 1.2 MB: the text before each string used to be read again from the start of the line (over a minute)."""
+    import json
+    import time
+    from pqc.scanner import scan_file
+    f = tmp_path / "data.json"
+    f.write_text(json.dumps([{"name": f"item {i} of the", "ok": True, "alg": "RS256" if i == 9000 else "none"} for i in range(24000)]))
+    assert f.stat().st_size > 1_200_000
+    t = time.perf_counter()
+    assert [(x["rule"], x["line"]) for x in scan_file(str(f), str(tmp_path))] == [("RSA", 1)]
+    assert time.perf_counter() - t < 20
+
+
+def test_a_message_is_still_recognised_from_what_comes_before(tmp_path):
+    from pqc.scanner import scan_file
+    f = tmp_path / "a.go"
+    f.write_text('x := f(a, b); return errors.New("md5 not match")\nreturn check("md5 not match")\n')
+    assert [x["line"] for x in scan_file(str(f), str(tmp_path))] == [2]

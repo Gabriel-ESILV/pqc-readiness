@@ -18,6 +18,7 @@ DOCS = os.path.join(ROOT, "docs")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
 
 LOAD = (f"global.self = global; require({json.dumps(os.path.join(DOCS, 'scan-rules.js'))});"
+        f"global.PQCIgnore = require({json.dumps(os.path.join(DOCS, 'scan-ignore.js'))});"
         f"global.PQCScan = require({json.dumps(os.path.join(DOCS, 'scan-engine.js'))});"
         f"global.PQCDeps = require({json.dumps(os.path.join(DOCS, 'scan-deps.js'))});"
         f"global.PQCCerts = require({json.dumps(os.path.join(DOCS, 'scan-certs.js'))});"
@@ -122,7 +123,7 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         assert rep["dependencies"] == scan_dependencies(project) and rep["dependencies"]
         assert rep["certificates"] == scan_certificates(project) and rep["certificates"]
         assert rep["files_scanned"] == n and rep["target"] == "bank"
-        assert set(rep) == {"target", "files_scanned", "score", "grade", "unread", "left_out", "findings", "dependencies", "certificates"}
+        assert set(rep) == {"target", "files_scanned", "score", "grade", "unread", "left_out", "ignored", "findings", "dependencies", "certificates"}
         assert rep["left_out"] == S.left_out(project) == {"tests": 6, "vendored": 2, "translations": 1}
         assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 1}
         assert rep["unread"] == S.unread_code(project) == {"Dart": 2, "Vue": 1}

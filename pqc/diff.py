@@ -1,7 +1,7 @@
 """`pqc diff before.json after.json`: what changed between two `pqc scan` reports, locally.
 
 Findings: same rules as the pull-request comment (line numbers ignored, the same code moved to another file counts
-as moved, not removed + added). Dependencies: compared by (file, name): added, removed, version or status changed.
+as moved, not removed + added; what the project newly asks to ignore is counted apart, not as fixed). Dependencies: compared by (file, name): added, removed, version or status changed.
 Certificates and private keys: compared by (file, kind, subject, key, expiry): added, removed, newly expired.
 A report made without dependency or certificate analysis (older version, --no-deps, --no-certs) is not compared on
 that part, instead of reporting everything as added.
@@ -14,7 +14,8 @@ import sys
 
 from .i18n import add_lang_arg, pick, set_lang
 from .deps import RENAMED
-from .pr_comment import ORDER, diff as findings_diff
+from .ignore import MARK
+from .pr_comment import ORDER, diff as findings_diff, ignored_labels
 
 TXT = {
     "desc": {"en": "Compare two `pqc scan` JSON reports: findings, dependencies and certificates added or removed",
@@ -30,7 +31,11 @@ TXT = {
     "score": {"en": "Score", "fr": "Score"}, "unchanged": {"en": "unchanged", "fr": "inchangé"},
     "findings": {"en": "### Findings", "fr": "### Constats"},
     "none": {"en": "No cryptography added or removed.", "fr": "Aucune cryptographie ajoutée ou retirée."},
-        "fhead": {"en": "| | Algorithm | Risk | Where | Code |\n|---|---|---|---|---|",
+    "ignored": {"en": "⚠️ **{n}**, which is not a fix: {x}.", "fr": "⚠️ **{n}**, ce n'est pas une correction : {x}."},
+    "counting": {"en": " With them, the score would be {s}/100.", "fr": " Avec eux, le score serait de {s}/100."},
+    "restored": {"en": "{n}: {x}.", "fr": "{n} : {x}."},
+    "marked": {"en": "lines marked `pqc: ignore`", "fr": "lignes marquées `pqc: ignore`"},
+    "fhead": {"en": "| | Algorithm | Risk | Where | Code |\n|---|---|---|---|---|",
               "fr": "| | Algorithme | Risque | Où | Code |\n|---|---|---|---|---|"},
     "more": {"en": "… and {n} more", "fr": "… et {n} de plus"},
     "deps": {"en": "### Dependencies", "fr": "### Dépendances"},
@@ -52,6 +57,8 @@ TXT = {
 PLURAL = {"added": {"en": ("added", "added"), "fr": ("ajouté", "ajoutés")},
           "removed": {"en": ("removed", "removed"), "fr": ("retiré", "retirés")},
           "moved": {"en": ("moved to another file", "moved to another file"), "fr": ("déplacé dans un autre fichier", "déplacés dans un autre fichier")},
+          "ignored": {"en": ("newly ignored", "newly ignored"), "fr": ("désormais ignoré", "désormais ignorés")},
+          "restored": {"en": ("no longer ignored", "no longer ignored"), "fr": ("n'est plus ignoré", "ne sont plus ignorés")},
           "critical": {"en": ("critical", "critical"), "fr": ("critique", "critiques")},
           "finding": {"en": ("finding", "findings"), "fr": ("constat", "constats")},
           "pkey": {"en": ("private key", "private keys"), "fr": ("clé privée", "clés privées")}}
@@ -134,6 +141,10 @@ def _cert_state(c):
     return _("expired") if c.get("expired") else _("valid", d=c.get("not_after", "?"))
 
 
+def _by(findings):
+    return ", ".join(f"{pick(TXT['marked']) if k == MARK else f'`{_cell(k)}`'} ({n})" for k, n in ignored_labels(findings))
+
+
 def to_markdown(d, max_rows=30):
     (s0, s1), (g0, g1) = d["score"], d["grade"]
     known = s0 is not None and s1 is not None           # a report where no file was read has no score
@@ -144,6 +155,11 @@ def to_markdown(d, max_rows=30):
 
     f = d["findings"]
     out += [_("findings"), ""]
+    if f["ignored"]:
+        same = f.get("score_counting")
+        out += [_("ignored", n=_n(len(f["ignored"]), "ignored"), x=_by(f["ignored"])) + ("" if same is None or same == s1 else _("counting", s=same)), ""]
+    if f["restored"]:
+        out += [_("restored", n=_n(len(f["restored"]), "restored"), x=_by(f["restored"])), ""]
     if not f["added"] and not f["removed"]:
         out.append(_("none") + (f" {_n(f['moved'], 'moved')}." if f["moved"] else ""))
     else:
@@ -197,6 +213,10 @@ HTML_DESC = {"en": "Post-quantum migration measured with pqc diff: score {b} →
              "fr": "Migration post-quantique mesurée avec pqc diff : score {b} → {a}, {f} usages de crypto vulnérable corrigés, {t} encore à migrer."}
 
 
+def _reason(report, label):
+    return next((e["reason"] for e in (report.get("ignored") or {}).get("entries", []) if label in (e["word"], f"{e['word']} in {e['where']}")), "")
+
+
 def to_html(d, before, after):
     """A self-contained page: score before/after, what is fixed, what is left (with what to do), post-quantum in place,
     dependencies and certificates. Styles and icon come from the dashboard template, so both pages look alike."""
@@ -211,7 +231,9 @@ def to_html(d, before, after):
     data = {"before": {"target": before.get("target", ""), "score": before["score"], "grade": before.get("grade")},
             "after": {"target": after.get("target", ""), "score": after["score"], "grade": after.get("grade"), "findings": slim(after["findings"])},
             "fixed": slim(d["findings"]["removed"]), "added": slim(d["findings"]["added"]),
-            "deps": d["dependencies"], "certs": d["certificates"]}
+            "deps": d["dependencies"], "certs": d["certificates"],
+            "ignored": {"n": len(d["findings"]["ignored"]), "score": d["findings"].get("score_counting"), "progress": d["findings"].get("progress"),
+                        "rows": [[None if k == MARK else k, n, _reason(after, k)] for k, n in ignored_labels(d["findings"]["ignored"])]}}
     fixed = sum(1 for f in d["findings"]["removed"] if f["risk"] != "INFO")
     todo = sum(1 for f in after["findings"] if f["risk"] != "INFO")
     lg = lang()

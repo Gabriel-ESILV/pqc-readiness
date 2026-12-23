@@ -100,7 +100,7 @@ runs:
           pqc scan "$RUNNER_TEMP/pqc_base/$SCAN_PATH" --out "$RUNNER_TEMP/pqc_base_report" $EXTRA > /dev/null
         else
           echo "The folder does not exist on the base branch: everything counts as added"
-          python -c "import json; json.dump({'score': 100, 'grade': 'A', 'files_scanned': 0, 'findings': []}, open('$RUNNER_TEMP/pqc_base_report.json', 'w'))"
+          python -c "import json; json.dump({'score': 100, 'grade': 'A', 'files_scanned': 0, 'findings': [], 'ignored': {}}, open('$RUNNER_TEMP/pqc_base_report.json', 'w'))"
         fi
         git worktree remove --force "$RUNNER_TEMP/pqc_base"
     - name: Build the HTML pages

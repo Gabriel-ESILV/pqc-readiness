@@ -4,9 +4,9 @@
  * pqc/deps.py and pqc/certs.py). Tables come from the Python code through scan-rules.js; tests/test_scan_export_js.py
  * requires the same page data and the same components. Nothing leaves the page. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES);
-  else root.PQCExport = factory(root.PQC_RULES);
-})(typeof self !== "undefined" ? self : this, function (R) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCIgnore);
+  else root.PQCExport = factory(root.PQC_RULES, root.PQCIgnore);
+})(typeof self !== "undefined" ? self : this, function (R, IGN) {
   "use strict";
   const attr = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");   // html.escape(quote=True)
 
@@ -82,7 +82,8 @@
       metadata: { timestamp: now.toISOString().replace(/\.\d+Z$/, "Z"),
         tools: { components: [{ type: "application", name: "pqc-readiness", version: P.version, externalReferences: [{ type: "vcs", url: "https://github.com/Gabriel-ESILV/pqc-readiness" }] }] },
         component: { type: "application", "bom-ref": "target", name: String(report.target) },
-        properties: report.score === null ? [] : [prop("score", String(report.score)), prop("grade", report.grade)] },
+        properties: [...(report.score === null ? [] : [prop("score", String(report.score)), prop("grade", report.grade)]),
+          ...IGN.rows(report.ignored).map(([label, n, reason]) => prop("ignored", `${label} (${n})` + (reason ? `: ${reason}` : "")))] },
       components: [...algorithms(report.findings), ...libraries(report.dependencies || []), ...certificates(report.certificates || [])] };
   }
 

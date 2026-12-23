@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node not installed")
-LOAD = (f"global.self = global; require({json.dumps(os.path.join(DOCS, 'scan-rules.js'))}); const X = require({json.dumps(os.path.join(DOCS, 'scan-export.js'))});"
+LOAD = (f"global.self = global; require({json.dumps(os.path.join(DOCS, 'scan-rules.js'))}); global.PQCIgnore = require({json.dumps(os.path.join(DOCS, 'scan-ignore.js'))}); const X = require({json.dumps(os.path.join(DOCS, 'scan-export.js'))});"
         "const fs = require('fs'), d = JSON.parse(fs.readFileSync(0, 'utf8'));")
 
 
@@ -45,7 +45,7 @@ def test_the_page_uses_the_tool_s_template():
     assert open(os.path.join(DOCS, "dashboard-template.html"), encoding="utf-8").read() == open(dashboard.TEMPLATE_PATH, encoding="utf-8").read()
     for page, pre in (("index.html", ""), ("fr/index.html", "../")):
         html = open(os.path.join(DOCS, page), encoding="utf-8").read()
-        order = [html.index(f'<script src="{pre}{f}"') for f in ("scan-rules.js", "scan-project.js", "scan-export.js", "scan-project-ui.js")]
+        order = [html.index(f'<script src="{pre}{f}"') for f in ("scan-rules.js", "scan-ignore.js", "scan-engine.js", "scan-project.js", "scan-export.js", "scan-project-ui.js")]
         assert order == sorted(order) and 'id="pDash"' in html and 'id="pCbom"' in html
 
 

@@ -15,6 +15,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pqc import ignore as I  # noqa: E402
 from pqc import rules as R  # noqa: E402
 from pqc import scanner as S  # noqa: E402
 
@@ -108,11 +109,13 @@ def build():
         "rules": rules,
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
         "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
-        "extensions": sorted(S.EXTENSIONS),
+        "extensions": sorted(S.EXTENSIONS), "before": S.BEFORE,
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS),
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
         "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
+        # what a project asks to ignore (pqc/ignore.py, docs/scan-ignore.js)
+        "ignore": {"name": I.NAME, "mark": I.MARK, "starts": I.STARTS, "ends": I.ENDS, "longer": js(I.LONGER), "entry": js(I.ENTRY)},
         # dependency manifests and lock files (pqc/deps.py), for the in-page project scan (docs/scan-deps.js)
         "deps": {"milestones": {f"{e} {n}": [m, {"en": w[0], "fr": w[1]}, src] for (e, n), (m, w, src) in D.MILESTONES.items()},
                  "renamed": {f"{e} {n}": v for (e, n), v in D.RENAMED.items()},

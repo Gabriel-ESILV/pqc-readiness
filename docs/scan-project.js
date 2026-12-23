@@ -4,9 +4,9 @@
  * Dependency manifests and lock files are judged by scan-deps.js (pqc/deps.py), certificates and private keys by
  * scan-certs.js (pqc/certs.py). Nothing leaves the page. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts);
-  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts);
-})(typeof self !== "undefined" ? self : this, function (R, E, DEPS, CERTS) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts, root.PQCIgnore);
+  else root.PQCProject = factory(root.PQC_RULES, root.PQCScan, root.PQCDeps, root.PQCCerts, root.PQCIgnore);
+})(typeof self !== "undefined" ? self : this, function (R, E, DEPS, CERTS, IGN) {
   "use strict";
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
   const SKIP = new Set(R.skipDirs);
@@ -35,25 +35,60 @@
   const enter = (name) => !(SKIP.has(name) && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
-  function findings(rel, text, lang) {
-    const src = E.fileKind(rel) === ".py" ? E.blankDocstrings(text) : text;
-    return E.scanText(src, rel).map((h) => ({ rule: h.rule, algorithm: h.algorithm, risk: h.risk, threat: h.threat[lang],
-      recommendation: h.recommendation[lang], file: rel, line: h.line, snippet: h.snippet }));
+  /** A file, read once: the lines that set off a rule. They can then be settled again with another list of words to ignore. */
+  const read = ({ rel, text }) => ({ rel, found: E.readText(E.fileKind(rel) === ".py" ? E.blankDocstrings(text) : text, rel) });
+
+  /** Findings, what the project asks to ignore, score and grade of the files. list: what PQCIgnore.parse() gives, with
+   *  the name of its file, or null. */
+  function judge(files, lang, list) {
+    const findings = [], out = [];
+    const order = (a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line;
+    for (const f of files) {
+      const { rel, found } = f.found ? f : read(f);
+      if (!found.length) continue;
+      const { kept, ignored } = E.settle(found, list ? IGN.at(list.entries, rel) : []);
+      const say = (h) => ({ rule: h.rule, algorithm: h.algorithm, risk: h.risk, threat: h.threat[lang], recommendation: h.recommendation[lang], file: rel, line: h.line, snippet: h.snippet });
+      kept.forEach((h) => findings.push(say(h)));
+      ignored.forEach((h) => out.push({ ...say(h), ignored_by: h.ignored_by }));
+    }
+    findings.sort(order); out.sort(order);
+    const { score, grade } = files.length ? E.score(findings) : { score: null, grade: null };      // no file read: no score
+    return { score, grade, ignored: IGN.summary(list, out), findings };
   }
 
-  /** The report JSON of `pqc scan` for already-read files: code [{rel, text}], manifests or lock files [{rel, text}],
-   *  certificate and key files [{rel, bytes}], unreadCode() and leftOut() of every path. */
-  function report(target, files, lang, manifests, certFiles, unread, left, now) {
-    const all = [];
-    files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
-    all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
-    const { score, grade } = files.length ? E.score(all) : { score: null, grade: null };      // no file read: no score
+  /** The report JSON of `pqc scan` for already-read files: code [{rel, text}] or what read() gives, manifests or lock files
+   *  [{rel, text}], certificate and key files [{rel, bytes}], unreadCode() and leftOut() of every path, the project's list. */
+  function report(target, files, lang, manifests, certFiles, unread, left, now, list) {
+    const { score, grade, ignored, findings } = judge(files, lang, list);
     const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
     const certificates = CERTS && certFiles ? CERTS.scan(certFiles, lang, now) : [];
-    return { target, files_scanned: files.length, score, grade, unread: unread || {}, left_out: left || {}, findings: all, dependencies, certificates };
+    return { target, files_scanned: files.length, score, grade, unread: unread || {}, left_out: left || {}, ignored, findings, dependencies, certificates };
+  }
+
+  /** The words that set off the findings, most frequent first: [[word, number of findings]]. */
+  function words(files, list) {
+    const n = new Map();
+    for (const { rel, found } of files) {
+      if (!found.length) continue;
+      const codes = new Map(found.map((x) => [x.line, x.code]));
+      for (const h of E.settle(found, list ? IGN.at(list.entries, rel) : []).kept) {
+        const w = E.wordFor(h.rule, codes.get(h.line));
+        if (w) n.set(w, (n.get(w) || 0) + 1);
+      }
+    }
+    return [...n].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
   }
 
   const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
+
+  const mdText = (x) => x.split(/\s+/).filter(Boolean).join(" ").replace(/[\\`*_[\]<>|@#!]/g, "\\$&");
+  /** ignored_md(): what the project asks not to count, as a table. */
+  function ignoredMd(ig, lang) {
+    const rows = IGN.rows(ig), wrong = ig.wrong || [], out = rows.length ? [T("md_ignored", lang, {}), "|---|---|---|"] : [];
+    rows.forEach(([label, n, reason]) => out.push(`| ${label === IGN.MARK ? T("md_ignored_lines", lang, {}) : "`" + label.replace(/`/g, "'").replace(/\|/g, "\\|") + "`"} | ${n} | ${label === IGN.MARK ? T("md_ignored_online", lang, {}) : mdText(reason) || T("md_ignored_noreason", lang, {})} |`));
+    wrong.forEach(([n, x], k) => out.push((k ? "" : "\n") + T("md_ignored_wrong", lang, { n, x: x.replace(/`/g, "'").slice(0, 120) })));
+    return out;
+  }
 
   /** to_markdown() of pqc/scanner.py, sentence for sentence. */
   function markdown(rep, lang, date) {
@@ -63,7 +98,7 @@
       ...(Object.keys(rep.unread || {}).length ? [T("md_unread", lang, { x: unreadText(rep.unread) })] : []),
       ...(Object.keys(rep.left_out || {}).length ? [T("md_left", lang, { x: leftText(rep.left_out, lang) })] : []), T("md_table", lang, {}), "|---|---|"];
     for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
-    out.push(T("md_plan", lang, {}));
+    out.push(...ignoredMd(rep.ignored || {}, lang), T("md_plan", lang, {}));
     const groups = new Map();
     rep.findings.forEach((f) => { const k = f.risk + "\u0000" + f.algorithm; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
     [...groups.values()].sort((a, b) => ORDER[a[0].risk] - ORDER[b[0].risk]).forEach((items) => {
@@ -94,5 +129,5 @@
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

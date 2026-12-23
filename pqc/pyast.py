@@ -11,6 +11,7 @@ import ast
 import re
 import warnings
 
+from .ignore import judge
 from .rules import RULES, matching, route_like
 
 # suffix of the call's fully qualified name -> rule id
@@ -63,8 +64,18 @@ def _matches(fullname, key):
     return fullname == key or fullname.endswith("." + key)
 
 
-def python_hits(source: str):
-    """List of (rule_id, lineno). None on a syntax error.
+def _pqc_call(full):
+    return ["PQC"] if any(m in full.lower() for m in PQC_MODULES) or PQC_NAME.search(full) else []
+
+
+def _named(text):
+    """The rule of an exact constant ("RS256", "aes-128-gcm")."""
+    rule = STRINGS.get(text) or STRINGS.get(text.lower())
+    return [rule] if rule and len(text) <= 12 else []
+
+
+def python_hits(source: str, entries=()):
+    """List of (rule_id, lineno, entry of the project's list that takes it out or None). None on a syntax error.
 
     PQC is reported where a post-quantum API is called, not where it is imported (an import alone
     does not use anything). Names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA) and string
@@ -93,50 +104,49 @@ def python_hits(source: str):
         full = aliases.get(head, head)
         return f"{full}.{rest}" if rest else full
 
+    def tell(text, lineno, rules_of=matching):
+        hits.extend((rule_id, lineno, by) for rule_id, by in judge(text, rules_of, entries))
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             name = _dotted(node.func)
             if not name:
                 continue
             full = resolve(name)
-            if any(m in full.lower() for m in PQC_MODULES) or PQC_NAME.search(full):   # ml_dsa, mldsa.MLDSA65PrivateKey, Kyber…
-                hits.append(("PQC", node.lineno))
+            if _pqc_call(full):                  # ml_dsa, mldsa.MLDSA65PrivateKey, Kyber…
+                tell(full, node.lineno, _pqc_call)
                 continue
             for key, rule in CALLS.items():
                 if _matches(full, key) or _matches(name, key):
-                    hits.append((rule, node.lineno))
+                    tell(f"{full}\n{name}", node.lineno, lambda s: [rule] if any(_matches(x, key) for x in s.split("\n")) else [])
                     break
             else:
                 if _matches(full, "hashlib.new") and node.args and isinstance(node.args[0], ast.Constant):
-                    rule = HASHLIB_NEW.get(str(node.args[0].value).lower())
-                    if rule:
-                        hits.append((rule, node.lineno))
+                    tell(str(node.args[0].value), node.lineno, lambda s: [HASHLIB_NEW[s.lower()]] if s.lower() in HASHLIB_NEW else [])
                 elif _matches(full, "AESGCM.generate_key"):
                     for kw in node.keywords:
                         if kw.arg == "bit_length" and isinstance(kw.value, ast.Constant) and kw.value.value == 128:
-                            hits.append(("AES128", node.lineno))
+                            tell(full, node.lineno, lambda s: ["AES128"] if _matches(s, "AESGCM.generate_key") else [])
         elif isinstance(node, (ast.Attribute, ast.Name)):
             # names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA, a variable called md5),
             # not their resolved import path; imports never reach this point
             name = _dotted(node)
             if name:
-                hits += [(rule_id, node.lineno) for rule_id in matching(name)]
+                tell(name, node.lineno)
         elif isinstance(node, ast.arg):
             # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
             # PQC included, since a parameter is never an import
-            hits += [(rule_id, node.lineno) for rule_id in matching(node.arg)]
+            tell(node.arg, node.lineno)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
             m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
             if m:
-                line = node.lineno + node.value.count("\n", 0, m.start())
-                hits += [(rule_id, line) for rule_id in matching(m.group(0))]
+                tell(m.group(0), node.lineno + node.value.count("\n", 0, m.start()))
                 continue
-            rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
-            if rule and len(node.value) <= 12:
-                hits.append((rule, node.lineno))
+            if _named(node.value):
+                tell(node.value, node.lineno, _named)
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
-                hits += [(rule_id, node.lineno) for rule_id in matching(node.value)]
+                tell(node.value, node.lineno)
             elif len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5:
-                hits += [(rule_id, node.lineno) for rule_id in matching(node.value)]
+                tell(node.value, node.lineno)
     return hits

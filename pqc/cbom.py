@@ -20,6 +20,7 @@ import uuid
 
 from .certs import cbom_components as cert_components
 from .deps import cbom_components
+from .ignore import rows as ignored_rows
 
 
 TOOL_VERSION = "0.7.0"
@@ -54,7 +55,7 @@ def _pqc_profile(snippets):
     return name, "signature", ["sign", "verify", "keygen"], level, None
 
 
-def build(target, findings, score, grade, dependencies=(), certificates=()):
+def build(target, findings, score, grade, dependencies=(), certificates=(), ignored=None):
     groups = {}
     for f in findings:
         groups.setdefault(f["rule"], []).append(f)
@@ -94,15 +95,17 @@ def build(target, findings, score, grade, dependencies=(), certificates=()):
             "tools": {"components": [{"type": "application", "name": "pqc-readiness", "version": TOOL_VERSION,
                                       "externalReferences": [{"type": "vcs", "url": "https://github.com/Gabriel-ESILV/pqc-readiness"}]}]},
             "component": {"type": "application", "bom-ref": "target", "name": str(target)},
-            "properties": [] if score is None else [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}],
+            "properties": ([] if score is None else [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}])
+                          # what the project asked to leave out of this inventory, with its reason
+                          + [{"name": "pqc-readiness:ignored", "value": f"{label} ({n})" + (f": {reason}" if reason else "")} for label, n, reason in ignored_rows(ignored or {})],
         },
         "components": components + (cbom_components(dependencies) if dependencies else [])
                       + (cert_components(certificates) if certificates else []),
     }
 
 
-def write(path, target, findings, score, grade, dependencies=(), certificates=()):
-    bom = build(target, findings, score, grade, dependencies, certificates)
+def write(path, target, findings, score, grade, dependencies=(), certificates=(), ignored=None):
+    bom = build(target, findings, score, grade, dependencies, certificates, ignored)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=2)
     return bom
