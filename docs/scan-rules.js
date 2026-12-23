@@ -573,11 +573,10 @@ self.PQC_RULES = {
   ".git",
   ".venv",
   "__pycache__",
-  "build",
-  "dist",
   "node_modules",
   "venv"
  ],
+ "shownFolders": 4,
  "md": {
   "md_title": {
    "en": "# Post-quantum readiness report — `{name}`",
@@ -606,6 +605,10 @@ self.PQC_RULES = {
   "md_left_translations": {
    "en": "{n} translation files",
    "fr": "{n} fichiers de traduction"
+  },
+  "md_left_folders": {
+   "en": "{n} folders set aside by `.gitignore` or by their name ({x}; `--all-folders` reads them)",
+   "fr": "{n} dossiers écartés par `.gitignore` ou par leur nom ({x} ; `--all-folders` les lit)"
   },
   "md_ignored": {
    "en": "\n| Ignored by this project, not counted | Findings | Reason |",

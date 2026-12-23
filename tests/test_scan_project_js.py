@@ -94,12 +94,13 @@ def test_what_counts_as_test_code_or_translation():
 def test_folder_pruning_agrees_with_keep():
     from pqc import deps as DP
     from pqc import certs as CE
-    for name in ("node_modules", ".git", "venv", "build"):
+    for name in ("node_modules", ".git", "venv"):
         assert name in S.SKIP_DIRS and name in DP.SKIP_DIRS and name in CE.SKIP_DIRS
-    got = node("console.log(JSON.stringify([d.map((n) => P.enter(n, false)), d.map((n) => P.enter(n, true))]))",
-               ["src", "node_modules", "tests", "test", ".git", "venv", "build", "testing"])      # the second argument is no longer read
-    # tests/ is entered even without --include-tests: the dependency and certificate checks read files there
-    assert got == [[True, False, True, True, False, False, False, True], [True, False, True, True, False, False, False, True]]
+    assert "build" in DP.SKIP_DIRS and "build" in CE.SKIP_DIRS and S.Folders().state("build") == "aside"
+    got = node("const f = P.folders([{rel: '.gitignore', text: 'target/\\nout/\\n'}]); console.log(JSON.stringify(d.map((n) => [P.enter(n), P.enter(n, n, f)])))",
+               ["src", "node_modules", "tests", "test", ".git", "venv", "build", "dist", "target", "out"])
+    # tests/ is entered even without --include-tests, and a folder .gitignore sets aside too: the dependency and certificate checks read files there
+    assert got == [[True, True], [False, False], [True, True], [True, True], [False, False], [False, False], [False, True], [False, False], [True, False], [True, True]]
 
 
 def test_split_paths():

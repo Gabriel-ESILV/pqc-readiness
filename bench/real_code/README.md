@@ -74,6 +74,9 @@ How doubtful cases are judged:
 - A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound. `bench/api_names` measures that blind spot from the other end, with the names
   of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds.
 - One reader judged the lines, the same who wrote the rules.
+- Until the end of round 5 a folder called `build/` or `dist/` was skipped without a word: 597 and 573 files of the 130 projects, hand-written code for most of the first and
+  bundles for most of the second (97 of the scripts of GitHub's runner images are in `build/`). What such files hold was therefore not measured. The scanner now goes by `.gitignore` and names the folders it does not read; in the
+  130 projects that is 399 more files and 22 more findings.
 - Test code, copies of third-party code, translation files and lock files are left out, as `pqc scan` does by default. Lines judged in such files in rounds 1 and 2, when
   they were still read, are kept in `verdicts.csv` but no longer count in the measure of today.
 - The projects' code is not copied here: `python -m bench.real fetch` clones the pinned commits, `fetch --judged` only the files that hold a verdict.

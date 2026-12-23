@@ -1,6 +1,7 @@
 /* scan-project.js — a whole project scanned in the browser: the same file selection as `pqc scan` (folders in
- * SKIP_DIRS left out, only the file types it reads), the same report JSON (which `pqc dashboard --code` reads) and the
- * same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py checks it against pqc/scanner.py.
+ * SKIP_DIRS and those .gitignore sets aside left out, only the file types it reads), the same report JSON (which
+ * `pqc dashboard --code` reads) and the same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py
+ * checks it against pqc/scanner.py, tests/test_folders.py against pqc/folders.py.
  * Dependency manifests and lock files are judged by scan-deps.js (pqc/deps.py), certificates and private keys by
  * scan-certs.js (pqc/certs.py). Nothing leaves the page. */
 (function (root, factory) {
@@ -19,20 +20,92 @@
     return parts.length > 1 ? { top: parts[0], rel: parts.slice(1).join("/") } : { top: "", rel: parts[0] || "" };
   }
 
+  // ---- a port of pqc/folders.py: the folders that hold no code of the project's own (what its .gitignore files set aside, dist/ and build/)
+  const ANY_FILE = "\uffff\uffff\uffff", parent = (p) => p.slice(0, Math.max(0, p.lastIndexOf("/")));
+  const above = (p) => { const out = []; while (p) { p = parent(p); out.push(p); } return out; };
+  /** A line of .gitignore as [regex on the path below its folder, true if it brings files back, true if it is about folders only], or null. */
+  function pattern(line) {
+    let to = line.replace(/\r$/, "").length;
+    while (to && " \t".includes(line[to - 1]) && line[to - 2] !== "\\") to--;          // no look-behind here: an old browser must be able to load this file
+    line = line.slice(0, to);
+    const back = line.startsWith("!");
+    if (back) line = line.slice(1);
+    if (!line || (line[0] === "#" && !back)) return null;
+    const folders = line.endsWith("/");
+    if (folders) line = line.slice(0, -1);
+    if (!line) return null;                      // "/" alone matches nothing
+    let out = line.includes("/") ? "" : "(?:.*/)?", i = 0;
+    if (line.startsWith("/")) line = line.slice(1);
+    while (i < line.length) {
+      const c = line[i], end = c === "[" ? line.indexOf("]", i + ("!^".includes(line[i + 1] || " ") ? 3 : 2)) : -1;
+      if (line.startsWith("**/", i) && (!i || line[i - 1] === "/")) { out += "(?:.*/)?"; i += 3; }
+      else if (i && line.slice(i) === "**" && line[i - 1] === "/") { out += ".+"; i += 2; }
+      else if (c === "*") { while (line[i] === "*") i++; out += "[^/]*"; }
+      else if (c === "?") { out += "[^/]"; i++; }
+      else if (c === "[" && end < 0) return null;                    // never closed: git finds nothing with it
+      else if (c === "[") {
+        const body = line.slice(i + 1, end), no = "!^".includes(body[0]);
+        out += "(?!/)[" + (no ? "^" : "") + (no ? body.slice(1) : body).replace(/[\\[\]^]/g, "\\$&") + "]"; i = end + 1;
+      } else { if (c === "\\" && i + 1 < line.length) i++; out += line[i].replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"); i++; }
+    }
+    return [out, back, folders];
+  }
+  class Folders {
+    constructor() { this.rules = new Map(); this.known = new Map(); }
+    learn(folder, text) {                        // before the folders it holds are asked about
+      this.known.delete(folder);
+      const ps = [];
+      for (const p of text.split("\n").map(pattern)) if (p) try { ps.unshift({ rx: new RegExp(`^(?:${p[0]})$`), src: p[0], back: p[1], only: p[2] }); } catch (_) { /* [z-a]: matches nothing */ }
+      this.rules.set(folder, ps.length ? { any: new RegExp(`^(?:${ps.map((p) => `(?:${p.src})`).join("|")})$`), ps } : null);
+    }
+    ignored(path, isFolder) {                    // as git decides: the last line that matches, the closest .gitignore first
+      for (const f of above(path)) {
+        const rules = this.rules.get(f), rel = f ? path.slice(f.length + 1) : path;
+        if (rules && rules.any.test(rel)) { const p = rules.ps.find((x) => (isFolder || !x.only) && x.rx.test(rel)); if (p) return !p.back; }
+      }
+      return false;
+    }
+    /** "in"; "aside", with all that it holds; or "content": set aside but for the files brought back one by one. */
+    state(folder) {
+      if (!this.known.has(folder)) {
+        const name = folder.slice(folder.lastIndexOf("/") + 1);
+        this.known.set(folder, folder && (this.state(parent(folder)) === "aside" || name === "dist" || (name === "build" && !above(folder).some((f) => this.rules.has(f))) || this.ignored(folder, true)) ? "aside"
+          : this.ignored(folder ? `${folder}/${ANY_FILE}` : ANY_FILE, false) ? "content" : "in");
+      }
+      return this.known.get(folder);
+    }
+    reads(path) { const s = this.state(parent(path)); return s === "in" || (s === "content" && !this.ignored(path, false)); }
+    /** How the report calls a folder that is not read: by the highest one set aside. null for the settings of a tool (.idea, .vscode). */
+    name(folder) {
+      const top = [folder, ...above(folder)].reverse().find((f) => f && this.state(f) !== "in") || "";
+      return top && !top.slice(top.lastIndexOf("/") + 1).startsWith(".") ? top : null;
+    }
+  }
+  const BY_NAME = new Folders();          // without any .gitignore: dist/ and build/
+  /** The folders of a selection, once its .gitignore files are read: [{rel, text}]. */
+  function folders(gitignores) { const f = new Folders(); gitignores.forEach((g) => f.learn(parent(g.rel), g.text)); return f; }
+
   /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
   const outside = (rel) => rel.split("/").slice(0, -1).some((d) => SKIP.has(d));
-  const keep = (rel, includeTests) => !outside(rel) && E.readable(rel) && !E.whyLeftOut(rel, includeTests);
+  const keep = (rel, includeTests, known = BY_NAME) => !outside(rel) && E.readable(rel) && !E.whyLeftOut(rel, includeTests) && known.reads(rel);
 
-  /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose. */
-  function leftOut(rels, includeTests) {
-    const n = { tests: 0, vendored: 0, translations: 0 };
-    for (const rel of rels) if (!outside(rel) && E.readable(rel)) { const why = E.whyLeftOut(rel, includeTests); if (why) n[why]++; }
-    return Object.fromEntries(Object.entries(n).filter(([, v]) => v));
+  /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose, and the names of the folders not read.
+   *  notEntered: names of those a dropped folder was not even listed for. */
+  function leftOut(rels, includeTests, known = BY_NAME, notEntered = []) {
+    const n = { tests: 0, vendored: 0, translations: 0 }, names = new Set(notEntered);
+    for (const rel of rels) {
+      if (outside(rel) || !E.readable(rel)) continue;
+      const why = known.reads(rel) ? E.whyLeftOut(rel, includeTests) : "folder";
+      if (why === "folder") names.add(known.name(parent(rel))); else if (why) n[why]++;
+    }
+    names.delete(null);
+    return { ...Object.fromEntries(Object.entries(n).filter(([, v]) => v)), ...(names.size ? { folders: [...names].sort(cmp) } : {}) };
   }
 
-  /** Should a folder be entered at all? Not when both the code scan and the dependency check leave it out
-   *  (node_modules, virtual environments, build output): saves reading them when a folder is dropped. */
-  const enter = (name) => !(SKIP.has(name) && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
+  /** Should a dropped folder be entered at all? Not when the code scan, the dependency check and the certificates all leave it
+   *  out (node_modules, virtual environments, build output): saves listing them. */
+  const enter = (name, rel = name, known = BY_NAME) => !((SKIP.has(name) || known.state(rel) === "aside") && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
+  const never = (name) => SKIP.has(name);        // not even counted
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
   /** A file, read once: the lines that set off a rule. They can then be settled again with another list of words to ignore. */
@@ -114,16 +187,17 @@
   }
 
   /** unread_code() of pqc/scanner.py: source files in languages the rules do not cover, {language: number of files}. */
-  function unreadCode(rels, includeTests) {
+  function unreadCode(rels, includeTests, known = BY_NAME) {
     const n = {};
     for (const rel of rels) {
-      if (outside(rel) || E.whyLeftOut(rel, includeTests)) continue;
+      if (outside(rel) || E.whyLeftOut(rel, includeTests) || !known.reads(rel)) continue;
       const m = /[^.].*(\.[^.]+)$/.exec(rel.split("/").pop().toLowerCase()), lang = m && R.unread[m[1]];
       if (lang) n[lang] = (n[lang] || 0) + 1;
     }
     return Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])));
   }
-  const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, { n: v })).join(", ");
+  const folderNames = (v) => v.slice(0, R.shownFolders).map((x) => "`" + x.replace(/`/g, "'").replace(/\|/g, "\\|") + "`").join(", ") + (v.length > R.shownFolders ? "…" : "");
+  const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, k === "folders" ? { n: v.length, x: folderNames(v) } : { n: v })).join(", ");
   const unreadText = (u) => Object.entries(u).map(([k, v]) => `${k} (${v})`).join(", ");
 
   /** read_text() of pqc/scanner.py: UTF-8, or UTF-16 when the file starts with the mark of that encoding. */
@@ -135,5 +209,5 @@
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, decode, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, folders, Folders, keep, enter, never, readable: E.readable, manifest, certificate, unreadCode, unreadText, leftOut, decode, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

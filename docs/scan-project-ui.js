@@ -18,7 +18,8 @@
     certsH: "Certificats et clés dans le projet", certsSub: "Certificats X.509 et clés privées trouvés dans les fichiers ; une clé privée est seulement décrite, jamais copiée. Non comptés dans le score.",
     certsCols: ["Risque", "Sujet", "Clé", "Valide jusqu'au", "À savoir", "Fichier"], privKey: "Clé privée",
     st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
-    left: { tests: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de test laissé${n > 1 ? "s" : ""} de côté`, vendored: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de code tiers recopié laissé${n > 1 ? "s" : ""} de côté`, translations: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de traduction laissé${n > 1 ? "s" : ""} de côté` },
+    left: { tests: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de test laissé${n > 1 ? "s" : ""} de côté`, vendored: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de code tiers recopié laissé${n > 1 ? "s" : ""} de côté`, translations: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de traduction laissé${n > 1 ? "s" : ""} de côté`,
+      folders: (x) => ` · ${x.length} dossier${x.length > 1 ? "s" : ""} non lu${x.length > 1 ? "s" : ""}, d'après .gitignore ou ${x.length > 1 ? "leur" : "son"} nom : ${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""}` },
     ignored: (n) => ` · ${n} ignoré${n > 1 ? "s" : ""} à la demande du projet`, lines: "lignes marquées pqc: ignore",
     ignNow: (n, x) => `${n} résultat${n > 1 ? "s" : ""} non compté${n > 1 ? "s" : ""} : ${x}.`, ignWhy: "Ajoutez la raison après les deux-points : elle figure dans les rapports.",
     ignWrong: (n) => `Ligne ${n} non comprise : écrivez « nom: raison », ou « nom in dossier/: raison ».`, ignFound: "La liste pqc-ignore.txt de ce projet est appliquée.",
@@ -41,7 +42,8 @@
     certsH: "Certificates and keys in the project", certsSub: "X.509 certificates and private keys found in the files; a private key is described, never copied. Not counted in the score.",
     certsCols: ["Risk", "Subject", "Key", "Valid until", "To know", "File"], privKey: "Private key",
     st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
-    left: { tests: (n) => ` · ${n} test file${n > 1 ? "s" : ""} left out`, vendored: (n) => ` · ${n} file${n > 1 ? "s" : ""} of copied third-party code left out`, translations: (n) => ` · ${n} translation file${n > 1 ? "s" : ""} left out` },
+    left: { tests: (n) => ` · ${n} test file${n > 1 ? "s" : ""} left out`, vendored: (n) => ` · ${n} file${n > 1 ? "s" : ""} of copied third-party code left out`, translations: (n) => ` · ${n} translation file${n > 1 ? "s" : ""} left out`,
+      folders: (x) => ` · ${x.length} folder${x.length > 1 ? "s" : ""} not read, going by .gitignore or ${x.length > 1 ? "their" : "its"} name: ${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""}` },
     ignored: (n) => ` · ${n} ignored at the project's request`, lines: "lines marked pqc: ignore",
     ignNow: (n, x) => `${n} finding${n > 1 ? "s" : ""} not counted: ${x}.`, ignWhy: "Add the reason after the colon: it appears in the reports.",
     ignWrong: (n) => `Line ${n} not understood: write “name: reason”, or “name in folder/: reason”.`, ignFound: "This project's pqc-ignore.txt is applied.",
@@ -78,25 +80,34 @@
       next();
     });
   }
-  async function walk(entry, path, acc, tests) {
-    if (entry.isFile) {
-      const file = await new Promise((res) => entry.file(res, () => res(null)));
-      if (file) acc.push({ path: path + entry.name, file });
-    } else if (entry.isDirectory && PQCProject.enter(entry.name, tests)) {
-      for (const child of await readDir(entry)) await walk(child, path + entry.name + "/", acc, tests);
+  const GITIGNORE = ".gitignore", isGitignore = (rel) => rel === GITIGNORE || rel.endsWith("/" + GITIGNORE);
+  const fileOf = (entry) => new Promise((res) => entry.file(res, () => res(null)));
+  async function holdsCode(dir) {      // is there something to read in this folder? Its first such file is enough
+    const inside = await readDir(dir);
+    if (inside.some((e) => e.isFile && PQCProject.readable(e.name))) return true;
+    for (const e of inside) if (e.isDirectory && !PQCProject.never(e.name) && await holdsCode(e)) return true;
+    return false;
+  }
+  async function walk(entries, path, acc) {      // the entries of a folder; its .gitignore says which of its folders to enter
+    const own = entries.find((e) => e.isFile && e.name === GITIGNORE), text = own && await fileOf(own);
+    if (text) acc.known.learn(path.slice(0, -1), PQCProject.decode(await text.arrayBuffer()));
+    for (const e of entries) {
+      const rel = path + e.name;
+      if (e.isFile) { const file = await fileOf(e); if (file) acc.push({ rel, file }); }
+      else if (e.isDirectory && PQCProject.enter(e.name, rel, acc.known)) await walk(await readDir(e), rel + "/", acc);
+      else if (e.isDirectory && !PQCProject.never(e.name)) {
+        const name = acc.known.name(rel);
+        if (name && !acc.notEntered.includes(name) && await holdsCode(e)) acc.notEntered.push(name);
+      }
     }
   }
-  async function fromDrop(dt, tests) {
+  async function fromDrop(dt) {
     const entries = [...(dt.items || [])].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
     if (!entries.length) return fromInput(dt.files);
-    if (entries.length === 1 && entries[0].isDirectory) {      // one folder: paths are relative to it, like `pqc scan folder`
-      const acc = [];
-      for (const child of await readDir(entries[0])) await walk(child, "", acc, tests);
-      return acc.map((x) => ({ top: entries[0].name, rel: x.path, file: x.file }));
-    }
-    const acc = [];
-    for (const e of entries) await walk(e, "", acc, tests);
-    return acc.map((x) => ({ top: "", rel: x.path, file: x.file }));
+    const one = entries.length === 1 && entries[0].isDirectory;      // one folder: paths are relative to it, like `pqc scan folder`
+    const acc = Object.assign([], { known: new PQCProject.Folders(), notEntered: [] });
+    await walk(one ? await readDir(entries[0]) : entries, "", acc);
+    return Object.assign(acc.map((x) => ({ top: one ? entries[0].name : "", ...x })), { notEntered: acc.notEntered });
   }
 
   // ---- scanning
@@ -105,7 +116,9 @@
     busy = true;
     const tests = $("withTests").checked;
     const top = items.length && items.every((x) => x.top && x.top === items[0].top) ? items[0].top : L.selection;
-    const picked = items.filter((x) => PQCProject.keep(x.rel, tests));
+    const gitignores = await Promise.all(items.filter((x) => isGitignore(x.rel) && x.file.size <= 1e6).map(async (x) => ({ rel: x.rel, text: PQCProject.decode(await x.file.arrayBuffer().catch(() => new ArrayBuffer(0))) })));
+    const known = PQCProject.folders(gitignores);
+    const picked = items.filter((x) => PQCProject.keep(x.rel, tests, known));
     big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES).length;
     const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);
     const todo = picked.filter((x) => x.file.size <= PQCProject.MAX_BYTES).sort(byRel);
@@ -128,11 +141,11 @@
     let text = null;
     if (own) try { text = await own.file.text(); } catch (_) { /* unreadable: no list */ }
     busy = false;
-    const unread = PQCProject.unreadCode(items.map((x) => x.rel), tests), others = Object.keys(unread).length ? " " + L.unread(PQCProject.unreadText(unread)) : "";
+    const rels = items.map((x) => x.rel), unread = PQCProject.unreadCode(rels, tests, known), others = Object.keys(unread).length ? " " + L.unread(PQCProject.unreadText(unread)) : "";
     if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + others + (big ? L.skipped(big) : ""); last = null; return; }
     if (text !== null || !last || last.target !== top) list.value = text || "";          // the same folder again (tests included…): keep what was typed
     code = files; found = text !== null;
-    last = PQCProject.report(top, files, LG, manifests, certFiles, unread, PQCProject.leftOut(items.map((x) => x.rel), tests), undefined, names());
+    last = PQCProject.report(top, files, LG, manifests, certFiles, unread, PQCProject.leftOut(rels, tests, known, items.notEntered), undefined, names());
     status.textContent = "";
     render();
   }
@@ -297,6 +310,6 @@
   drop.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; drop.classList.remove("over"); hint.textContent = hintText; } });
   drop.addEventListener("drop", async (e) => {
     e.preventDefault(); depth = 0; drop.classList.remove("over"); hint.textContent = hintText;
-    scan(await fromDrop(e.dataTransfer, $("withTests").checked));
+    scan(await fromDrop(e.dataTransfer));
   });
 })();

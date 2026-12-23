@@ -1152,7 +1152,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <ul>
         <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a word can mean something else in a given project (DSA the European law, <code>sha1</code> for a commit id): on code it has never seen, about one finding in ten is wrong.</li>
         <li>An identifier the rules do not know yet goes unnoticed: at least 2 to 4% of the uses in the real projects of the measure, and about one name in four in a library never looked at before.</li>
-        <li>By default, test code, copies of third-party code (<code>vendor/</code>, <code>third_party/</code>…) and translation files are left out; the report says how many.</li>
+        <li>By default, test code, copies of third-party code (<code>vendor/</code>, <code>third_party/</code>…) and translation files are left out; the report says how many. The folders that <code>.gitignore</code> sets aside (<code>target/</code>, <code>out/</code>…) and <code>dist/</code> are not read either; the report names them.</li>
         <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code. The dependency analysis says which versions <i>can</i> do post-quantum, not whether the code uses it.</li>
         <li>It is a <b>first-pass inventory</b> tool, not a compliance audit.</li>
       </ul>

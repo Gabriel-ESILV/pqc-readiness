@@ -21,6 +21,7 @@ from collections import Counter
 from datetime import date
 
 from . import markup
+from .folders import Folders
 from .rules import route_like, matching, may_match, needles_in, about_curves, EC_NAME, CURVES, CURVES_HERE, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
@@ -44,7 +45,7 @@ UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy
           ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia",
           ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
           ".f90": "Fortran", ".zig": "Zig", ".nim": "Nim", ".cls": "Apex", ".sql": "SQL"}
-SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
+SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}        # the output of a build is another matter: folders.py
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
 # "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
 TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
@@ -293,13 +294,39 @@ def is_test(rel: str) -> bool:
     return any(TEST_DIR.fullmatch(d) for d in dirs) or bool(TEST_FILE.search(name)) or ("spec" in dirs and name.endswith(".rb"))
 
 
-def _walk(root):
-    """Paths in the project, "/" between folders, outside SKIP_DIRS."""
+def _holds_code(folder) -> bool:
+    for _, dirnames, filenames in os.walk(folder):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        if any(file_kind(n) in EXTENSIONS for n in filenames):
+            return True
+    return False
+
+
+def _walk(root, all_folders=False, aside=None):
+    """Paths in the project, "/" between folders, outside SKIP_DIRS and, unless all_folders, outside the folders that hold no code of its own
+    (folders.py). aside: a set that receives the names of those where there was something to read."""
+    folders = Folders()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         base = os.path.relpath(dirpath, root).replace(os.sep, "/")
-        for name in filenames:
-            yield name if base == "." else base + "/" + name
+        base = "" if base == "." else base + "/"
+        if all_folders:
+            yield from (base + n for n in filenames)
+            continue
+        if ".gitignore" in filenames:
+            try:
+                folders.learn(base[:-1], read_text(os.path.join(dirpath, ".gitignore")))
+            except OSError:
+                pass
+        for n in filenames:
+            if folders.reads(base + n):
+                yield base + n
+            elif aside is not None and file_kind(n) in EXTENSIONS:
+                aside.add(folders.name(base[:-1]))
+        for d in [d for d in dirnames if folders.state(base + d) == "aside"]:
+            dirnames.remove(d)
+            if aside is not None and folders.name(base + d) not in aside and _holds_code(os.path.join(dirpath, d)):
+                aside.add(folders.name(base + d))
 
 
 def why_left_out(rel, include_tests=False, include_vendored=False):
@@ -311,21 +338,23 @@ def why_left_out(rel, include_tests=False, include_vendored=False):
     return "translations" if TRANSLATION.search(rel) else None
 
 
-def iter_files(root, include_tests=False, include_vendored=False):
-    for rel in _walk(root):
+def iter_files(root, include_tests=False, include_vendored=False, all_folders=False):
+    for rel in _walk(root, all_folders):
         if file_kind(rel) in EXTENSIONS and not why_left_out(rel, include_tests, include_vendored):
             yield os.path.join(root, rel)
 
 
-def left_out(root, include_tests=False, include_vendored=False):
-    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number}."""
-    n = Counter(why_left_out(rel, include_tests, include_vendored) for rel in _walk(root) if file_kind(rel) in EXTENSIONS)
-    return {k: n[k] for k in ("tests", "vendored", "translations") if n[k]}
+def left_out(root, include_tests=False, include_vendored=False, all_folders=False):
+    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number, "folders": [names]}."""
+    aside = set()
+    n = Counter(why_left_out(rel, include_tests, include_vendored) for rel in _walk(root, all_folders, aside) if file_kind(rel) in EXTENSIONS)
+    out = {k: n[k] for k in ("tests", "vendored", "translations") if n[k]}
+    return {**out, "folders": sorted(aside - {None})} if aside - {None} else out
 
 
-def unread_code(root, include_tests=False, include_vendored=False):
+def unread_code(root, include_tests=False, include_vendored=False, all_folders=False):
     """Source files in a language the rules do not cover, as {language: number of files}, most numerous first."""
-    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root)) if e in UNREAD and not why_left_out(rel, include_tests, include_vendored))
+    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root, all_folders)) if e in UNREAD and not why_left_out(rel, include_tests, include_vendored))
     return dict(sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
@@ -527,10 +556,10 @@ def scan(root, include_tests=False, include_vendored=False):
     return scan_project(root, include_tests, include_vendored)[:2]
 
 
-def scan_project(root, include_tests=False, include_vendored=False, ignore=Ignore()):
+def scan_project(root, include_tests=False, include_vendored=False, ignore=Ignore(), all_folders=False):
     """(number of files read, findings, findings taken out by the project's list or by a `pqc: ignore` comment)."""
     findings, out, n_files = [], [], 0
-    for path in iter_files(root, include_tests, include_vendored):
+    for path in iter_files(root, include_tests, include_vendored, all_folders):
         n_files += 1
         kept, ignored = read_file(path, root, ignore)
         findings += kept
@@ -562,14 +591,18 @@ def grade(score):
 
 
 # ---------------------------------------------------------------- Report
+SHOWN_FOLDERS = 4
+
+
 def unread_text(unread):
     """"Dart (120), Scala (3)"."""
     return ", ".join(f"{k} ({v})" for k, v in (unread or {}).items())
 
 
 def left_text(left):
-    """"24 test files (`--include-tests` reads them), 3 translation files"."""
-    return ", ".join(t("md_left_" + k, n=v) for k, v in (left or {}).items())
+    """"24 test files (`--include-tests` reads them), 3 translation files, 2 folders set aside by `.gitignore` or by their name (`dist`, `web/out`; …)"."""
+    names = lambda v: ", ".join(md_code(x) for x in v[:SHOWN_FOLDERS]) + ("…" if len(v) > SHOWN_FOLDERS else "")
+    return ", ".join(t("md_left_folders", n=len(v), x=names(v)) if k == "folders" else t("md_left_" + k, n=v) for k, v in (left or {}).items())
 
 
 def md_text(s):
@@ -623,10 +656,10 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False, ignore=True):
+def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False, ignore=True, all_folders=False):
     listed = load_ignore(path) if ignore else EVERYTHING
-    n_files, findings, taken_out = scan_project(path, include_tests, include_vendored, listed)
-    unread, left = unread_code(path, include_tests, include_vendored), left_out(path, include_tests, include_vendored)
+    n_files, findings, taken_out = scan_project(path, include_tests, include_vendored, listed, all_folders)
+    unread, left = (f(path, include_tests, include_vendored, all_folders) for f in (unread_code, left_out))
     ignored = ignored_summary(listed, taken_out, path)
     score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
     mark = grade(score) if n_files else None
@@ -669,6 +702,7 @@ def add_args(p):
     p.add_argument("--out", default="pqc_report", help=t("scan_out"))
     p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
     p.add_argument("--include-vendored", action="store_true", help=t("scan_vendored"))
+    p.add_argument("--all-folders", action="store_true", help=t("scan_all_folders"))
     p.add_argument("--no-ignore", action="store_true", help=t("scan_noignore"))
     p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
     p.add_argument("--sarif", action="store_true", help=t("scan_sarif"))
@@ -683,7 +717,7 @@ def main(argv=None):
     add_args(p)
     a = p.parse_args(argv)
     set_lang(a.lang)
-    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs, a.include_vendored, not a.no_ignore)
+    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs, a.include_vendored, not a.no_ignore, a.all_folders)
     if a.min_score is not None and (score is None or score < a.min_score):
         raise SystemExit(1)
 

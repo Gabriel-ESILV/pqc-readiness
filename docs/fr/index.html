@@ -1152,7 +1152,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <ul>
         <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un mot peut vouloir dire autre chose dans un projet donné (DSA la loi européenne, <code>sha1</code> pour un identifiant de commit)&nbsp;: sur du code qu'il n'a jamais vu, environ un constat sur dix est faux.</li>
         <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu&nbsp;: au moins 2 à 4&nbsp;% des usages dans les vrais projets de la mesure, et environ un nom sur quatre dans une bibliothèque jamais regardée auparavant.</li>
-        <li>Par défaut, le code de test, les copies de code tiers (<code>vendor/</code>, <code>third_party/</code>…) et les fichiers de traduction sont laissés de côté&nbsp;; le rapport dit combien.</li>
+        <li>Par défaut, le code de test, les copies de code tiers (<code>vendor/</code>, <code>third_party/</code>…) et les fichiers de traduction sont laissés de côté&nbsp;; le rapport dit combien. Les dossiers écartés par <code>.gitignore</code> (<code>target/</code>, <code>out/</code>…) et <code>dist/</code> ne sont pas lus non plus&nbsp;; le rapport les nomme.</li>
         <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code. L'analyse des dépendances dit quelles versions <i>peuvent</i> faire du post-quantique, pas si le code s'en sert.</li>
         <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
       </ul>

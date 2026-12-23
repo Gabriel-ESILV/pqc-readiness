@@ -147,6 +147,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 - **Prose is not a use.** A string written for humans (a log line, an error message) is ignored, so `log("rotated the RSA key")` raises no alert.
 - **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum. For a whole project, see [below](#names-that-mean-something-else-in-your-project).
 - **Your code first.** Test code (`tests/` folders, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), copies of third-party code (`vendor/`, `third_party/`, `Pods/`…) and translation files are left out by default, and the report says how many. `--include-tests` and `--include-vendored` bring the first two back. Lock files are read by the dependency check only.
+- **Not what the last build left behind.** The folders that `.gitignore` sets aside (`target/`, `out/`, `coverage/`, a virtual environment…) are not read, nor is `dist/`; `build/` is, when `.gitignore` leaves it in, since it often holds scripts. The report names the folders it did not read, `--all-folders` reads them. A single file named in `.gitignore`, such as `.env`, is still read, and the certificate inventory looks everywhere.
 
 ### Names that mean something else in your project
 

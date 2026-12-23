@@ -100,3 +100,14 @@ def test_the_menu_of_languages(page, text):
     names = dict(re.findall(r'(\w+): "([^"]+)"', re.search(r"const FILES = \{(.*?)\};", html, re.S).group(1)))
     assert int(re.search(text, html).group(1)) == len(menu) and set(menu) == set(names)
     assert not [n for n in names.values() if S.file_kind(n) not in S.EXTENSIONS]
+
+
+def test_an_old_browser_can_load_every_file():
+    """A regex literal with a look-behind is a syntax error before Safari 16.4: the whole file would be lost, and with it the message that says so.
+    Built from a string, the regex only fails where it is used."""
+    for path in glob.glob(os.path.join(ROOT, "docs", "*.js")):
+        if path.endswith("scan-rules.js"):                 # strings only
+            continue
+        for n, line in enumerate(open(path, encoding="utf-8"), 1):
+            if re.search(r"\(\?<[=!]", line.split("//")[0]):
+                assert "RegExp(" in line, (os.path.basename(path), n, line.strip()[:120])

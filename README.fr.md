@@ -147,6 +147,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 - **La prose n'est pas un usage.** Une chaîne écrite pour des humains (ligne de log, message d'erreur) est ignorée : `log("rotated the RSA key")` ne déclenche pas d'alerte.
 - **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier. Pour tout un projet, voir [plus bas](#les-noms-qui-veulent-dire-autre-chose-dans-votre-projet).
 - **Votre code d'abord.** Le code de test (dossiers `tests/`, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), les copies de code tiers (`vendor/`, `third_party/`, `Pods/`…) et les fichiers de traduction sont laissés de côté par défaut, et le rapport dit combien. `--include-tests` et `--include-vendored` réintègrent les deux premiers. Les fichiers de verrouillage ne sont lus que par le contrôle des dépendances.
+- **Pas ce que la dernière compilation a laissé.** Les dossiers écartés par `.gitignore` (`target/`, `out/`, `coverage/`, un environnement virtuel…) ne sont pas lus, `dist/` non plus ; `build/` l'est quand `.gitignore` le garde, car il contient souvent des scripts. Le rapport nomme les dossiers non lus, `--all-folders` les lit. Un fichier nommé seul dans `.gitignore`, comme `.env`, est toujours lu, et l'inventaire des certificats regarde partout.
 
 ### Les noms qui veulent dire autre chose dans votre projet
 

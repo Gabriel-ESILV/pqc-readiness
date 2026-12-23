@@ -115,7 +115,7 @@ def build():
         # Vue and Svelte components (pqc/markup.py)
         "markup": {"kinds": list(K.KINDS), "re": {k: js(getattr(K, k)) for k in ("VUE", "SVELTE", "ATTR", "EXPRESSION", "BOUND", "SHOWN", "FOR_THE_PAGE", "LABEL_IS_VALUE", "QUOTED", "INSERTED")}},
         "weight": S.WEIGHT,
-        "skipDirs": sorted(S.SKIP_DIRS),
+        "skipDirs": sorted(S.SKIP_DIRS), "shownFolders": S.SHOWN_FOLDERS,
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
         "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
         # what a project asks to ignore (pqc/ignore.py, docs/scan-ignore.js)
