@@ -1,6 +1,6 @@
 # The names the cryptographic libraries use
 
-`python -m bench.api` asks the scanner about the public interface of 36 libraries, name by name.
+`python -m bench.api` asks the scanner about 4,684 names, one by one: the public interface of 36 libraries, the registries of the standards, the values two clouds take.
 
 ## Why it exists
 
@@ -9,7 +9,7 @@ stays invisible. While fixing the errors of round 4, a list of every identifier 
 (`DH_new`, `SSL_OP_SINGLE_DH_USE`), OpenSSL's elliptic curves (`EC_KEY_new_by_curve_name`), NaCl's `crypto_box`, .NET's `GetECDsaPrivateKey()`.
 
 So this measure starts from the libraries instead of from the code that uses them. Which algorithm a name stands for is read from the library itself:
-its header file, its package, the class it extends, the build option that removes it (`bench/api.py` says which, library by library). Never from the scanner's patterns.
+its header file, its package, the class it extends, the build option that removes it (`bench/api_sources.py` says which, library by library). Never from the scanner's patterns.
 
 ## First list: 2,576 names, 20 libraries
 
@@ -74,8 +74,32 @@ on the second one, no more.
 
 The rules were extended again with this second list: 1,384 of the 1,421 names are now known (97 %), which measures nothing either. What is left out on purpose: `ecc_size`,
 `ecc_test` or `ecc_free` (a memory's error-correcting code uses the same names), the bare type `P256`, and the names of Fortezza's KEA, which nobody uses any more.
-On the 104 real projects this second list adds 75 findings, all read, all real: PyNaCl's `PrivateKey` and `SealedBox` in Salt and Zulip (the class does not say X25519, its
+On the 104 real projects this second list adds 69 findings, all read, all real: PyNaCl's `PrivateKey` and `SealedBox` in Salt and Zulip (the class does not say X25519, its
 package does), pgcrypto's `des_init` in PostgreSQL, `CALG_SHA` and `MBEDTLS_PK_ECKEY` in curl, the Russian curves in HAProxy, the SRP cipher suites in Tomcat.
+
+## Third list: 687 names of the standards and of the cloud services
+
+Libraries say how code calls an algorithm; a configuration file, a web key or a certificate names it as the standards do. While looking for what else could stay invisible,
+one name turned out to be unknown to every rule: `P-256`, the curve of nearly every elliptic-curve web key. No benchmark had shown it, because the wider pattern of
+`bench/real_code` did not know it either. So a third list was made from the registries of the standards and from two clouds, and committed (`2f7b4a1`) before any rule changed.
+
+| Source | Names | Rules of `2a618f5`, before any list | Rules of `d50c4a0`, after two lists |
+|---|---|---|---|
+| TLS: groups, signature schemes, HPKE (IANA, from Wireshark 5.0) | 92 | 75 % | 90 % |
+| IPsec: keywords of a proposal (strongSwan 6.2) | 53 | 49 % | 51 % |
+| IPsec: constants (strongSwan 6.2) | 32 | 25 % | 31 % |
+| DNSSEC: mnemonics (BIND 9.21) | 18 | 44 % | 72 % |
+| JOSE: `kty`, `crv`, `alg`, `enc` of web keys and tokens (jwx 4.8) | 43 | 53 % | 70 % |
+| OpenPGP: RFC 9580 (OpenPGP.js 6.3) | 31 | 84 % | 90 % |
+| XML signature and encryption (Apache Santuario 4.0) | 103 | 91 % | 94 % |
+| X.509 and CMS object names (OpenSSL 3.5) | 204 | 61 % | 76 % |
+| AWS services other than KMS | 38 | 97 % | 97 % |
+| Azure Key Vault (SDK for Go) | 60 | 43 % | 48 % |
+| Web Cryptography interface types (TypeScript 7.1) | 13 | 77 % | 100 % |
+| **All** | **687** | **66 %** | **76 %** |
+
+About one name in four was missing again: the curves of web keys, the Diffie-Hellman groups of IPsec (`modp2048`, `ecp256`), the names inside certificates (`id-ecPublicKey`,
+`dsaEncryption`).
 
 ## Limits
 
