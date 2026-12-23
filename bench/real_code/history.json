@@ -11,5 +11,18 @@
   "missed": 63,
   "precision": 0.837,
   "recall_estimated": 0.959
+ },
+ {
+  "round": 2,
+  "date": "2026-12-23",
+  "projects": 26,
+  "files": 89203,
+  "findings": 13712,
+  "read": 553,
+  "false": 86,
+  "candidates_read": 433,
+  "missed": 96,
+  "precision": 0.844,
+  "recall_estimated": 0.964
  }
 ]
