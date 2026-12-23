@@ -41,6 +41,7 @@ HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1"}
 PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphincs")
 PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
 SOURCE_NAME = re.compile(r"[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)")   # "mozilla-sha1/sha1.c"
+XML_ALG = re.compile(r"https?://www\.w3\.org/\d{4}/\d\d/xml(?:dsig|enc)[\w-]*#")           # …/xmldsig-more#rsa-sha256 names an algorithm
 PEM_KEY = re.compile(r"-----BEGIN (?:RSA|EC|DSA) PRIVATE KEY-----")
 
 
@@ -73,9 +74,11 @@ def python_hits(source: str):
     except (SyntaxError, ValueError):
         return None
 
-    aliases, hits = {}, []
+    aliases, hits, docs = {}, [], set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            docs.add(id(node.value))             # a docstring, or a string used as a comment
+        elif isinstance(node, ast.Import):
             for a in node.names:
                 aliases[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
         elif isinstance(node, ast.ImportFrom) and node.module:
@@ -114,12 +117,12 @@ def python_hits(source: str):
             # not their resolved import path; imports never reach this point
             name = _dotted(node)
             if name:
-                hits += [(rule_id, node.lineno) for rule_id in matching(name) if rule_id != "PQC"]
+                hits += [(rule_id, node.lineno) for rule_id in matching(name)]
         elif isinstance(node, ast.arg):
             # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
             # PQC included, since a parameter is never an import
             hits += [(rule_id, node.lineno) for rule_id in matching(node.arg)]
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
             m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
             if m:
                 line = node.lineno + node.value.count("\n", 0, m.start())
@@ -128,7 +131,7 @@ def python_hits(source: str):
             rule = STRINGS.get(node.value) or STRINGS.get(node.value.lower())
             if rule and len(node.value) <= 12:
                 hits.append((rule, node.lineno))
-            elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not route_like(node.value) \
-                    and not SOURCE_NAME.fullmatch(node.value):
+            elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
+                    and (not route_like(node.value) or XML_ALG.match(node.value)):
                 hits += [(rule_id, node.lineno) for rule_id in matching(node.value)]
     return hits

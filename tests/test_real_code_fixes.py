@@ -194,3 +194,92 @@ def test_page_names_and_key_files(tmp_path):
 def test_warnings_of_the_scanned_code_are_not_printed(tmp_path, recwarn):
     assert _hits(tmp_path, "a.py", "import re\nre.compile('\\d')\nx = md5(b'')\n") == ["MD5"]
     assert not [w for w in recwarn if issubclass(w.category, (SyntaxWarning, DeprecationWarning))]
+
+
+# ---------------------------------------------------------------- errors measured on 26 other projects (bench/real_code, round 2)
+def test_the_digital_services_act_is_not_a_signature(tmp_path):
+    law = ("Dsa::Notice.new(x)\nk = Dsa::ModerationGuideline.find(1)\nreviewable.dsa_classification_required\nget \"x\" => \"dsa_statements#show\"\n"
+           "has_css?(\".dsa-classification-option\")\ndsa_community_rules_in_use = true\n")
+    assert _hits(tmp_path, "a.rb", law) == []
+    for i, use in enumerate(("OpenSSL::PKey::DSA.new(2048)", "k = dsa_key", "x = 'ssh-dsa'", "dsa.GenerateKey(p, r)", "KEY_TYPE_DSA", "verify_dsa(m, s)", "isDSA", "dsaPublicKey", 'alg = "DSA"')):
+        assert "DSA" in _hits(tmp_path, f"d{i}.go", use + "\n"), use
+
+
+def test_dss_only_next_to_cryptography(tmp_path):
+    for i, use in enumerate(("case SSH_KEYTYPE_DSS:", "k = CURLKHTYPE_DSS;", "#ifdef LIBSSH2_HOSTKEY_TYPE_DSS", "Authentication.DSS,", '"SRP-DSS-AES-256-CBC-SHA",', 'String DSS = "DSS";',
+                             "DSS_DH = 13,", 'parse("ALL:!eNULL:!DSS:!SEED");', "int NID_auth_dss = 1049;")):
+        assert "DSA" in _hits(tmp_path, f"d{i}.c", use + "\n") or "RSA" in _hits(tmp_path, f"d{i}.c", use + "\n"), use
+    assert _hits(tmp_path, "pay.py", "PCI_DSS = True\nlevel = 'PCI-DSS'\nif scope == 'pci_dss':\n    pass\n") == []
+
+
+def test_more_names_glued_to_other_words(tmp_path):
+    for i, (use, rule) in enumerate((("_rsaCryptoProvider.GenerateKeyPair();", "RSA"), ("s = rsaCipher.doFinal(b)", "RSA"), ("case *jwt.SigningMethodECDSA:", "ECDSA"), ("x := CRAMMD5Authentication", "MD5"),
+                                     ("free(config->hostpubmd5);", "MD5"), ("p = pkcs1pad(m, n)", "RSA"), ("if (m & SASL_MECH_SCRAM_SHA_1)", "SHA1"), ("SHA_CTX ctx;", "SHA1"), ("char d[SHA_DIGEST_LENGTH];", "SHA1"),
+                                     ("secp160k1(15),", "ECDSA"), ('c = "brainpoolP256r1"', "ECDSA"), ('c = "sect283k1"', "ECDSA"), ("ext.ELLIPTIC_CURVES.code", "ECDSA"), ('k = "kECDHEPSK";', "ECDH"),
+                                     ("CS_ENTRY(0x003C, TLS,RSA,WITH,AES,128,CBC,SHA256,),", "AES128"))):
+        assert rule in _hits(tmp_path, f"g{i}.c", use + "\n"), use
+    # a label of the interface, an index, a hexadecimal number, random letters, the checksum of a package
+    quiet = ('const t = { rsaHelp: "Your key" };\nlet cert_sha_1 = a, cert_sha_2 = b;\nconst v = ["4041fb4ded448d25", "409833dded448e14"];\nconst w = { fobufb: "xdh" };\n')
+    assert _hits(tmp_path, "q.js", quiet) == []
+    assert _hits(tmp_path, "package-lock.json", '{\n "integrity": "sha512-' + "Ab9z" * 10 + "/xmd5/" + "Ab9z" * 11 + '==",\n "old": "sha1-abc="\n}\n') == ["SHA1"]
+
+
+def test_code_and_json_inside_a_string(tmp_path):
+    assert _hits(tmp_path, "a.php", """<?php\n$k = '{"keys":[{"kty":"RSA","n":"abc","e":"AQAB"}]}';\n""") == ["RSA"]
+    assert _hits(tmp_path, "a.rb", """t = tool(script: 'function invoke(params) { return crypto.md5("hello world"); }')\n""") == ["MD5"]
+    assert _hits(tmp_path, "a.cpp", 'sock->write("auth cram-md5\\r\\n");\n') == ["MD5"]
+
+
+def test_messages_need_only_two_words(tmp_path):
+    assert _hits(tmp_path, "a.go", 'return errors.New("md5 not match")\nlog.Printf("wrong RSA key size")\nh := md5.Sum(b)\n') == ["MD5"]
+    assert _hits(tmp_path, "a.rb", 'raise ArgumentError, "Expected OpenSSL::Digest::SHA1 or OpenSSL::Digest::MD5, got #{k.name}."\n') == []
+    assert _hits(tmp_path, "a.ts", "throw new Error(`Unsupported RSA signing algorithm`);\nconst o = `Disables 'aes-128-ecb' encryption of the output file`;\n") == []
+    assert _hits(tmp_path, "b.ts", "const id = `user:${md5(email)}`;\n") == ["MD5"]
+
+
+def test_commit_ids_called_sha1(tmp_path):
+    assert _hits(tmp_path, "a.go", "rel.Sha1 = commit.ID.String()\n") == []
+    assert _hits(tmp_path, "a.sh", 'sha1=$(git rev-parse HEAD)\ngit cherry-pick -x $sha1\n') == []
+    assert _hits(tmp_path, "b.sh", "git init --object-format=sha1 r && git commit -m x\n") == ["SHA1"]
+    assert _hits(tmp_path, "a.rs", 'json!({ "commit": sha1(b), "x": Sha1::new() });\n') == ["SHA1"]
+
+
+def test_addresses_that_name_an_algorithm(tmp_path):
+    uri = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+    assert _hits(tmp_path, "a.kt", f'xmlUri = "{uri}",\n') == ["RSA"] == _hits(tmp_path, "a.py", f'ALG = "{uri}"\n')
+    assert _hits(tmp_path, "b.kt", 'a = "http://www.w3.org/2000/09/xmldsig#sha1"\n') == ["SHA1"]
+    assert _hits(tmp_path, "c.kt", 'a = "https://docs.example.org/why-rsa-is-broken#rsa"\n') == []
+
+
+def test_qt_translations_are_not_typescript(tmp_path):
+    qt = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1">\n<source>either sha-1 info hash</source>\n</TS>\n'
+    assert _hits(tmp_path, "app_fr.ts", qt) == [] == _hits(tmp_path, "app_de.ts", qt.split("\n", 1)[1])
+    assert _hits(tmp_path, "real.ts", 'const h = createHash("sha1");\n') == ["SHA1"]
+
+
+def test_key_files_and_page_patterns(tmp_path):
+    assert _hits(tmp_path, "a.rb", 'key = "#{@path}/fastlane.match.id_dsa"\n') == ["DSA"]
+    assert _hits(tmp_path, "a.ts", 'export const config = { matcher: ["/api/keys/rsa/:path*", "/api/hash/sha1/[id]"] };\n') == []
+
+
+def test_definitions(tmp_path):
+    assert _hits(tmp_path, "a.js", "const makeRsaKey = () => {\nexport const md5Hex = async (text) => {\nconst sha1 = function (x) {\nconst k = makeRsaKey();\n") == ["RSA"]
+    assert _hits(tmp_path, "a.go", "func (key rsaSigningKey) Public() any {\n") == []
+    assert _hits(tmp_path, "a.c", "typedef EVP_MD_CTX *my_md5_ctx;\ntypedef struct rsa_st RSA;\n") == ["RSA"]
+
+
+def test_python_docstrings_and_post_quantum_names(tmp_path):
+    text = '"""Paste a key:\n\n-----BEGIN RSA PRIVATE KEY-----\n"""\ndef f():\n    "-----BEGIN RSA PRIVATE KEY-----"\n\nTYPES = (KEY_TYPE_MLDSA65,)\npub = mlkem.MLKEM768PublicKey\n'
+    assert _rules(tmp_path, "a.py", text) == [(8, "PQC"), (9, "PQC")]
+
+
+def test_test_code_is_left_out_unless_asked(tmp_path, capsys):
+    for rel in ("a.go", "a_test.go", "pkg/testdata/x.json", "Bank.Tests/K.cs", "locale/fr.json"):
+        (tmp_path / "p" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "p" / rel).write_text('x := "md5"\n')
+    root = str(tmp_path / "p")
+    assert scan(root)[0] == 1 and scan(root, include_tests=True)[0] == 4
+    run(root, str(tmp_path / "r"))
+    assert json.load(open(tmp_path / "r.json"))["left_out"] == {"tests": 3, "translations": 1}
+    assert "Left out: 3 test files (--include-tests reads them), 1 files of translated text" in capsys.readouterr().out
+    assert "Left out: 3 test files" in (tmp_path / "r.md").read_text()

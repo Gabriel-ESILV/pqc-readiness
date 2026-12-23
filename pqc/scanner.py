@@ -38,7 +38,14 @@ UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy
           ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia", ".ps1": "PowerShell", ".psm1": "PowerShell", ".vue": "Vue",
           ".svelte": "Svelte", ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
           ".f90": "Fortran", ".zig": "Zig", ".nim": "Nim", ".cls": "Apex", ".sql": "SQL"}
-SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", "tests", "test"}
+SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
+# Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
+# "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
+TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|__tests__|test[-_]?data|fixtures?|androidtest", re.IGNORECASE)
+TEST_FILE = re.compile(r"_test\.go$|\.(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^conftest\.py$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$")
+# Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
+TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:.*/)?[^/]+\.(?:json|ya?ml|properties)$"
+                         r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
@@ -52,13 +59,29 @@ DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"
 # an annotation that silences a linter names the weak algorithm, the code below it uses it
 LINT = re.compile(r"^\s*(?:@Suppress\w*\(|\[(?:\w+\s*:\s*)?SuppressMessage\()")
 # a long run of base64 (a font, a WASM module) is data: "RSA" or "md5" in it is chance
-BLOB = re.compile(r"[A-Za-z0-9+/=]{120,}")
+BLOB = re.compile(r"[A-Za-z0-9+/=]{120,}|(?<=sha512-)[A-Za-z0-9+/]{80,}={0,2}")      # and the checksum of a package in a lock file
 # the name of a source file: require("./md5.js"), "src/sha1.c"
 SRC_FILE = re.compile(r"([\"'])[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)\1")
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
-PROSE_WORD = re.compile(r"(?<![\w-])[a-z]+(?![\w-])")   # articles count: "Created a new RSA key"
+TEMPLATE_LIT = re.compile(STRING_LIT.pattern + r"|`(?:[^`\\]|\\.)*`")      # JavaScript, TypeScript and Go: `text` too
+TEMPLATE_EXT = {".js", ".ts", ".go"}
+# A plain word has a space on at least one side: the keys of {"kty":"RSA","n":"abc"} are not words. Articles count: "Created a new RSA key"
+PROSE_WORD = re.compile(r"(?<=\s)[a-z]+(?=[\s\"'`<]|[.,;:!?)]+(?:[\s\"'`<]|$)|$)|(?:(?<=[\"'`(>])|^)[a-z]+(?=[.,;:!?)]*\s)")
+# …unless the string holds code (a script, JSON): "function f(p) { return md5(p); }", '{"alg":"RS256"}'
+CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
+
+
+# What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
+MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
+                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
+
+
+def is_prose(text: str, before: str = "") -> bool:
+    """At least three plain words (two in a message), and no code."""
+    n = len(PROSE_WORD.findall(text))
+    return n >= 2 and (n >= 3 or bool(MESSAGE.search(before))) and not CODE_TEXT.search(text)
 
 
 # The name of a function where it is declared is the author's choice of words, not a use
@@ -71,10 +94,16 @@ DECL_NAME = re.compile(
     r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\("                            # Java / C# / TS methods
     r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
     r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
-    r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]")   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
+    r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]"   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
+    r"|^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*(?::\s*[\w<>\[\], |]+)?\s*=>|\w+\s*=>)"   # JS: const makeRsaKey = () => {
+    r"|^\s*typedef\s[^;{]*?([A-Za-z_]\w*)\s*;")                                  # C: typedef EVP_MD_CTX *my_md5_ctx;
+
+
+GO_RECEIVER = re.compile(r"^(\s*func\s+)\([^)]*\)")      # func (key rsaSigningKey) Sign(…): the type whose method this is
 
 
 def mask_decl(code: str) -> str:
+    code = GO_RECEIVER.sub(r"\1", code)
     m = DECL_NAME.search(code)
     if not m:
         return code
@@ -94,10 +123,10 @@ COMMAND = re.compile(r"[={}$|`]|\s--?\w")
 def plain_prose(code: str) -> bool:
     """An unquoted value written as a sentence: starts with a capital or ends with a full stop, 3+ plain words, no command."""
     value = PLAIN_VALUE.match(code).group(1)
-    return bool(SENTENCE.fullmatch(value)) and len(PROSE_WORD.findall(value)) >= 3 and not COMMAND.search(value)
+    return bool(SENTENCE.fullmatch(value)) and is_prose(value) and not COMMAND.search(value)
 
 
-def mask_prose(code: str) -> str:
+def mask_prose(code: str, ext: str = "") -> str:
     """Strings meant for humans (3+ plain words), URLs or route paths, and names of source files are not uses."""
     m = ROUTE_ENTRY.match(code)
     if m and route_like(m.group(2)):
@@ -105,18 +134,32 @@ def mask_prose(code: str) -> str:
     code = SRC_FILE.sub('""', code)
     def sub(m):
         text = m.group(0)
-        if len(PROSE_WORD.findall(text)) >= 3 or route_like(text[1:-1]):
+        if is_prose(text, m.string[:m.start()]) or route_like(text[1:-1]):
             return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return text
-    return STRING_LIT.sub(sub, code)
+    return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
+
+
+# A variable called sha1 on a line about commits holds a commit id (git cherry-pick $sha1, rel.Sha1 = commit.ID): not a use.
+# A call (sha1(…), Sha1::new) or an option (--object-format=sha1) still counts.
+GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b", re.IGNORECASE)
+GIT_ID = re.compile(r"(?<![A-Za-z0-9_=-])sha1(?![A-Za-z0-9_(]|::|\.\w+\()", re.IGNORECASE)
+
+
+def mask_git(code: str) -> str:
+    return GIT_ID.sub("_", code) if GIT_LINE.search(code) else code
+
+
 # An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s\"'`<>]+", re.IGNORECASE)
+# …except the addresses that identify an algorithm in XML signatures: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
+XML_ALG = re.compile(r"\bhttps?://www\.w3\.org/\d{4}/\d\d/xml(?:dsig|enc)[\w-]*#", re.IGNORECASE)
 # nginx / Apache: the path of a `location` block names a page (`location = /legacy/md5-check`).
 LOCATION = re.compile(r"^(\s*<?location(?:match)?\s+(?:[=~^*]+\s*)?)(\S+)", re.IGNORECASE)
 
 
-# Interpolations inside a URL are code: "https://…/#{Digest::MD5.hexdigest(e)}", `https://…/${md5(e)}`.
-INTERP = re.compile(r"#\{[^}]*\}|\$\{[^}]*\}")
+# Interpolations inside a URL or a message are code: "https://…/#{Digest::MD5.hexdigest(e)}", `https://…/${md5(e)}`, "… $md5sum".
+INTERP = re.compile(r"#\{[^}]*\}|\$\{[^}]*\}|\$[A-Za-z_]\w*")
 
 
 def _blank_url(url: str) -> str:
@@ -128,7 +171,7 @@ def _blank_url(url: str) -> str:
 
 
 def mask_url(code: str) -> str:
-    code = URL.sub(lambda m: _blank_url(m.group(0)), code)
+    code = URL.sub(lambda m: _blank_url(m.group(0)), XML_ALG.sub("", code))
     m = LOCATION.match(code)
     return code[:m.start(2)] + "_" * len(m.group(2)) + code[m.end(2):] if m else code
 
@@ -144,22 +187,42 @@ def mask_docker(code: str) -> str:
 
 
 # ---------------------------------------------------------------- Reading
-def iter_files(root, include_tests=False):
-    skip = SKIP_DIRS - ({"tests", "test"} if include_tests else set())
+def is_test(rel: str) -> bool:
+    """Test code, from its path in the project ("/" between folders)."""
+    *dirs, name = rel.split("/")
+    return any(TEST_DIR.fullmatch(d) for d in dirs) or bool(TEST_FILE.search(name)) or ("spec" in dirs and name.endswith(".rb"))
+
+
+def _walk(root):
+    """Paths in the project, "/" between folders, outside SKIP_DIRS."""
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in skip]
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        base = os.path.relpath(dirpath, root).replace(os.sep, "/")
         for name in filenames:
-            if file_kind(name) in EXTENSIONS:
-                yield os.path.join(dirpath, name)
+            yield name if base == "." else base + "/" + name
+
+
+def iter_files(root, include_tests=False):
+    for rel in _walk(root):
+        if file_kind(rel) in EXTENSIONS and not TRANSLATION.search(rel) and (include_tests or not is_test(rel)):
+            yield os.path.join(root, rel)
+
+
+def left_out(root, include_tests=False):
+    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "translations": number}."""
+    n = Counter()
+    for rel in _walk(root):
+        if file_kind(rel) in EXTENSIONS:
+            if TRANSLATION.search(rel):
+                n["translations"] += 1
+            elif not include_tests and is_test(rel):
+                n["tests"] += 1
+    return {k: n[k] for k in ("tests", "translations") if n[k]}
 
 
 def unread_code(root, include_tests=False):
     """Source files in a language the rules do not cover, as {language: number of files}, most numerous first."""
-    skip = SKIP_DIRS - ({"tests", "test"} if include_tests else set())
-    n = Counter()
-    for _, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in skip]
-        n.update(UNREAD[e] for e in (os.path.splitext(f.lower())[1] for f in filenames) if e in UNREAD)
+    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root)) if e in UNREAD and (include_tests or not is_test(rel)))
     return dict(sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
@@ -216,6 +279,9 @@ def _finding(rule_id, rel, lineno, raw_line):
             "snippet": raw_line.strip()[:160]}
 
 
+QT_TS = re.compile(r"\ufeff?\s*<(?:\?xml|!DOCTYPE TS)")
+
+
 def scan_file(path, root):
     try:
         with open(path, encoding="utf-8", errors="ignore") as f:
@@ -226,6 +292,8 @@ def scan_file(path, root):
     lines = text.splitlines()
     ext = file_kind(path)
 
+    if ext == ".ts" and QT_TS.match(text):          # a Qt translation file, in XML: not TypeScript
+        return []
     hits = python_hits(text) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
         hits = regex_hits(lines, ext)
@@ -258,7 +326,7 @@ def regex_hits(lines, ext):
         if not may_match(code) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)):
             continue
-        code = mask_decl(mask_prose(mask_url(BLOB.sub("_", code))))
+        code = mask_git(mask_decl(mask_prose(mask_url(BLOB.sub("_", code)), ext)))
         hits += [(rule_id, lineno) for rule_id in matching(code)]
     return hits
 
@@ -313,13 +381,18 @@ def unread_text(unread):
     return ", ".join(f"{k} ({v})" for k, v in (unread or {}).items())
 
 
-def to_markdown(root, n_files, findings, score, unread=None):
+def left_text(left):
+    """"24 test files (`--include-tests` reads them), 3 files of translated text"."""
+    return ", ".join(t("md_left_" + k, n=v) for k, v in (left or {}).items())
+
+
+def to_markdown(root, n_files, findings, score, unread=None, left=None):
     counts = Counter(f["risk"] for f in findings)
     out = [
         t("md_title", name=os.path.basename(os.path.abspath(root))),
         t("md_generated", date=date.today().isoformat(), files=n_files),
         t("md_score", score=score, grade=grade(score)) if score is not None else t("md_noscore"),
-    ] + ([t("md_unread", x=unread_text(unread))] if unread else []) + [
+    ] + ([t("md_unread", x=unread_text(unread))] if unread else []) + ([t("md_left", x=left_text(left))] if left else []) + [
         t("md_table"), "|---|---|",
     ]
     for risk in (CRITICAL, HIGH, MEDIUM, INFO):
@@ -342,7 +415,7 @@ def to_markdown(root, n_files, findings, score, unread=None):
 
 def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True):
     n_files, findings = scan(path, include_tests)
-    unread = unread_code(path, include_tests)
+    unread, left = unread_code(path, include_tests), left_out(path, include_tests)
     score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
     mark = grade(score) if n_files else None
     dependencies = []
@@ -354,10 +427,10 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
         from .certs import scan_certificates, to_markdown as certs_markdown
         certificates = scan_certificates(path)
     with open(out + ".json", "w", encoding="utf-8") as f:
-        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread,
+        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread, "left_out": left,
                    "findings": findings, "dependencies": dependencies, "certificates": certificates}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
-        f.write(to_markdown(path, n_files, findings, score, unread) + (deps_markdown(dependencies) if dependencies else "")
+        f.write(to_markdown(path, n_files, findings, score, unread, left) + (deps_markdown(dependencies) if dependencies else "")
                 + (certs_markdown(certificates) if certificates else ""))
     if cbom:
         from .cbom import write as write_cbom
@@ -368,6 +441,8 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
     print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=mark) if n_files else t("scan_noscore", path=path))
     if unread:
         print(t("scan_unread", x=unread_text(unread)))
+    if left:
+        print(t("md_left", x=left_text(left)).strip("> \n").replace("`", ""))
     print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else "")
           + (f" / {out}.sarif (GitHub code scanning)" if sarif else ""))
     return score

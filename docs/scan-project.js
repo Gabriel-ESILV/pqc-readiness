@@ -9,7 +9,7 @@
 })(typeof self !== "undefined" ? self : this, function (R, E, DEPS, CERTS) {
   "use strict";
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
-  const SKIP = new Set(R.skipDirs), TESTS = new Set(R.testDirs);
+  const SKIP = new Set(R.skipDirs);
   const MAX_BYTES = 1 << 20;            // larger files are minified bundles or data, not code: counted as skipped
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);   // code-point order, like Python's sort on str
 
@@ -20,15 +20,23 @@
   }
 
   /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
-  function keep(rel, includeTests) {
-    const parts = rel.split("/");
-    for (const d of parts.slice(0, -1)) if (SKIP.has(d) && !(includeTests && TESTS.has(d))) return false;
-    return E.readable(parts[parts.length - 1]);
+  const outside = (rel) => rel.split("/").slice(0, -1).some((d) => SKIP.has(d));
+  const keep = (rel, includeTests) => !outside(rel) && E.readable(rel) && !E.isTranslation(rel) && (includeTests || !E.isTest(rel));
+
+  /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose. */
+  function leftOut(rels, includeTests) {
+    let tests = 0, translations = 0;
+    for (const rel of rels) {
+      if (outside(rel) || !E.readable(rel)) continue;
+      if (E.isTranslation(rel)) translations++;
+      else if (!includeTests && E.isTest(rel)) tests++;
+    }
+    return { ...(tests ? { tests } : {}), ...(translations ? { translations } : {}) };
   }
 
   /** Should a folder be entered at all? Not when both the code scan and the dependency check leave it out
    *  (node_modules, virtual environments, build output): saves reading them when a folder is dropped. */
-  const enter = (name, includeTests) => !(SKIP.has(name) && !(includeTests && TESTS.has(name)) && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
+  const enter = (name) => !(SKIP.has(name) && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
   function findings(rel, text, lang) {
@@ -38,15 +46,15 @@
   }
 
   /** The report JSON of `pqc scan` for already-read files: code [{rel, text}], manifests or lock files [{rel, text}],
-   *  certificate and key files [{rel, bytes}], and unreadCode() of every path. */
-  function report(target, files, lang, manifests, certFiles, unread, now) {
+   *  certificate and key files [{rel, bytes}], unreadCode() and leftOut() of every path. */
+  function report(target, files, lang, manifests, certFiles, unread, left, now) {
     const all = [];
     files.forEach((f) => all.push(...findings(f.rel, f.text, lang)));
     all.sort((a, b) => ORDER[a.risk] - ORDER[b.risk] || cmp(a.file, b.file) || a.line - b.line);
     const { score, grade } = files.length ? E.score(all) : { score: null, grade: null };      // no file read: no score
     const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
     const certificates = CERTS && certFiles ? CERTS.scan(certFiles, lang, now) : [];
-    return { target, files_scanned: files.length, score, grade, unread: unread || {}, findings: all, dependencies, certificates };
+    return { target, files_scanned: files.length, score, grade, unread: unread || {}, left_out: left || {}, findings: all, dependencies, certificates };
   }
 
   const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
@@ -56,7 +64,8 @@
     const n = {}; rep.findings.forEach((f) => { n[f.risk] = (n[f.risk] || 0) + 1; });
     const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, files: rep.files_scanned }),
       rep.score === null ? T("md_noscore", lang, {}) : T("md_score", lang, { score: rep.score, grade: rep.grade }),
-      ...(Object.keys(rep.unread || {}).length ? [T("md_unread", lang, { x: unreadText(rep.unread) })] : []), T("md_table", lang, {}), "|---|---|"];
+      ...(Object.keys(rep.unread || {}).length ? [T("md_unread", lang, { x: unreadText(rep.unread) })] : []),
+      ...(Object.keys(rep.left_out || {}).length ? [T("md_left", lang, { x: leftText(rep.left_out, lang) })] : []), T("md_table", lang, {}), "|---|---|"];
     for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
     out.push(T("md_plan", lang, {}));
     const groups = new Map();
@@ -77,17 +86,17 @@
   function unreadCode(rels, includeTests) {
     const n = {};
     for (const rel of rels) {
-      const parts = rel.split("/");
-      if (parts.slice(0, -1).some((d) => SKIP.has(d) && !(includeTests && TESTS.has(d)))) continue;
-      const m = /[^.].*(\.[^.]+)$/.exec(parts[parts.length - 1].toLowerCase()), lang = m && R.unread[m[1]];
+      if (outside(rel) || (!includeTests && E.isTest(rel))) continue;
+      const m = /[^.].*(\.[^.]+)$/.exec(rel.split("/").pop().toLowerCase()), lang = m && R.unread[m[1]];
       if (lang) n[lang] = (n[lang] || 0) + 1;
     }
     return Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])));
   }
+  const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, { n: v })).join(", ");
   const unreadText = (u) => Object.entries(u).map(([k, v]) => `${k} (${v})`).join(", ");
 
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, keep, enter, manifest, certificate, unreadCode, unreadText, leftOut, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

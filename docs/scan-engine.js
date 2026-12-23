@@ -1,5 +1,5 @@
 /* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of regex_hits(), dedupe(),
- * strip_comment(), mask_prose(), mask_decl(), mask_docker() and file_kind() from pqc/scanner.py, with the rules and
+ * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py, with the rules and
  * filters generated from the Python code (scan-rules.js, tools/export_rules.py). tests/test_scan_js.py runs it on
  * every corpus file and requires the same findings as Python. Python files: the command-line tool reads their syntax
  * tree; here they go through the same line-by-line pass as other languages. Nothing leaves the page. */
@@ -13,7 +13,7 @@
   try { new RegExp("(?<=a)(?<!b)c"); new RegExp("a", "d"); }
   catch (e) {
     return { supported: false, scanText: () => [], score: () => ({ score: 0, grade: "–" }), blankDocstrings: (t) => t,
-             fileKind: () => "", readable: () => false };
+             fileKind: () => "", readable: () => false, isTest: () => false, isTranslation: () => false };
   }
   const RE = {};
   for (const [k, v] of Object.entries(R.re)) RE[k] = v;
@@ -26,7 +26,10 @@
   const IMPORT_OPEN = new RegExp(RE.IMPORT_OPEN), DEP_ENTRY = new RegExp(RE.DEP_ENTRY), LINT = new RegExp(RE.LINT), BLOB = new RegExp(RE.BLOB, "g");
   const SRC_FILE = new RegExp(RE.SRC_FILE, "g"), ROUTE_ENTRY = new RegExp(RE.ROUTE_ENTRY), PLAIN_VALUE = new RegExp(RE.PLAIN_VALUE);
   const SENTENCE = new RegExp(`^(?:${RE.SENTENCE})$`), COMMAND = new RegExp(RE.COMMAND);
-  const BRACE_IMPORT = new Set(R.braceImportExt), PLAIN_EXT = new Set(R.plainExt);
+  const TEST_DIR = new RegExp(`^(?:${RE.TEST_DIR})$`), TEST_FILE = new RegExp(RE.TEST_FILE), TRANSLATION = new RegExp(RE.TRANSLATION), QT_TS = new RegExp("^" + RE.QT_TS);
+  const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
+  const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
+  const BRACE_IMPORT = new Set(R.braceImportExt), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   // matching() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal parts
   const hasOne = (low, needles) => { for (const n of needles) if (low.includes(n)) return true; return false; };
@@ -64,19 +67,25 @@
   }
 
   const routeLike = (t) => ROUTE.test(t) && !KEY_FILE.test(t);
-  const words = (s) => (s.match(PROSE_WORD) || []).length;
-  function maskProse(code) {
+  /** is_prose(): three plain words (two in a message, given what comes before the string on the line), and no code. */
+  function isProse(text, before = "") {
+    const n = (text.match(PROSE_WORD) || []).length;
+    return n >= 2 && (n >= 3 || MESSAGE.test(before)) && !CODE_TEXT.test(text);
+  }
+  function maskProse(code, ext) {
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
-    return code.replace(SRC_FILE, '""').replace(STRING_LIT, (m) => (words(m) >= 3 || routeLike(m.slice(1, -1))
-      ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
+    return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => (
+      isProse(m, all.slice(0, at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
   }
   function plainProse(code) {
     const value = PLAIN_VALUE.exec(code)[1];
-    return SENTENCE.test(value) && words(value) >= 3 && !COMMAND.test(value);
+    return SENTENCE.test(value) && isProse(value) && !COMMAND.test(value);
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
+  const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
   function maskDecl(code) {
+    code = code.replace(GO_RECEIVER, "$1");
     const m = DECL_NAME.exec(code);
     if (!m) return code;
     const g = m.findIndex((x, i) => i > 0 && x);
@@ -85,7 +94,7 @@
   }
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
   function maskUrl(code) {
-    code = code.replace(URL, (m) => {        // interpolations inside a URL are code (_blank_url in scanner.py)
+    code = code.replace(XML_ALG, "").replace(URL, (m) => {        // interpolations inside a URL are code (_blank_url in scanner.py)
       let out = "", last = 0;
       for (const i of m.matchAll(INTERP)) { out += "_".repeat(i.index - last) + i[0]; last = i.index + i[0].length; }
       return out + "_".repeat(m.length - last);
@@ -114,7 +123,7 @@
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!mayMatch(code) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code))) return;
-      code = maskDecl(maskProse(maskUrl(code.replace(BLOB, "_"))));
+      code = maskGit(maskDecl(maskProse(maskUrl(code.replace(BLOB, "_")), ext)));
       const low = code.toLowerCase();
       RULES.forEach((r, order) => { if (hasOne(low, r.needles) && r.rx.test(code)) hits.push([r, k + 1, order]); });
     });
@@ -135,6 +144,7 @@
   /** Findings for one file's text; `name` picks the comment syntax (e.g. "app.js", "Dockerfile", "sshd_config"). */
   function scanText(text, name) {
     const ext = fileKind(name), lines = splitLines(text);
+    if (ext === ".ts" && QT_TS.test(text)) return [];           // a Qt translation file, in XML: not TypeScript
     return dedupe(regexHits(lines, ext), lines);
   }
 
@@ -160,5 +170,11 @@
     }).join("\n");
   }
 
-  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)) };
+  /** is_test(): test code, from its path in the project. */
+  function isTest(rel) {
+    const dirs = rel.split("/"), name = dirs.pop();
+    return dirs.some((d) => TEST_DIR.test(d)) || TEST_FILE.test(name) || (dirs.includes("spec") && name.endsWith(".rb"));
+  }
+
+  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), isTest, isTranslation: (rel) => TRANSLATION.test(rel) };
 });

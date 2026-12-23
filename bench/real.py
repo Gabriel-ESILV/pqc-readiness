@@ -102,17 +102,19 @@ def verdicts():
 
 
 def measure(rows=None):
-    """The scanner of today against the verdicts: per project and overall."""
+    """The scanner of today against the verdicts, per project. Only the files that `pqc scan` reads by default count: a line
+    in test code or in a translation file is not reported, whatever it says. Only files with a verdict are scanned."""
     out = {}
     rows = verdicts() if rows is None else rows
     for p in projects():
-        mine = [r for r in rows if r["repo"] == p["repo"]]
-        if not mine:
-            continue
-        found = scan(p)[1]
-        c = out.setdefault(p["repo"], {"tp": 0, "fp": 0, "fn": 0, "language": p["language"]})
+        root = folder(p)
+        mine = [r for r in rows if r["repo"] == p["repo"] and not S.is_test(r["file"]) and not S.TRANSLATION.search(r["file"])]
+        c = out[p["repo"]] = {"tp": 0, "fp": 0, "fn": 0, "language": p["language"], "round": p["round"]}
+        found = {}
         for r in mine:
-            hit = (r["file"], int(r["line"]), r["family"]) in found
+            if r["file"] not in found:
+                found[r["file"]] = {(f["line"], family(f["rule"])) for f in S.scan_file(os.path.join(root, r["file"]), root)}
+            hit = (int(r["line"]), r["family"]) in found[r["file"]]
             if r["verdict"] == "use":
                 c["tp" if hit else "fn"] += 1
             elif hit:
@@ -146,9 +148,13 @@ def main(argv=None):
         return None
     m = measure()
     for repo, c in m.items():
-        print(f"{repo:42s} {c['language']:12s} found {c['tp']:3d}  false {c['fp']:3d}  missed {c['fn']:3d}")
+        if c["tp"] + c["fp"] + c["fn"]:
+            print(f"{repo:42s} {c['language']:12s} round {c['round']}  found {c['tp']:3d}  false {c['fp']:3d}  missed {c['fn']:3d}")
+    show = lambda name, t: print(f"{name} precision {t['precision']:.3f} ({t['fp']} false of {t['tp'] + t['fp']}), recall {t['recall']:.3f} ({t['fn']} missed of {t['tp'] + t['fn']})")
+    for n in sorted({c["round"] for c in m.values()}):
+        show(f"ROUND {n}", total({k: c for k, c in m.items() if c["round"] == n}))
     t = total(m)
-    print(f"TOTAL precision {t['precision']:.3f} ({t['fp']} false of {t['tp'] + t['fp']}), recall {t['recall']:.3f} ({t['fn']} missed of {t['tp'] + t['fn']})")
+    show("ALL    ", t)
     if "--check" in args:
         floor = json.load(open(os.path.join(HERE, "floor.json"), encoding="utf-8"))
         if t["precision"] < floor["precision"] or t["recall"] < floor["recall"]:

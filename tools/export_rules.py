@@ -59,7 +59,7 @@ def to_js(src, insensitive):
         c = src[i]
         if c == "\\":
             nxt = src[i + 1]
-            if nxt.isalpha() and nxt not in "bBdDsSwWnrtfv":
+            if nxt.isalpha() and nxt not in "bBdDsSwWnrtfvu":
                 raise ValueError(f"escape \\{nxt} not handled in {src!r}")
             out.append(src[i:i + 2]); i += 2
         elif c == "[":
@@ -103,10 +103,10 @@ def build():
     data = {
         "rules": rules,
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
-        "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "plainExt": sorted(S.PLAIN_EXT),
+        "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
         "extensions": sorted(S.EXTENSIONS),
         "weight": S.WEIGHT,
-        "skipDirs": sorted(S.SKIP_DIRS), "testDirs": ["test", "tests"],
+        "skipDirs": sorted(S.SKIP_DIRS),
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
         "md": {k: v for k, v in MSG.items() if k.startswith(("md_", "risk_"))},
         # dependency manifests and lock files (pqc/deps.py), for the in-page project scan (docs/scan-deps.js)
@@ -125,6 +125,8 @@ def build():
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (S, "IMPORT_OPEN"), (S, "DEP_ENTRY"), (S, "LINT"), (S, "BLOB"), (S, "SRC_FILE"),
                                                       (S, "ROUTE_ENTRY"), (S, "PLAIN_VALUE"), (S, "SENTENCE"), (S, "COMMAND"),
+                                                      (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "TEMPLATE_LIT"),
+                                                      (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")
