@@ -45,3 +45,15 @@ def test_dashboard_and_diff_pages_print_cleanly():
         assert "@media print" in html and "--page: #fff !important" in html, p
         if "dashboard" in p:
             assert 'addEventListener("beforeprint"' in html and 'addEventListener("afterprint"' in html, p
+
+
+def test_scanned_text_cannot_break_the_pages(tmp_path):
+    """"<!--<script>" in a snippet used to leave the dashboard blank: the browser no longer saw the end of the script."""
+    from pqc import diff, scanner
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "a.js").write_text('const h = md5("<!--<script>");\nconst k = md5("</script><img src=x onerror=alert(1)>");\n')
+    scanner.run(str(tmp_path / "p"), str(tmp_path / "r"))
+    rep = json.load(open(tmp_path / "r.json"))
+    for page in (dashboard.build(rep), diff.to_html(diff.compare(rep, rep), rep, rep)):
+        line = next(l for l in page.splitlines() if l.startswith("const DATA = "))
+        assert "<" not in line and "<!--<script>" in json.dumps(json.loads(line[len("const DATA = "):].rstrip(";")))

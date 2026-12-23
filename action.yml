@@ -19,7 +19,10 @@ inputs:
     description: "On a pull request, also scan the base branch and start the comment with what the change adds and removes"
     default: "true"
   include-tests:
-    description: "Also scan tests/ folders"
+    description: "Also scan test code (tests/ folders, foo_test.go, foo.spec.ts...)"
+    default: "false"
+  include-vendored:
+    description: "Also scan copies of third-party code (vendor/, third_party/, Pods/...)"
     default: "false"
   code-scanning:
     description: "Upload the findings to GitHub code scanning (Security tab, annotations on pull requests). Needs permissions: security-events: write"
@@ -66,9 +69,11 @@ runs:
       env:
         SCAN_PATH: ${{ inputs.path }}
         INCLUDE_TESTS: ${{ inputs.include-tests }}
+        INCLUDE_VENDORED: ${{ inputs.include-vendored }}
         PQC_LANG: ${{ inputs.lang }}
       run: |
         EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
+        [ "$INCLUDE_VENDORED" = "true" ] && EXTRA="$EXTRA --include-vendored"
         pqc scan "$SCAN_PATH" --out pqc_report --cbom --sarif $EXTRA
         python - <<'PY' >> "$GITHUB_OUTPUT"
         import json; r = json.load(open("pqc_report.json"))
@@ -82,6 +87,7 @@ runs:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
         SCAN_PATH: ${{ inputs.path }}
         INCLUDE_TESTS: ${{ inputs.include-tests }}
+        INCLUDE_VENDORED: ${{ inputs.include-vendored }}
         PQC_LANG: ${{ inputs.lang }}
       run: |
         # Same scanner, same options, on the commit the pull request targets (the checkout is often shallow).
@@ -89,6 +95,7 @@ runs:
         git fetch -q --no-tags --depth=1 origin "$BASE_SHA"
         git worktree add -q --detach "$RUNNER_TEMP/pqc_base" "$BASE_SHA"
         EXTRA=""; [ "$INCLUDE_TESTS" = "true" ] && EXTRA="--include-tests"
+        [ "$INCLUDE_VENDORED" = "true" ] && EXTRA="$EXTRA --include-vendored"
         if [ -d "$RUNNER_TEMP/pqc_base/$SCAN_PATH" ]; then
           pqc scan "$RUNNER_TEMP/pqc_base/$SCAN_PATH" --out "$RUNNER_TEMP/pqc_base_report" $EXTRA > /dev/null
         else

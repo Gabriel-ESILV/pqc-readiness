@@ -1,6 +1,22 @@
 # Scanner accuracy
 
-How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.
+## On real projects
+
+78 open-source projects the scanner had never seen, in 3 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
+
+| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall (at most) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 26 | 30,105 | 2,400 | 521 | 85 | 0.84 | 0.82 | 298 | 63 | 0.96 |
+| 2 | 26 | 89,203 | 13,712 | 553 | 86 | 0.84 | 0.85 | 433 | 96 | 0.96 |
+| 3 | 26 | 56,472 | 8,240 | 299 | 38 | 0.87 | 0.78 | 225 | 14 | 0.98 |
+
+Over the 3 rounds, 209 of the 1,373 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.
+
+With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
+
+## On code written for the measurement
+
+Measured with `python -m bench.accuracy` on hand-labelled code. Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.
 
 **Method.** Each round, the scanner is improved while looking at the errors on the corpora of the previous rounds, then measured **once** on a new control corpus written afterwards. The control score is the honest one; the corpora used for improvements score high by construction. A control corpus is never edited to flatter the scanner.
 
@@ -50,7 +66,7 @@ Written after the round-14 fixes (`ssh-dss`, PHP `OPENSSL_KEYTYPE_EC`, pyca `Ell
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 852 labelled uses: 852 found, 1 false alarm, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 852 labelled uses: 852 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
@@ -71,18 +87,18 @@ Optimistic by construction.
 | Rust | 1.00 | 1.00 | 50 | 0 | 0 |
 | Shell | 1.00 | 1.00 | 22 | 0 | 0 |
 | Swift | 1.00 | 1.00 | 36 | 0 | 0 |
-| TypeScript | 0.97 | 1.00 | 36 | 1 | 0 |
+| TypeScript | 1.00 | 1.00 | 36 | 0 | 0 |
 
 <details><summary>Every error</summary>
 
 | File | Line | Family | Expected | Reported |
 |---|---|---|---|---|
-| round8/typescript/keys.ts | 7 | MD5 | — | MD5 |
 
 </details>
 
 ## Known weaknesses
 
+- **Words with another meaning.** DSA is the Digital Services Act in Discourse and dynamic shared memory in PostgreSQL, `sha1` a commit id in Git, `dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it.
 - An elliptic-curve key behind an imported alias is not seen: `SigningKey` from `p256::ecdsa` names no algorithm on the line where it is used. The corpus rules do not label it either (round 14): finding it would need to follow imports.
 - An identifier that only mentions an algorithm (`md5Audit` as a route key) is reported, like a variable that holds one (round 8): telling them apart would need to know what the variable holds.
 - Line by line, no data flow: `cipher.decrypt(data)` after `cipher = DES3.new(...)` is not linked to DES; a key size set on another line (`g.init(128)` after `KeyGenerator.getInstance("AES")`) is not seen.

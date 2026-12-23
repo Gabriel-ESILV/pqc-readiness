@@ -73,4 +73,4 @@ def test_dashboard_embeds_reports():
                  [{"target": "a:443", "score": 80, "pq_probe": {"supported": True, "detail": "</script>"},
                    "config": {}, "findings": []}])
     assert "/*__DATA__*/null" not in html
-    assert "<\\/script>" in html          # pas d'injection possible via les données
+    assert "\\u003c/script>" in html          # pas d'injection possible via les données

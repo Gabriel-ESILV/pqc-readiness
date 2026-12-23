@@ -134,6 +134,11 @@ th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 14px; p
 td { padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
 td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+table.fit { min-width: 0; }                       /* few columns: no sideways scrolling on a phone */
+.fit th { white-space: normal; vertical-align: bottom; }
+.table-wrap + .prose { margin-top: 18px; }
+@media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num { white-space: normal; } }
 .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
 .tag.vuln { background: var(--amber-wash); color: #7A4706; }
 .tag.safe { background: var(--teal-wash); color: #0A5549; }
@@ -887,7 +892,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scanner tout un projet</h3>
       <div class="prose">
-        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build et les tests, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Une différence demeure : les fichiers Python passent par l'analyse ligne par ligne plutôt que par l'arbre syntaxique.</p>
+        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build, le code de test, les copies de code tiers et les fichiers de traduction, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Ce que seul l'outil en ligne de commande fait : lire les fichiers Python par leur arbre syntaxique (la page va ligne par ligne), lire les fichiers de plus de 1 Mo, et exporter en CBOM et en SARIF.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Déposez un dossier de projet ici</p>
@@ -1044,10 +1049,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
     <p class="note">Les 10 points manquants du serveur « protégé » viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
 
-    <h3>La fiabilité du scanner, mesurée à l'aveugle</h3>
+    <h3>La fiabilité du scanner, mesurée sur de vrais projets</h3>
     <div class="prose">
-      <p>Le scanner de code est mesuré comme un classifieur, sur du code écrit pour l'occasion et étiqueté à la main, ligne par ligne : <b>14 manches</b> à ce jour. Les fichiers de chaque manche sont enregistrés dans git avant le moindre passage du scanner, puis mesurés une seule fois ; ses erreurs deviennent les corrections de la manche suivante, et un nouveau corpus à l'aveugle est écrit.</p>
-      <p>La manche 10 était la première centrée sur du code post-quantique (liboqs, Botan, <code>crypto/mlkem</code> en Go, l'API KEM de Java) : <b>précision de 0,98, rappel de 0,88</b>, les manques étant des noms classiques que le code post-quantique contient encore (<code>EdDSA</code>, <code>DHKEM</code>, <code>ffdhe2048</code>). Ils ont été corrigés, puis la manche 11 a mesuré du code de période de migration avec des frameworks jamais vus (<code>MLKem</code> de .NET 10, CryptoKit, Ktor, phpseclib, Spring, AWS, Helm) : <b>précision de 1,00, rappel de 0,98</b>. La manche 12 s'est éloignée davantage de ce que les règles connaissaient (rustls et ring en Rust, l'API légère de Bouncy Castle, OpenSSL 3.5, WebCrypto, Android Keystore) : <b>précision de 0,98, rappel de 0,89</b>, 58 usages réels sur 65 trouvés, 1 fausse alerte, la plupart des manques étant des clés à courbe elliptique nommées seulement par <code>EC</code> dans un nom de classe (<code>ECKeyPairGenerator</code>). Après ces corrections, la manche 13 (SSH avec paramiko et Go, <code>openssl_*</code> en PHP, .NET, la Secure Enclave, Botan, les types de clés AWS KMS et Azure, les propriétés JVM, un Dockerfile, un workflow de release) : <b>précision de 1,00, rappel de 0,95</b>, 58 usages réels sur 61 trouvés, aucune fausse alerte. La manche 14 (Django, ASP.NET, RustCrypto, la JCA, keytool, Apache, Kafka, l'ingress Kubernetes, Tink) a trouvé les 50 usages sans fausse alerte : un score parfait signifie ici que le corpus est resté dans ce que les règles connaissent, le suivant doit donc aller plus loin. Chaque erreur est publiée dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur chaque fichier des corpus.</p>
+      <p>Le test qui compte, c'est du code que le scanner n'a jamais vu, écrit par des gens qui n'en ont jamais entendu parler. Il a été lancé sur <b>78 projets open source</b> dans 14 langages, de curl et PostgreSQL à WordPress et Discourse, en trois manches de 26 (23 décembre 2026). La liste de chaque manche a été enregistrée avant le moindre scan ; des lignes ont ensuite été tirées au hasard et lues une par une, et les erreurs d'une manche ont été corrigées avant la suivante.</p>
+    </div>
+    <div class="table-wrap"><table class="fit"><thead><tr><th>Manche de 26 projets</th><th class="num">Fausses alertes</th><th class="num">Précision</th><th class="num">Rappel (au plus)</th></tr></thead><tbody>
+      <tr><td>1 : Rails, nginx, Hugo, Jenkins, Ansible…</td><td class="num">85 sur 521</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
+      <tr><td>2 : curl, Git, Symfony, Discourse, Tomcat…</td><td class="num">86 sur 553</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
+      <tr><td>3 : PostgreSQL, WordPress, Kafka, Mastodon…</td><td class="num">38 sur 299</td><td class="num"><b>0,87</b></td><td class="num">0,98</td></tr>
+    </tbody></table></div>
+    <div class="prose">
+      <p>Sur un projet qu'il n'a jamais vu, <b>environ un constat sur sept est donc faux</b>. Les erreurs viennent par paquets : dans 14 des 23 projets de la dernière manche où quelque chose a été trouvé, aucune des lignes lues n'était une fausse alerte, alors que dans d'autres un mot veut dire autre chose. DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL ; <code>sha1</code> est un identifiant de commit dans Git. Le rappel est un maximum : un manque ne se voit que si une recherche plus large connaît le nom. Avec les règles d'aujourd'hui, les mêmes lignes donnent 0,97 et 0,99, mais ce chiffre flatte le scanner, puisqu'elles ont servi à le corriger.</p>
+      <p>Avant cela, <b>14 manches</b> sur du code écrit pour l'occasion et étiqueté à la main ont donné une précision de 0,96 à 1,00 et un rappel de 0,77 à 1,00 (la dernière : 50 usages sur 50, aucune fausse alerte). Ces scores étaient trop flatteurs, d'où les vrais projets. Chaque verdict et chaque erreur sont publiés dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur les 260 000 fichiers de ces projets autres que Python.</p>
     </div>
 
     <h3>Une application bancaire « legacy »</h3>
@@ -1092,8 +1105,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Limites assumées</h3>
     <div class="prose">
       <ul>
-        <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un nom qui ne fait que mentionner un algorithme (une clé de route comme <code>md5Audit</code>) peut encore déclencher une alerte.</li>
-        <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu : chaque nouveau corpus à l'aveugle en révèle encore quelques-uns (rappel de 0,95 sur la manche 13, 1,00 sur la manche 14 ; 0,89 sur la manche 12, qui utilisait des bibliothèques que les règles n'avaient jamais vues).</li>
+        <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un mot peut vouloir dire autre chose dans un projet donné (DSA la loi européenne, <code>sha1</code> pour un identifiant de commit) : sur du code qu'il n'a jamais vu, environ un constat sur sept est faux.</li>
+        <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu : au moins 2 à 4 % des usages dans les vrais projets de la mesure.</li>
+        <li>Par défaut, le code de test, les copies de code tiers (<code>vendor/</code>, <code>third_party/</code>…) et les fichiers de traduction sont laissés de côté ; le rapport dit combien.</li>
         <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code. L'analyse des dépendances dit quelles versions <i>peuvent</i> faire du post-quantique, pas si le code s'en sert.</li>
         <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
       </ul>

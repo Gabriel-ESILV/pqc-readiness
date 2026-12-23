@@ -51,16 +51,16 @@ RULES = [
     _r("RSA", "RSA", CRITICAL, SHOR,
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
-       r"(?<![A-Za-z0-9À-ɏ])RSA(?![A-Za-z0-9À-ɏ]|-MD(?![A-Za-z0-9À-ɏ]))|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?![a-z]))|Pkcs1v15"           # RsaKey, isRsa, Rsa2048
+       r"(?<![A-Za-z0-9À-ɏ])RSA(?![A-Za-z0-9À-ɏ]|-MD(?![A-Za-z0-9À-ɏ])| Message-Digest)|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?![a-z]))|Pkcs1v15"           # RsaKey, isRsa, Rsa2048
        r"|(?<![A-Za-z0-9À-ɏ])RSA[-_]?(?:1024|2048|3072|4096|8192)(?![0-9])|(?-i:(?<![A-Za-z0-9À-ɏ])RSA(?=SHA\d)|(?<=_)pkcs1(?=[_(]))"   # rsa4096, RSASHA1, to_pkcs1_der()
-       r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!" + UI_WORD + "))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, rsaCipher; not rsaHelp: "…"
+       r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=md5|ha1|256|384|512)RSA(?![A-Za-z0-9])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!" + UI_WORD + "))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, rsaCipher; not rsaHelp: "…"
        r"|PKCS1_OAEP|pkcs1_15|pkcs1_?pad"
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\b|RSASSA)"   # "RS256", Algorithm::RS256, jwt-go, Nimbus RSASSAVerifier
        r"|\bgenrsa\b|(?<![A-Za-z0-9À-ɏ])rsa:\d{3,5}\b"),                       # shell: openssl genrsa, openssl req -newkey rsa:2048
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
-       r"(?<![A-Za-z0-9À-ɏ])ECDHE?(?![A-Za-z0-9À-ɏ])|(?-i:(?<![A-Za-z0-9À-ɏ])[ak]E?ECDHE?(?:PSK|[er])?(?![A-Za-z0-9À-ɏ])|(?<=[a-z])ECDH(?![a-z]))"             # aECDH, kEECDH, kECDHEPSK: OpenSSL cipher strings
+       r"(?<![A-Za-z0-9À-ɏ])ECDHE?(?![A-Za-z0-9À-ɏ])|(?-i:(?<![A-Za-z0-9À-ɏ])[ak]E?ECDHE?(?:PSK|[er])?(?![A-Za-z0-9À-ɏ])|(?<=[a-z])ECDH(?![a-z])|Ecdh(?=[A-Z]))"             # aECDH, kEECDH, kECDHEPSK: OpenSSL cipher strings
        r"|(?<!mlkem768)(?<!sntrup761)(?<!0)X25519(?![-_]?ML[-_]?KEM|Kyber)|(?-i:ecdh(?=[A-Z])(?!Curve))"
        r"|(?<![A-Za-z0-9À-ɏ\\])X448(?![0-9]|[0-9a-f]+(?![A-Za-z0-9])|MLKEM)|(?-i:(?<=[a-z])X448)|"                 # not the hexadecimal 0x4489 or "\x448f"
        r"curve25519|Curve25519\.KeyAgreement|P(?:256|384|521)\.KeyAgreement|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman|(?-i:[\"']XDH[\"'])"
@@ -75,8 +75,8 @@ RULES = [
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
-       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa[A-Z]|(?<=[a-z])ECDSA(?![a-z]))|withECDSA|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|\bEdDSA\b|ec_paramgen_curve"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic_curve|ELLIPTIC_CURVE)|nistp(?:256|384|521|(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
+       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa[A-Z]|(?<=[a-z])ECDSA(?![a-z]))|withECDSA|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:(?<=[a-z])EdDSA(?![a-z]))|ec_paramgen_curve"
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\.(?=[A-Z][a-z]))|nistp(?:256|384|521|(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
        r"|sec(?:p\d|t[1245])\d\d[kr]\d(?!MLKEM)|prime(?:192|239|256)v\d|brainpoolp\d{3}[rt]1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
        r"|(?-i:OPENSSL_KEYTYPE_EC\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)"   # PHP openssl_pkey_new, pyca types
        r"|(?-i:PKey::EC\b)|(?:generate_key|_keygen|_new_from_name)\([^)]*[\"']EC[\"']"   # Ruby OpenSSL::PKey::EC / generate_key("EC"), OpenSSL 3 EVP_PKEY_Q_keygen(…, "EC", …)
@@ -90,8 +90,10 @@ RULES = [
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
        r"withDSA|(?<![A-Za-z0-9À-ɏ])ssh-dss\b"
        # the word that follows tells the signature from the European Digital Services Act (dsa_statements, Dsa::Notice)
-       r"|(?<!ML[-_])(?<!SLH[-_])(?<![A-Za-z0-9À-ɏ])DSA(?![A-Za-z0-9À-ɏ])(?![-_: ]{1,2}(?:statement|notice|report|moderat|classif|appeal|communit|complian|transparen|regulat|obligat|illegal|trusted|complain|trader|risk|audit))"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Public|Private|Param|Verif)))"      # DSAPublicKey, EVP_PKEY_DSA
+       r"|(?<!ML[-_])(?<!SLH[-_])(?<![A-Za-z0-9À-ɏ])DSA(?![A-Za-z0-9À-ɏ])(?![-_: ]{1,2}(?:statement|notice|report|moderat|classif|appeal|communit|complian|transparen|regulat|obligat|illegal|trusted|complain|trader|risk|audit"
+       # …and from PostgreSQL's dynamic shared memory areas (dsa_pointer, dsa_allocate)
+       r"|area|pointer|allocat|segment|attach|detach|pin\b|unpin))"
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Pub|Priv|Param|Verif)))"      # DSAPublicKey, EVP_PKEY_DSA
        # DSS, the standard that defines DSA: only next to a word of cryptography ("PCI DSS" is a payment standard)
        r"|(?-i:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\"']DSS[\"']|(?<=[:\"'][!+])DSS(?![A-Za-z0-9À-ɏ]))"),
     # --- Weak hashes / symmetric
@@ -115,7 +117,7 @@ RULES = [
        r"|(?:cipher|algo(?:rithm)?|crypt\w*)\W[^\n]{0,24}[\"']des[\"']"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
-       r"AES[-_]?128|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
+       r"AES[-_]?128|AES[-_](?:GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB)[-_]128|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
        r"|AES-(?:GCM|CBC|CTR|KW)[\"']?\s*,\s*length\s*:\s*128"),
     # --- Already post-quantum (detected for the inventory)
     _r("PQC", "ML-KEM / ML-DSA / SLH-DSA", INFO, ("Quantum-resistant", "Résistant au quantique"),
@@ -129,7 +131,7 @@ NEEDLES = {
     "RSA": ("rsa", "pkcs", "s256", "s384", "s512"),
     "ECDH": ("ecdh", "x25519", "x448", "curve25519", "keyagreement", "ecdiffie", "xdh", "curvep"),
     "DH": ("dh", "diffie"),
-    "ECDSA": ("ecdsa", "ed25519", "eddsa", "ec_param", "es256", "es384", "es512", "ellipticcurve", "elliptic_curve", "elliptic.p", "nistp", "secp",
+    "ECDSA": ("ecdsa", "ed25519", "eddsa", "ec_param", "es256", "es384", "es512", "elliptic", "ecc.", "nistp", "secp",
               "sect1", "sect2", "sect4", "sect5", "prime192", "prime239", "prime256", "brainpool", "evp_ec_gen", "evp_pkey_ec", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keytype_ec",
               "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecparam", "ecpriv", "ecpub", "ecpoint", "eccurve", "ecgen", "begin ec", "ed448",
               ".signing", "ec_sign_", "ecc_", "ec-hsm", "key_algorithm_ec"),

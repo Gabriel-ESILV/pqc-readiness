@@ -50,6 +50,7 @@ def project(tmp_path):
                       "deploy/Dockerfile.prod": "RUN openssl genrsa 2048\n", "src/test/Keys.java": 'KeyPairGenerator.getInstance("RSA");\n',
                       "pay/sign_test.go": "key, _ := rsa.GenerateKey(rand.Reader, 2048)\n", "web/Login.spec.ts": 'createHash("md5");\n', "Bank.Tests/Keys.cs": "MD5.Create();\n",
                       "spec/bank_spec.rb": "Digest::MD5.hexdigest(x)\n", "config/locales/fr.yml": "err: La clé RSA est absente.\n",
+                      "vendor/md5/md5.go": "h := md5.New()\n", "third_party/openssl/a_test.c": "RSA_new();\n", "package-lock.json": '{"node-rsa": "1.0.0"}\n',
                       "lib/latest/contest.rb": "Digest::MD5.hexdigest(x)\n"}.items():
         p = tmp_path / "bank" / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -69,16 +70,21 @@ def test_what_counts_as_test_code_or_translation():
     """Same answer in the tool and in the page, on names met in real projects."""
     yes = ["tests/a.py", "Tests/Http/A.php", "src/test/A.java", "web/__tests__/a.ts", "x/testdata/a.json", "pkg/fixtures/a.yml", "My.Bank.UnitTests/A.cs", "app/src/androidTest/A.kt",
            "a_test.go", "x/a.test.js", "a.spec.tsx", "a.test.mjs", "x/user_spec.rb", "user_test.rb", "spec/support/keys.rb", "test_keys.py", "x/keys_test.py", "conftest.py", "KeysTest.java", "KeysTests.cs",
-           "KeysTest.kt", "KeysTest.php", "KeysTests.swift"]
+           "KeysTest.kt", "KeysTest.php", "KeysTests.swift", "BankKitTests/Helper.swift", "src/testFixtures/java/A.java"]
     no = ["src/a.py", "latest/a.go", "contest/a.rb", "e2e/Encrypt.kt", "theme/specs/dark.ts", "engine/mock/Mock.kt", "examples/a.py", "attest.go", "testing.go", "Protest.java", "TestKeys.java", "spec/openapi.yaml",
-          "a_testing.py", "greatest.php"]
+          "a_testing.py", "greatest.php", "contests/a.py", "Contests/a.py"]
     assert [S.is_test(x) for x in yes + no] == [True] * len(yes) + [False] * len(no)
     text = ["config/locales/server.fr.yml", "locale/fr.json", "src/translations/it.json", "Localization/Core/fr.json", "lang/pt-BR.yaml", "Messages_de.properties", "x/messages.properties", "LocalStrings_ja.properties",
-            "i18n/deep/er/fr.json", "nls/a.json"]
-    code = ["lang/Object.java", "src/lang/it.ts", "locales/index.js", "kafka_eu.properties", "application.yml", "language.go", "strings.go", "messages.py", "slang/a.json"]
+            "i18n/deep/er/fr.json", "nls/a.json", "l10n/pt_BR.js", "src/lang/it.ts", "Resources/data/languages/kgp.php"]
+    code = ["lang/Object.java", "src/lang/parser.ts", "locales/index.js", "kafka_eu.properties", "application.yml", "language.go", "strings.go", "messages.py", "slang/a.json"]
     assert [bool(S.TRANSLATION.search(x)) for x in text + code] == [True] * len(text) + [False] * len(code)
-    got = node("console.log(JSON.stringify([d.t.map(PQCScan.isTest), d.l.map(PQCScan.isTranslation)]))", {"t": yes + no, "l": text + code})
-    assert got == [[True] * len(yes) + [False] * len(no), [True] * len(text) + [False] * len(code)]
+    vendored = ["vendor/a/b.go", "js/Vendor/x.js", "src/third_party/ssl/a.c", "ThirdParty/a.h", "Pods/AFNetworking/a.m", "vendor/tests/a_test.go"]
+    ours = ["vendors/a.php", "app/vendor.rb", "deps/a.c", "external/a.c"]
+    every = yes + no + text + code + vendored + ours
+    want = [S.why_left_out(x) for x in every]
+    assert want == ["tests"] * len(yes) + [None] * len(no) + ["translations"] * len(text) + [None] * len(code) + ["vendored"] * len(vendored) + [None] * len(ours)
+    assert [S.why_left_out(x, include_tests=True, include_vendored=True) for x in yes + vendored] == [None] * (len(yes) + len(vendored))
+    assert node("console.log(JSON.stringify(d.map((x) => PQCScan.whyLeftOut(x, false))))", every) == want
 
 
 def test_folder_pruning_agrees_with_keep():
@@ -117,8 +123,8 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         assert rep["certificates"] == scan_certificates(project) and rep["certificates"]
         assert rep["files_scanned"] == n and rep["target"] == "bank"
         assert set(rep) == {"target", "files_scanned", "score", "grade", "unread", "left_out", "findings", "dependencies", "certificates"}
-        assert rep["left_out"] == S.left_out(project) == {"tests": 6, "translations": 1}
-        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"translations": 1}
+        assert rep["left_out"] == S.left_out(project) == {"tests": 6, "vendored": 2, "translations": 1}
+        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 1}
         assert rep["unread"] == S.unread_code(project) == {"Dart": 2, "Vue": 1}
         strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
         assert strip(rep["findings"]) == strip(want) and strip(want)
@@ -142,7 +148,8 @@ def test_markdown_matches_pqc_scan(lang, project):
                              input=json.dumps({"r": rep, "l": lang, "date": S.date.today().isoformat()}),
                              capture_output=True, text=True, check=True).stdout
         assert got == S.to_markdown(project, n, found, score, unread, S.left_out(project)) and "Dart (2), Vue (1)" in got
-        assert ("6 test files (`--include-tests` reads them), 1 files of translated text" if lang == "en" else "6 fichiers de test (`--include-tests` les lit), 1 fichiers de texte traduit") in got
+        assert ("6 test files (`--include-tests` reads them), 2 files of copied third-party code (`--include-vendored` reads them), 1 translation files" if lang == "en"
+                else "6 fichiers de test (`--include-tests` les lit), 2 fichiers de code tiers recopié (`--include-vendored` les lit), 1 fichiers de traduction") in got
     finally:
         set_lang("en")
 

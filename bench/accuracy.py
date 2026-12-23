@@ -112,11 +112,29 @@ HISTORY = [  # control scores as measured at the end of each round (frozen: late
 ]
 
 
+def _real_code():
+    """The measure on open-source projects (bench/real.py), as recorded at the end of each round, before its errors were fixed."""
+    h = json.load(open(os.path.join(HERE, "real_code", "history.json"), encoding="utf-8"))
+    floor = json.load(open(os.path.join(HERE, "real_code", "floor.json"), encoding="utf-8"))
+    read, false = sum(r["read"] for r in h), sum(r["false"] for r in h)
+    lines = ["## On real projects", "",
+             f"{sum(r['projects'] for r in h)} open-source projects the scanner had never seen, in {len(h)} rounds. The list of a round is committed before any scan; "
+             "lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).", "",
+             "| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall (at most) |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines += [f"| {r['round']} | {r['projects']} | {r['files']:,} | {r['findings']:,} | {r['read']} | {r['false']} | {r['precision']:.2f} | {r['precision_weighted']:.2f} | "
+              f"{r['candidates_read']} | {r['missed']} | {r['recall_estimated']:.2f} |" for r in h]
+    return lines + ["", f"Over the {len(h)} rounds, {false} of the {read:,} findings read were wrong: **about one in {round(read / false)}**. These are the honest figures, taken before the errors "
+                    "of a round are fixed. \"Weighted\" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.", "",
+                    f"With today's rules the same lines must give at least {floor['precision']:.3f} and {floor['recall']:.2f} (`python -m bench.real --check`, every week in CI). "
+                    "That figure flatters the scanner: these lines served to correct it.", ""]
+
+
 def to_markdown(dev, ctrl):
     f = lambda v: f"{v:.2f}"
     k = len(HISTORY) + 1
-    lines = ["# Scanner accuracy", "",
-             "How often `pqc scan` is right, measured with `python -m bench.accuracy` on hand-labelled code. "
+    lines = ["# Scanner accuracy", ""] + _real_code() + ["## On code written for the measurement", "",
+             "Measured with `python -m bench.accuracy` on hand-labelled code. "
              "Labelling rules: [`bench/corpus/README.md`](corpus/README.md). The tests fail if any score drops.", "",
              "**Method.** Each round, the scanner is improved while looking at the errors on the corpora of the previous rounds, "
              "then measured **once** on a new control corpus written afterwards. The control score is the honest one; the corpora "
@@ -136,6 +154,8 @@ def to_markdown(dev, ctrl):
                       "has to go further from it.")
     lines += _section(dev, "Improvement corpora: `bench/corpus/` + earlier rounds", "Optimistic by construction.")
     lines += ["## Known weaknesses", "",
+              "- **Words with another meaning.** DSA is the Digital Services Act in Discourse and dynamic shared memory in PostgreSQL, `sha1` a commit id in Git, "
+              "`dss` a DNS server in HAProxy. The rules know the cases met so far; the next project will bring its own. `# pqc: ignore` at the end of a line dismisses it.",
               "- An elliptic-curve key behind an imported alias is not seen: `SigningKey` from `p256::ecdsa` names no "
               "algorithm on the line where it is used. The corpus rules do not label it either (round 14): finding it would need "
               "to follow imports.",

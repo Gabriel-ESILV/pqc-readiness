@@ -12,21 +12,46 @@ gaps showed up at the same time: `.mjs`, `.tsx` or `.hpp` files never opened, `c
 pasted in a Python string not seen, and a score of 100/100 for a project where no file had been read. They were fixed
 first. Those 20 packages served to write the fixes, so they are not used below.
 
+## Results
+
+| Round | Projects | Findings read | False alarms | Precision | Recall (at most) |
+|---|---|---|---|---|---|
+| 1 | 26: gin, Hugo, Caddy, Laravel, Composer, Rails, Jekyll, Jellyfin, ShareX, OkHttp, Nextcloud (Android), Jenkins, SDWebImage, Alamofire, Redis, nginx, Transmission, Excalidraw, Outline, webpack, Ansible, Tornado, Paperless-ngx, Vaultwarden, ripgrep, terraform-aws-eks | 521 | 85 | 0.84 | 0.96 |
+| 2 | 26: Prometheus, Traefik, Gitea, Symfony, phpMyAdmin, Discourse, fastlane, PowerShell, Umbraco, Ktor, NewPipe, Tomcat, AFNetworking, Vapor, curl, Git, qBittorrent, Strapi, Mermaid, Fastify, Salt, yt-dlp, Black, Meilisearch, Starship, terraform-aws-vpc | 553 | 86 | 0.84 | 0.96 |
+| 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 |
+
+All three were measured on 23 December 2026. The precision barely moved from one round to the next although every error of the previous one had been
+fixed: a new project brings its own words. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
+`.ts` files are Qt translations in qBittorrent; `des` is a word in French and German. That is also why false alarms come in clusters: in 14 of the 23 projects
+of round 3 with findings, none of the lines read was one.
+
+What the rounds changed beyond single rules: test code is recognised by file name too (a fifth of the files read were tests), copies of third-party code,
+translation files and lock files are left out, and the report counts what was left out.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
-   mobile, CI, infrastructure), each at its latest release, pinned to the exact commit. None is a cryptography library. The
-   list is committed before any of them is scanned.
-2. **Scan once** with the scanner as it is.
-3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings, and at most 30 lines that name an
+   mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
+   list of a round is committed before any of its projects is scanned, and no project serves twice.
+2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
+3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
    algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`) but gave no finding. The cap keeps one
    project with a table of 300 cipher suites from deciding the result.
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.
-5. **Publish the raw result**, then fix what can be fixed. The published figure is the one measured before those fixes.
+5. **Publish the raw result** (`history.json`), then fix what can be fixed. The published figure is the one measured before those fixes.
+
+How doubtful cases are judged:
+
+- **Not a use:** commit ids, documentation and examples, imports and dependency names, the name of a function or type where it is defined, log and help text,
+  interface text, addresses, random base64 or hexadecimal, a bare `PKCS1` format name.
+- **A use:** a variable, field, parameter, type or constant named after the primitive; a cipher-suite list, even to forbid one (`!MD5`); the file name of a key;
+  the address that identifies an algorithm in XML signatures; an algorithm in a schema or an API description.
 
 ## Limits
 
 - A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound.
-- Test folders are left out, as `pqc scan` does by default.
-- The projects' code is not copied here: `python -m bench.real fetch` clones the pinned commits.
+- One reader judged the lines, the same who wrote the rules.
+- Test code, copies of third-party code, translation files and lock files are left out, as `pqc scan` does by default. Lines judged in such files in rounds 1 and 2, when
+  they were still read, are kept in `verdicts.csv` but no longer count in the measure of today.
+- The projects' code is not copied here: `python -m bench.real fetch` clones the pinned commits, `fetch --judged` only the files that hold a verdict.

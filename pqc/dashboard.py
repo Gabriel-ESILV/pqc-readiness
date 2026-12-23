@@ -30,7 +30,7 @@ def build(code_report=None, tls_report=None, generated=None) -> str:
     }
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
         tpl = f.read()
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")        # scanned code may hold "</script>" or "<!--<script>"
     return (tpl.replace("/*__DATA__*/null", payload)
                .replace('lang="__LANG__"', f'lang="{lang()}"')
                .replace("__TITLE__", TITLE[lang()])

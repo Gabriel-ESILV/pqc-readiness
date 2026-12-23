@@ -15,7 +15,7 @@ self.PQC_RULES = {
     "en": "Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
     "fr": "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."
    },
-   "re": "(?<![A-Za-z0-9À-ɏ])[Rr][Ss][Aa](?![A-Za-z0-9À-ɏ]|-[Mm][Dd](?![A-Za-z0-9À-ɏ]))|[wW][iI][tT][hH][Rr][Ss][Aa]|[Rr][Ss][Aa]/[Ee][Cc][Bb]|[Rr][Ss][Aa][Ss][iI][gG][nN][aA][tT][uU][rR][eE][Pp][aA][dD][dD][iI][nN][gG]|(?:Rsa(?![a-z]))|[Pp][kK][cC][sS]1[vV]15|(?<![A-Za-z0-9À-ɏ])[Rr][Ss][Aa][-_]?(?:1024|2048|3072|4096|8192)(?![0-9])|(?:(?<![A-Za-z0-9À-ɏ])RSA(?=SHA\\d)|(?<=_)pkcs1(?=[_(]))|(?:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!Help|Done|Label|Title|Text|Desc|Button|Page|Link|Message|Hint|Tooltip|Placeholder|Tab|Menu|Icon|Section|Heading|Caption|Toast|Modal|Dialog|Route|Guide|Tutorial))|[Pp][Kk][Cc][Ss]1_[Oo][Aa][Ee][Pp]|[pP][kK][cC][sS]1_15|[pP][kK][cC][sS]1_?[pP][aA][dD]|(?:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\\b|RSASSA)|\\b[gG][eE][nN][rR][sS][aA]\\b|(?<![A-Za-z0-9À-ɏ])[rR][sS][aA]:\\d{3,5}\\b",
+   "re": "(?<![A-Za-z0-9À-ɏ])[Rr][Ss][Aa](?![A-Za-z0-9À-ɏ]|-[Mm][Dd](?![A-Za-z0-9À-ɏ])| [Mm][eE][sS][sS][aA][gG][eE]-[Dd][iI][gG][eE][sS][tT])|[wW][iI][tT][hH][Rr][Ss][Aa]|[Rr][Ss][Aa]/[Ee][Cc][Bb]|[Rr][Ss][Aa][Ss][iI][gG][nN][aA][tT][uU][rR][eE][Pp][aA][dD][dD][iI][nN][gG]|(?:Rsa(?![a-z]))|[Pp][kK][cC][sS]1[vV]15|(?<![A-Za-z0-9À-ɏ])[Rr][Ss][Aa][-_]?(?:1024|2048|3072|4096|8192)(?![0-9])|(?:(?<![A-Za-z0-9À-ɏ])RSA(?=SHA\\d)|(?<=_)pkcs1(?=[_(]))|(?:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=md5|ha1|256|384|512)RSA(?![A-Za-z0-9])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!Help|Done|Label|Title|Text|Desc|Button|Page|Link|Message|Hint|Tooltip|Placeholder|Tab|Menu|Icon|Section|Heading|Caption|Toast|Modal|Dialog|Route|Guide|Tutorial))|[Pp][Kk][Cc][Ss]1_[Oo][Aa][Ee][Pp]|[pP][kK][cC][sS]1_15|[pP][kK][cC][sS]1_?[pP][aA][dD]|(?:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\\b|RSASSA)|\\b[gG][eE][nN][rR][sS][aA]\\b|(?<![A-Za-z0-9À-ɏ])[rR][sS][aA]:\\d{3,5}\\b",
    "needles": [
     "rsa",
     "pkcs",
@@ -37,7 +37,7 @@ self.PQC_RULES = {
     "en": "Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
     "fr": "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."
    },
-   "re": "(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9À-ɏ])|(?:(?<![A-Za-z0-9À-ɏ])[ak]E?ECDHE?(?:PSK|[er])?(?![A-Za-z0-9À-ɏ])|(?<=[a-z])ECDH(?![a-z]))|(?<![mM][lL][kK][eE][mM]768)(?<![sS][nN][tT][rR][uU][pP]761)(?<!0)[Xx]25519(?![-_]?[Mm][Ll][-_]?[Kk][Ee][Mm]|[Kk][yY][bB][eE][rR])|(?:ecdh(?=[A-Z])(?!Curve))|(?<![A-Za-z0-9À-ɏ\\\\])[Xx]448(?![0-9]|[0-9a-fA-F]+(?![A-Za-z0-9])|[Mm][Ll][Kk][Ee][Mm])|(?:(?<=[a-z])X448)|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|(?:[\\\"']XDH[\\\"'])|(?:CurveP(?:256|384|521))",
+   "re": "(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Dd][Hh][Ee]?(?![A-Za-z0-9À-ɏ])|(?:(?<![A-Za-z0-9À-ɏ])[ak]E?ECDHE?(?:PSK|[er])?(?![A-Za-z0-9À-ɏ])|(?<=[a-z])ECDH(?![a-z])|Ecdh(?=[A-Z]))|(?<![mM][lL][kK][eE][mM]768)(?<![sS][nN][tT][rR][uU][pP]761)(?<!0)[Xx]25519(?![-_]?[Mm][Ll][-_]?[Kk][Ee][Mm]|[Kk][yY][bB][eE][rR])|(?:ecdh(?=[A-Z])(?!Curve))|(?<![A-Za-z0-9À-ɏ\\\\])[Xx]448(?![0-9]|[0-9a-fA-F]+(?![A-Za-z0-9])|[Mm][Ll][Kk][Ee][Mm])|(?:(?<=[a-z])X448)|[cC][uU][rR][vV][eE]25519|[Cc][uU][rR][vV][eE]25519\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[Pp](?:256|384|521)\\.[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]|[eE][cC]\\.[Ee][Cc][Dd][Hh]|[Kk][eE][yY][Aa][gG][rR][eE][eE][mM][eE][nN][tT]\\.[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]|[cC][rR][eE][aA][tT][eE][Ee][Cc][Dd][Hh]|[Ee][Cc][Dd][iI][fF][fF][iI][eE][Hh][eE][lL][lL][mM][aA][nN]|(?:[\\\"']XDH[\\\"'])|(?:CurveP(?:256|384|521))",
    "needles": [
     "ecdh",
     "x25519",
@@ -81,7 +81,7 @@ self.PQC_RULES = {
     "en": "ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
     "fr": "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."
    },
-   "re": "(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9À-ɏ])|(?:Ecdsa[A-Z]|(?<=[a-z])ECDSA(?![a-z]))|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|(?<![A-Za-z0-9À-ɏ])[eE][dD](?:25519|448)|(?:(?<=[a-z])E[Dd](?:25519|448))|\\b[Ee][dD][Dd][Ss][Aa]\\b|[eE][cC]_[pP][aA][rR][aA][mM][gG][eE][nN]_[cC][uU][rR][vV][eE]|(?:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic_curve|ELLIPTIC_CURVE)|[nN][iI][sS][tT][pP](?:256|384|521|(?=[\\\"'{$]|$))|[sS][eE][cC](?:[pP]\\d|[tT][1245])\\d\\d[krKR]\\d(?![Mm][Ll][Kk][Ee][Mm])|[pP][rR][iI][mM][eE](?:192|239|256)[vV]\\d|[bB][rR][aA][iI][nN][pP][oO][oO][lL][pP]\\d{3}[rtRT]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:OPENSSL_KEYTYPE_EC\\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)|(?:PKey::EC\\b)|(?:[gG][eE][nN][eE][rR][aA][tT][eE]_[kK][eE][yY]|_[kK][eE][yY][gG][eE][nN]|_[nN][eE][wW]_[fF][rR][oO][mM]_[nN][aA][mM][eE])\\([^)]*[\\\"'][Ee][Cc][\\\"']|(?:\\bECDSA(?=[A-Z][a-z])|\\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\\b)|(?:EC(?:Private|Public)Key|ECGenParameterSpec)|(?:BEGIN EC (?:PRIVATE KEY|PARAMETERS))|(?:(?<![A-Za-z])ecdsa(?=[A-Z][a-z])(?!Help|Done|Label|Title|Text|Desc|Button|Page|Link|Message|Hint|Tooltip|Placeholder|Tab|Menu|Icon|Section|Heading|Caption|Toast|Modal|Dialog|Route|Guide|Tutorial)|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)",
+   "re": "(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Dd][Ss][Aa](?![A-Za-z0-9À-ɏ])|(?:Ecdsa[A-Z]|(?<=[a-z])ECDSA(?![a-z]))|[wW][iI][tT][hH][Ee][Cc][Dd][Ss][Aa]|(?<![A-Za-z0-9À-ɏ])[eE][dD](?:25519|448)|(?:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])[Ee][dD][Dd][Ss][Aa](?![A-Za-z0-9À-ɏ])|(?:(?<=[a-z])EdDSA(?![a-z]))|[eE][cC]_[pP][aA][rR][aA][mM][gG][eE][nN]_[cC][uU][rR][vV][eE]|(?:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\\.(?=[A-Z][a-z]))|[nN][iI][sS][tT][pP](?:256|384|521|(?=[\\\"'{$]|$))|[sS][eE][cC](?:[pP]\\d|[tT][1245])\\d\\d[krKR]\\d(?![Mm][Ll][Kk][Ee][Mm])|[pP][rR][iI][mM][eE](?:192|239|256)[vV]\\d|[bB][rR][aA][iI][nN][pP][oO][oO][lL][pP]\\d{3}[rtRT]1|(?:\\bEVP_EC_gen\\b|\\bEVP_PKEY_EC\\b)|[gG][eE][tT][Ii][nN][sS][tT][aA][nN][cC][eE]\\(\\\"[Ee][Cc]\\\"\\)|[eE][lL][lL][iI][pP][tT][iI][cC]\\.[Pp](?:224|256|384|521)\\b|[gG][eE][nN][eE][rR][aA][tT][eE][Kk][eE][yY][Pp][aA][iI][rR](?:[Ss][yY][nN][cC])?\\(\\s*[\\\"'][eE][cC][\\\"']|(?:OPENSSL_KEYTYPE_EC\\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)|(?:PKey::EC\\b)|(?:[gG][eE][nN][eE][rR][aA][tT][eE]_[kK][eE][yY]|_[kK][eE][yY][gG][eE][nN]|_[nN][eE][wW]_[fF][rR][oO][mM]_[nN][aA][mM][eE])\\([^)]*[\\\"'][Ee][Cc][\\\"']|(?:\\bECDSA(?=[A-Z][a-z])|\\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\\b)|(?:EC(?:Private|Public)Key|ECGenParameterSpec)|(?:BEGIN EC (?:PRIVATE KEY|PARAMETERS))|(?:(?<![A-Za-z])ecdsa(?=[A-Z][a-z])(?!Help|Done|Label|Title|Text|Desc|Button|Page|Link|Message|Hint|Tooltip|Placeholder|Tab|Menu|Icon|Section|Heading|Caption|Toast|Modal|Dialog|Route|Guide|Tutorial)|ECSECPrimeRandom|P(?:256|384|521)\\.Signing|Curve25519\\.Signing)|\\b[Ee][Cc]_[Ss][Ii][Gg][Nn]_|(?<![A-Za-z0-9À-ɏ])[Ee][Cc][Cc]_(?:[Nn][Ii][Ss][Tt]|[Ss][Ee][Cc][Gg])_|\\b[Ee][Cc]-[Hh][Ss][Mm]\\b|(?:SigningMethodES(?:256|384|512)\\b|ECDSAWith|KEY_ALGORITHM_EC\\b)",
    "needles": [
     "ecdsa",
     "ed25519",
@@ -90,9 +90,8 @@ self.PQC_RULES = {
     "es256",
     "es384",
     "es512",
-    "ellipticcurve",
-    "elliptic_curve",
-    "elliptic.p",
+    "elliptic",
+    "ecc.",
     "nistp",
     "secp",
     "sect1",
@@ -143,7 +142,7 @@ self.PQC_RULES = {
     "en": "ML-DSA-65 (FIPS 204).",
     "fr": "ML-DSA-65 (FIPS 204)."
    },
-   "re": "[wW][iI][tT][hH][Dd][Ss][Aa]|(?<![A-Za-z0-9À-ɏ])[sS][sS][hH]-[dD][sS][sS]\\b|(?<![Mm][Ll][-_])(?<![Ss][Ll][Hh][-_])(?<![A-Za-z0-9À-ɏ])[Dd][Ss][Aa](?![A-Za-z0-9À-ɏ])(?![-_: ]{1,2}(?:[sS][tT][aA][tT][eE][mM][eE][nN][tT]|[nN][oO][tT][iI][cC][eE]|[rR][eE][pP][oO][rR][tT]|[mM][oO][dD][eE][rR][aA][tT]|[cC][lL][aA][sS][sS][iI][fF]|[aA][pP][pP][eE][aA][lL]|[cC][oO][mM][mM][uU][nN][iI][tT]|[cC][oO][mM][pP][lL][iI][aA][nN]|[tT][rR][aA][nN][sS][pP][aA][rR][eE][nN]|[rR][eE][gG][uU][lL][aA][tT]|[oO][bB][lL][iI][gG][aA][tT]|[iI][lL][lL][eE][gG][aA][lL]|[tT][rR][uU][sS][tT][eE][dD]|[cC][oO][mM][pP][lL][aA][iI][nN]|[tT][rR][aA][dD][eE][rR]|[rR][iI][sS][kK]|[aA][uU][dD][iI][tT]))|(?:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Public|Private|Param|Verif)))|(?:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\\\"']DSS[\\\"']|(?<=[:\\\"'][!+])DSS(?![A-Za-z0-9À-ɏ]))",
+   "re": "[wW][iI][tT][hH][Dd][Ss][Aa]|(?<![A-Za-z0-9À-ɏ])[sS][sS][hH]-[dD][sS][sS]\\b|(?<![Mm][Ll][-_])(?<![Ss][Ll][Hh][-_])(?<![A-Za-z0-9À-ɏ])[Dd][Ss][Aa](?![A-Za-z0-9À-ɏ])(?![-_: ]{1,2}(?:[sS][tT][aA][tT][eE][mM][eE][nN][tT]|[nN][oO][tT][iI][cC][eE]|[rR][eE][pP][oO][rR][tT]|[mM][oO][dD][eE][rR][aA][tT]|[cC][lL][aA][sS][sS][iI][fF]|[aA][pP][pP][eE][aA][lL]|[cC][oO][mM][mM][uU][nN][iI][tT]|[cC][oO][mM][pP][lL][iI][aA][nN]|[tT][rR][aA][nN][sS][pP][aA][rR][eE][nN]|[rR][eE][gG][uU][lL][aA][tT]|[oO][bB][lL][iI][gG][aA][tT]|[iI][lL][lL][eE][gG][aA][lL]|[tT][rR][uU][sS][tT][eE][dD]|[cC][oO][mM][pP][lL][aA][iI][nN]|[tT][rR][aA][dD][eE][rR]|[rR][iI][sS][kK]|[aA][uU][dD][iI][tT]|[aA][rR][eE][aA]|[pP][oO][iI][nN][tT][eE][rR]|[aA][lL][lL][oO][cC][aA][tT]|[sS][eE][gG][mM][eE][nN][tT]|[aA][tT][tT][aA][cC][hH]|[dD][eE][tT][aA][cC][hH]|[pP][iI][nN]\\b|[uU][nN][pP][iI][nN]))|(?:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Pub|Priv|Param|Verif)))|(?:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\\\"']DSS[\\\"']|(?<=[:\\\"'][!+])DSS(?![A-Za-z0-9À-ɏ]))",
    "needles": [
     "dsa",
     "dss"
@@ -216,7 +215,7 @@ self.PQC_RULES = {
     "en": "AES-256 (about 128-bit security against Grover).",
     "fr": "AES-256 (sécurité ~128 bits face à Grover)."
    },
-   "re": "[Aa][Ee][Ss][-_]?128|(?:(?<![A-Za-z0-9À-ɏ])AES,\\s?128(?![0-9]))|[kK][eE][yY]_?[sS][iI][zZ][eE]\\s*=\\s*128|[Aa][Ee][Ss]/.*/.*128|[aA][lL][gG][oO][rR][iI][tT][hH][mM][sS]\\.[Aa][Ee][Ss]\\([oO][sS]\\.[uU][rR][aA][nN][dD][oO][mM]\\(16\\)|[Aa][Ee][Ss]-(?:[Gg][Cc][Mm]|[Cc][Bb][Cc]|[Cc][Tt][Rr]|[Kk][Ww])[\\\"']?\\s*,\\s*[lL][eE][nN][gG][tT][hH]\\s*:\\s*128",
+   "re": "[Aa][Ee][Ss][-_]?128|[Aa][Ee][Ss][-_](?:[Gg][Cc][Mm]|[Cc][Cc][Mm]|[Cc][Bb][Cc]|[Cc][Tt][Rr]|[Xx][Tt][Ss]|[Ss][Ii][Vv]|[Oo][Cc][Bb]|[Cc][Ff][Bb]|[Oo][Ff][Bb]|[Ee][Cc][Bb])[-_]128|(?:(?<![A-Za-z0-9À-ɏ])AES,\\s?128(?![0-9]))|[kK][eE][yY]_?[sS][iI][zZ][eE]\\s*=\\s*128|[Aa][Ee][Ss]/.*/.*128|[aA][lL][gG][oO][rR][iI][tT][hH][mM][sS]\\.[Aa][Ee][Ss]\\([oO][sS]\\.[uU][rR][aA][nN][dD][oO][mM]\\(16\\)|[Aa][Ee][Ss]-(?:[Gg][Cc][Mm]|[Cc][Bb][Cc]|[Cc][Tt][Rr]|[Kk][Ww])[\\\"']?\\s*,\\s*[lL][eE][nN][gG][tT][hH]\\s*:\\s*128",
    "needles": [
     "128",
     "urandom(16"
@@ -285,7 +284,11 @@ self.PQC_RULES = {
   "sshd_config": ".sshconf",
   "ssh_config": ".sshconf",
   "openssl.cnf": ".cnf",
-  ".cargo_vcs_info.json": ".vcs"
+  ".cargo_vcs_info.json": ".vcs",
+  "package-lock.json": ".lock",
+  "npm-shrinkwrap.json": ".lock",
+  "pnpm-lock.yaml": ".lock",
+  "packages.lock.json": ".lock"
  },
  "aliases": {
   ".mjs": ".js",
@@ -424,9 +427,13 @@ self.PQC_RULES = {
    "en": "{n} test files (`--include-tests` reads them)",
    "fr": "{n} fichiers de test (`--include-tests` les lit)"
   },
+  "md_left_vendored": {
+   "en": "{n} files of copied third-party code (`--include-vendored` reads them)",
+   "fr": "{n} fichiers de code tiers recopié (`--include-vendored` les lit)"
+  },
   "md_left_translations": {
-   "en": "{n} files of translated text",
-   "fr": "{n} fichiers de texte traduit"
+   "en": "{n} translation files",
+   "fr": "{n} fichiers de traduction"
   },
   "md_unread": {
    "en": "> ⚠️ Not read, the rules do not cover these languages (files): {x}. The score says nothing about them.\n",
@@ -814,7 +821,7 @@ self.PQC_RULES = {
   "IMPORT_LINE": "^\\s*(import\\s|from\\s+\\S+\\s+import\\s|using\\s+(static\\s+)?[\\w.]+\\s*(=\\s*[\\w.<>]+\\s*)?;|package\\s|(?:using\\s+)?namespace\\s|#(?:include|import)\\s|(?:pub(?:\\([^)]*\\))?\\s+)?use\\s|require(?:_relative)?\\s+[\\\"'])",
   "STRING_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'",
   "PROSE_WORD": "(?<=\\s)[a-z]+(?=[\\s\\\"'`<]|[.,;:!?)]+(?:[\\s\\\"'`<]|$)|$)|(?:(?<=[\\\"'`(>])|^)[a-z]+(?=[.,;:!?)]*\\s)",
-  "DECL_NAME": "\\b(?:function\\*?|fn|fun|def)\\s+([A-Za-z_]\\w*)|\\bfunc\\s+(?=[A-Za-z_]\\w*\\s*[(<])([A-Za-z_]\\w*)|\\bfunc\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)|^\\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\\s+)+(?:[\\w<>\\[\\],.?]+\\s+)?([A-Za-z_]\\w*)\\s*\\(|^(?:(?:static|inline|extern|const|unsigned|struct)\\s+)*[A-Za-z_][\\w:]*(?:\\s+|\\s*\\*+\\s*)\\**([A-Za-z_]\\w*)\\s*\\([^;]*$|^\\s*\\[\\[\\w+\\]\\]\\s*(?:(?:static|inline|virtual|const|constexpr)\\s+)*[A-Za-z_][\\w:<>]*\\s+[*&]?([A-Za-z_]\\w*)\\s*\\(|^([A-Za-z_]\\w*)\\((?:const\\s+|struct\\s+)*\\w+(?:\\s+|\\s*\\*+\\s*)\\w+[,)]|^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_]\\w*)\\s*=\\s*(?:async\\s*)?(?:function\\b|\\([^()]*\\)\\s*(?::\\s*[\\w<>\\[\\], |]+)?\\s*=>|\\w+\\s*=>)|^\\s*typedef\\s[^;{]*?([A-Za-z_]\\w*)\\s*;",
+  "DECL_NAME": "\\b(?:function\\*?|fn|fun|def)\\s+(?:self\\.)?([A-Za-z_]\\w*)|\\bfunc\\s+(?=[A-Za-z_]\\w*\\s*[(<])([A-Za-z_]\\w*)|\\bfunc\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_]\\w*)|^\\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\\s+)+(?:[\\w<>\\[\\],.?]+\\s+)?([A-Za-z_]\\w*)\\s*\\(|^(?:(?:static|inline|extern|const|unsigned|struct)\\s+)*[A-Za-z_][\\w:]*(?:\\s+|\\s*\\*+\\s*)\\**([A-Za-z_]\\w*)\\s*\\([^;]*$|^\\s*\\[\\[\\w+\\]\\]\\s*(?:(?:static|inline|virtual|const|constexpr)\\s+)*[A-Za-z_][\\w:<>]*\\s+[*&]?([A-Za-z_]\\w*)\\s*\\(|^([A-Za-z_]\\w*)\\((?:const\\s+|struct\\s+)*\\w+(?:\\s+|\\s*\\*+\\s*)\\w+[,)]|^\\s*(?:export\\s+)?(?:const|let|var)\\s+([A-Za-z_]\\w*)\\s*=\\s*(?:async\\s*)?(?:function\\b|\\([^()]*\\)\\s*(?::\\s*[\\w<>\\[\\], |]+)?\\s*=>|\\w+\\s*=>)|^\\s*(?:typedef\\s[^;{]*?|\\}\\s*)([A-Za-z_]\\w*)\\s*;|\\b(?:class|interface|enum|trait|protocol|record)\\s+([A-Za-z_]\\w*)(?=\\s*(?:[<({:]|extends\\b|implements\\b|$))|\\bstruct\\s+([A-Za-z_]\\w*)(?=\\s*(?:[<{:]|$))",
   "SUPPRESS": "[pP][qQ][cC]:\\s*[iI][gG][nN][oO][rR][eE]",
   "DOCKER_FROM": "^\\s*[Ff][Rr][Oo][Mm]\\s",
   "DOCKER_STAGE": "--[fF][rR][oO][mM]=\\S+",
@@ -830,13 +837,15 @@ self.PQC_RULES = {
   "PLAIN_VALUE": "^\\s*(?:-\\s+)*(?:[\\w.\\\\ -]+?\\s*[:=]\\s*)?(.*?)\\s*$",
   "SENTENCE": "(?:[A-ZÀ-ÖØ-Þ].*|.*[.!?:])",
   "COMMAND": "[={}$|`]|\\s--?\\w",
-  "TEST_DIR": "(?:.*\\.)?(?:[uU][nN][iI][tT]|[iI][nN][tT][eE][gG][rR][aA][tT][iI][oO][nN]|[fF][uU][nN][cC][tT][iI][oO][nN][aA][lL]|[aA][cC][cC][eE][pP][tT][aA][nN][cC][eE])?[-_]?[tT][eE][sS][tT][sS]?|__[tT][eE][sS][tT][sS]__|[tT][eE][sS][tT][-_]?[dD][aA][tT][aA]|[fF][iI][xX][tT][uU][rR][eE][sS]?|[aA][nN][dD][rR][oO][iI][dD][tT][eE][sS][tT]",
+  "TEST_DIR": "(?:.*\\.)?(?:[uU][nN][iI][tT]|[iI][nN][tT][eE][gG][rR][aA][tT][iI][oO][nN]|[fF][uU][nN][cC][tT][iI][oO][nN][aA][lL]|[aA][cC][cC][eE][pP][tT][aA][nN][cC][eE])?[-_]?[tT][eE][sS][tT][sS]?|(?:\\w*[A-Za-z0-9]Tests)|__[tT][eE][sS][tT][sS]__|[tT][eE][sS][tT][-_]?(?:[dD][aA][tT][aA]|[fF][iI][xX][tT][uU][rR][eE][sS]?)|[fF][iI][xX][tT][uU][rR][eE][sS]?|[aA][nN][dD][rR][oO][iI][dD][tT][eE][sS][tT]",
   "TEST_FILE": "_test\\.go$|\\.(?:test|spec)\\.[cm]?[jt]sx?$|_(?:spec|test)\\.rb$|^test_.*\\.py$|_test\\.py$|^conftest\\.py$|[a-z0-9]Tests?\\.(?:java|kt|cs|php|swift|mm?)$",
-  "TRANSLATION": "(?:^|/)(?:_?[lL][oO][cC][aA][lL][eE][sS]?|[iI]18[nN]|[lL]10[nN]|[tT][rR][aA][nN][sS][lL][aA][tT][iI][oO][nN][sS]?|[lL][aA][nN][gG](?:[uU][aA][gG][eE][sS]?)?|[nN][lL][sS]|[lL][oO][cC][aA][lL][iI][szSZ][aA][tT][iI][oO][nN][sS]?)/(?:.*/)?[^/]+\\.(?:[jJ][sS][oO][nN]|[yY][aA]?[mM][lL]|[pP][rR][oO][pP][eE][rR][tT][iI][eE][sS])$|(?:^|/)(?:[mM][eE][sS][sS][aA][gG][eE][sS]?|[lL][oO][cC][aA][lL][sS][tT][rR][iI][nN][gG][sS]|[sS][tT][rR][iI][nN][gG][sS]|[lL][aA][bB][eE][lL][sS]|[tT][rR][aA][nN][sS][lL][aA][tT][iI][oO][nN][sS]?|[lL][oO][cC][aA][lL][eE])(?:[._-][a-zA-Z]{2,3}(?:[_-][a-z0-9A-Z]{2,4})?)?\\.(?:[pP][rR][oO][pP][eE][rR][tT][iI][eE][sS]|[jJ][sS][oO][nN]|[yY][aA]?[mM][lL])$",
+  "VENDOR_DIR": "[vV][eE][nN][dD][oO][rR]|[tT][hH][iI][rR][dD][-_]?[pP][aA][rR][tT][yY]|3[rR][dD][-_]?[pP][aA][rR][tT][yY]|[bB][oO][wW][eE][rR]_[cC][oO][mM][pP][oO][nN][eE][nN][tT][sS]|[pP][oO][dD][sS]|[cC][aA][rR][tT][hH][aA][gG][eE]",
+  "TRANSLATION": "(?:^|/)(?:_?[lL][oO][cC][aA][lL][eE][sS]?|[iI]18[nN]|[lL]10[nN]|[tT][rR][aA][nN][sS][lL][aA][tT][iI][oO][nN][sS]?|[lL][aA][nN][gG](?:[uU][aA][gG][eE][sS]?)?|[nN][lL][sS]|[lL][oO][cC][aA][lL][iI][szSZ][aA][tT][iI][oO][nN][sS]?)/(?:(?:.*/)?[^/]+\\.(?:[jJ][sS][oO][nN]|[yY][aA]?[mM][lL]|[pP][rR][oO][pP][eE][rR][tT][iI][eE][sS])|[a-zA-Z]{2,3}(?:[_-][a-z0-9A-Z]{2,8})?\\.(?:[jJ][sS]|[tT][sS]|[pP][hH][pP]))$|(?:^|/)(?:[mM][eE][sS][sS][aA][gG][eE][sS]?|[lL][oO][cC][aA][lL][sS][tT][rR][iI][nN][gG][sS]|[sS][tT][rR][iI][nN][gG][sS]|[lL][aA][bB][eE][lL][sS]|[tT][rR][aA][nN][sS][lL][aA][tT][iI][oO][nN][sS]?|[lL][oO][cC][aA][lL][eE])(?:[._-][a-zA-Z]{2,3}(?:[_-][a-z0-9A-Z]{2,4})?)?\\.(?:[pP][rR][oO][pP][eE][rR][tT][iI][eE][sS]|[jJ][sS][oO][nN]|[yY][aA]?[mM][lL])$",
   "QT_TS": "\\ufeff?\\s*<(?:\\?xml|!DOCTYPE TS)",
+  "NOT_TEXT": "[(){}\\[\\]=<>$\\\"'`|&\\\\]|;\\s*$|\\s--?\\w",
   "TEMPLATE_LIT": "\\\"(?:[^\\\"\\\\]|\\\\.)*\\\"|'(?:[^'\\\\]|\\\\.)*'|`(?:[^`\\\\]|\\\\.)*`",
   "CODE_TEXT": "\\)\\s*[;{]|=>|[{,]\\s*\\\\?[\\\"'][\\w-]+\\\\?[\\\"']\\s*:",
-  "MESSAGE": "\\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\\w*|infof?|debugf?|fatalf?|\\w*_log\\w*|\\w*(?:[Ee]rror|[Ee]xception|ERROR)\\w*)\\b[^\\\"'`]*$",
+  "MESSAGE": "\\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\\w*|infof?|debugf?|fatalf?|\\w*_log\\w*|\\w*(?:[Ee]rror|[Ee]xception|ERROR)\\w*)\\b[^\\\"'`]*$|(?<![A-Za-z0-9])(?:\\$?t|tr|_|__|n?gettext|trans|translate|NSLocalizedString)\\(\\s*$",
   "GO_RECEIVER": "^(\\s*func\\s+)\\([^)]*\\)",
   "GIT_LINE": "\\b[cC][oO][mM][mM][iI][tT](?:[sS]|_?(?:[iI][dD]|[sS][hH][aA]|[hH][aA][sS][hH]|[oO][iI][dD]))?\\b|\\b[rR][eE][vV]-[pP][aA][rR][sS][eE]\\b|\\b[cC][hH][eE][rR][rR][yY]-[pP][iI][cC][kK]\\b|\\b[cC][oO][mM][mM][iI][tT]_[sS][hH][aA]1\\b",
   "GIT_ID": "(?<![A-Za-z0-9_=-])[sS][hH][aA]1(?![A-Za-z0-9_(]|::|\\.\\w+\\()",

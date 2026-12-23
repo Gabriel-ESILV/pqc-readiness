@@ -27,7 +27,9 @@ EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 # files recognised by their name rather than their extension
 KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf",
-               ".cargo_vcs_info.json": ".vcs"}       # the commit a crate was published from, as {"git": {"sha1": …}}: not read
+               ".cargo_vcs_info.json": ".vcs",       # the commit a crate was published from, as {"git": {"sha1": …}}: not read
+               # lock files, written by package managers: names of packages, read by the dependency check (pqc/deps.py)
+               "package-lock.json": ".lock", "npm-shrinkwrap.json": ".lock", "pnpm-lock.yaml": ".lock", "packages.lock.json": ".lock"}
 # other extensions of the same languages, read with the same comment syntax
 ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
            ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py"}
@@ -41,10 +43,12 @@ UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build"}
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
 # "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
-TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|__tests__|test[-_]?data|fixtures?|androidtest", re.IGNORECASE)
+TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
+# Copies of other people's code: like node_modules, checked as dependencies. --include-vendored reads them.
+VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
 TEST_FILE = re.compile(r"_test\.go$|\.(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^conftest\.py$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
-TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:.*/)?[^/]+\.(?:json|ya?ml|properties)$"
+TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
@@ -75,7 +79,8 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
 
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
-                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
+                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$"
+                     r"|(?<![A-Za-z0-9])(?:\$?t|tr|_|__|n?gettext|trans|translate|NSLocalizedString)\(\s*$")            # t("RSA private key"): interface text
 
 
 def is_prose(text: str, before: str = "") -> bool:
@@ -87,7 +92,7 @@ def is_prose(text: str, before: str = "") -> bool:
 # The name of a function where it is declared is the author's choice of words, not a use
 # (`function md5Hex(text)`, `fn ecdsa_keypair(...)`); its parameters and return type still count.
 DECL_NAME = re.compile(
-    r"\b(?:function\*?|fn|fun|def)\s+([A-Za-z_]\w*)"                         # JS/TS, Rust, Kotlin, Python
+    r"\b(?:function\*?|fn|fun|def)\s+(?:self\.)?([A-Za-z_]\w*)"              # JS/TS, Rust, Kotlin, Python, Ruby
     r"|\bfunc\s+(?=[A-Za-z_]\w*\s*[(<])([A-Za-z_]\w*)"                        # Swift
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
@@ -96,7 +101,9 @@ DECL_NAME = re.compile(
     r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
     r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]"   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
     r"|^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*(?::\s*[\w<>\[\], |]+)?\s*=>|\w+\s*=>)"   # JS: const makeRsaKey = () => {
-    r"|^\s*typedef\s[^;{]*?([A-Za-z_]\w*)\s*;")                                  # C: typedef EVP_MD_CTX *my_md5_ctx;
+    r"|^\s*(?:typedef\s[^;{]*?|\}\s*)([A-Za-z_]\w*)\s*;"                         # C: typedef EVP_MD_CTX *my_md5_ctx;  typedef struct { … } MD5_CTX;
+    r"|\b(?:class|interface|enum|trait|protocol|record)\s+([A-Za-z_]\w*)(?=\s*(?:[<({:]|extends\b|implements\b|$))"      # interface PublicRsaJwk {
+    r"|\bstruct\s+([A-Za-z_]\w*)(?=\s*(?:[<{:]|$))")
 
 
 GO_RECEIVER = re.compile(r"^(\s*func\s+)\([^)]*\)")      # func (key rsaSigningKey) Sign(…): the type whose method this is
@@ -118,6 +125,14 @@ PLAIN_EXT = {".yaml", ".yml", ".properties"}
 PLAIN_VALUE = re.compile(r"^\s*(?:-\s+)*(?:[\w.\\ -]+?\s*[:=]\s*)?(.*?)\s*$")
 SENTENCE = re.compile(r"(?:[A-ZÀ-ÖØ-Þ].*|.*[.!?:])")
 COMMAND = re.compile(r"[={}$|`]|\s--?\w")
+
+
+# A line of text in the middle of code (the help message of a heredoc): five plain words, and nothing that code is made of
+NOT_TEXT = re.compile(r"[(){}\[\]=<>$\"'`|&\\]|;\s*$|\s--?\w")
+
+
+def text_line(code: str) -> bool:
+    return len(PROSE_WORD.findall(code)) >= 5 and not NOT_TEXT.search(code)
 
 
 def plain_prose(code: str) -> bool:
@@ -202,27 +217,30 @@ def _walk(root):
             yield name if base == "." else base + "/" + name
 
 
-def iter_files(root, include_tests=False):
+def why_left_out(rel, include_tests=False, include_vendored=False):
+    """"vendored", "tests", "translations", or None for a file to read."""
+    if not include_vendored and any(VENDOR_DIR.fullmatch(d) for d in rel.split("/")[:-1]):
+        return "vendored"
+    if not include_tests and is_test(rel):
+        return "tests"
+    return "translations" if TRANSLATION.search(rel) else None
+
+
+def iter_files(root, include_tests=False, include_vendored=False):
     for rel in _walk(root):
-        if file_kind(rel) in EXTENSIONS and not TRANSLATION.search(rel) and (include_tests or not is_test(rel)):
+        if file_kind(rel) in EXTENSIONS and not why_left_out(rel, include_tests, include_vendored):
             yield os.path.join(root, rel)
 
 
-def left_out(root, include_tests=False):
-    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "translations": number}."""
-    n = Counter()
-    for rel in _walk(root):
-        if file_kind(rel) in EXTENSIONS:
-            if TRANSLATION.search(rel):
-                n["translations"] += 1
-            elif not include_tests and is_test(rel):
-                n["tests"] += 1
-    return {k: n[k] for k in ("tests", "translations") if n[k]}
+def left_out(root, include_tests=False, include_vendored=False):
+    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number}."""
+    n = Counter(why_left_out(rel, include_tests, include_vendored) for rel in _walk(root) if file_kind(rel) in EXTENSIONS)
+    return {k: n[k] for k in ("tests", "vendored", "translations") if n[k]}
 
 
-def unread_code(root, include_tests=False):
+def unread_code(root, include_tests=False, include_vendored=False):
     """Source files in a language the rules do not cover, as {language: number of files}, most numerous first."""
-    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root)) if e in UNREAD and (include_tests or not is_test(rel)))
+    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root)) if e in UNREAD and not why_left_out(rel, include_tests, include_vendored))
     return dict(sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
@@ -324,7 +342,7 @@ def regex_hits(lines, ext):
         if ext == ".dockerfile":
             code = mask_docker(code)
         if not may_match(code) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
-                or (ext in PLAIN_EXT and plain_prose(code)):
+                or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
         code = mask_git(mask_decl(mask_prose(mask_url(BLOB.sub("_", code)), ext)))
         hits += [(rule_id, lineno) for rule_id in matching(code)]
@@ -345,9 +363,9 @@ def dedupe(hits, lines):
     return out
 
 
-def scan(root, include_tests=False):
+def scan(root, include_tests=False, include_vendored=False):
     findings, n_files = [], 0
-    for path in iter_files(root, include_tests):
+    for path in iter_files(root, include_tests, include_vendored):
         n_files += 1
         findings.extend(scan_file(path, root))
     findings.sort(key=lambda f: (RISK_ORDER[f["risk"]], f["file"], f["line"]))
@@ -382,7 +400,7 @@ def unread_text(unread):
 
 
 def left_text(left):
-    """"24 test files (`--include-tests` reads them), 3 files of translated text"."""
+    """"24 test files (`--include-tests` reads them), 3 translation files"."""
     return ", ".join(t("md_left_" + k, n=v) for k, v in (left or {}).items())
 
 
@@ -413,9 +431,9 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None):
     return "\n".join(out)
 
 
-def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True):
-    n_files, findings = scan(path, include_tests)
-    unread, left = unread_code(path, include_tests), left_out(path, include_tests)
+def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False):
+    n_files, findings = scan(path, include_tests, include_vendored)
+    unread, left = unread_code(path, include_tests, include_vendored), left_out(path, include_tests, include_vendored)
     score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
     mark = grade(score) if n_files else None
     dependencies = []
@@ -452,6 +470,7 @@ def add_args(p):
     p.add_argument("path", help=t("scan_path"))
     p.add_argument("--out", default="pqc_report", help=t("scan_out"))
     p.add_argument("--include-tests", action="store_true", help=t("scan_tests"))
+    p.add_argument("--include-vendored", action="store_true", help=t("scan_vendored"))
     p.add_argument("--cbom", action="store_true", help=t("scan_cbom"))
     p.add_argument("--sarif", action="store_true", help=t("scan_sarif"))
     p.add_argument("--no-deps", action="store_true", help=t("scan_nodeps"))
@@ -465,7 +484,7 @@ def main(argv=None):
     add_args(p)
     a = p.parse_args(argv)
     set_lang(a.lang)
-    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs)
+    score = run(a.path, a.out, a.include_tests, a.cbom, a.sarif, not a.no_deps, not a.no_certs, a.include_vendored)
     if a.min_score is not None and (score is None or score < a.min_score):
         raise SystemExit(1)
 

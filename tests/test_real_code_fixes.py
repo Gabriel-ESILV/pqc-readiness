@@ -221,7 +221,7 @@ def test_more_names_glued_to_other_words(tmp_path):
     # a label of the interface, an index, a hexadecimal number, random letters, the checksum of a package
     quiet = ('const t = { rsaHelp: "Your key" };\nlet cert_sha_1 = a, cert_sha_2 = b;\nconst v = ["4041fb4ded448d25", "409833dded448e14"];\nconst w = { fobufb: "xdh" };\n')
     assert _hits(tmp_path, "q.js", quiet) == []
-    assert _hits(tmp_path, "package-lock.json", '{\n "integrity": "sha512-' + "Ab9z" * 10 + "/xmd5/" + "Ab9z" * 11 + '==",\n "old": "sha1-abc="\n}\n') == ["SHA1"]
+    assert _hits(tmp_path, "lock.json", '{\n "integrity": "sha512-' + "Ab9z" * 10 + "/xmd5/" + "Ab9z" * 11 + '==",\n "old": "sha1-abc="\n}\n') == ["SHA1"]
 
 
 def test_code_and_json_inside_a_string(tmp_path):
@@ -281,5 +281,48 @@ def test_test_code_is_left_out_unless_asked(tmp_path, capsys):
     assert scan(root)[0] == 1 and scan(root, include_tests=True)[0] == 4
     run(root, str(tmp_path / "r"))
     assert json.load(open(tmp_path / "r.json"))["left_out"] == {"tests": 3, "translations": 1}
-    assert "Left out: 3 test files (--include-tests reads them), 1 files of translated text" in capsys.readouterr().out
+    assert "Left out: 3 test files (--include-tests reads them), 1 translation files" in capsys.readouterr().out
     assert "Left out: 3 test files" in (tmp_path / "r.md").read_text()
+
+
+# ---------------------------------------------------------------- errors measured on 26 more projects (bench/real_code, round 3)
+def test_shared_memory_areas_and_licences(tmp_path):
+    assert _hits(tmp_path, "a.c", "static dsa_pointer p;\ndsa_allocate_extended(area, n);\n(dsa_segment_header *) m;\n") == []
+    assert _hits(tmp_path, "l.json", '{"name": "RSA Message-Digest License", "id": "RSA-MD"}\n') == []
+
+
+def test_names_met_in_round_3(tmp_path):
+    for i, (use, rule) in enumerate((("dsaPriv.PublicKey = *dsaPub", "DSA"), ('if alg == "md5RSA"', "RSA"), ('x = "sha256RSA"', "RSA"), ("f(a: EcdhKeyDeriveParams)", "ECDH"), ("m[elliptic.Curve]", "ECDSA"),
+                                     ("c := ecc.FindByCurve(p)", "ECDSA"), ("verify_eddsa_jcs_2022(d, k)", "ECDSA"), ("--ed-key-file eddsa_private.key", "ECDSA"), ("PubKeyAlgoEdDSA", "ECDSA"),
+                                     ("case TLS_CIPHER_AES_CCM_128:", "AES128"), ('"AES_GCM_128"', "AES128"), ('add("--elliptic-curve")', "ECDSA"))):
+        assert rule in _hits(tmp_path, f"n{i}.go", use + "\n"), use
+
+
+def test_interface_text_and_text_lines(tmp_path):
+    assert _hits(tmp_path, "a.php", "<?php\n$x->setText($l->t('RSA private key'));\necho __(\"the MD5 checksum\");\n") == []
+    assert _hits(tmp_path, "a.rb", "  desc <<~TEXT\n    Generate and broadcast new RSA keys as part of security\n  TEXT\n  key = OpenSSL::PKey::RSA.new(2048)\n") == ["RSA"]
+    assert _hits(tmp_path, "b.sh", "keytool -genkeypair -keyalg RSA -alias one -keystore two three four five\n") == ["RSA"]
+
+
+def test_types_where_they_are_defined(tmp_path):
+    assert _hits(tmp_path, "a.ts", "export interface PublicRsaJwk {\nexport class RsaSigner extends Signer {\nconst k: PublicRsaJwk = x;\n") == ["RSA"]
+    assert _hits(tmp_path, "a.c", "} MD5_CTX;\nstruct rsa_st *key;\nstruct rsa_blob {\n") == ["RSA"]
+    assert _hits(tmp_path, "a.rb", "def self.verify_rsa(doc)\nend\n") == []
+
+
+def test_commands_in_python_strings(tmp_path):
+    text = ('run("openssl genrsa -out key.pem 2048", shell=True)\ncmd(f"gpg --print-md md5 {f} > {f}.md5")\n'
+            'p.add_argument("--k", help="run openssl genrsa to create a new RSA key")\nname = "the RSA key of the bank"\n')
+    assert _rules(tmp_path, "a.py", text) == [(1, "RSA"), (2, "MD5")]
+
+
+def test_vendored_code_and_lock_files(tmp_path):
+    for rel in ("a.go", "vendor/x/b.go", "Third_Party/c.go"):
+        (tmp_path / "p" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "p" / rel).write_text("h := md5.New()\n")
+    for lock in ("package-lock.json", "pnpm-lock.yaml"):
+        (tmp_path / "p" / lock).write_text("node-rsa: 1.1.1\n")
+    root = str(tmp_path / "p")
+    assert scan(root)[0] == 1 and scan(root, include_vendored=True)[0] == 3
+    main([root, "--out", str(tmp_path / "r"), "--include-vendored"])
+    assert json.load(open(tmp_path / "r.json"))["files_scanned"] == 3

@@ -13,7 +13,7 @@
   try { new RegExp("(?<=a)(?<!b)c"); new RegExp("a", "d"); }
   catch (e) {
     return { supported: false, scanText: () => [], score: () => ({ score: 0, grade: "–" }), blankDocstrings: (t) => t,
-             fileKind: () => "", readable: () => false, isTest: () => false, isTranslation: () => false };
+             fileKind: () => "", readable: () => false, whyLeftOut: () => null };
   }
   const RE = {};
   for (const [k, v] of Object.entries(R.re)) RE[k] = v;
@@ -27,6 +27,7 @@
   const SRC_FILE = new RegExp(RE.SRC_FILE, "g"), ROUTE_ENTRY = new RegExp(RE.ROUTE_ENTRY), PLAIN_VALUE = new RegExp(RE.PLAIN_VALUE);
   const SENTENCE = new RegExp(`^(?:${RE.SENTENCE})$`), COMMAND = new RegExp(RE.COMMAND);
   const TEST_DIR = new RegExp(`^(?:${RE.TEST_DIR})$`), TEST_FILE = new RegExp(RE.TEST_FILE), TRANSLATION = new RegExp(RE.TRANSLATION), QT_TS = new RegExp("^" + RE.QT_TS);
+  const VENDOR_DIR = new RegExp(`^(?:${RE.VENDOR_DIR})$`), NOT_TEXT = new RegExp(RE.NOT_TEXT);
   const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
   const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
   const BRACE_IMPORT = new Set(R.braceImportExt), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
@@ -78,6 +79,7 @@
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => (
       isProse(m, all.slice(0, at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
   }
+  const textLine = (code) => (code.match(PROSE_WORD) || []).length >= 5 && !NOT_TEXT.test(code);
   function plainProse(code) {
     const value = PLAIN_VALUE.exec(code)[1];
     return SENTENCE.test(value) && isProse(value) && !COMMAND.test(value);
@@ -122,7 +124,7 @@
       }
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!mayMatch(code) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
-          || (PLAIN_EXT.has(ext) && plainProse(code))) return;
+          || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       code = maskGit(maskDecl(maskProse(maskUrl(code.replace(BLOB, "_")), ext)));
       const low = code.toLowerCase();
       RULES.forEach((r, order) => { if (hasOne(low, r.needles) && r.rx.test(code)) hits.push([r, k + 1, order]); });
@@ -176,5 +178,12 @@
     return dirs.some((d) => TEST_DIR.test(d)) || TEST_FILE.test(name) || (dirs.includes("spec") && name.endsWith(".rb"));
   }
 
-  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), isTest, isTranslation: (rel) => TRANSLATION.test(rel) };
+  /** why_left_out(): "vendored", "tests", "translations", or null for a file to read. */
+  function whyLeftOut(rel, includeTests) {
+    if (rel.split("/").slice(0, -1).some((d) => VENDOR_DIR.test(d))) return "vendored";
+    if (!includeTests && isTest(rel)) return "tests";
+    return TRANSLATION.test(rel) ? "translations" : null;
+  }
+
+  return { supported: true, scanText, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut };
 });

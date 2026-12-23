@@ -134,6 +134,11 @@ th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 14px; p
 td { padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
 td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+table.fit { min-width: 0; }                       /* few columns: no sideways scrolling on a phone */
+.fit th { white-space: normal; vertical-align: bottom; }
+.table-wrap + .prose { margin-top: 18px; }
+@media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num { white-space: normal; } }
 .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
 .tag.vuln { background: var(--amber-wash); color: #7A4706; }
 .tag.safe { background: var(--teal-wash); color: #0A5549; }
@@ -887,7 +892,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scan a whole project</h3>
       <div class="prose">
-        <p>Pick a folder or drop it below: the files are read and scanned in this page, nothing is uploaded. The page picks files the way <code>pqc scan</code> does (it leaves out <code>node_modules</code>, virtual environments, build folders and tests, and reads the same file types) and computes the same score. It also checks dependency manifests and lock files (requirements.txt, pyproject.toml, package.json and its lock files, pom.xml, go.mod, Cargo.toml, .csproj) as the tool does. And it reads certificates and private keys (.pem, .crt, .cer, .der, .key): a private key is described, never copied. One difference remains: Python files go through the line-by-line pass rather than the syntax tree.</p>
+        <p>Pick a folder or drop it below: the files are read and scanned in this page, nothing is uploaded. The page picks files the way <code>pqc scan</code> does (it leaves out <code>node_modules</code>, virtual environments, build folders, test code, copies of third-party code and translation files, and reads the same file types) and computes the same score. It also checks dependency manifests and lock files (requirements.txt, pyproject.toml, package.json and its lock files, pom.xml, go.mod, Cargo.toml, .csproj) as the tool does. And it reads certificates and private keys (.pem, .crt, .cer, .der, .key): a private key is described, never copied. What only the command-line tool does: reading Python files through their syntax tree (the page goes line by line), reading files over 1 MB, and exporting CBOM and SARIF.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Drop a project folder here</p>
@@ -1044,10 +1049,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
     <p class="note">The 10 points missing for the “protected” server come from its self-signed test certificate. A well-configured public site reaches 100. All three cases are replayed automatically on every code change (GitHub Actions).</p>
 
-    <h3>Scanner accuracy, measured blind</h3>
+    <h3>Scanner accuracy, measured on real projects</h3>
     <div class="prose">
-      <p>The code scanner is measured like a classifier, on code written for the purpose and labelled by hand, line by line: <b>14 rounds</b> so far. Each round's files are committed to git before the scanner ever runs on them, then measured once; its errors become the next round's fixes, and a new blind corpus is written.</p>
-      <p>Round 10 was the first aimed at post-quantum code (liboqs, Botan, Go <code>crypto/mlkem</code>, Java's KEM API): <b>precision 0.98, recall 0.88</b>, the misses being classical names that post-quantum code still carries (<code>EdDSA</code>, <code>DHKEM</code>, <code>ffdhe2048</code>). Those were fixed, then round 11 measured migration-period code with frameworks not seen before (.NET 10 <code>MLKem</code>, CryptoKit, Ktor, phpseclib, Spring, AWS, Helm): <b>precision 1.00, recall 0.98</b>. Round 12 went further from what the rules knew (rustls and ring in Rust, the Bouncy Castle lightweight API, OpenSSL 3.5, WebCrypto, Android Keystore): <b>precision 0.98, recall 0.89</b>, 58 of 65 real uses found, 1 false alarm, most misses being elliptic-curve keys named only by <code>EC</code> in a class name (<code>ECKeyPairGenerator</code>). After those fixes, round 13 (SSH with paramiko and Go, PHP <code>openssl_*</code>, .NET, the Secure Enclave, Botan, AWS KMS and Azure key specs, JVM properties, a Dockerfile, a release workflow): <b>precision 1.00, recall 0.95</b>, 58 of 61 real uses found, no false alarm. Round 14 (Django, ASP.NET, RustCrypto, the JCA, keytool, Apache, Kafka, Kubernetes ingress, Tink) found all 50 uses with no false alarm: a perfect score here means the corpus stayed within what the rules know, so the next one has to go further. Every error is published in <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. The scanner on this page gives exactly the same findings as the command-line tool, checked on every corpus file.</p>
+      <p>The test that counts is code the scanner has never seen, written by people who never heard of it. It was run on <b>78 open-source projects</b> in 14 languages, from curl and PostgreSQL to WordPress and Discourse, in three rounds of 26 (23 December 2026). The list of each round was committed before any scan; then lines were drawn at random and read one by one, and the errors of a round were fixed before the next.</p>
+    </div>
+    <div class="table-wrap"><table class="fit"><thead><tr><th>Round of 26 projects</th><th class="num">False alarms</th><th class="num">Precision</th><th class="num">Recall (at most)</th></tr></thead><tbody>
+      <tr><td>1: Rails, nginx, Hugo, Jenkins, Ansible…</td><td class="num">85 of 521</td><td class="num"><b>0.84</b></td><td class="num">0.96</td></tr>
+      <tr><td>2: curl, Git, Symfony, Discourse, Tomcat…</td><td class="num">86 of 553</td><td class="num"><b>0.84</b></td><td class="num">0.96</td></tr>
+      <tr><td>3: PostgreSQL, WordPress, Kafka, Mastodon…</td><td class="num">38 of 299</td><td class="num"><b>0.87</b></td><td class="num">0.98</td></tr>
+    </tbody></table></div>
+    <div class="prose">
+      <p>So on a project it has never seen, <b>about one finding in seven is wrong</b>. The errors come in clusters: in 14 of the 23 projects of the last round where something was found, none of the lines read was a false alarm, while in others a word means something else. DSA is a European law in Discourse and a shared memory area in PostgreSQL; <code>sha1</code> is a commit id in Git. The recall is a maximum: a miss only shows if a broader search knows the name. With today's rules, the same lines give 0.97 and 0.99, but that flatters the scanner, since they served to correct it.</p>
+      <p>Before that, <b>14 rounds</b> on code written for the purpose and labelled by hand gave a precision of 0.96 to 1.00 and a recall of 0.77 to 1.00 (the last one: 50 uses out of 50, no false alarm). Those scores were too flattering, hence the real projects. Every verdict and every error is published in <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. The scanner on this page gives exactly the same findings as the command-line tool, checked on the 260,000 files of these projects other than Python.</p>
     </div>
 
     <h3>A “legacy” banking application</h3>
@@ -1092,8 +1105,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Known limitations</h3>
     <div class="prose">
       <ul>
-        <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a name that only mentions an algorithm (a route key such as <code>md5Audit</code>) can still raise an alert.</li>
-        <li>An identifier the rules do not know yet goes unnoticed: each new blind corpus still turns up a few (recall 0.95 on round 13, 1.00 on round 14; 0.89 on round 12, which used libraries the rules had not seen).</li>
+        <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a word can mean something else in a given project (DSA the European law, <code>sha1</code> for a commit id): on code it has never seen, about one finding in seven is wrong.</li>
+        <li>An identifier the rules do not know yet goes unnoticed: at least 2 to 4% of the uses in the real projects of the measure.</li>
+        <li>By default, test code, copies of third-party code (<code>vendor/</code>, <code>third_party/</code>…) and translation files are left out; the report says how many.</li>
         <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code. The dependency analysis says which versions <i>can</i> do post-quantum, not whether the code uses it.</li>
         <li>It is a <b>first-pass inventory</b> tool, not a compliance audit.</li>
       </ul>

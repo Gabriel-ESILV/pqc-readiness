@@ -2,19 +2,19 @@
  "improvement": {
   "overall": {
    "tp": 852,
-   "fp": 1,
+   "fp": 0,
    "fn": 0,
-   "precision": 0.9988276670574443,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.9994134897360704
+   "f1": 1.0
   },
   "readable": {
    "tp": 852,
-   "fp": 1,
+   "fp": 0,
    "fn": 0,
-   "precision": 0.9988276670574443,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.9994134897360704
+   "f1": 1.0
   },
   "asym_exact_algorithm": 0.937625754527163,
   "by_language": {
@@ -156,11 +156,11 @@
    },
    "TypeScript": {
     "tp": 36,
-    "fp": 1,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.972972972972973,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9863013698630138
+    "f1": 1.0
    }
   },
   "by_family": {
@@ -182,11 +182,11 @@
    },
    "MD5": {
     "tp": 67,
-    "fp": 1,
+    "fp": 0,
     "fn": 0,
-    "precision": 0.9852941176470589,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.9925925925925926
+    "f1": 1.0
    },
    "PQC": {
     "tp": 73,
@@ -213,17 +213,7 @@
     "f1": 1.0
    }
   },
-  "errors": [
-   {
-    "file": "round8/typescript/keys.ts",
-    "lang": "TypeScript",
-    "line": 7,
-    "family": "MD5",
-    "expected": null,
-    "found": "MD5",
-    "readable": true
-   }
-  ],
+  "errors": [],
   "n_files": 163,
   "n_labels": 852
  },

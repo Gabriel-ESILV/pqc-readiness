@@ -3,7 +3,8 @@
 The corpora of bench/accuracy.py were written for the measurement. Real projects contain things nobody thinks of
 writing (git commit ids called `sha`, licence tables, generated files), so they are measured separately, here.
 
-  python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real)
+  python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real), 6 GB;
+                                  fetch --judged takes only the files that hold a verdict, enough for the two commands below
   python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
                                   and of the lines that name an algorithm but gave none (candidates for misses)
   python -m bench.real            compare the scanner with the verdicts and print the measure
@@ -50,20 +51,33 @@ def folder(p):
     return os.path.join(CACHE, p["repo"].replace("/", "__") + "@" + p["commit"][:12])
 
 
-def fetch():
-    """Each project at its pinned commit, without its history. A commit id is a hash of the content: nothing else can come."""
+def in_scope(rel):
+    """Does `pqc scan` read this file by default?"""
+    return S.file_kind(rel) in S.EXTENSIONS and not S.why_left_out(rel)
+
+
+def fetch(judged=False):
+    """Each project at its pinned commit, without its history. A commit id is a hash of the content: nothing else can come.
+    With judged=True only the files that hold a verdict (about 700, instead of 300,000): enough for the measure."""
+    rows = verdicts()
     for p in projects():
         d = folder(p)
         if os.path.exists(os.path.join(d, ".git", "pqc_ok")):
             continue
+        files = sorted({r["file"] for r in rows if r["repo"] == p["repo"] and in_scope(r["file"])})
+        if judged and not files:
+            continue
         os.makedirs(d, exist_ok=True)
         git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, timeout=900).stdout.strip()
         git("init", "-q")
-        git("-c", "protocol.version=2", "fetch", "-q", "--depth", "1", f"https://github.com/{p['repo']}", p["commit"])
-        git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD")
-        assert git("rev-parse", "HEAD") == p["commit"], p
-        open(os.path.join(d, ".git", "pqc_ok"), "w").close()
-        print("fetched", p["repo"], p["tag"], flush=True)
+        if "origin" not in git("remote"):
+            git("remote", "add", "origin", f"https://github.com/{p['repo']}")
+        git("fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if judged else []), "origin", p["commit"])
+        assert git("rev-parse", "FETCH_HEAD") == p["commit"], p
+        git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD", *(["--", *files] if judged else []))
+        if not judged:
+            open(os.path.join(d, ".git", "pqc_ok"), "w").close()
+        print("fetched", p["repo"], p["tag"], f"({len(files)} files)" if judged else "", flush=True)
 
 
 def scan(p, candidates=False):
@@ -103,12 +117,12 @@ def verdicts():
 
 def measure(rows=None):
     """The scanner of today against the verdicts, per project. Only the files that `pqc scan` reads by default count: a line
-    in test code or in a translation file is not reported, whatever it says. Only files with a verdict are scanned."""
+    in test code, in copied third-party code or in a translation is not reported, whatever it says. Only files with a verdict are scanned."""
     out = {}
     rows = verdicts() if rows is None else rows
     for p in projects():
         root = folder(p)
-        mine = [r for r in rows if r["repo"] == p["repo"] and not S.is_test(r["file"]) and not S.TRANSLATION.search(r["file"])]
+        mine = [r for r in rows if r["repo"] == p["repo"] and in_scope(r["file"])]
         c = out[p["repo"]] = {"tp": 0, "fp": 0, "fn": 0, "language": p["language"], "round": p["round"]}
         found = {}
         for r in mine:
@@ -134,7 +148,7 @@ def total(m):
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["fetch"]:
-        return fetch()
+        return fetch(judged="--judged" in args)
     if args[:1] == ["sample"]:
         last = max(p["round"] for p in projects())
         for p in projects():

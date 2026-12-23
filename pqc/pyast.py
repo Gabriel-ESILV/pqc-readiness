@@ -42,6 +42,9 @@ PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphi
 PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
 SOURCE_NAME = re.compile(r"[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)")   # "mozilla-sha1/sha1.c"
 XML_ALG = re.compile(r"https?://www\.w3\.org/\d{4}/\d\d/xml(?:dsig|enc)[\w-]*#")           # …/xmldsig-more#rsa-sha256 names an algorithm
+# a command given as one string: subprocess.run("openssl genrsa -out key.pem 2048", shell=True)
+COMMAND = re.compile(r"\b(?:openssl|gpg2?|ssh-keygen|keytool|certtool|certutil|md5sum|sha1sum)\s+-?-?\w")
+WORD = re.compile(r"(?:(?<=\s)|^)[a-z]+(?=\s|$|[.,;:!?])")          # five plain words: a sentence about the command, not the command
 PEM_KEY = re.compile(r"-----BEGIN (?:RSA|EC|DSA) PRIVATE KEY-----")
 
 
@@ -133,5 +136,7 @@ def python_hits(source: str):
                 hits.append((rule, node.lineno))
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
+                hits += [(rule_id, node.lineno) for rule_id in matching(node.value)]
+            elif len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5:
                 hits += [(rule_id, node.lineno) for rule_id in matching(node.value)]
     return hits

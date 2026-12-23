@@ -125,7 +125,7 @@ def build():
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
                                                       (S, "IMPORT_OPEN"), (S, "DEP_ENTRY"), (S, "LINT"), (S, "BLOB"), (S, "SRC_FILE"),
                                                       (S, "ROUTE_ENTRY"), (S, "PLAIN_VALUE"), (S, "SENTENCE"), (S, "COMMAND"),
-                                                      (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "TEMPLATE_LIT"),
+                                                      (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "VENDOR_DIR"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "NOT_TEXT"), (S, "TEMPLATE_LIT"),
                                                       (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }

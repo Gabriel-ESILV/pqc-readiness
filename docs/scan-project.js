@@ -21,17 +21,13 @@
 
   /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
   const outside = (rel) => rel.split("/").slice(0, -1).some((d) => SKIP.has(d));
-  const keep = (rel, includeTests) => !outside(rel) && E.readable(rel) && !E.isTranslation(rel) && (includeTests || !E.isTest(rel));
+  const keep = (rel, includeTests) => !outside(rel) && E.readable(rel) && !E.whyLeftOut(rel, includeTests);
 
   /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose. */
   function leftOut(rels, includeTests) {
-    let tests = 0, translations = 0;
-    for (const rel of rels) {
-      if (outside(rel) || !E.readable(rel)) continue;
-      if (E.isTranslation(rel)) translations++;
-      else if (!includeTests && E.isTest(rel)) tests++;
-    }
-    return { ...(tests ? { tests } : {}), ...(translations ? { translations } : {}) };
+    const n = { tests: 0, vendored: 0, translations: 0 };
+    for (const rel of rels) if (!outside(rel) && E.readable(rel)) { const why = E.whyLeftOut(rel, includeTests); if (why) n[why]++; }
+    return Object.fromEntries(Object.entries(n).filter(([, v]) => v));
   }
 
   /** Should a folder be entered at all? Not when both the code scan and the dependency check leave it out
@@ -86,7 +82,7 @@
   function unreadCode(rels, includeTests) {
     const n = {};
     for (const rel of rels) {
-      if (outside(rel) || (!includeTests && E.isTest(rel))) continue;
+      if (outside(rel) || E.whyLeftOut(rel, includeTests)) continue;
       const m = /[^.].*(\.[^.]+)$/.exec(rel.split("/").pop().toLowerCase()), lang = m && R.unread[m[1]];
       if (lang) n[lang] = (n[lang] || 0) + 1;
     }

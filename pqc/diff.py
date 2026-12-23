@@ -217,7 +217,7 @@ def to_html(d, before, after):
     lg = lang()
     show = lambda s: "–" if s is None else s
     desc = HTML_DESC[lg].format(b=show(before["score"]), a=show(after["score"]), f=fixed, t=todo)
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")        # scanned code may hold "</script>" or "<!--<script>"
     tpl = open(HTML_TEMPLATE, encoding="utf-8").read()
     return (tpl.replace("/*__DATA__*/null", payload).replace('lang="__LANG__"', f'lang="{lg}"')
                .replace("__TITLE__", HTML_TITLE[lg]).replace("__DESC__", _html.escape(desc, quote=True))

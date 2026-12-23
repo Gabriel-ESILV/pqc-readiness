@@ -1,0 +1,52 @@
+"""The real-code benchmark's data stay consistent (no network: the measure itself runs weekly, see .github/workflows)."""
+import json
+import os
+import re
+from collections import Counter
+
+from bench import real
+
+FAMILIES = set(real.WIDE)
+
+
+def test_projects_are_pinned_and_used_once():
+    P = real.projects()
+    assert len({p["repo"] for p in P}) == len(P) == 78
+    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26}
+    assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
+
+
+def test_every_verdict_is_complete():
+    rounds = {p["repo"]: p["round"] for p in real.projects()}
+    seen = set()
+    for r in real.verdicts():
+        assert int(r["round"]) == rounds[r["repo"]] and r["kind"] in ("finding", "candidate") and r["verdict"] in ("use", "no") and r["family"] in FAMILIES
+        key = (r["repo"], r["file"], r["line"], r["family"])
+        assert key not in seen, key
+        seen.add(key)
+        # a reason for every false alarm and every miss
+        assert bool(r["why"]) == ((r["kind"], r["verdict"]) in (("finding", "no"), ("candidate", "use"))), r
+
+
+def test_history_agrees_with_the_verdicts():
+    rows = real.verdicts()
+    for h in json.load(open(os.path.join(real.HERE, "history.json"))):
+        mine = [r for r in rows if int(r["round"]) == h["round"]]
+        n = Counter((r["kind"], r["verdict"]) for r in mine)
+        assert h["read"] == n["finding", "use"] + n["finding", "no"] and h["false"] == n["finding", "no"]
+        assert h["candidates_read"] == n["candidate", "use"] + n["candidate", "no"] and h["missed"] == n["candidate", "use"]
+        assert round(1 - h["false"] / h["read"], 3) == h["precision"]
+        assert max(Counter((r["repo"], r["kind"]) for r in mine).values()) <= real.CAP.get(h["round"], 15)
+        assert real.CAP.get(h["round"], 15) in (15, 30)
+
+
+def test_measure_counts_only_files_read_by_default(tmp_path, monkeypatch):
+    p = {"round": 1, "repo": "a/b", "language": "Go", "tag": "v1", "commit": "0" * 40}
+    monkeypatch.setattr(real, "projects", lambda: [p]); monkeypatch.setattr(real, "CACHE", str(tmp_path))
+    os.makedirs(real.folder(p) + "/vendor")
+    for name in ("a.go", "a_test.go", "vendor/a.go"):
+        open(os.path.join(real.folder(p), name), "w").write('h := md5.New()\nx := "sha1"\ny := 1\nz := rsaKey\n')
+    row = lambda f, l, fam, v: {"round": "1", "repo": "a/b", "kind": "finding", "file": f, "line": str(l), "family": fam, "verdict": v, "why": ""}
+    rows = [row(f, *x) for f in ("a.go", "a_test.go", "vendor/a.go") for x in ((1, "MD5", "use"), (2, "SHA1", "no"), (3, "asym", "use"), (4, "asym", "use"))]
+    t = real.total(real.measure(rows))
+    assert (t["tp"], t["fp"], t["fn"]) == (2, 1, 1)
