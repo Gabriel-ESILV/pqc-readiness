@@ -1,0 +1,156 @@
+"""Accuracy of `pqc scan` on real code: open-source projects at a pinned commit, chosen before any scan.
+
+The corpora of bench/accuracy.py were written for the measurement. Real projects contain things nobody thinks of
+writing (git commit ids called `sha`, licence tables, generated files), so they are measured separately, here.
+
+  python -m bench.real fetch      clone the pinned commits (into $PQC_REAL_CACHE, default ~/.cache/pqc-real)
+  python -m bench.real sample     print the lines to judge: a fixed random sample per project, of the findings and of the
+                                  lines that name an algorithm but gave none (candidates for misses)
+  python -m bench.real            compare the scanner with the verdicts and print the measure
+  python -m bench.real --check    same, exit code 1 if a project got worse than the recorded floor (weekly CI)
+
+Only the project list and the verdicts (file, line, yes or no, why) are in this repository, not the projects' code.
+See bench/real_code/README.md for the protocol.
+"""
+import csv
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+
+from pqc import scanner as S
+from pqc.rules import family
+
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
+CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
+CAP = 30            # lines judged per project and per kind (findings, candidates): one large project must not decide the result
+FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
+
+# A broad pattern per family, written without looking at the rules: a line that matches it and has no finding of that
+# family is a candidate miss, to be read. What names an algorithm in a way these patterns do not know stays invisible.
+WIDE = {
+    "asym": r"(?<![a-z0-9])(?:rsa|dsa|dss|ecc|ecdsa|ecdhe?|dhe)(?![a-z0-9])|rsa(?=[A-Z_])|(?<=[a-z_])R[Ss][Aa](?![a-z])|ed25519|ed448|eddsa|curve25519|x25519"
+            r"|x448|secp\d{3}|prime\d{3}v|brainpool|nistp|elliptic|diffie|(?<![A-Za-z0-9])[RPE]S(?:256|384|512)(?![0-9])|pkcs#?_?1(?![0-9])",
+    "MD5": r"md5", "SHA1": r"sha[-_]?1(?![0-9])|[\"']SHA[\"']", "DES": r"3des|triple[-_ ]?des|desede|(?<![a-z0-9])des(?:3|[-_](?:cbc|ede|ecb))|[\"']DES",
+    "AES128": r"aes[-_]?128|aes.{0,40}(?<![0-9])128(?![0-9])", "PQC": r"ml[-_]?kem|ml[-_]?dsa|slh[-_]?dsa|kyber|dilithium|sphincs|sntrup",
+}
+WIDE = {k: re.compile(v, re.IGNORECASE) for k, v in WIDE.items()}
+
+
+def projects():
+    return json.load(open(os.path.join(HERE, "projects.json"), encoding="utf-8"))
+
+
+def folder(p):
+    return os.path.join(CACHE, p["repo"].replace("/", "__") + "@" + p["commit"][:12])
+
+
+def fetch():
+    """Each project at its pinned commit, without its history. A commit id is a hash of the content: nothing else can come."""
+    for p in projects():
+        d = folder(p)
+        if os.path.exists(os.path.join(d, ".git", "pqc_ok")):
+            continue
+        os.makedirs(d, exist_ok=True)
+        git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True, text=True, timeout=900).stdout.strip()
+        git("init", "-q")
+        git("-c", "protocol.version=2", "fetch", "-q", "--depth", "1", f"https://github.com/{p['repo']}", p["commit"])
+        git("-c", "advice.detachedHead=false", "-c", "core.symlinks=false", "checkout", "-q", "FETCH_HEAD")
+        assert git("rev-parse", "HEAD") == p["commit"], p
+        open(os.path.join(d, ".git", "pqc_ok"), "w").close()
+        print("fetched", p["repo"], p["tag"], flush=True)
+
+
+def scan(p):
+    """(files read, findings {(file, line, family)}, candidates {(file, line, family)}, text of a line)."""
+    root = folder(p)
+    found, cand, text, n = set(), set(), {}, 0
+    for path in S.iter_files(root):
+        n += 1
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
+        here = {(f["line"], family(f["rule"])) for f in S.scan_file(path, root)}
+        found |= {(rel, l, f) for l, f in here}
+        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
+        ext, block = S.file_kind(path), False
+        for i, raw in enumerate(lines, 1):
+            code, block = S.strip_comment(raw, ext, block)
+            if S.IMPORT_LINE.search(code):
+                continue
+            for fam, rx in WIDE.items():
+                if (i, fam) not in here and rx.search(code):
+                    cand.add((rel, i, fam))
+        for rel_, l, f in [x for x in found | cand if x[0] == rel]:
+            text[(rel, l)] = lines[l - 1].strip()
+    return n, found, cand, text
+
+
+def draw(items, repo, kind):
+    items = sorted(items)
+    return sorted(random.Random(f"{repo}:{kind}").sample(items, CAP)) if len(items) > CAP else items
+
+
+def verdicts():
+    path = os.path.join(HERE, "verdicts.csv")
+    return list(csv.DictReader(open(path, encoding="utf-8"))) if os.path.exists(path) else []
+
+
+def measure(rows=None):
+    """The scanner of today against the verdicts: per project and overall."""
+    out = {}
+    rows = verdicts() if rows is None else rows
+    for p in projects():
+        mine = [r for r in rows if r["repo"] == p["repo"]]
+        if not mine:
+            continue
+        found = scan(p)[1]
+        c = out.setdefault(p["repo"], {"tp": 0, "fp": 0, "fn": 0, "language": p["language"]})
+        for r in mine:
+            hit = (r["file"], int(r["line"]), r["family"]) in found
+            if r["verdict"] == "use":
+                c["tp" if hit else "fn"] += 1
+            elif hit:
+                c["fp"] += 1
+    return out
+
+
+def ratio(a, b):
+    return a / b if b else 1.0
+
+
+def total(m):
+    tp, fp, fn = (sum(c[k] for c in m.values()) for k in ("tp", "fp", "fn"))
+    return {"tp": tp, "fp": fp, "fn": fn, "precision": ratio(tp, tp + fp), "recall": ratio(tp, tp + fn)}
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["fetch"]:
+        return fetch()
+    if args[:1] == ["sample"]:
+        done = {r["repo"] for r in verdicts()}
+        for p in projects():
+            if p["repo"] in done:
+                continue
+            n, found, cand, text = scan(p)
+            print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {n} files read, {len(found)} findings, {len(cand)} candidate lines, not read: {S.unread_text(S.unread_code(folder(p))) or 'nothing'}")
+            for kind, items in (("finding", found), ("candidate", cand)):
+                for rel, l, fam in draw(items, p["repo"], kind):
+                    print(f"{kind[0].upper()} {fam:6s} {rel}:{l}\t{text[(rel, l)][:200]}")
+        return None
+    m = measure()
+    for repo, c in m.items():
+        print(f"{repo:42s} {c['language']:12s} found {c['tp']:3d}  false {c['fp']:3d}  missed {c['fn']:3d}")
+    t = total(m)
+    print(f"TOTAL precision {t['precision']:.3f} ({t['fp']} false of {t['tp'] + t['fp']}), recall {t['recall']:.3f} ({t['fn']} missed of {t['tp'] + t['fn']})")
+    if "--check" in args:
+        floor = json.load(open(os.path.join(HERE, "floor.json"), encoding="utf-8"))
+        if t["precision"] < floor["precision"] or t["recall"] < floor["recall"]:
+            print(f"::error::real code: below the recorded floor {floor}")
+            raise SystemExit(1)
+    return t
+
+
+if __name__ == "__main__":
+    main()
