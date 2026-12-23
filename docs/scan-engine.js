@@ -23,7 +23,14 @@
   const ROUTE = new RegExp(`^(?:${RE.ROUTE})$`), KEY_FILE = new RegExp(RE.KEY_FILE);
   const URL = new RegExp(RE.URL, "g"), LOCATION = new RegExp(RE.LOCATION, "d");
   const INTERP = new RegExp(RE.INTERP, "g");
+  const IMPORT_OPEN = new RegExp(RE.IMPORT_OPEN), DEP_ENTRY = new RegExp(RE.DEP_ENTRY), LINT = new RegExp(RE.LINT), BLOB = new RegExp(RE.BLOB, "g");
+  const SRC_FILE = new RegExp(RE.SRC_FILE, "g"), ROUTE_ENTRY = new RegExp(RE.ROUTE_ENTRY), PLAIN_VALUE = new RegExp(RE.PLAIN_VALUE);
+  const SENTENCE = new RegExp(`^(?:${RE.SENTENCE})$`), COMMAND = new RegExp(RE.COMMAND);
+  const BRACE_IMPORT = new Set(R.braceImportExt), PLAIN_EXT = new Set(R.plainExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
+  // matching() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal parts
+  const hasOne = (low, needles) => { for (const n of needles) if (low.includes(n)) return true; return false; };
+  const mayMatch = (code) => { const low = code.toLowerCase(); return RULES.some((r) => hasOne(low, r.needles)); };
   const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
 
   function fileKind(name) {
@@ -37,6 +44,7 @@
   }
 
   function stripComment(line, ext, inBlock) {
+    if (!inBlock && !line.includes("/") && !line.includes("#")) return [line, false];        // no comment can start here
     let out = "", i = 0, quote = null;
     while (i < line.length) {
       const c = line[i], nxt = line.slice(i + 1, i + 2);
@@ -56,12 +64,22 @@
   }
 
   const routeLike = (t) => ROUTE.test(t) && !KEY_FILE.test(t);
-  const maskProse = (code) => code.replace(STRING_LIT, (m) => ((m.match(PROSE_WORD) || []).length >= 3 || routeLike(m.slice(1, -1))
-    ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
+  const words = (s) => (s.match(PROSE_WORD) || []).length;
+  function maskProse(code) {
+    const e = ROUTE_ENTRY.exec(code);
+    if (e && routeLike(e[2])) return "";
+    return code.replace(SRC_FILE, '""').replace(STRING_LIT, (m) => (words(m) >= 3 || routeLike(m.slice(1, -1))
+      ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
+  }
+  function plainProse(code) {
+    const value = PLAIN_VALUE.exec(code)[1];
+    return SENTENCE.test(value) && words(value) >= 3 && !COMMAND.test(value);
+  }
+  const depth = (code) => code.split("{").length - code.split("}").length;
   function maskDecl(code) {
     const m = DECL_NAME.exec(code);
     if (!m) return code;
-    const g = [1, 2, 3, 4, 5].find((i) => m[i]);
+    const g = m.findIndex((x, i) => i > 0 && x);
     const [a, b] = m.indices[g];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
   }
@@ -80,20 +98,25 @@
   const maskDocker = (code) => (DOCKER_FROM.test(code) ? "" : code.replace(DOCKER_STAGE, "--from=_"));
   // Python's str.splitlines(): no empty line after a final line break
   const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
-  const isBlank = (s) => !s.replace(/[\s\x1c-\x1f\x85]/g, "").length;
 
   function regexHits(lines, ext) {
-    const hits = []; let inBlock = false, goImports = false;
+    const hits = []; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
+      if (BRACE_IMPORT.has(ext)) {
+        if (braces > 0) { braces += depth(code); return; }
+        if (IMPORT_OPEN.test(code)) { braces = depth(code); return; }
+      }
       if (ext === ".go") {
         if (/^\s*import\s*\(/.test(code)) { goImports = true; return; }
         if (goImports) { goImports = !code.includes(")"); return; }
       }
       if (ext === ".dockerfile") code = maskDocker(code);
-      if (isBlank(code) || IMPORT_LINE.test(code)) return;
-      code = maskDecl(maskProse(maskUrl(code)));
-      RULES.forEach((r, order) => { if (r.rx.test(code)) hits.push([r, k + 1, order]); });
+      if (!mayMatch(code) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
+          || (PLAIN_EXT.has(ext) && plainProse(code))) return;
+      code = maskDecl(maskProse(maskUrl(code.replace(BLOB, "_"))));
+      const low = code.toLowerCase();
+      RULES.forEach((r, order) => { if (hasOne(low, r.needles) && r.rx.test(code)) hits.push([r, k + 1, order]); });
     });
     return hits;
   }

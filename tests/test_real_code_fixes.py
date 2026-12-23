@@ -120,3 +120,77 @@ def test_partly_covered_project_says_what_was_not_read(dart, tmp_path):
     assert rep["score"] == 100 and rep["unread"] == {"Dart": 2}
     assert "Dart (2)" in open(tmp_path / "r.md").read()
     assert "Dart" not in to_markdown("x", 1, [], 100)
+
+
+# ---------------------------------------------------------------- errors measured on real projects (bench/real_code, round 1)
+def _hits(tmp_path, name, text):
+    return [r for _, r in _rules(tmp_path, name, text)]
+
+
+def test_the_word_des_is_not_the_cipher(tmp_path):
+    assert _hits(tmp_path, "fr.json", '{"a": "Liste des tâches", "b": "Ouverture des fichiers", "c": "des", "D": "LISTE DES TÂCHES"}\n') == []
+    assert _hits(tmp_path, "de.yml", "title: Name des Projekts\nhint: Inhalt des Ordners\n") == []
+    assert _hits(tmp_path, "a.php", "<?php\n$des = $src . '/x';\ncopy($src, $des);\n") == []
+    assert _hits(tmp_path, "a.rs", "let des = &mut serde_json::Deserializer::from_str(s);\nT::deserialize(des)\n") == []
+    for i, use in enumerate(('c.NewCipher("DES")', 'x = "des-cbc"', 'x = "DES-EDE3-CBC"', "des::Des::new(key)", "x = TdesEde3::new(k)", "type C = cbc::Encryptor<TdesEde3>;", "DES_set_key(&k, &ks)",
+                             "TripleDES.Create()", "EVP_des_ede3_cbc()", "des.encrypt(block)", 'Cipher.getInstance("DESede/CBC/PKCS5Padding")',
+                             'openssl_encrypt($d, "des-ede3", $k)', 'cipher = "des"')):
+        assert "DES" in _hits(tmp_path, f"use{i}.go", use + "\n"), use
+
+
+def test_names_glued_to_other_words(tmp_path):
+    for i, (use, rule) in enumerate((("x := RSA2048", "RSA"), ('a = "RSASHA1"', "RSA"), ("let der = key.to_pkcs1_der()?;", "RSA"), ("let v = isRsa;", "RSA"),
+                                     ("Algorithm::RS256", "RSA"), ("x = dsa_pn;", "DSA"), ("case EVP_PKEY_DSA:", "DSA"), ("DSAPublicKey pub = k;", "DSA"),
+                                     ('hash = hmacsha1(k, m);', "SHA1"), ("ssha1 = x;", "SHA1"), ("x = md51(s);", "MD5"),
+                                     ('MessageDigest.getInstance("SHA");', "SHA1"), ('c("RSA/ECB/OAEPWithSHA-1AndMGF1Padding");', "SHA1"),
+                                     ("var ellipticCurves = x;", "ECDSA"), ('n = "ecdsa-sha2-nistp256";', "ECDSA"), ('"!aECDH:!MD5"', "ECDH"),
+                                     ("TLS_DH_anon_WITH_AES_256_CBC_SHA", "DH"), ("x = kDHE & m;", "DH"))):
+        assert rule in _hits(tmp_path, f"g{i}.go", use + "\n"), use
+    # 0x4489 is a number, "dhe" is Albanian, "társa" is Hungarian and "boşlanırsa" Turkish
+    assert _hits(tmp_path, "no.ts", 'const a = 0x4489, b = x448f;\nconst c = "dhe";\n<t>társa</t>\n<t>boşlanırsa</t>\n') == []
+
+
+def test_fstring_curve_name(tmp_path):
+    assert _hits(tmp_path, "a.py", "def f(k):\n    return f'nistp{k.curve.key_size}'\n") == ["ECDSA"]
+
+
+def test_imports_written_over_several_lines(tmp_path):
+    js = 'import {\n  md5,\n  sha1 as s,\n} from "./hash";\nconst x = md5(y);\n'
+    assert _rules(tmp_path, "a.ts", js) == [(5, "MD5")]
+    rs = "use crate::{\n    crypto::{rsa_key, md5},\n    db::Sha1Row,\n};\npub use crate::keys::{\n    ecdsa_key,\n};\nlet k = md5::compute(b);\n"
+    assert _rules(tmp_path, "a.rs", rs) == [(8, "MD5")]
+    assert _rules(tmp_path, "a.rb", 'require "digest/md5"\nrequire_relative "rsa"\nDigest::MD5.hexdigest(x)\n') == [(3, "MD5")]
+
+
+def test_dependency_lines_and_file_names(tmp_path):
+    assert _hits(tmp_path, "package.json", '{\n  "dependencies": {\n    "spark-md5": "^3.0.1",\n    "node-rsa": "1.1.1"\n  }\n}\n') == []
+    assert _hits(tmp_path, "algo.json", '{\n  "signature": "RSA",\n  "digest": "md5"\n}\n') == ["RSA", "MD5"]
+    assert _hits(tmp_path, "a.js", 'load("./md5.js");\nfiles = ["src/sha1.c"];\nread("rsa.key");\n') == ["RSA"]
+    assert _hits(tmp_path, "a.py", 'FILES = ["mozilla-sha1/sha1.c", "md5.py"]\nH = "sha1"\n') == ["SHA1"]
+
+
+def test_data_annotations_and_declarations(tmp_path):
+    assert _hits(tmp_path, "font.js", 'const wasm = "' + "Ab9+" * 40 + "/RSA/md5+" + "x7Qz" * 10 + '";\n') == []
+    assert _rules(tmp_path, "a.kt", '@Suppress("MD5")\nval h = MessageDigest.getInstance("MD5")\n') == [(2, "MD5")]
+    assert _rules(tmp_path, "a.cs", '[SuppressMessage("Security", "CA5351", Justification = "MD5")]\nvar h = MD5.Create();\n') == [(2, "MD5")]
+    c = "static ngx_int_t\nngx_http_md5_variable(ngx_http_request_t *r, uintptr_t data)\n{\n    ngx_md5_init(&md5);\n}\n"
+    assert _rules(tmp_path, "a.c", c) == [(4, "MD5")]
+    h = "[[nodiscard]] std::string tr_md5(std::string_view text);\nstd::string tr_sha1(std::string_view text)\n{\n    return md5(text);\n}\n"
+    assert _rules(tmp_path, "a.h", h) == [(4, "MD5")]
+
+
+def test_unquoted_sentences_in_yaml_and_properties(tmp_path):
+    y = "description: The MD5 hash of the input string.\ncipher: RSA\n- Computes the sha1 of a file.\nrun: openssl dgst -md5 file\n"
+    assert _rules(tmp_path, "a.yml", y) == [(2, "RSA"), (4, "MD5")]
+    assert _hits(tmp_path, "m.properties", "Warn.md5=Verify that the MD5 checksum is right.\n") == []
+    assert _hits(tmp_path, "s.properties", "ssl.algorithm=RSA\n") == ["RSA"]
+
+
+def test_page_names_and_key_files(tmp_path):
+    assert _hits(tmp_path, "a.js", 'const routes = {\n  rotateRsa: "/admin/keys/rsa/rotate",\n};\n') == []
+    assert _hits(tmp_path, "b.js", 'const keys = {\n  rsaKey: "/etc/ssl/rsa.pem",\n};\n') == ["RSA"]
+
+
+def test_warnings_of_the_scanned_code_are_not_printed(tmp_path, recwarn):
+    assert _hits(tmp_path, "a.py", "import re\nre.compile('\\d')\nx = md5(b'')\n") == ["MD5"]
+    assert not [w for w in recwarn if issubclass(w.category, (SyntaxWarning, DeprecationWarning))]

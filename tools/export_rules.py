@@ -98,10 +98,12 @@ def build():
     for r in R.RULES:
         rules.append({"id": r.id, "algorithm": r.algorithm, "risk": r.risk, "family": R.family(r.id),
                       "threat": dict(zip(("en", "fr"), r.threat_i18n)),
-                      "recommendation": dict(zip(("en", "fr"), r.recommendation_i18n)), "re": js(r.pattern)})
+                      "recommendation": dict(zip(("en", "fr"), r.recommendation_i18n)), "re": js(r.pattern),
+                      "needles": list(R.NEEDLES[r.id])})
     data = {
         "rules": rules,
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
+        "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "plainExt": sorted(S.PLAIN_EXT),
         "extensions": sorted(S.EXTENSIONS),
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS), "testDirs": ["test", "tests"],
@@ -121,6 +123,8 @@ def build():
                   "md": C.MD, "oidNames": C.SIG_NAMES, "curves": {o: list(v) for o, v in C.CURVES.items()}},
         "re": {k: js(getattr(mod, k)) for mod, k in ((S, "IMPORT_LINE"), (S, "STRING_LIT"), (S, "PROSE_WORD"), (S, "DECL_NAME"),
                                                       (S, "SUPPRESS"), (S, "DOCKER_FROM"), (S, "DOCKER_STAGE"), (S, "URL"), (S, "INTERP"), (S, "LOCATION"),
+                                                      (S, "IMPORT_OPEN"), (S, "DEP_ENTRY"), (S, "LINT"), (S, "BLOB"), (S, "SRC_FILE"),
+                                                      (S, "ROUTE_ENTRY"), (S, "PLAIN_VALUE"), (S, "SENTENCE"), (S, "COMMAND"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")

@@ -1,0 +1,62 @@
+"""The literal parts checked before the rules (NEEDLES in pqc/rules.py) must never hide a match.
+
+Proved on the patterns themselves: every way through a pattern is written out as the literal pieces it requires, and each
+one must contain a needle. Optional parts are written out both ways; what is not a fixed letter breaks the text in two."""
+import re
+
+try:
+    from re import _parser as sre
+except ImportError:            # Python 3.10
+    import sre_parse as sre
+
+from pqc import scanner as S
+from pqc.rules import NEEDLES, RULES, may_match, matching
+
+BREAK = "\0"                   # something unknown: no needle may be read across it
+
+
+def ways(tree):
+    """Every sequence of literals a parsed pattern can require."""
+    out = [""]
+    for op, arg in tree:
+        op = str(op)
+        if op == "LITERAL":
+            alt = [chr(arg).lower()]
+        elif op == "IN":
+            letters = {chr(v).lower() for o, v in arg if str(o) == "LITERAL"} if all(str(o) == "LITERAL" for o, _ in arg) else set()
+            alt = sorted(letters) if 0 < len(letters) <= 6 else [BREAK]
+        elif op == "BRANCH":
+            alt = [w for t in arg[1] for w in ways(t)]
+        elif op == "SUBPATTERN":
+            alt = ways(arg[3])
+        elif op in ("MAX_REPEAT", "MIN_REPEAT"):
+            lo, hi, sub = arg
+            alt = ways(sub) if (lo, hi) == (1, 1) else [""] + ways(sub) if (lo, hi) == (0, 1) else [BREAK] if lo == 0 else [w + BREAK for w in ways(sub)]
+        elif op == "ASSERT":                      # a look-ahead or look-behind also requires its text, next to the match
+            alt = [w + BREAK if arg[0] > 0 else w for w in ways(arg[1])] if arg[0] < 0 else [BREAK + w + BREAK for w in ways(arg[1])]
+        elif op in ("ASSERT_NOT", "AT"):
+            alt = [""]
+        else:                                     # ANY, NOT_LITERAL…
+            alt = [BREAK]
+        out = sorted({a + b for a in out for b in alt})
+        assert len(out) < 60000, "pattern too large to write out"
+    return out
+
+
+def test_every_way_through_a_pattern_contains_a_needle():
+    for r in RULES:
+        for w in ways(sre.parse(r.pattern.pattern, r.pattern.flags)):
+            assert any(n in w for n in NEEDLES[r.id]), (r.id, w.replace(BREAK, "·"))
+
+
+def test_the_proof_finds_a_missing_needle():
+    way = ways(sre.parse(r"md5|(?:sha|SHB)-?1", re.IGNORECASE))
+    assert way == ["md5", "sha-1", "sha1", "shb-1", "shb1"]
+
+
+def test_same_result_with_and_without_the_needles():
+    lines = [l for p in S.iter_files("bench", include_tests=True) for l in open(p, encoding="utf-8", errors="ignore").read().splitlines()]
+    assert len(lines) > 3000
+    for l in lines:
+        every = [r.id for r in RULES if r.pattern.search(l)]
+        assert matching(l) == every and may_match(l) >= bool(every)

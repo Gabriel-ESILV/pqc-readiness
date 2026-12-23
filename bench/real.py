@@ -66,8 +66,8 @@ def fetch():
         print("fetched", p["repo"], p["tag"], flush=True)
 
 
-def scan(p):
-    """(files read, findings {(file, line, family)}, candidates {(file, line, family)}, text of a line)."""
+def scan(p, candidates=False):
+    """(files read, findings {(file, line, family)}, candidates {(file, line, family)} if asked for, text of a line)."""
     root = folder(p)
     found, cand, text, n = set(), set(), {}, 0
     for path in S.iter_files(root):
@@ -75,6 +75,8 @@ def scan(p):
         rel = os.path.relpath(path, root).replace(os.sep, "/")
         here = {(f["line"], family(f["rule"])) for f in S.scan_file(path, root)}
         found |= {(rel, l, f) for l, f in here}
+        if not candidates:
+            continue
         lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
         ext, block = S.file_kind(path), False
         for i, raw in enumerate(lines, 1):
@@ -136,7 +138,7 @@ def main(argv=None):
         for p in projects():
             if p["repo"] in done:
                 continue
-            n, found, cand, text = scan(p)
+            n, found, cand, text = scan(p, candidates=True)
             print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {n} files read, {len(found)} findings, {len(cand)} candidate lines, not read: {S.unread_text(S.unread_code(folder(p))) or 'nothing'}")
             for kind, items in (("finding", found), ("candidate", cand)):
                 for rel, l, fam in draw(items, p["repo"], kind):

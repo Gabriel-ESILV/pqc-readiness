@@ -18,7 +18,7 @@ import re
 from collections import Counter
 from datetime import date
 
-from .rules import route_like, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
 
@@ -43,7 +43,18 @@ HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", "
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
-                         r"|package\s|#(?:include|import)\s|use\s)")
+                         r"|package\s|(?:using\s+)?namespace\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"'])")
+# import { a, md5 } from "x"; use crate::{ crypto::{rsa_private_key}, … }; written over several lines
+IMPORT_OPEN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:use|import)\s[^;]*$")
+BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php"}
+# a dependency listed with its version: "spark-md5": "^3.0.1"
+DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"\s*,?\s*$")
+# an annotation that silences a linter names the weak algorithm, the code below it uses it
+LINT = re.compile(r"^\s*(?:@Suppress\w*\(|\[(?:\w+\s*:\s*)?SuppressMessage\()")
+# a long run of base64 (a font, a WASM module) is data: "RSA" or "md5" in it is chance
+BLOB = re.compile(r"[A-Za-z0-9+/=]{120,}")
+# the name of a source file: require("./md5.js"), "src/sha1.c"
+SRC_FILE = re.compile(r"([\"'])[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)\1")
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
@@ -58,19 +69,40 @@ DECL_NAME = re.compile(
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
     r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\("                            # Java / C# / TS methods
-    r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*[A-Za-z_]\w*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$")   # C: EVP_PKEY *make_rsa_key(void)
+    r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
+    r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
+    r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]")   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
 
 
 def mask_decl(code: str) -> str:
     m = DECL_NAME.search(code)
     if not m:
         return code
-    g = next(i for i in (1, 2, 3, 4, 5) if m.group(i))
+    g = next(i for i in range(1, DECL_NAME.groups + 1) if m.group(i))
     return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 
+# rotateRsa: "/admin/keys/rsa/rotate": the name of a page, like its address
+ROUTE_ENTRY = re.compile(r"^\s*(?:\w+\s+){0,4}[\"']?[\w$-]+[\"']?\s*[:=]\s*([\"'`])(.*)\1\s*[,;]?\s*$")
+# YAML and .properties values are not quoted: "description: The MD5 hash of the input."
+PLAIN_EXT = {".yaml", ".yml", ".properties"}
+PLAIN_VALUE = re.compile(r"^\s*(?:-\s+)*(?:[\w.\\ -]+?\s*[:=]\s*)?(.*?)\s*$")
+SENTENCE = re.compile(r"(?:[A-ZÀ-ÖØ-Þ].*|.*[.!?:])")
+COMMAND = re.compile(r"[={}$|`]|\s--?\w")
+
+
+def plain_prose(code: str) -> bool:
+    """An unquoted value written as a sentence: starts with a capital or ends with a full stop, 3+ plain words, no command."""
+    value = PLAIN_VALUE.match(code).group(1)
+    return bool(SENTENCE.fullmatch(value)) and len(PROSE_WORD.findall(value)) >= 3 and not COMMAND.search(value)
+
+
 def mask_prose(code: str) -> str:
-    """Strings meant for humans (3+ plain words) and URLs or route paths are not uses."""
+    """Strings meant for humans (3+ plain words), URLs or route paths, and names of source files are not uses."""
+    m = ROUTE_ENTRY.match(code)
+    if m and route_like(m.group(2)):
+        return ""
+    code = SRC_FILE.sub('""', code)
     def sub(m):
         text = m.group(0)
         if len(PROSE_WORD.findall(text)) >= 3 or route_like(text[1:-1]):
@@ -145,6 +177,8 @@ def file_kind(path: str) -> str:
 
 def strip_comment(line: str, ext: str, in_block: bool):
     """Strip comments from a line (respecting strings). Returns (code, in_block)."""
+    if not in_block and "/" not in line and "#" not in line:        # no comment can start here
+        return line, False
     out, i, quote = [], 0, None
     while i < len(line):
         c, nxt = line[i], line[i + 1: i + 2]
@@ -202,9 +236,16 @@ def scan_file(path, root):
 def regex_hits(lines, ext):
     """(rule id, line number) for every rule matching a line, after comments, imports, prose, routes and declared
     names are masked. docs/scan-engine.js is a line-by-line port of this function and of dedupe() (tests/test_scan_js.py)."""
-    hits, in_block, go_imports = [], False, False
+    hits, in_block, go_imports, braces = [], False, False, 0
     for lineno, raw in enumerate(lines, 1):
         code, in_block = strip_comment(raw, ext, in_block)
+        if ext in BRACE_IMPORT_EXT:            # import { a, md5 } from "x" and use crate::{ … }; over several lines
+            if braces > 0:
+                braces += code.count("{") - code.count("}")
+                continue
+            if IMPORT_OPEN.match(code):
+                braces = code.count("{") - code.count("}")
+                continue
         if ext == ".go":                       # import ( "crypto/rsa" ... ) blocks
             if re.match(r"^\s*import\s*\(", code):
                 go_imports = True
@@ -214,10 +255,11 @@ def regex_hits(lines, ext):
                 continue
         if ext == ".dockerfile":
             code = mask_docker(code)
-        if not code.strip() or IMPORT_LINE.match(code):
+        if not may_match(code) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
+                or (ext in PLAIN_EXT and plain_prose(code)):
             continue
-        code = mask_decl(mask_prose(mask_url(code)))
-        hits += [(r.id, lineno) for r in RULES if r.pattern.search(code)]
+        code = mask_decl(mask_prose(mask_url(BLOB.sub("_", code))))
+        hits += [(rule_id, lineno) for rule_id in matching(code)]
     return hits
 
 
