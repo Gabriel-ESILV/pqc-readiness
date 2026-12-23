@@ -25,6 +25,6 @@ resource "azurerm_key_vault_key" "release" {
   name         = "release"
   key_vault_id = var.vault_id
   key_type     = "EC-HSM" # expect: ECDSA
-  curve        = "P-256"
+  curve        = "P-256" # expect: ECDSA
   key_opts     = ["sign", "verify"]
 }

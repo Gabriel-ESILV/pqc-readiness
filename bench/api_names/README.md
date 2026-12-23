@@ -80,7 +80,7 @@ package does), pgcrypto's `des_init` in PostgreSQL, `CALG_SHA` and `MBEDTLS_PK_E
 ## Third list: 687 names of the standards and of the cloud services
 
 Libraries say how code calls an algorithm; a configuration file, a web key or a certificate names it as the standards do. While looking for what else could stay invisible,
-one name turned out to be unknown to every rule: `P-256`, the curve of nearly every elliptic-curve web key. No benchmark had shown it, because the wider pattern of
+one name turned out to be unknown to every rule: `P-256`, the usual curve of web keys. No benchmark had shown it, because the wider pattern of
 `bench/real_code` did not know it either. So a third list was made from the registries of the standards and from two clouds, and committed (`2f7b4a1`) before any rule changed.
 
 | Source | Names | Rules of `2a618f5`, before any list | Rules of `d50c4a0`, after two lists |
@@ -100,6 +100,22 @@ one name turned out to be unknown to every rule: `P-256`, the curve of nearly ev
 
 About one name in four was missing again: the curves of web keys, the Diffie-Hellman groups of IPsec (`modp2048`, `ecp256`), the names inside certificates (`id-ecPublicKey`,
 `dsaEncryption`).
+
+The rules were extended a third time: 663 of the 687 are now known. Left out: `aes`, `des` and `sha` as keywords of an IPsec proposal, `"EC"` or `"DH"` alone in quotes (Ecuador, a region),
+the drafts of HPKE and a few rare signatures. On the 104 real projects this third list adds 478 findings, all read, all real: web keys in Nextcloud, n8n, Gitea and Ghost, Salt's default
+`OAEP-SHA1`, the pre-computed groups and curves in Deno, the parsing of private keys in Spring Boot.
+
+## What it changed
+
+| | Findings on the 104 projects |
+|---|---|
+| Rules of `2a618f5`, before any list | 23,022 |
+| After the errors of round 4 and the first list | 24,713 |
+| After the second list | 24,782 |
+| After the third list | 25,256 |
+
+2,510 lines in 42 of the 104 projects had been missed. `bench/real_code` had not seen them: its broader pattern, which finds the candidates for misses, did not know these names either.
+It does from round 5 on.
 
 ## Limits
 

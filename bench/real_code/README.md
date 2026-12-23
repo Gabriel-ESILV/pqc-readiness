@@ -21,10 +21,10 @@ first. Those 20 packages served to write the fixes, so they are not used below.
 | 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 |
 | 4 | 26: Helm, Rclone, Moby, PrestaShop, Matomo, Redmine, Chatwoot, nopCommerce, Duplicati, Home Assistant (Android), WordPress (Android), Spring Boot, Nextcloud (iOS), Firebase iOS SDK, systemd, Mosquitto, Godot, n8n, Immich, Uptime Kuma, Zulip, aiohttp, NetBox, Deno, Alacritty, terraform-azurerm-aks | 311 | 32 | 0.90 | 0.96 |
 
-All three were measured on 23 December 2026. The precision barely moved from one round to the next although every error of the previous one had been
-fixed: a new project brings its own words. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
-`.ts` files are Qt translations in qBittorrent; `des` is a word in French and German. That is also why false alarms come in clusters: in 14 of the 23 projects
-of round 3 with findings, none of the lines read was one.
+All four were measured on 23 December 2026. The precision rose slowly, although every error of a round was fixed before the next: a new project brings its own
+words. The rise is not proven either, the 95 % intervals overlap: 0.72 to 0.93, 0.75 to 0.93, 0.79 to 0.95 and 0.83 to 0.95. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
+`.ts` files are Qt translations in qBittorrent; `des` is a word in French and German; `rSA` is a security association in an IPsec implementation. That is also why
+false alarms come in clusters: in 14 of the 23 projects of round 3 with findings and in 12 of the 24 of round 4, none of the lines read was one.
 
 What the rounds changed beyond single rules: test code is recognised by file name too (a fifth of the files read were tests), copies of third-party code,
 translation files and lock files are left out, and the report counts what was left out.
@@ -36,7 +36,7 @@ translation files and lock files are left out, and the report counts what was le
    list of a round is committed before any of its projects is scanned, and no project serves twice.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
-   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`) but gave no finding. The cap keeps one
+   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on) but gave no finding. The cap keeps one
    project with a table of 300 cipher suites from deciding the result.
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.
@@ -51,7 +51,8 @@ How doubtful cases are judged:
 
 ## Limits
 
-- A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound.
+- A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound. `bench/api_names` measures that blind spot from the other end, with the names
+  of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds.
 - One reader judged the lines, the same who wrote the rules.
 - Test code, copies of third-party code, translation files and lock files are left out, as `pqc scan` does by default. Lines judged in such files in rounds 1 and 2, when
   they were still read, are kept in `verdicts.csv` but no longer count in the measure of today.

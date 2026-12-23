@@ -466,7 +466,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="lede">Un ordinateur quantique assez puissant casserait RSA et les courbes elliptiques, qui protègent presque tout Internet. Des données interceptées dès maintenant pourront alors être déchiffrées. pqc-readiness repère ce qui doit migrer, dans le code comme sur les serveurs.</p>
 
     <section class="duel" id="duel" aria-label="Démonstration en direct : l'algorithme de Shor contre RSA, et ML-KEM-768">
-      <div class="duel-head"><h2>En direct dans votre navigateur</h2><span>Rien n'est préenregistré : chaque nombre ci-dessous est calculé à l'instant.</span></div>
+      <div class="duel-head"><h2>En direct dans votre navigateur</h2><span>Rien n'est préenregistré&nbsp;: chaque nombre ci-dessous est calculé à l'instant.</span></div>
       <div class="duel-grid">
         <div class="side atk">
           <h3><span>Attaque.</span> Shor casse RSA</h3>
@@ -476,22 +476,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           </div>
           <dl class="kv"><dt>Clé publique</dt><dd id="shorPub">N = 221 · e = 5</dd><dt>Message intercepté</dt><dd id="shorCt">–</dd></dl>
           <canvas id="shorHist" aria-label="Histogramme des mesures du registre quantique : des pics réguliers apparaissent, espacés de Q divisé par la période."></canvas>
-          <div class="qinfo"><span id="shorQubits"></span><span>En gris : probabilités exactes · en ambre : mesures tirées</span></div>
+          <div class="qinfo"><span id="shorQubits"></span><span>En gris&nbsp;: probabilités exactes · en ambre&nbsp;: mesures tirées</span></div>
           <ol class="steps" id="shorLog" aria-live="polite"></ol>
           <div class="plainbox"><span>Message en clair</span><b class="plain" id="shorPlain">???</b><button type="button" class="dbtn" id="shorRun" style="margin-left:auto">Relancer l'attaque</button></div>
         </div>
         <div class="side def">
           <h3><span>Défense.</span> ML-KEM-768 tient</h3>
           <p class="sub">Un vrai échange de clés FIPS 203, identique octet par octet à l'implémentation de référence.</p>
-          <div class="kem-step"><div class="h"><b>1. Alice génère sa paire de clés</b><em id="kemT1"></em></div><div class="hexbox" id="kemEk"></div><div class="hexmeta">clé publique : 1 184 octets</div></div>
-          <div class="kem-step"><div class="h"><b>2. Bob encapsule un secret</b><em id="kemT2"></em></div><div class="hexbox" id="kemC"></div><div class="hexmeta">chiffré envoyé à Alice : 1 088 octets</div>
+          <div class="kem-step"><div class="h"><b>1. Alice génère sa paire de clés</b><em id="kemT1"></em></div><div class="hexbox" id="kemEk"></div><div class="hexmeta">clé publique&nbsp;: 1&nbsp;184 octets</div></div>
+          <div class="kem-step"><div class="h"><b>2. Bob encapsule un secret</b><em id="kemT2"></em></div><div class="hexbox" id="kemC"></div><div class="hexmeta">chiffré envoyé à Alice&nbsp;: 1&nbsp;088 octets</div>
             <div class="hexmeta" style="margin-top:6px">secret de Bob</div><div class="hexbox k" id="kemKb"></div></div>
           <div class="kem-step"><div class="h"><b>3. Alice décapsule</b><em id="kemT3"></em></div><div class="hexmeta">secret retrouvé par Alice</div><div class="hexbox k" id="kemKa"></div></div>
           <div class="verdict-line" id="kemVerdict" aria-live="polite"></div>
           <button type="button" class="dbtn" id="kemRun" style="margin-top:10px">Nouvel échange de clés</button>
         </div>
       </div>
-      <div class="duel-foot">Ici, Shor n'a besoin que de 14 à 16 qubits. Pour une vraie clé <b>RSA-2048</b>, il en faudrait environ <b>un million</b> (Gidney, 2025). Les plus grosses machines en ont quelques centaines : la question est <i>quand</i>, pas <i>si</i>. ML-KEM, lui, ne repose sur aucune période : sa sécurité vient d'un problème de réseau euclidien en 768 dimensions.</div>
+      <div class="duel-foot">Ici, Shor n'a besoin que de 14 à 16 qubits. Pour une vraie clé <b>RSA-2048</b>, il en faudrait environ <b>un million</b> (Gidney, 2025). Les plus grosses machines en ont quelques centaines&nbsp;: la question est <i>quand</i>, pas <i>si</i>. ML-KEM, lui, ne repose sur aucune période&nbsp;: sa sécurité vient d'un problème de réseau euclidien en 768 dimensions.</div>
     </section>
 
     <div class="actions">
@@ -510,8 +510,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">La menace</p>
     <h2>Pourquoi le quantique casse le chiffrement actuel</h2>
     <div class="prose">
-      <p>Quand votre navigateur se connecte à votre banque, il commence par se mettre d'accord avec le serveur sur une clé secrète, sans jamais l'envoyer sur le réseau. Cette étape repose sur la <b>cryptographie asymétrique</b> : RSA, ou l'échange Diffie-Hellman sur courbes elliptiques (ECDH). Toute sa sécurité tient à un problème mathématique que les ordinateurs classiques mettent des milliards d'années à résoudre : factoriser un grand nombre, ou calculer un logarithme discret.</p>
-      <p>En 1994, Peter Shor a montré qu'un ordinateur quantique résout ces deux problèmes en temps polynomial. Pas un peu plus vite : <b>exponentiellement</b> plus vite. Les algorithmes symétriques (AES) et les fonctions de hachage (SHA-2) résistent bien mieux : l'algorithme de Grover ne fait que diviser leur sécurité par deux, et il suffit de doubler la taille de la clé.</p>
+      <p>Quand votre navigateur se connecte à votre banque, il commence par se mettre d'accord avec le serveur sur une clé secrète, sans jamais l'envoyer sur le réseau. Cette étape repose sur la <b>cryptographie asymétrique</b>&nbsp;: RSA, ou l'échange Diffie-Hellman sur courbes elliptiques (ECDH). Toute sa sécurité tient à un problème mathématique que les ordinateurs classiques mettent des milliards d'années à résoudre&nbsp;: factoriser un grand nombre, ou calculer un logarithme discret.</p>
+      <p>En 1994, Peter Shor a montré qu'un ordinateur quantique résout ces deux problèmes en temps polynomial. Pas un peu plus vite&nbsp;: <b>exponentiellement</b> plus vite. Les algorithmes symétriques (AES) et les fonctions de hachage (SHA-2) résistent bien mieux&nbsp;: l'algorithme de Grover ne fait que diviser leur sécurité par deux, et il suffit de doubler la taille de la clé.</p>
     </div>
 
     <div class="table-wrap figure">
@@ -520,7 +520,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <tbody>
           <tr><td>Échange de clés</td><td>RSA, ECDH, X25519, DH</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-KEM (FIPS 203), en hybride</td></tr>
           <tr><td>Signature</td><td>RSA, ECDSA, Ed25519, DSA</td><td>Shor</td><td><span class="tag crit">Cassé</span></td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
-          <tr><td>Chiffrement symétrique</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Affaibli : 64 bits effectifs</span></td><td>AES-256</td></tr>
+          <tr><td>Chiffrement symétrique</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Affaibli&nbsp;: 64 bits effectifs</span></td><td>AES-256</td></tr>
           <tr><td>Hachage</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Suffisant</span></td><td>SHA-384 pour plus de marge</td></tr>
         </tbody>
       </table>
@@ -528,33 +528,33 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
 
     <div class="lab-panel" id="grLab">
-      <div class="duel-head"><b>Grover contre un vrai AES-128</b><span>Simulation exacte d'un registre de 16 qubits : 65 536 amplitudes.</span></div>
+      <div class="duel-head"><b>Grover contre un vrai AES-128</b><span>Simulation exacte d'un registre de 16 qubits&nbsp;: 65&nbsp;536 amplitudes.</span></div>
       <div class="gr-grid">
         <div>
           <h3>Le décor</h3>
-          <p class="sub">L'attaquant connaît un message chiffré et 112 des 128 bits de la clé. Il manque 16 bits : 65 536 clés candidates, une case chacune.</p>
+          <p class="sub">L'attaquant connaît un message chiffré et 112 des 128 bits de la clé. Il manque 16 bits&nbsp;: 65&nbsp;536 clés candidates, une case chacune.</p>
           <canvas id="grField" role="img" aria-label="65 536 clés candidates en grille de 256 sur 256. Au fil des itérations de Grover, le fond s'assombrit et la bonne clé s'allume."></canvas>
           <dl class="kv" style="margin-top:12px"><dt>Clé connue</dt><dd id="grKnown"></dd><dt>Chiffré</dt><dd id="grCipher"></dd></dl>
         </div>
         <div>
           <h3>La course</h3>
-          <p class="sub">Même budget des deux côtés : un appel à l'oracle par étape. La recherche classique essaie une clé par appel ; Grover amplifie un peu la bonne à chaque appel.</p>
+          <p class="sub">Même budget des deux côtés&nbsp;: un appel à l'oracle par étape. La recherche classique essaie une clé par appel&nbsp;; Grover amplifie un peu la bonne à chaque appel.</p>
           <div class="race">
             <div class="lane q"><span>Grover</span><div class="tr"><i id="grQbar"></i></div><b id="grQ">0</b></div>
             <div class="lane c"><span>Force brute</span><div class="tr"><i id="grCbar"></i></div><b id="grC">0</b></div>
           </div>
           <canvas id="grCurve" role="img" aria-label="Probabilité de mesurer la bonne clé selon les itérations de Grover : une courbe en sinus carré qui culmine à 201 itérations."></canvas>
-          <div class="qinfo"><span>Probabilité de mesurer la bonne clé : <b id="grP" style="color:#fff"></b></span><span>pointillés : théorie sin²((2t+1)θ)</span></div>
+          <div class="qinfo"><span>Probabilité de mesurer la bonne clé&nbsp;: <b id="grP" style="color:#fff"></b></span><span>pointillés&nbsp;: théorie sin²((2t+1)θ)</span></div>
           <div class="plainbox"><span>Message</span><span class="plain" id="grPlain" style="font-size:22px;letter-spacing:.08em">????????????????</span></div>
           <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button type="button" class="dbtn" id="grRun">Lancer la course</button><span class="verdict-line" id="grVerdict" aria-live="polite" style="margin:0"></span></div>
         </div>
       </div>
-      <div class="duel-foot">Grover a besoin de <b>201</b> appels à l'oracle là où la force brute en demande 32 768 en moyenne : une accélération en <b>racine carrée</b>, pas exponentielle. Pour une clé AES-128 complète, cela fait encore 2<sup>64</sup> appels, l'un après l'autre, chacun étant un circuit AES complet sur une machine tolérante aux fautes. À un million d'appels par seconde, ce qui est optimiste : <b>585 000 ans</b>. AES-256 pousse à 2<sup>128</sup>. Voilà pourquoi le chiffrement symétrique survit avec des clés plus longues, alors que RSA ne survit pas du tout.</div>
+      <div class="duel-foot">Grover a besoin de <b>201</b> appels à l'oracle là où la force brute en demande 32&nbsp;768 en moyenne&nbsp;: une accélération en <b>racine carrée</b>, pas exponentielle. Pour une clé AES-128 complète, cela fait encore 2<sup>64</sup> appels, l'un après l'autre, chacun étant un circuit AES complet sur une machine tolérante aux fautes. À un million d'appels par seconde, ce qui est optimiste&nbsp;: <b>585&nbsp;000 ans</b>. AES-256 pousse à 2<sup>128</sup>. Voilà pourquoi le chiffrement symétrique survit avec des clés plus longues, alors que RSA ne survit pas du tout.</div>
     </div>
 
-    <h3>« Récolter maintenant, déchiffrer plus tard »</h3>
+    <h3>«&nbsp;Récolter maintenant, déchiffrer plus tard&nbsp;»</h3>
     <div class="prose">
-      <p>La menace commence avant que la machine existe. Un acteur capable d'enregistrer du trafic chiffré aujourd'hui (un État, un opérateur compromis) peut le stocker pendant des années. Le jour où il dispose d'un ordinateur quantique suffisant, il casse l'échange de clés enregistré, retrouve la clé de session, et lit tout. C'est pour cela que <b>l'échange de clés</b> est la priorité : les signatures, elles, ne peuvent pas être falsifiées rétroactivement.</p>
+      <p>La menace commence avant que la machine existe. Un acteur capable d'enregistrer du trafic chiffré aujourd'hui (un État, un opérateur compromis) peut le stocker pendant des années. Le jour où il dispose d'un ordinateur quantique suffisant, il casse l'échange de clés enregistré, retrouve la clé de session, et lit tout. C'est pour cela que <b>l'échange de clés</b> est la priorité&nbsp;: les signatures, elles, ne peuvent pas être falsifiées rétroactivement.</p>
     </div>
 
     <div class="intercept" style="margin:24px 0 10px" aria-label="Illustration : un message intercepté en 2026 devient lisible au fil des années">
@@ -567,15 +567,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <button type="button" id="replay">Rejouer</button>
     </div>
 
-    <h3>Combien de qubits pour casser RSA-2048 ?</h3>
+    <h3>Combien de qubits pour casser RSA-2048&nbsp;?</h3>
     <div class="split">
       <div class="prose">
         <p>Les estimations ont fondu à mesure que les algorithmes et la correction d'erreurs progressaient. En mai 2025, Craig Gidney (Google Quantum AI) a estimé qu'une clé RSA de 2048 bits pourrait être factorisée en moins d'une semaine avec <b>moins d'un million de qubits bruités</b>. Il en fallait 20 millions dans l'estimation de 2019, et un milliard dans celle de 2012.</p>
-        <p>Les plus grosses machines actuelles en comptent quelques centaines. J'ai moi-même fait tourner un modèle sur <b>ibm_kingston, 156 qubits</b> (voir <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a>) : il en faudrait environ 6 400 fois plus. L'écart reste immense, mais il se réduit des deux côtés à la fois.</p>
+        <p>Les plus grosses machines actuelles en comptent quelques centaines. J'ai moi-même fait tourner un modèle sur <b>ibm_kingston, 156 qubits</b> (voir <a href="https://github.com/Gabriel-ESILV/qml-arena">qml-arena</a>)&nbsp;: il en faudrait environ 6&nbsp;400 fois plus. L'écart reste immense, mais il se réduit des deux côtés à la fois.</p>
       </div>
       <figure class="figure" style="margin-top:0">
         <svg id="qubitChart" viewBox="0 0 520 330" role="img" aria-label="Estimations du nombre de qubits physiques nécessaires pour casser RSA-2048 : un milliard en 2012, 20 millions en 2019, moins d'un million en 2025, contre 156 qubits pour le processeur IBM Kingston utilisé en 2026."></svg>
-        <figcaption>Échelle logarithmique. Estimations à hypothèses physiques comparables (taux d'erreur de 0,1 %). Sources : Google Quantum AI (2025), Gidney (arXiv:2505.15917).</figcaption>
+        <figcaption>Échelle logarithmique. Estimations à hypothèses physiques comparables (taux d'erreur de 0,1&nbsp;%). Sources&nbsp;: Google Quantum AI (2025), Gidney (arXiv:2505.15917).</figcaption>
       </figure>
     </div>
   </div>
@@ -587,18 +587,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Le calendrier</p>
     <h2>Les dates sont déjà fixées</h2>
     <div class="prose">
-      <p>Personne ne sait quand un ordinateur quantique capable de casser RSA existera. Les régulateurs n'attendent pas de le savoir : ils ont fixé des échéances de migration, parce qu'un changement de cryptographie prend des années dans une grande organisation.</p>
+      <p>Personne ne sait quand un ordinateur quantique capable de casser RSA existera. Les régulateurs n'attendent pas de le savoir&nbsp;: ils ont fixé des échéances de migration, parce qu'un changement de cryptographie prend des années dans une grande organisation.</p>
     </div>
 
     <ol class="timeline">
-      <li class="done"><span class="when">2024</span><div class="what"><b>Le NIST publie les trois premiers standards post-quantiques</b> : ML-KEM (FIPS 203), ML-DSA (FIPS 204) et SLH-DSA (FIPS 205). Chrome et Firefox activent par défaut l'échange hybride X25519MLKEM768.<div class="src">NIST · Chromium · Mozilla</div></div></li>
+      <li class="done"><span class="when">2024</span><div class="what"><b>Le NIST publie les trois premiers standards post-quantiques</b>&nbsp;: ML-KEM (FIPS 203), ML-DSA (FIPS 204) et SLH-DSA (FIPS 205). Chrome et Firefox activent par défaut l'échange hybride X25519MLKEM768.<div class="src">NIST · Chromium · Mozilla</div></div></li>
       <li class="done"><span class="when">2025</span><div class="what"><b>L'UE adopte une feuille de route coordonnée</b> (juin). En octobre, Cloudflare annonce que la majorité du trafic humain qui le traverse est déjà protégé par chiffrement post-quantique.<div class="src">Commission européenne · Cloudflare</div></div></li>
-      <li class="key"><span class="when">2026</span><div class="what"><b>Fin 2026 : tous les États membres de l'UE doivent avoir commencé la transition</b>, avec un plan national. En octobre, le NIST finalise son rapport IR 8547.<div class="src">Feuille de route UE · NIST IR 8547</div></div></li>
-      <li class="key"><span class="when">2030</span><div class="what"><b>RSA, ECDSA, ECDH et DH deviennent « dépréciés » pour le NIST</b>, quelle que soit la taille de clé. Les infrastructures critiques européennes doivent avoir migré. Pour l'ANSSI, il ne sera plus raisonnable d'acheter un produit sans cryptographie post-quantique.<div class="src">NIST IR 8547 · Feuille de route UE · ANSSI</div></div></li>
-      <li class="key"><span class="when">2035</span><div class="what"><b>Ces algorithmes sont « interdits » dans les standards du NIST</b>. Migration complète attendue pour les autres systèmes européens.<div class="src">NIST IR 8547 · Feuille de route UE</div></div></li>
+      <li class="key"><span class="when">2026</span><div class="what"><b>Fin 2026&nbsp;: tous les États membres de l'UE doivent avoir commencé la transition</b>, avec un plan national. En octobre, le NIST finalise son rapport IR 8547.<div class="src">Feuille de route UE · NIST IR 8547</div></div></li>
+      <li class="key"><span class="when">2030</span><div class="what"><b>RSA, ECDSA, ECDH et DH deviennent «&nbsp;dépréciés&nbsp;» pour le NIST</b>, quelle que soit la taille de clé. Les infrastructures critiques européennes doivent avoir migré. Pour l'ANSSI, il ne sera plus raisonnable d'acheter un produit sans cryptographie post-quantique.<div class="src">NIST IR 8547 · Feuille de route UE · ANSSI</div></div></li>
+      <li class="key"><span class="when">2035</span><div class="what"><b>Ces algorithmes sont «&nbsp;interdits&nbsp;» dans les standards du NIST</b>. Migration complète attendue pour les autres systèmes européens.<div class="src">NIST IR 8547 · Feuille de route UE</div></div></li>
     </ol>
 
-    <h3>Êtes-vous déjà en retard ? Le théorème de Mosca</h3>
+    <h3>Êtes-vous déjà en retard&nbsp;? Le théorème de Mosca</h3>
     <div class="prose">
       <p>Michele Mosca résume le problème en une inégalité. Si <b>x</b> est le nombre d'années pendant lesquelles vos données doivent rester secrètes, <b>y</b> le temps qu'il vous faut pour migrer, et <b>z</b> le temps avant qu'un ordinateur quantique ne casse RSA, alors vous êtes en danger dès que <b>x + y &gt; z</b>. Réglez les curseurs pour votre cas.</p>
     </div>
@@ -608,12 +608,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <div class="field">
           <label for="mx">Durée de confidentialité des données (x) <output id="mxo">10 ans</output></label>
           <input type="range" id="mx" min="0" max="30" value="10">
-          <div class="hint">Dossier médical : toute une vie. Secret bancaire : 10 ans. Code de session : quelques minutes.</div>
+          <div class="hint">Dossier médical&nbsp;: toute une vie. Secret bancaire&nbsp;: 10 ans. Code de session&nbsp;: quelques minutes.</div>
         </div>
         <div class="field">
           <label for="my">Durée de la migration (y) <output id="myo">5 ans</output></label>
           <input type="range" id="my" min="0" max="15" value="5">
-          <div class="hint">Une grande banque compte souvent 5 à 10 ans : inventaire, fournisseurs, HSM, cartes, terminaux.</div>
+          <div class="hint">Une grande banque compte souvent 5 à 10 ans&nbsp;: inventaire, fournisseurs, HSM, cartes, terminaux.</div>
         </div>
         <div class="bar-years" aria-hidden="true"><div class="x" id="bx">x</div><div class="y" id="by">y</div><div class="rest"></div></div>
         <div class="scale" aria-hidden="true"><span>2026</span><span>2041</span><span>2056</span><span>2071</span></div>
@@ -629,7 +629,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">La réponse</p>
     <h2>De nouveaux algorithmes, et une transition en douceur</h2>
     <div class="prose">
-      <p>La cryptographie post-quantique ne nécessite <b>aucun</b> ordinateur quantique. Ce sont des algorithmes classiques, qui tournent sur un processeur ordinaire, mais dont la sécurité repose sur des problèmes que l'on pense difficiles même pour une machine quantique. ML-KEM et ML-DSA s'appuient sur les <b>réseaux euclidiens</b> : retrouver un point d'une grille à des dizaines de dimensions à partir d'une version légèrement bruitée.</p>
+      <p>La cryptographie post-quantique ne nécessite <b>aucun</b> ordinateur quantique. Ce sont des algorithmes classiques, qui tournent sur un processeur ordinaire, mais dont la sécurité repose sur des problèmes que l'on pense difficiles même pour une machine quantique. ML-KEM et ML-DSA s'appuient sur les <b>réseaux euclidiens</b>&nbsp;: retrouver un point d'une grille à des dizaines de dimensions à partir d'une version légèrement bruitée.</p>
     </div>
 
     <div class="table-wrap figure">
@@ -645,21 +645,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
     <div class="split">
       <div>
-        <h3 style="margin-top:0">Le vrai coût : la taille</h3>
+        <h3 style="margin-top:0">Le vrai coût&nbsp;: la taille</h3>
         <div class="prose">
           <p>Ces algorithmes sont rapides, mais <b>volumineux</b>. Une signature ML-DSA pèse environ 47 fois plus qu'une signature ECDSA. Sur le Web, c'est absorbable. Sur une carte à puce, un capteur industriel ou une chaîne de certificats, ça change l'architecture.</p>
         </div>
       </div>
       <figure class="figure" style="margin-top:0">
         <svg id="sizeChart" viewBox="0 0 520 262" role="img" aria-label="Tailles en octets : X25519 32, RSA-3072 384, ML-KEM-768 1088 pour le chiffré ; ECDSA P-256 70, ML-DSA-65 3309 pour la signature."></svg>
-        <figcaption>Taille du message échangé, mesurée avec <code>pqc bench</code>. Ambre : classique, vulnérable. Bleu-vert : post-quantique.</figcaption>
+        <figcaption>Taille du message échangé, mesurée avec <code>pqc bench</code>. Ambre&nbsp;: classique, vulnérable. Bleu-vert&nbsp;: post-quantique.</figcaption>
       </figure>
     </div>
 
-    <h3>L'hybridation : ceinture et bretelles</h3>
+    <h3>L'hybridation&nbsp;: ceinture et bretelles</h3>
     <div class="split">
       <div class="prose">
-        <p>Les algorithmes post-quantiques sont jeunes. Et s'ils avaient une faille inconnue ? L'ANSSI recommande donc de les <b>combiner</b> à un algorithme classique éprouvé. On fait les deux échanges de clés en parallèle et on mélange les deux secrets avec une fonction de dérivation (HKDF). Pour retrouver la clé, un attaquant doit casser <b>les deux</b>.</p>
+        <p>Les algorithmes post-quantiques sont jeunes. Et s'ils avaient une faille inconnue&nbsp;? L'ANSSI recommande donc de les <b>combiner</b> à un algorithme classique éprouvé. On fait les deux échanges de clés en parallèle et on mélange les deux secrets avec une fonction de dérivation (HKDF). Pour retrouver la clé, un attaquant doit casser <b>les deux</b>.</p>
         <p>C'est exactement ce que fait <code>X25519MLKEM768</code>, le mécanisme déjà activé par défaut dans Chrome, Edge, Firefox et Safari. Le module <code>pqc hybrid</code> du projet en contient une implémentation de démonstration.</p>
       </div>
       <figure class="figure" style="margin-top:0">
@@ -694,7 +694,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Essayez de le casser</p>
     <h2>Attaquez ML-KEM vous-même</h2>
     <div class="prose">
-      <p>Une clé publique ML-KEM est un système d'équations bruitées : <b>b = A·s + e (mod 3329)</b>, où le secret s et le bruit e ont de toutes petites coordonnées (entre −2 et 2). Sans le bruit, un pivot de Gauss retrouverait s. Avec lui, la meilleure attaque connue est géométrique.</p>
+      <p>Une clé publique ML-KEM est un système d'équations bruitées&nbsp;: <b>b = A·s + e (mod 3329)</b>, où le secret s et le bruit e ont de toutes petites coordonnées (entre −2 et 2). Sans le bruit, un pivot de Gauss retrouverait s. Avec lui, la meilleure attaque connue est géométrique.</p>
       <p>L'attaquant construit un <b>réseau euclidien</b>, une grille régulière de points en centaines de dimensions, dans laquelle le secret apparaît comme un vecteur anormalement court. Puis la <b>réduction de réseau</b> (l'algorithme LLL, puis BKZ avec une taille de bloc β) cherche à le trouver. Ci-dessous, cette attaque tourne pour de vrai sur des clés ML-KEM miniatures. Agrandissez la clé et regardez la difficulté monter.</p>
     </div>
 
@@ -713,7 +713,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </div>
         <div>
           <h3>La réduction</h3>
-          <p class="sub">Longueur de chaque vecteur de la base après Gram–Schmidt (échelle log). La réduction fait descendre la ligne ; l'attaque gagne quand le premier vecteur atteint la ligne pointillée : le secret.</p>
+          <p class="sub">Longueur de chaque vecteur de la base après Gram–Schmidt (échelle log). La réduction fait descendre la ligne&nbsp;; l'attaque gagne quand le premier vecteur atteint la ligne pointillée&nbsp;: le secret.</p>
           <canvas id="latProfile" role="img" aria-label="Profil de Gram–Schmidt de la base du réseau pendant l'attaque."></canvas>
           <div class="lat-stats"><div>Algorithme<b id="latPhase">Prêt</b></div><div>Temps<b id="latTime">0,0 s</b></div><div>Travail<b id="latOps" style="font-size:13px;line-height:1.9"></b></div></div>
           <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button type="button" class="dbtn" id="latRun">Attaquer</button><span class="verdict-line" id="latVerdict" aria-live="polite" style="margin:0"></span></div>
@@ -721,14 +721,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </div>
     </div>
 
-    <h3>Nouveau résultat : le mur, mesuré puis extrapolé</h3>
+    <h3>Nouveau résultat&nbsp;: le mur, mesuré puis extrapolé</h3>
     <div class="prose">
-      <p>Quelle taille de bloc β faut-il ? Les candidats au NIST répondent avec une formule, « l'estimation de 2016 » (Alkim, Ducas, Pöppelmann et Schwabe, affinée par Albrecht et al. en 2017). Je l'ai implémentée : elle donne <b>β = 406, 623 et 873</b> pour ML-KEM-512, 768 et 1024, soit 2<sup>119</sup>, 2<sup>182</sup> et 2<sup>255</sup> opérations, à un bit près des chiffres officiels de la spécification Kyber (2<sup>118</sup>, 2<sup>183</sup>, 2<sup>256</sup>).</p>
+      <p>Quelle taille de bloc β faut-il&nbsp;? Les candidats au NIST répondent avec une formule, «&nbsp;l'estimation de 2016&nbsp;» (Alkim, Ducas, Pöppelmann et Schwabe, affinée par Albrecht et al. en 2017). Je l'ai implémentée&nbsp;: elle donne <b>β = 406, 623 et 873</b> pour ML-KEM-512, 768 et 1024, soit 2<sup>119</sup>, 2<sup>182</sup> et 2<sup>255</sup> opérations, à un bit près des chiffres officiels de la spécification Kyber (2<sup>118</sup>, 2<sup>183</sup>, 2<sup>256</sup>).</p>
       <p>Puis je l'ai confrontée à la réalité. Avec <code>fpylll</code>, la bibliothèque de référence de la recherche sur les réseaux, j'ai attaqué des clés miniatures de taille croissante, quatre clés par taille, avec un BKZ progressif (β = 10, 12, 14…), et noté le plus petit β qui révélait le secret.</p>
     </div>
     <figure class="figure wall-fig">
       <svg id="wallFig" viewBox="0 0 760 380" role="img" aria-label="Taille de bloc nécessaire selon la dimension du secret : les points mesurés aux petites tailles sont environ 6 à 8 au-dessus de l'estimation ; l'estimation est extrapolée à ML-KEM-512, 768 et 1024."></svg>
-      <figcaption id="wallCap"><b>Le mur.</b> Taille de bloc β nécessaire pour retrouver le secret, selon la dimension du secret (q = 3329, η = 2, autant d'échantillons que de coordonnées secrètes). Ambre : chaque clé mesurée (points) et la moyenne par taille (traits). Ligne sombre : l'estimation de 2016. Rouge : les vrais jeux de paramètres (ML-KEM-512 utilise un bruit plus large, η = 3, ce qui le rend plus difficile et le place un peu au-dessus de la ligne η = 2). Bande verte : ce que le BKZ de cette page peut atteindre.</figcaption>
+      <figcaption id="wallCap"><b>Le mur.</b> Taille de bloc β nécessaire pour retrouver le secret, selon la dimension du secret (q = 3329, η = 2, autant d'échantillons que de coordonnées secrètes). Ambre&nbsp;: chaque clé mesurée (points) et la moyenne par taille (traits). Ligne sombre&nbsp;: l'estimation de 2016. Rouge&nbsp;: les vrais jeux de paramètres (ML-KEM-512 utilise un bruit plus large, η = 3, ce qui le rend plus difficile et le place un peu au-dessus de la ligne η = 2). Bande verte&nbsp;: ce que le BKZ de cette page peut atteindre.</figcaption>
     </figure>
     <div class="prose" id="wallText">
       <div class="table-wrap"><table><thead><tr><th>Taille du secret n</th><th class="num">β prédit</th><th class="num">β mesuré (moyenne de 4 clés)</th><th class="num">Écart</th><th class="num">Temps par clé</th></tr></thead><tbody>
@@ -737,9 +737,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <tr><td>110</td><td class="num">22</td><td class="num">28</td><td class="num">+6</td><td class="num">≈ 1 min</td></tr>
         <tr><td>120</td><td class="num">29</td><td class="num">36,5</td><td class="num">+7,5</td><td class="num">≈ 3 min</td></tr>
       </tbody></table></div>
-      <p><b>L'estimation est prudente.</b> À chaque taille, l'attaque a eu besoin d'une taille de bloc supérieure de 6 à 8 à la prédiction : la formule suppose un attaquant un peu plus fort que le mien (BKZ progressif, 4 tours par taille de bloc). C'est ce qu'on attend d'une formule qui sert à dimensionner un standard de sécurité : si elle se trompe, c'est en faveur du défenseur. À n = 80, LLL seul suffisait presque ; mon protocole démarre BKZ à β = 10, cette taille n'est donc pas comptée.</p>
-      <p><b>L'extrapolation est brutale.</b> Chaque +15 sur β a multiplié le temps par clé par environ 8. ML-KEM-768 demande β ≈ 623, soit environ 2<sup>182</sup> opérations élémentaires. Sur un supercalculateur exascale (10<sup>18</sup> opérations par seconde), cela fait environ 2 × 10<sup>29</sup> ans, dix milliards de milliards de fois l'âge de l'univers. Et aucun algorithme quantique connu ne fait fondamentalement mieux sur ces réseaux : c'est tout l'intérêt de ML-KEM.</p>
-      <p class="small muted">Méthode : <code>python -m pqc.lattice study</code> (fpylll 0.6, LLL puis BKZ-10, 12, 14… avec 4 tours chacun, succès quand ±(e, −s, 1) apparaît parmi les premiers vecteurs de la base). Une clé à n = 120 a provoqué un arrêt numérique de fplll (« infinite loop in Babai »), sans rapport avec sa difficulté : elle a été remplacée par une nouvelle clé aléatoire. Données brutes : <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/results/lattice_thresholds.csv">lattice_thresholds.csv</a>.</p>
+      <p><b>L'estimation est prudente.</b> À chaque taille, l'attaque a eu besoin d'une taille de bloc supérieure de 6 à 8 à la prédiction&nbsp;: la formule suppose un attaquant un peu plus fort que le mien (BKZ progressif, 4 tours par taille de bloc). C'est ce qu'on attend d'une formule qui sert à dimensionner un standard de sécurité&nbsp;: si elle se trompe, c'est en faveur du défenseur. À n = 80, LLL seul suffisait presque&nbsp;; mon protocole démarre BKZ à β = 10, cette taille n'est donc pas comptée.</p>
+      <p><b>L'extrapolation est brutale.</b> Chaque +15 sur β a multiplié le temps par clé par environ 8. ML-KEM-768 demande β ≈ 623, soit environ 2<sup>182</sup> opérations élémentaires. Sur un supercalculateur exascale (10<sup>18</sup> opérations par seconde), cela fait environ 2 × 10<sup>29</sup> ans, dix milliards de milliards de fois l'âge de l'univers. Et aucun algorithme quantique connu ne fait fondamentalement mieux sur ces réseaux&nbsp;: c'est tout l'intérêt de ML-KEM.</p>
+      <p class="small muted">Méthode&nbsp;: <code>python -m pqc.lattice study</code> (fpylll 0.6, LLL puis BKZ-10, 12, 14… avec 4 tours chacun, succès quand ±(e, −s, 1) apparaît parmi les premiers vecteurs de la base). Une clé à n = 120 a provoqué un arrêt numérique de fplll («&nbsp;infinite loop in Babai&nbsp;»), sans rapport avec sa difficulté&nbsp;: elle a été remplacée par une nouvelle clé aléatoire. Données brutes&nbsp;: <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/results/lattice_thresholds.csv">lattice_thresholds.csv</a>.</p>
     </div>
   </div>
 </section>
@@ -749,7 +749,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">L'outil</p>
     <h2>Ce que fait pqc-readiness</h2>
     <div class="prose">
-      <p>Une migration commence toujours par un <b>inventaire</b> : savoir où se trouve la cryptographie vulnérable. pqc-readiness l'automatise sur deux fronts, le code source et les serveurs exposés, puis assemble le tout dans un tableau de bord.</p>
+      <p>Une migration commence toujours par un <b>inventaire</b>&nbsp;: savoir où se trouve la cryptographie vulnérable. pqc-readiness l'automatise sur deux fronts, le code source et les serveurs exposés, puis assemble le tout dans un tableau de bord.</p>
     </div>
 
     <figure class="figure">
@@ -767,8 +767,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <text x="100" y="117" text-anchor="middle" font-size="12.5" fill="#4E5D74">Rust, PHP, Docker, configs…</text>
           <rect x="232" y="40" width="250" height="96" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
           <text x="357" y="66" text-anchor="middle" font-weight="600" fill="#13233A">pqc scan</text>
-          <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python : arbre syntaxique (AST)</text>
-          <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Autres : motifs, sans commentaires</text>
+          <text x="357" y="88" text-anchor="middle" font-size="12.5" fill="#4E5D74">Python&nbsp;: arbre syntaxique (AST)</text>
+          <text x="357" y="105" text-anchor="middle" font-size="12.5" fill="#4E5D74">Autres&nbsp;: motifs, sans commentaires</text>
           <text x="357" y="122" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ dépendances, certificats, clés</text>
           <rect x="532" y="40" width="230" height="96" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
           <text x="647" y="72" text-anchor="middle" font-weight="600" fill="#13233A">Inventaire</text>
@@ -785,13 +785,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <text x="357" y="258" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ certificat, version, suite</text>
           <rect x="532" y="176" width="230" height="96" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
           <text x="647" y="208" text-anchor="middle" font-weight="600" fill="#13233A">Score TLS /100</text>
-          <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantique : oui / non</text>
+          <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantique&nbsp;: oui / non</text>
           <text x="647" y="247" text-anchor="middle" font-size="12.5" fill="#4E5D74">constats par gravité</text>
           <!-- dashboard -->
           <rect x="812" y="108" width="178" height="96" rx="5" fill="#13233A"/>
           <text x="901" y="146" text-anchor="middle" font-weight="600" fill="#fff">pqc dashboard</text>
           <text x="901" y="168" text-anchor="middle" font-size="12.5" fill="#B8C5D6">fichier HTML hors ligne</text>
-          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">pqc diff : avant/après</text>
+          <text x="901" y="185" text-anchor="middle" font-size="12.5" fill="#B8C5D6">pqc diff&nbsp;: avant/après</text>
           <g stroke="#4E5D74" stroke-width="1.6" fill="none">
             <path d="M190 88 L228 88" marker-end="url(#a2)"/>
             <path d="M482 88 L528 88" marker-end="url(#a2)"/>
@@ -808,22 +808,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="prose">
       <ul>
         <li><b>Dépendances.</b> <code>pqc scan</code> lit aussi 7 sortes de manifestes (<code>requirements.txt</code>, <code>pyproject.toml</code>, <code>package.json</code>, <code>go.mod</code>, <code>pom.xml</code>, <code>Cargo.toml</code>, <code>.csproj</code>) et leurs fichiers de verrouillage, et indique quelles bibliothèques et plateformes gèrent déjà ML-KEM ou ML-DSA, face à la première version qui le fait, avec sa source.</li>
-        <li><b>Certificats et clés privées</b> restés dans le dépôt : type et taille de clé, signature, expiration. Une clé privée est décrite, jamais recopiée.</li>
+        <li><b>Certificats et clés privées</b> restés dans le dépôt&nbsp;: type et taille de clé, signature, expiration. Une clé privée est décrite, jamais recopiée.</li>
         <li><b>En CI.</b> Une GitHub Action commente chaque pull request avec ce qu'elle ajoute et retire, envoie les alertes à GitHub code scanning (SARIF) et joint la CBOM, le dashboard et la page avant/après. Un hook pre-commit bloque un commit qui ajoute de la crypto vulnérable ou une clé privée.</li>
         <li><b>Vos exceptions, au grand jour.</b> Une ligne marquée <code>pqc: ignore</code>, ou un nom inscrit dans <code>pqc-ignore.txt</code> parce qu'il veut dire autre chose dans votre projet, n'est plus compté. Chaque rapport dit quand même ce qui a été ignoré, combien de fois et pourquoi, et ne le présente jamais comme corrigé.</li>
-        <li><b>Avant et après.</b> <code>pqc diff</code> compare deux scans : ce qu'une migration a corrigé, ce qui reste, ce qui est nouveau. <a href="diff.html">Voir l'exemple sur l'application de démo</a>.</li>
+        <li><b>Avant et après.</b> <code>pqc diff</code> compare deux scans&nbsp;: ce qu'une migration a corrigé, ce qui reste, ce qui est nouveau. <a href="diff.html">Voir l'exemple sur l'application de démo</a>.</li>
       </ul>
     </div>
 
-    <h3>Sous le capot : comment savoir si un serveur est protégé</h3>
+    <h3>Sous le capot&nbsp;: comment savoir si un serveur est protégé</h3>
     <div class="split">
       <div class="prose">
-        <p>Les bibliothèques TLS installées sur une machine ne savent pas toujours négocier ML-KEM : avec OpenSSL 3.0, impossible. Plutôt que d'en dépendre, <code>pqc tls</code> <b>fabrique lui-même</b> le premier message de la poignée de main TLS 1.3, octet par octet. Il y place une vraie clé publique ML-KEM-768 et une vraie clé X25519, puis lit la réponse du serveur.</p>
-        <p>Trois réponses sont possibles :</p>
+        <p>Les bibliothèques TLS installées sur une machine ne savent pas toujours négocier ML-KEM&nbsp;: avec OpenSSL 3.0, impossible. Plutôt que d'en dépendre, <code>pqc tls</code> <b>fabrique lui-même</b> le premier message de la poignée de main TLS 1.3, octet par octet. Il y place une vraie clé publique ML-KEM-768 et une vraie clé X25519, puis lit la réponse du serveur.</p>
+        <p>Trois réponses sont possibles&nbsp;:</p>
         <ul>
-          <li>le serveur choisit <code>0x11EC</code> : il est protégé ;</li>
-          <li>il renvoie un <b>HelloRetryRequest</b> qui réclame X25519 seul : TLS 1.3 classique ;</li>
-          <li>il répond par une alerte <code>protocol_version</code> : il ne parle même pas TLS 1.3.</li>
+          <li>le serveur choisit <code>0x11EC</code>&nbsp;: il est protégé&nbsp;;</li>
+          <li>il renvoie un <b>HelloRetryRequest</b> qui réclame X25519 seul&nbsp;: TLS 1.3 classique&nbsp;;</li>
+          <li>il répond par une alerte <code>protocol_version</code>&nbsp;: il ne parle même pas TLS 1.3.</li>
         </ul>
       </div>
       <figure class="figure" style="margin-top:0">
@@ -835,29 +835,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <line x1="440" y1="30" x2="440" y2="320" stroke="#D3DAE3" stroke-width="2"/>
           <path d="M62 66 L436 66" stroke="#13233A" stroke-width="1.6" marker-end="url(#a3)"/>
           <text x="250" y="54" text-anchor="middle" font-size="13.5" font-weight="600" fill="#13233A">ClientHello · TLS 1.3</text>
-          <text x="250" y="86" text-anchor="middle" font-size="12" fill="#4E5D74">groupes proposés : 0x11EC, X25519, P-256</text>
-          <text x="250" y="102" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC : 1 216 octets</text>
+          <text x="250" y="86" text-anchor="middle" font-size="12" fill="#4E5D74">groupes proposés&nbsp;: 0x11EC, X25519, P-256</text>
+          <text x="250" y="102" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC&nbsp;: 1&nbsp;216 octets</text>
           <g font-size="12.5">
             <path d="M438 146 L64 146" stroke="#0F7C6C" stroke-width="1.6" marker-end="url(#a3)"/>
             <text x="250" y="138" text-anchor="middle" font-weight="600" fill="#0F7C6C">ServerHello · groupe 0x11EC</text>
-            <text x="250" y="163" text-anchor="middle" fill="#4E5D74">1 120 octets (chiffré ML-KEM + X25519) : protégé</text>
+            <text x="250" y="163" text-anchor="middle" fill="#4E5D74">1&nbsp;120 octets (chiffré ML-KEM + X25519)&nbsp;: protégé</text>
             <path d="M438 214 L64 214" stroke="#C9780F" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="5 4"/>
             <text x="250" y="206" text-anchor="middle" font-weight="600" fill="#9A5A06">HelloRetryRequest · X25519</text>
             <text x="250" y="231" text-anchor="middle" fill="#4E5D74">TLS 1.3 sans post-quantique</text>
             <path d="M438 282 L64 282" stroke="#B8323A" stroke-width="1.6" marker-end="url(#a3)" stroke-dasharray="2 4"/>
             <text x="250" y="274" text-anchor="middle" font-weight="600" fill="#B8323A">Alerte protocol_version</text>
-            <text x="250" y="299" text-anchor="middle" fill="#4E5D74">pas de TLS 1.3 : configuration ancienne</text>
+            <text x="250" y="299" text-anchor="middle" fill="#4E5D74">pas de TLS 1.3&nbsp;: configuration ancienne</text>
           </g>
         </svg>
       </figure>
     </div>
 
-    <p class="small muted" style="margin-bottom:6px">Contenu du key_share envoyé (1 216 octets) :</p>
+    <p class="small muted" style="margin-bottom:6px">Contenu du key_share envoyé (1&nbsp;216 octets)&nbsp;:</p>
     <div class="bytes" role="img" aria-label="1216 octets : 1184 octets de clé publique ML-KEM-768 suivis de 32 octets de clé publique X25519">
-      <div class="kem" style="flex:1184">clé publique ML-KEM-768 · 1 184 octets</div>
+      <div class="kem" style="flex:1184">clé publique ML-KEM-768 · 1&nbsp;184 octets</div>
       <div class="x" style="flex:32;min-width:96px">X25519 · 32 o</div>
     </div>
-    <p class="small muted">À comparer aux 32 octets d'un échange X25519 seul : 38 fois plus de données, pour une protection qui dure.</p>
+    <p class="small muted">À comparer aux 32 octets d'un échange X25519 seul&nbsp;: 38 fois plus de données, pour une protection qui dure.</p>
   </div>
 </section>
 
@@ -867,7 +867,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Essayer</p>
     <h2>Analysez un extrait de code</h2>
     <div class="prose">
-      <p>Collez du code ou choisissez un exemple. L'analyse se fait entièrement dans votre navigateur : rien n'est envoyé. Elle utilise les vraies règles de <code>pqc scan</code>, générées depuis son code, pour 22 langages et fichiers de configuration au choix (de Python et Java aux Dockerfiles, nginx et <code>sshd_config</code>) : un test vérifie que la page et l'outil donnent les mêmes constats et le même score sur les 120 fichiers des corpus de fiabilité. L'outil en ligne de commande va plus loin sur Python : il lit l'arbre syntaxique au lieu de chercher des motifs.</p>
+      <p>Collez du code ou choisissez un exemple. L'analyse se fait entièrement dans votre navigateur&nbsp;: rien n'est envoyé. Elle utilise les vraies règles de <code>pqc scan</code>, générées depuis son code, pour 22 langages et fichiers de configuration au choix (de Python et Java aux Dockerfiles, nginx et <code>sshd_config</code>)&nbsp;: un test vérifie que la page et l'outil donnent les mêmes constats et le même score sur les 120 fichiers des corpus de fiabilité. L'outil en ligne de commande va plus loin sur Python&nbsp;: il lit l'arbre syntaxique au lieu de chercher des motifs.</p>
     </div>
 
     <div class="scanner figure">
@@ -898,14 +898,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <option value="cnf">openssl.cnf</option>
             <option value="properties">Propriétés Java</option>
           </select>
-          <button type="button" data-sample="py">Exemple : API bancaire</button>
-          <button type="button" data-sample="java">Exemple : paiement Java</button>
-          <button type="button" data-sample="clean">Exemple : code déjà migré</button>
-          <button type="button" data-sample="docker">Exemple : Dockerfile</button>
+          <button type="button" data-sample="py">Exemple&nbsp;: API bancaire</button>
+          <button type="button" data-sample="java">Exemple&nbsp;: paiement Java</button>
+          <button type="button" data-sample="clean">Exemple&nbsp;: code déjà migré</button>
+          <button type="button" data-sample="docker">Exemple&nbsp;: Dockerfile</button>
         </div>
         <label for="code" class="small muted" style="display:block;margin-bottom:6px">Code à analyser</label>
         <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
-        <p class="small muted" style="margin-top:8px">Astuce : ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé. Pour un nom qui veut dire autre chose dans tout un projet, <a href="#projet">scannez le projet</a> : la page construit la liste avec vous.</p>
+        <p class="small muted" style="margin-top:8px">Astuce&nbsp;: ajoutez <code># pqc: ignore</code> (ou <code>// pqc: ignore</code>) en fin de ligne pour écarter un usage assumé. Pour un nom qui veut dire autre chose dans tout un projet, <a href="#projet">scannez le projet</a>&nbsp;: la page construit la liste avec vous.</p>
       </div>
       <div class="panel" aria-live="polite">
         <div class="score-line">
@@ -919,7 +919,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="project" id="projet">
       <h3>Scanner tout un projet</h3>
       <div class="prose">
-        <p>Choisissez un dossier ou déposez-le ci-dessous : les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build, le code de test, les copies de code tiers et les fichiers de traduction, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key) : une clé privée est décrite, jamais copiée. Ce que seul l'outil en ligne de commande fait : lire les fichiers Python par leur arbre syntaxique (la page va ligne par ligne), lire les fichiers de plus de 1 Mo, et exporter en SARIF pour GitHub.</p>
+        <p>Choisissez un dossier ou déposez-le ci-dessous&nbsp;: les fichiers sont lus et analysés dans cette page, rien n'est envoyé. La page choisit les fichiers comme <code>pqc scan</code> (elle laisse de côté <code>node_modules</code>, les environnements virtuels, les dossiers de build, le code de test, les copies de code tiers et les fichiers de traduction, et lit les mêmes types de fichiers) et calcule le même score. Elle vérifie aussi les manifestes de dépendances et les fichiers de verrouillage (requirements.txt, pyproject.toml, package.json et ses fichiers de verrouillage, pom.xml, go.mod, Cargo.toml, .csproj) comme l'outil. Et elle lit les certificats et les clés privées (.pem, .crt, .cer, .der, .key)&nbsp;: une clé privée est décrite, jamais copiée. Ce que seul l'outil en ligne de commande fait&nbsp;: lire les fichiers Python par leur arbre syntaxique (la page va ligne par ligne), lire les fichiers de plus de 1 Mo, et exporter en SARIF pour GitHub.</p>
       </div>
       <div class="drop" id="drop">
         <p class="drop-title">Déposez un dossier de projet ici</p>
@@ -943,18 +943,18 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <button type="button" id="pCbom">Télécharger le CBOM</button>
           <span class="small muted" id="pCopied" role="status"></span>
         </div>
-        <p class="small muted">Le tableau de bord s'ouvre dans un nouvel onglet, construit ici à partir de vos fichiers : imprimez-le ou enregistrez-le en PDF depuis cet onglet. Le rapport JSON est celui qu'écrit <code>pqc scan</code> ; le CBOM est l'inventaire CycloneDX 1.6 que certaines organisations demandent avant une migration.</p>
+        <p class="small muted">Le tableau de bord s'ouvre dans un nouvel onglet, construit ici à partir de vos fichiers&nbsp;: imprimez-le ou enregistrez-le en PDF depuis cet onglet. Le rapport JSON est celui qu'écrit <code>pqc scan</code>&nbsp;; le CBOM est l'inventaire CycloneDX 1.6 que certaines organisations demandent avant une migration.</p>
         <div id="pDeps" class="ptab"></div>
         <div id="pCerts" class="ptab"></div>
         <details class="pignore" id="pIgnore" hidden>
-          <summary>Un de ces noms n'est pas de la cryptographie dans votre projet ?</summary>
-          <p class="small muted">Dans PostgreSQL, <code>dsa</code> désigne une zone de mémoire, pas une signature. Touchez un nom trouvé dans vos fichiers pour ne plus le compter ici : le score suit. Les clés, les signatures et les noms d'autres algorithmes (dsa_private_key, EdDSA, HMAC-SHA1) restent comptés.</p>
+          <summary>Un de ces noms n'est pas de la cryptographie dans votre projet&nbsp;?</summary>
+          <p class="small muted">Dans PostgreSQL, <code>dsa</code> désigne une zone de mémoire, pas une signature. Touchez un nom trouvé dans vos fichiers pour ne plus le compter ici&nbsp;: le score suit. Les clés, les signatures et les noms d'autres algorithmes (dsa_private_key, EdDSA, HMAC-SHA1) restent comptés.</p>
           <div class="words" id="pWords" role="group" aria-label="Noms trouvés dans vos fichiers"></div>
-          <label for="pList">La liste du projet : un nom par ligne, puis la raison. Si le nom désigne aussi l'algorithme ailleurs dans le projet, limitez-le à un dossier ou à un fichier : <code>dsa in src/: mémoire partagée</code>.</label>
+          <label for="pList">La liste du projet&nbsp;: un nom par ligne, puis la raison. Si le nom désigne aussi l'algorithme ailleurs dans le projet, limitez-le à un dossier ou à un fichier&nbsp;: <code>dsa in src/: mémoire partagée</code>.</label>
           <textarea id="pList" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="dsa: zones de mémoire partagée, pas la signature"></textarea>
           <p class="small muted" id="pIgnMsg" role="status"></p>
           <details class="seen" id="pSeen" hidden><summary id="pSeenH"></summary><div id="pSeenList"></div></details>
-          <div class="toolbar"><button type="button" id="pIgnSave">Télécharger pqc-ignore.txt</button><span class="small muted">À placer à la racine du projet : l'outil, l'Action GitHub, le hook de commit et cette page l'appliquent.</span></div>
+          <div class="toolbar"><button type="button" id="pIgnSave">Télécharger pqc-ignore.txt</button><span class="small muted">À placer à la racine du projet&nbsp;: l'outil, l'Action GitHub, le hook de commit et cette page l'appliquent.</span></div>
         </details>
         <div id="pFiles"></div>
       </div>
@@ -968,8 +968,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Classement réel</p>
     <h2>35 sites français passés au scanner</h2>
     <div class="prose">
-      <p>Le 27 novembre 2026, <code>pqc tls</code> a interrogé 35 sites que les Français utilisent tous les jours : banques, néobanques, services publics, grands services en ligne, plus cinq géants de la tech en référence. Pour chacun, une seule poignée de main TLS, exactement comme un navigateur. La question posée : <b>le trafic est-il déjà protégé contre « récolter maintenant, déchiffrer plus tard » ?</b></p>
-      <p><b>25 sites sur 35 le sont, soit 71 %.</b></p>
+      <p>Le 27 novembre 2026, <code>pqc tls</code> a interrogé 35 sites que les Français utilisent tous les jours&nbsp;: banques, néobanques, services publics, grands services en ligne, plus cinq géants de la tech en référence. Pour chacun, une seule poignée de main TLS, exactement comme un navigateur. La question posée&nbsp;: <b>le trafic est-il déjà protégé contre «&nbsp;récolter maintenant, déchiffrer plus tard&nbsp;»&nbsp;?</b></p>
+      <p><b>25 sites sur 35 le sont, soit 71&nbsp;%.</b></p>
     </div>
 
     <div class="cat-bars" id="catBars" role="img" aria-label="Part des sites protégés par catégorie"></div>
@@ -977,13 +977,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
     <h3>Ce qui ressort</h3>
     <ul class="findings-list">
-      <li><b>Les trois seuls sites encore bloqués en TLS 1.2 sont des grandes banques</b> : Crédit Agricole, Crédit Mutuel et CIC. Sans TLS 1.3, aucun échange post-quantique n'est possible. Crédit Mutuel et CIC, du même groupe, présentent exactement la même configuration.</li>
+      <li><b>Les trois seuls sites encore bloqués en TLS 1.2 sont des grandes banques</b>&nbsp;: Crédit Agricole, Crédit Mutuel et CIC. Sans TLS 1.3, aucun échange post-quantique n'est possible. Crédit Mutuel et CIC, du même groupe, présentent exactement la même configuration.</li>
       <li><b>Dans un même groupe, la cohérence varie.</b> BNP Paribas (espace client et Hello bank!) et BPCE (Caisse d'Épargne et Banque Populaire) sont entièrement protégés. LCL l'est aussi, alors que le site de sa maison mère, credit-agricole.fr, ne l'est pas.</li>
-      <li><b>Les néobanques sont en avance</b> : Qonto, N26, Revolut et Fortuneo sont protégées. BoursoBank fait exception : TLS 1.3, mais avec X25519 seul.</li>
-      <li><b>Services publics : 7 sur 10.</b> impots.gouv.fr, ameli, FranceConnect, Légifrance, Urssaf, l'Élysée et le site de l'ANSSI sont protégés. L'ANTS, qui délivre passeports et permis, la CAF et Service-Public.gouv.fr ne le sont pas encore.</li>
-      <li><b>L'hébergement fait souvent le travail.</b> Les 5 sites dont le certificat est émis par Amazon et les 4 dont il est émis par Google Trust Services sont tous protégés : chez les grands fournisseurs cloud et CDN, la migration arrive souvent sans action du client. C'est un indice, pas une preuve, car l'émetteur du certificat ne dit pas tout de l'infrastructure.</li>
-      <li><b>Même GitHub n'y est pas encore</b> : TLS 1.3 avec X25519 seul.</li>
-      <li><b>Aucun site n'a de certificat post-quantique</b>, et c'est normal : aucun navigateur ne les accepte encore. Ce classement porte uniquement sur l'échange de clés, la partie qui compte pour les données interceptées aujourd'hui.</li>
+      <li><b>Les néobanques sont en avance</b>&nbsp;: Qonto, N26, Revolut et Fortuneo sont protégées. BoursoBank fait exception&nbsp;: TLS 1.3, mais avec X25519 seul.</li>
+      <li><b>Services publics&nbsp;: 7 sur 10.</b> impots.gouv.fr, ameli, FranceConnect, Légifrance, Urssaf, l'Élysée et le site de l'ANSSI sont protégés. L'ANTS, qui délivre passeports et permis, la CAF et Service-Public.gouv.fr ne le sont pas encore.</li>
+      <li><b>L'hébergement fait souvent le travail.</b> Les 5 sites dont le certificat est émis par Amazon et les 4 dont il est émis par Google Trust Services sont tous protégés&nbsp;: chez les grands fournisseurs cloud et CDN, la migration arrive souvent sans action du client. C'est un indice, pas une preuve, car l'émetteur du certificat ne dit pas tout de l'infrastructure.</li>
+      <li><b>Même GitHub n'y est pas encore</b>&nbsp;: TLS 1.3 avec X25519 seul.</li>
+      <li><b>Aucun site n'a de certificat post-quantique</b>, et c'est normal&nbsp;: aucun navigateur ne les accepte encore. Ce classement porte uniquement sur l'échange de clés, la partie qui compte pour les données interceptées aujourd'hui.</li>
     </ul>
 
     <h3>Le détail, site par site</h3>
@@ -995,7 +995,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </table>
     </div>
 
-    <p class="note" style="margin-top:18px">Mesure ponctuelle du 27/11/2026, depuis une connexion en France. Un seul domaine par organisation : un espace client peut être configuré différemment du site vitrine. Les résultats peuvent varier selon le point d'accès d'un CDN. Ne pas être protégé n'est pas une faille exploitable aujourd'hui : c'est une exposition future pour le trafic enregistré. Pour 3 sites (LCL, La Banque Postale, ANSSI), la chaîne de certificats n'a pas pu être vérifiée par un client standard alors qu'un navigateur la complète : cela compte pour −5, pas pour une invalidité. <a href="../data/classement_2026-11-27.json">Données brutes (JSON)</a> · <a href="classement.html">Dashboard interactif</a></p>
+    <p class="note" style="margin-top:18px">Mesure ponctuelle du 27/11/2026, depuis une connexion en France. Un seul domaine par organisation&nbsp;: un espace client peut être configuré différemment du site vitrine. Les résultats peuvent varier selon le point d'accès d'un CDN. Ne pas être protégé n'est pas une faille exploitable aujourd'hui&nbsp;: c'est une exposition future pour le trafic enregistré. Pour 3 sites (LCL, La Banque Postale, ANSSI), la chaîne de certificats n'a pas pu être vérifiée par un client standard alors qu'un navigateur la complète&nbsp;: cela compte pour −5, pas pour une invalidité. <a href="../data/classement_2026-11-27.json">Données brutes (JSON)</a> · <a href="classement.html">Dashboard interactif</a></p>
   </div>
 </section>
 
@@ -1006,19 +1006,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <p class="kicker">Observatoire</p>
     <h2>L'observatoire français du post-quantique</h2>
     <div class="prose">
-      <p>Le classement ci-dessus est une photo de 35 sites. L'observatoire est un film : chaque mois, un robot fait passer le même test à environ 460 domaines français de douze secteurs, des ministères aux hôpitaux, des universités aux enseignes, et publie le résultat ici automatiquement. Mois après mois, il montre qui migre, à quelle vitesse, et qui reste à la traîne.</p>
-      <p class="small"><a href="feed.xml">Suivre chaque mois (flux RSS / Atom)</a> : un court résumé par mesure, avec les sites passés au post-quantique. Un site absent de la liste ? <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">Testez-le ici</a>.</p>
+      <p>Le classement ci-dessus est une photo de 35 sites. L'observatoire est un film&nbsp;: chaque mois, un robot fait passer le même test à environ 460 domaines français de douze secteurs, des ministères aux hôpitaux, des universités aux enseignes, et publie le résultat ici automatiquement. Mois après mois, il montre qui migre, à quelle vitesse, et qui reste à la traîne.</p>
+      <p class="small"><a href="feed.xml">Suivre chaque mois (flux RSS / Atom)</a>&nbsp;: un court résumé par mesure, avec les sites passés au post-quantique. Un site absent de la liste&nbsp;? <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">Testez-le ici</a>.</p>
     </div>
     <div id="obsRoot" data-src="../data/observatory.json">
       <div class="obs-hero"><span id="obsBig">…</span><span id="obsSub">Chargement…</span></div>
       <h3>La France face au monde</h3>
       <div id="obsWorld" class="obs-world"></div>
       <h3 id="europe">La France et ses voisins</h3>
-      <p class="small muted">Même règle pour chaque pays, France comprise : les 500 sites les mieux classés de chaque extension nationale (.fr, .de, .es, .it, .nl, .be) dans la liste <a href="https://tranco-list.eu">Tranco</a>, testés comme la référence mondiale. Une extension n'est pas exactement un pays : beaucoup d'entreprises françaises utilisent un .com, par exemple.</p>
+      <p class="small muted">Même règle pour chaque pays, France comprise&nbsp;: les 500 sites les mieux classés de chaque extension nationale (.fr, .de, .es, .it, .nl, .be) dans la liste <a href="https://tranco-list.eu">Tranco</a>, testés comme la référence mondiale. Une extension n'est pas exactement un pays&nbsp;: beaucoup d'entreprises françaises utilisent un .com, par exemple.</p>
       <div id="obsEurope" class="obs-world"></div>
-      <p class="small muted">Taux parmi les domaines joignables. La référence mondiale est la liste <a href="https://tranco-list.eu/">Tranco</a> des sites les plus visités, mesurée le même jour depuis la même machine. ≠ dans la recherche signale les sites dont les deux noms (avec et sans www) donnent des résultats différents ; le site est crédité du meilleur.</p>
+      <p class="small muted">Taux parmi les domaines joignables. La référence mondiale est la liste <a href="https://tranco-list.eu/">Tranco</a> des sites les plus visités, mesurée le même jour depuis la même machine. ≠ dans la recherche signale les sites dont les deux noms (avec et sans www) donnent des résultats différents&nbsp;; le site est crédité du meilleur.</p>
       <h3>Le prix du post-quantique</h3>
-      <p class="small muted">Combien coûte la protection, sur de vrais serveurs ? Les clés ML-KEM sont grosses : le premier message du navigateur grossit d'environ un kilo-octet, et la réponse du serveur aussi.</p>
+      <p class="small muted">Combien coûte la protection, sur de vrais serveurs&nbsp;? Les clés ML-KEM sont grosses&nbsp;: le premier message du navigateur grossit d'environ un kilo-octet, et la réponse du serveur aussi.</p>
       <div id="obsCost"></div>
       <div class="obs-grid">
         <div>
@@ -1045,11 +1045,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </div>
         <div>
           <h3>L'effet hébergeur</h3>
-          <p class="small muted">Part des domaines protégés selon l'autorité de certification. Les grands fournisseurs de cloud et de CDN activent souvent le post-quantique pour leurs clients ; l'émetteur du certificat est un indice sur l'infrastructure, pas une preuve.</p>
+          <p class="small muted">Part des domaines protégés selon l'autorité de certification. Les grands fournisseurs de cloud et de CDN activent souvent le post-quantique pour leurs clients&nbsp;; l'émetteur du certificat est un indice sur l'infrastructure, pas une preuve.</p>
           <div id="obsIssuers"></div>
         </div>
       </div>
-      <p class="note">Méthode : un ClientHello TLS 1.3 proposant X25519MLKEM768, plus une poignée de main standard, par domaine et par mois, depuis une machine GitHub Actions (Microsoft Azure, en général aux États-Unis : un CDN peut y servir un autre point d'accès qu'en France). Chaque site est testé sous ses deux noms, <code>www.exemple.fr</code> et <code>exemple.fr</code>, qui peuvent être servis par des serveurs différents, réglés différemment : le site est crédité du meilleur résultat, et les différences sont listées dans « Les sites à moitié protégés ». Les domaines injoignables sont exclus de tous les taux. La liste des domaines, le code et chaque mesure mensuelle sont publics : <a href="https://github.com/Gabriel-ESILV/pqc-readiness/tree/main/data">data/</a>. Pour ajouter ou retirer un domaine, ouvrez une issue sur GitHub.</p>
+      <p class="note">Méthode&nbsp;: un ClientHello TLS 1.3 proposant X25519MLKEM768, plus une poignée de main standard, par domaine et par mois, depuis une machine GitHub Actions (Microsoft Azure, en général aux États-Unis&nbsp;: un CDN peut y servir un autre point d'accès qu'en France). Chaque site est testé sous ses deux noms, <code>www.exemple.fr</code> et <code>exemple.fr</code>, qui peuvent être servis par des serveurs différents, réglés différemment&nbsp;: le site est crédité du meilleur résultat, et les différences sont listées dans «&nbsp;Les sites à moitié protégés&nbsp;». Les domaines injoignables sont exclus de tous les taux. La liste des domaines, le code et chaque mesure mensuelle sont publics&nbsp;: <a href="https://github.com/Gabriel-ESILV/pqc-readiness/tree/main/data">data/</a>. Pour ajouter ou retirer un domaine, ouvrez une issue sur GitHub.</p>
     </div>
   </div>
 </section>
@@ -1071,8 +1071,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       </table>
     </div>
     <div class="prose">
-      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue. Pour tester un site sans rien installer, <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">ouvrez une issue « Tester mon site »</a> (compte GitHub gratuit) : un robot répond en une minute environ, avec le verdict pour le site et son jumeau en www.</p>
-      <p>Les <b>signatures</b> (certificats) sont l'étape suivante, et la plus difficile : aucun navigateur ne les gère encore, et Chrome explore une autre architecture de certificats plutôt que d'ajouter des certificats ML-DSA classiques. Le scanner signale donc le type de certificat, sans le pénaliser.</p>
+      <p>Le chiffrement post-quantique ne dépend donc plus que du <b>serveur</b>. Un site derrière un CDN moderne est souvent protégé sans le savoir. Un serveur interne en OpenSSL 3.0, un vieux répartiteur de charge ou un équipement réseau d'entreprise ne l'est pas. C'est précisément ce que <code>pqc tls</code> distingue. Pour tester un site sans rien installer, <a href="https://github.com/Gabriel-ESILV/pqc-readiness/issues/new?template=site-check.yml">ouvrez une issue «&nbsp;Tester mon site&nbsp;»</a> (compte GitHub gratuit)&nbsp;: un robot répond en une minute environ, avec le verdict pour le site et son jumeau en www.</p>
+      <p>Les <b>signatures</b> (certificats) sont l'étape suivante, et la plus difficile&nbsp;: aucun navigateur ne les gère encore, et Chrome explore une autre architecture de certificats plutôt que d'ajouter des certificats ML-DSA classiques. Le scanner signale donc le type de certificat, sans le pénaliser.</p>
     </div>
 
     <h3>Validation de l'outil</h3>
@@ -1086,27 +1086,29 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </tbody>
       </table>
     </div>
-    <p class="note">Les 10 points manquants du serveur « protégé » viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
+    <p class="note">Les 10 points manquants du serveur «&nbsp;protégé&nbsp;» viennent de son certificat auto-signé, utilisé pour les tests. Un site public bien configuré atteint 100. Les trois cas sont rejoués automatiquement à chaque modification du code (GitHub Actions).</p>
 
     <h3>La fiabilité du scanner, mesurée sur de vrais projets</h3>
     <div class="prose">
-      <p>Le test qui compte, c'est du code que le scanner n'a jamais vu, écrit par des gens qui n'en ont jamais entendu parler. Il a été lancé sur <b>78 projets open source</b> dans 14 langages, de curl et PostgreSQL à WordPress et Discourse, en trois manches de 26 (23 décembre 2026). La liste de chaque manche a été enregistrée avant le moindre scan ; des lignes ont ensuite été tirées au hasard et lues une par une, et les erreurs d'une manche ont été corrigées avant la suivante.</p>
+      <p>Le test qui compte, c'est du code que le scanner n'a jamais vu, écrit par des gens qui n'en ont jamais entendu parler. Il a été lancé sur <b>104 projets open source</b> dans 14 langages, de curl et PostgreSQL à WordPress et Spring Boot, en quatre manches de 26 (23 décembre 2026). La liste de chaque manche a été enregistrée avant le moindre scan&nbsp;; des lignes ont ensuite été tirées au hasard et lues une par une, et les erreurs d'une manche ont été corrigées avant la suivante.</p>
     </div>
     <div class="table-wrap"><table class="fit"><thead><tr><th>Manche de 26 projets</th><th class="num">Fausses alertes</th><th class="num">Précision</th><th class="num">Rappel (au plus)</th></tr></thead><tbody>
-      <tr><td>1 : Rails, nginx, Hugo, Jenkins, Ansible…</td><td class="num">85 sur 521</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
-      <tr><td>2 : curl, Git, Symfony, Discourse, Tomcat…</td><td class="num">86 sur 553</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
-      <tr><td>3 : PostgreSQL, WordPress, Kafka, Mastodon…</td><td class="num">38 sur 299</td><td class="num"><b>0,87</b></td><td class="num">0,98</td></tr>
+      <tr><td>1&nbsp;: Rails, nginx, Hugo, Jenkins, Ansible…</td><td class="num">85 sur 521</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
+      <tr><td>2&nbsp;: curl, Git, Symfony, Discourse, Tomcat…</td><td class="num">86 sur 553</td><td class="num"><b>0,84</b></td><td class="num">0,96</td></tr>
+      <tr><td>3&nbsp;: PostgreSQL, WordPress, Kafka, Mastodon…</td><td class="num">38 sur 299</td><td class="num"><b>0,87</b></td><td class="num">0,98</td></tr>
+      <tr><td>4&nbsp;: systemd, Spring Boot, Helm, Zulip, Godot…</td><td class="num">32 sur 311</td><td class="num"><b>0,90</b></td><td class="num">0,96</td></tr>
     </tbody></table></div>
     <div class="prose">
-      <p>Sur un projet qu'il n'a jamais vu, <b>environ un constat sur sept est donc faux</b>. Les erreurs viennent par paquets : dans 14 des 23 projets de la dernière manche où quelque chose a été trouvé, aucune des lignes lues n'était une fausse alerte, alors que dans d'autres un mot veut dire autre chose. DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL ; <code>sha1</code> est un identifiant de commit dans Git. Quand un nom n'est pas de la cryptographie dans votre projet, <a href="#projet">une ligne suffit à le dire</a>. Le rappel est un maximum : un manque ne se voit que si une recherche plus large connaît le nom. Avec les règles d'aujourd'hui, les mêmes lignes donnent 0,97 et 0,99, mais ce chiffre flatte le scanner, puisqu'elles ont servi à le corriger.</p>
-      <p>Avant cela, <b>14 manches</b> sur du code écrit pour l'occasion et étiqueté à la main ont donné une précision de 0,96 à 1,00 et un rappel de 0,77 à 1,00 (la dernière : 50 usages sur 50, aucune fausse alerte). Ces scores étaient trop flatteurs, d'où les vrais projets. Chaque verdict et chaque erreur sont publiés dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur les 260 000 fichiers de ces projets autres que Python.</p>
+      <p>Sur un projet qu'il n'a jamais vu, <b>environ un constat sur dix est donc faux</b>, d'après la dernière manche&nbsp;; sur les quatre, c'était un sur sept. Le progrès n'est pas encore prouvé&nbsp;: avec 311 lignes lues, le vrai chiffre de la dernière manche se situe entre 0,83 et 0,95. Les erreurs viennent par paquets&nbsp;: dans 12 des 24 projets de cette manche où quelque chose a été trouvé, aucune des lignes lues n'était une fausse alerte, alors que dans d'autres un mot veut dire autre chose. DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL&nbsp;; <code>sha1</code> est un identifiant de commit dans Git. Quand un nom n'est pas de la cryptographie dans votre projet, <a href="#projet">une ligne suffit à le dire</a>. Le rappel est un maximum&nbsp;: un manque ne se voit que si une recherche plus large connaît le nom. Avec les règles d'aujourd'hui, les mêmes lignes donnent 0,97 et 0,99, mais ce chiffre flatte le scanner, puisqu'elles ont servi à le corriger.</p>
+      <p>Un nom que la recherche plus large ne connaît pas non plus reste invisible. Le scanner a donc aussi été interrogé sur <b>4&nbsp;684 noms, un par un</b>&nbsp;: les fonctions de 36 bibliothèques de cryptographie, les noms enregistrés dans les standards (clés web, TLS, IPsec, certificats) et les valeurs que prennent deux clouds. Chaque liste a été mesurée avant de servir à étendre les règles&nbsp;: 62&nbsp;%, puis 77&nbsp;%, puis 76&nbsp;% de ses noms étaient connus. <code>DH_new</code> d'OpenSSL, <code>crypto_box</code> de NaCl et <code>P-256</code>, la courbe habituelle des clés web, manquaient. Ils sont connus maintenant, mais la prochaine bibliothèque apportera les siens&nbsp;: <b>environ un nouveau nom sur quatre passe inaperçu</b>. Les listes et ce qui manque encore sont dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/api_names/README.md">bench/api_names</a> (en anglais).</p>
+      <p>Avant cela, <b>14 manches</b> sur du code écrit pour l'occasion et étiqueté à la main ont donné une précision de 0,96 à 1,00 et un rappel de 0,77 à 1,00 (la dernière&nbsp;: 50 usages sur 50, aucune fausse alerte). Ces scores étaient trop flatteurs, d'où les vrais projets. Chaque verdict et chaque erreur sont publiés dans <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. Le scanner de cette page donne exactement les mêmes constats que l'outil en ligne de commande, vérifié sur les 392&nbsp;000 fichiers de ces projets autres que Python.</p>
     </div>
 
-    <h3>Une application bancaire « legacy »</h3>
+    <h3>Une application bancaire «&nbsp;legacy&nbsp;»</h3>
     <div class="prose">
-      <p>Le dépôt contient une petite application de démonstration volontairement mal protégée : JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
+      <p>Le dépôt contient une petite application de démonstration volontairement mal protégée&nbsp;: JWT signés en RS256, signature SHA1withRSA, 3DES, MD5 pour les mots de passe, ECDH sur P-256, AES-128. Le scanner y relève <b>10 constats</b>, dont 6 critiques, pour un score de <b>3/100 (note F)</b>.</p>
       <p><a href="dashboard.html">Ouvrir le dashboard généré pour cette démo</a></p>
-      <p>La même application après une migration réaliste et pas terminée (échange de clés et algorithmes cassés d'abord, une partie des signatures pour plus tard), comparée avec <code>pqc diff --html</code> : score 3 → 57, 9 usages corrigés, 3 encore à migrer. <a href="diff.html">Voir la page avant/après</a></p>
+      <p>La même application après une migration réaliste et pas terminée (échange de clés et algorithmes cassés d'abord, une partie des signatures pour plus tard), comparée avec <code>pqc diff --html</code>&nbsp;: score 3 → 57, 9 usages corrigés, 3 encore à migrer. <a href="diff.html">Voir la page avant/après</a></p>
     </div>
   </div>
 </section>
@@ -1119,7 +1121,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="split">
       <div class="prose">
         <h3 style="margin-top:0">Score du code</h3>
-        <p>Ce qui compte, c'est <b>quels</b> algorithmes vulnérables sont utilisés, pas combien de lignes les appellent : un gros projet ne doit pas être puni pour sa taille. Chaque algorithme distinct coûte un poids selon son risque (critique 20, élevé 8, moyen 4), majoré au plus de 2× selon l'étendue de son usage :</p>
+        <p>Ce qui compte, c'est <b>quels</b> algorithmes vulnérables sont utilisés, pas combien de lignes les appellent&nbsp;: un gros projet ne doit pas être puni pour sa taille. Chaque algorithme distinct coûte un poids selon son risque (critique 20, élevé 8, moyen 4), majoré au plus de 2× selon l'étendue de son usage&nbsp;:</p>
         <p style="font-family:var(--mono);font-size:15px;background:var(--surface);border:1px solid var(--rule);border-radius:5px;padding:12px 14px">pénalité = poids × (1 + min(1, log₂(n) / 6))<br>score = 100 − Σ pénalités</p>
         <p>RSA utilisé une fois coûte 20 points. RSA utilisé 64 fois ou plus en coûte 40, jamais davantage. La note va de A (≥ 90) à F (&lt; 20).</p>
       </div>
@@ -1144,9 +1146,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Limites assumées</h3>
     <div class="prose">
       <ul>
-        <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un mot peut vouloir dire autre chose dans un projet donné (DSA la loi européenne, <code>sha1</code> pour un identifiant de commit) : sur du code qu'il n'a jamais vu, environ un constat sur sept est faux.</li>
-        <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu : au moins 2 à 4 % des usages dans les vrais projets de la mesure.</li>
-        <li>Par défaut, le code de test, les copies de code tiers (<code>vendor/</code>, <code>third_party/</code>…) et les fichiers de traduction sont laissés de côté ; le rapport dit combien.</li>
+        <li>Hors Python, la détection repose sur des motifs. Les phrases, les URL, les imports et les noms déclarés sont mis de côté, mais un mot peut vouloir dire autre chose dans un projet donné (DSA la loi européenne, <code>sha1</code> pour un identifiant de commit)&nbsp;: sur du code qu'il n'a jamais vu, environ un constat sur dix est faux.</li>
+        <li>Un identifiant que les règles ne connaissent pas encore passe inaperçu&nbsp;: au moins 2 à 4&nbsp;% des usages dans les vrais projets de la mesure, et environ un nom sur quatre dans une bibliothèque jamais regardée auparavant.</li>
+        <li>Par défaut, le code de test, les copies de code tiers (<code>vendor/</code>, <code>third_party/</code>…) et les fichiers de traduction sont laissés de côté&nbsp;; le rapport dit combien.</li>
         <li>La cryptographie cachée dans une bibliothèque compilée, un HSM ou un service tiers n'est pas visible dans le code. L'analyse des dépendances dit quelles versions <i>peuvent</i> faire du post-quantique, pas si le code s'en sert.</li>
         <li>C'est un outil de <b>premier inventaire</b>, pas un audit de conformité.</li>
       </ul>
@@ -1161,7 +1163,7 @@ pqc tls banque.fr impots.gouv.fr --out tls         # audit des serveurs
 pqc dashboard --code rapport.json --tls tls.json   # une page HTML
 pqc diff avant.json apres.json --html diff.html    # ce qu'une migration a changé
 pqc scan . --min-score 60                          # en CI : échoue sous 60</pre>
-    <p class="note">Sur GitHub : <code>uses: Gabriel-ESILV/pqc-readiness@main</code> dans un workflow (commentaire de pull request, code scanning, pages HTML, <code>lang: fr</code>). Avant chaque commit : le hook pre-commit <code>pqc-scan</code>. Détails dans le <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/README.fr.md">README</a>.</p>
+    <p class="note">Sur GitHub&nbsp;: <code>uses: Gabriel-ESILV/pqc-readiness@main</code> dans un workflow (commentaire de pull request, code scanning, pages HTML, <code>lang: fr</code>). Avant chaque commit&nbsp;: le hook pre-commit <code>pqc-scan</code>. Détails dans le <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/README.fr.md">README</a>.</p>
   </div>
 </section>
 

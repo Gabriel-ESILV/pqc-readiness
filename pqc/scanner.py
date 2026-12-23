@@ -237,7 +237,7 @@ def mask_git(code: str) -> str:
 # An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s\"'`<>]+", re.IGNORECASE)
 # …except the addresses that identify an algorithm in XML signatures: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
-XML_ALG = re.compile(r"\bhttps?://www\.w3\.org/\d{4}/\d\d/xml(?:dsig|enc)[\w-]*#", re.IGNORECASE)
+XML_ALG = re.compile(r"\bhttps?://www\.w3\.org/\d{4}/(?:\d\d/)?xml(?:dsig|enc)[\w-]*#", re.IGNORECASE)
 # nginx / Apache: the path of a `location` block names a page (`location = /legacy/md5-check`).
 LOCATION = re.compile(r"^(\s*<?location(?:match)?\s+(?:[=~^*]+\s*)?)(\S+)", re.IGNORECASE)
 

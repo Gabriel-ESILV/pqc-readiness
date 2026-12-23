@@ -38,7 +38,7 @@ jobs:
             rapport.md
             dashboard.html
 
-  # The scanner against the lines read one by one in 78 open-source projects (bench/real_code): fails if precision or
+  # The scanner against the lines read one by one in 104 open-source projects (bench/real_code): fails if precision or
   # recall falls below bench/real_code/floor.json. Only the files that hold a verdict are fetched, then kept in the cache.
   real-code:
     if: github.event_name != 'pull_request'

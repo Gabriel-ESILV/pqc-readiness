@@ -63,6 +63,8 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 | 2026-12-23 | **A file on a single line no longer slows the scan down.** The text before each string was read again from the start of the line: 27 s in the tool and 3 s in the page for a JSON file of 780 KB, now 0.5 s and 0.1 s, same findings on the 78 projects |
 | 2026-12-23 | Dashboard: on a phone, the long algorithm names of the chart are no longer cut. READMEs: the roadmap still announced the CBOM, the Action and the dependency analysis as to do |
 | 2026-12-23 | Accessibility: tables, commands and lists that scroll sideways on a phone can be reached and scrolled with the keyboard (`docs/scrollable.js`, both sites); axe-core reports no violation on any page, phone and desktop |
+| 2026-12-23 | **Scanner, real projects, round 4**: 26 more projects (104 in all), same protocol, list committed first. 311 findings read, 32 wrong: **precision 0.90** after 0.84, 0.84 and 0.87; recall at most 0.96; no false alarm in 12 of the 24 projects with findings. The intervals of the four rounds overlap, so the rise may still be luck. Fixed: IPsec's `rSA`, labels and descriptions, announced functions, Terraform names, usage texts, a variable named after the initials of its type, test file names. `needles_in()`: the literal parts of the rules are searched for once per file |
+| 2026-12-23 | **Names no benchmark could show** (`bench/api.py`, `bench/api_names`): 4,684 names read from the interfaces of 36 libraries, the registries of the standards and two clouds, asked one by one. Three lists, each measured before the rules were extended with it: 62 %, 77 %, 76 % known. Missing until then: Diffie-Hellman written `DH`, `EC_KEY`, NaCl's `crypto_box`, PyNaCl's classes (known by their package now), IPsec's `modp2048`, the key type `"EC"` and `P-256`, the usual curve of web keys. 2,510 more findings in 42 of the 104 projects. About one name in four of the next library will still be unknown. Page and tool compared on 392,792 files, with and without a list of names to ignore: same findings |
 
 ## The year
 
@@ -88,7 +90,7 @@ Each working session follows the same recipe: **one visible “wow” piece + on
 
 ## Next session — queue (take the first item that is not blocked)
 
-1. Scanner, real projects, round 4 (optional): 26 other projects, same protocol (`bench/real_code/README.md`), to see whether precision goes above 0.87.
+1. Scanner: files it does not open yet and that hold code (Vue, Svelte, Dart, Groovy): count them in the 104 projects first, then decide.
 2. **Month-by-month animated observatory page**: build it once three monthly points exist (after the 1 Feb 2027 scan); until then a single month makes no animation. Include the half-protected sites over time.
 
 ## Waiting for resources

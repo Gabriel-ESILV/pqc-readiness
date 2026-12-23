@@ -76,6 +76,13 @@ def test_a_proposed_word_takes_the_finding_out():
     assert all(I.ENTRY.fullmatch(x[0]) for x in got if x[0])
 
 
+def test_the_word_proposed_for_a_name_in_quotes():
+    """The curve P-256 without its quotes, a Rust crate without its colons; nothing for "EC", which is also a country."""
+    lines = {'"crv": "P-256",': "p-256", "let k = k256::SecretKey::random(&mut r);": "k256", "padding: 'OAEP-SHA1',": "oaep", '"kty": "EC",': None}
+    got = node("console.log(JSON.stringify(d.map((l) => { const [x] = E.readText(l, 'a.js'); const [h] = E.settle([x]).kept; return E.wordFor(h.rule, x.code); })))", list(lines))
+    assert got == list(lines.values())
+
+
 @pytest.mark.parametrize("lang", ["en", "fr"])
 def test_same_report(lang, project, tmp_path):  # noqa: F811
     set_lang(lang)

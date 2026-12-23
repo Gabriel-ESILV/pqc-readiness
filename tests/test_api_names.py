@@ -32,7 +32,7 @@ def test_the_lists_are_consistent(which, total):
 
 def test_floor():
     floor = json.load(open(os.path.join(api.HERE, "floor.json"), encoding="utf-8"))
-    m = {lib: x for which in ("names", "names2") for lib, x in api.measure(which).items()}
+    m = {lib: x for which in api.LISTS for lib, x in api.measure(which).items()}
     assert set(floor) == set(m)
     low = {lib: missed[:5] for lib, (n, missed) in m.items() if (n - len(missed)) / n < floor[lib]}
     assert not low, low
@@ -48,7 +48,7 @@ def test_a_name_is_read_in_a_line_of_code():
 @pytest.mark.skipif(NODE is None, reason="node not installed")
 def test_the_page_knows_the_same_names():
     lines = {}
-    for x in [x for which in ("names", "names2") for x in api.names(which).values()]:
+    for x in [x for which in api.LISTS for x in api.names(which).values()]:
         if x["ext"] != ".py":                    # Python goes through its syntax tree in the tool only
             for entry in (e for v in x["names"].values() for e in v):
                 kind, name = entry.split(" ", 1)

@@ -205,7 +205,8 @@
     const from = m.index, to = from + m[0].length, over = (x) => x.index < to && x.index + x[0].length > from;
     const known = (w) => /[a-z]/.test(w) && r.needles.some((n) => w.includes(n) && !R.vague.includes(n));
     const parts = (rx) => [...code.matchAll(rx)].filter(over).map((x) => x[0].toLowerCase());
-    const tries = [...parts(partRx[0]).filter(known), m[0].trim().toLowerCase(), ...parts(partRx[1])];       // dsa, then md5sum, then dsa_sign
+    const whole = m[0].trim().toLowerCase(), bare = whole.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");            // "p-256" without its quotes, k256 without its ::
+    const tries = [...parts(partRx[0]).filter(known), whole, bare, ...parts(partRx[1])];       // dsa, then md5sum, then dsa_sign
     return tries.find((w) => /^[a-z0-9_][a-z0-9_.+-]*$/.test(w) && /[a-z]/.test(w) && !rulesOf(IGN.mask(IGN.entry(w), code)).includes(r)) || null;
   }
 
