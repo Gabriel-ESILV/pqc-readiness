@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from datetime import date
 
-from .rules import route_like, matching, may_match, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, needles_in, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
@@ -49,7 +49,7 @@ SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "bu
 TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
 # Copies of other people's code: like node_modules, checked as dependencies. --include-vendored reads them.
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
-TEST_FILE = re.compile(r"_test\.go$|\.(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^conftest\.py$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$")
+TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
 TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
@@ -61,6 +61,7 @@ IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s
 # import { a, md5 } from "x"; use crate::{ crypto::{rsa_private_key}, … }; written over several lines
 IMPORT_OPEN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:use|import)\s[^;]*$")
 BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php"}
+IMPORT_START = re.compile(r"^\s*(?:pub\b|use\b|import\b)")
 # a dependency listed with its version: "spark-md5": "^3.0.1"
 DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"\s*,?\s*$")
 # an annotation that silences a linter names the weak algorithm, the code below it uses it
@@ -72,7 +73,7 @@ SRC_FILE = re.compile(r"([\"'])[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|ts
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
-TEMPLATE_LIT = re.compile(STRING_LIT.pattern + r"|`(?:[^`\\]|\\.)*`")      # JavaScript, TypeScript and Go: `text` too
+TEMPLATE_LIT = re.compile(STRING_LIT.pattern + r"|`(?:[^`\\]|\\.)*(?:`|$)")      # JavaScript, TypeScript and Go: `text` too, even if it goes on over the next lines
 TEMPLATE_EXT = {".js", ".ts", ".go"}
 # A plain word has a space on at least one side: the keys of {"kty":"RSA","n":"abc"} are not words. Articles count: "Created a new RSA key"
 PROSE_WORD = re.compile(r"(?<=\s)[a-z]+(?=[\s\"'`<]|[.,;:!?)]+(?:[\s\"'`<]|$)|$)|(?:(?<=[\"'`(>])|^)[a-z]+(?=[.,;:!?)]*\s)")
@@ -89,10 +90,14 @@ MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_
 BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
 
 
+# A command given as one string is not a sentence about it: run("openssl dgst -md5 file")
+TOOL = re.compile(r"\b(?:openssl|gpg2?|ssh-keygen|keytool|certtool|certutil|md5sum|sha1sum)\s+-?-?\w")
+
+
 def is_prose(text: str, before: str = "") -> bool:
     """At least three plain words (two in a message), and no code."""
     n = len(PROSE_WORD.findall(text))
-    return n >= 2 and (n >= 3 or bool(MESSAGE.search(before))) and not CODE_TEXT.search(text)
+    return n >= 2 and (n >= 3 or bool(MESSAGE.search(before))) and not CODE_TEXT.search(text) and not (n < 5 and " -" in text and TOOL.search(text))
 
 
 # The name of a function where it is declared is the author's choice of words, not a use
@@ -115,13 +120,49 @@ DECL_NAME = re.compile(
 GO_RECEIVER = re.compile(r"^(\s*func\s+)\([^)]*\)")      # func (key rsaSigningKey) Sign(…): the type whose method this is
 
 
-def mask_decl(code: str) -> str:
+# …and where it is announced: - (NSString *)sha1:(NSString *)text (Objective-C), int hex2bin_sha1(const char *hex, …); in a header. The
+# parameters have a type: return md5(x); is a call.
+C_LIKE = {".c", ".cpp", ".h", ".java", ".cs"}
+PROTOTYPE = re.compile(
+    r"^\s*[-+]\s*\([^()]*(?:\([^()]*\))?[^()]*\)\s*([A-Za-z_]\w*)"
+    r"|^\s*(?!(?:return|else|throw|new|delete|case|goto|co_\w+|typedef|using|sizeof|await|yield|do)\b)(?:[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+|\s*[*&]+\s*)){1,5}([A-Za-z_]\w*)\s*\("
+    r"(?=\s*(?:void\s*)?\)|\s*(?:(?:const|struct|unsigned|enum)\s+)*[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+(?:const\s+)?[*&]*\s*|\s*[*&]+\s*(?:const\s+)?)[A-Za-z_]\w*\s*[,)\[=])[^;{}]*\)[^;{}()]*;\s*$")
+# Terraform: the name given to a resource (resource "azurerm_disk_encryption_set" "des")
+TF_NAME = re.compile(r"^(\s*(?:resource|data)\s+\"[^\"]*\"\s+)\"[^\"]*\"")
+
+
+def _blank(code: str, m, groups: int) -> str:
+    g = next(i for i in range(1, groups + 1) if m.group(i))
+    return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
+
+
+def mask_decl(code: str, ext: str = "") -> str:
     code = GO_RECEIVER.sub(r"\1", code)
     m = DECL_NAME.search(code)
-    if not m:
-        return code
-    g = next(i for i in range(1, DECL_NAME.groups + 1) if m.group(i))
-    return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
+    if m:
+        return _blank(code, m, DECL_NAME.groups)
+    if ext in C_LIKE:
+        m = PROTOTYPE.match(code)
+        return _blank(code, m, PROTOTYPE.groups) if m else code
+    return TF_NAME.sub(r'\1"_"', code) if ext in (".tf", ".hcl") else code
+
+
+# A variable named after the initials of its type (DisplayServerAndroid *dsa, des: DiskEncryptionSet) has nothing to do with the algorithm
+# In a minified file (lines of thousands of characters) a two-letter name is chance: DH=1,FH=2
+MINIFIED = 1000
+SHORT = re.compile(r"(?<![A-Za-z0-9_])DH(?![A-Za-z0-9_])")
+INITIALS_OF = ("rsa", "dsa", "dss", "des", "ecc")
+INITIALS = re.compile(r"\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*){1,3})(?:<[^<>\n]*>)?\s*[*&]?\s*\b(rsa|dsa|dss|des|ecc)\b|\b(rsa|dsa|dss|des|ecc)\s*(?::=?|=)\s*[*&]?(?:new\s+)?(?:\w+\.)?([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*){1,3})\b")
+
+
+def initials(text: str) -> list:
+    """The names of a file that are only the initials of a type."""
+    out = []
+    for m in INITIALS.finditer(text):
+        kind, name = (m.group(1), m.group(2)) if m.group(2) else (m.group(4), m.group(3))
+        if name not in out and re.sub(r"[^A-Z]", "", kind).lower() == name:
+            out.append(name)
+    return out
 
 
 # rotateRsa: "/admin/keys/rsa/rotate": the name of a page, like its address
@@ -147,6 +188,28 @@ def plain_prose(code: str) -> bool:
     return bool(SENTENCE.fullmatch(value)) and is_prose(value) and not COMMAND.search(value)
 
 
+# A text shown to people, however short: displayName: 'MD5 Hash', Usage: "Checksum (default/md5)", "description": "* `hmac-md5` - MD5 HMAC". Not
+# 'description': 'md5:9e107d9d…', a checksum of the text
+LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description)[\"']?\s*(?::|=>)|description\s*=(?!=))\s*)"
+                   r"(?![\"'`]?\w+:[0-9a-f]{16})(?=\S)")
+# { name: 'RSA 2048', value: 'rsa_2048' } over two lines: the name is the label of a choice
+CHOICE = re.compile(r"^(\s*name\s*:\s*)(?=[\"'`])")
+VALUE = re.compile(r"\s*value\s*:")
+# the usage of a command: printf("  [--tls-engine-kpass-sha1]\n")
+USAGE = re.compile(r"\[--?\w[\w-]*(?:[ =|][^\[\]]*)?\]")
+
+
+def mask_label(code: str, ext: str = "", after: str = "") -> str:
+    """The text of a label or of a description. `after`: the next line of the file."""
+    m = LABEL.match(code) or (CHOICE.match(code) if ext in (".js", ".ts") and VALUE.match(after) else None)
+    if not m:
+        return code
+    text = TEMPLATE_LIT.match(code, m.end())
+    if not text and ext not in PLAIN_EXT:            # a variable, a call: code
+        return code
+    return m.group(1) + '"' + " ".join(INTERP.findall(code[m.end():text.end() if text else None])) + '"' + (code[text.end():] if text else "")
+
+
 def mask_prose(code: str, ext: str = "") -> str:
     """Strings meant for humans (3+ plain words), URLs or route paths, and names of source files are not uses."""
     m = ROUTE_ENTRY.match(code)
@@ -157,7 +220,7 @@ def mask_prose(code: str, ext: str = "") -> str:
         text = m.group(0)
         if is_prose(text, m.string[max(0, m.start() - BEFORE):m.start()]) or route_like(text[1:-1]):
             return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
-        return text
+        return USAGE.sub("", text) if "[-" in text else text
     return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
 
 
@@ -341,8 +404,17 @@ def read_file(path, root, ignore=Ignore()):
 def code_lines(lines, ext):
     """(line number, code) of the lines where a rule may match, after comments, imports, prose, routes and declared
     names are masked. docs/scan-engine.js is a line-by-line port of this function and of settle() (tests/test_scan_js.py)."""
-    in_block, go_imports, braces = False, False, 0
+    text = "\n".join(lines)
+    needles = needles_in(text)
+    if not needles:
+        return
+    names = initials(text) if any(n in INITIALS_OF for n in needles) else []
+    names = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])") if names else None
+    in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
     for lineno, raw in enumerate(lines, 1):
+        # nothing to find here, and nothing that changes how the next lines are read: no comment to open, no import over several lines
+        if not in_block and not braces and not go_imports and "/*" not in raw and not may_match(raw, needles) and not (multi and IMPORT_START.match(raw)):
+            continue
         code, in_block = strip_comment(raw, ext, in_block)
         if ext in BRACE_IMPORT_EXT:            # import { a, md5 } from "x" and use crate::{ … }; over several lines
             if braces > 0:
@@ -360,10 +432,14 @@ def code_lines(lines, ext):
                 continue
         if ext == ".dockerfile":
             code = mask_docker(code)
-        if not may_match(code) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
+        if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
-        yield lineno, mask_git(mask_decl(mask_prose(mask_url(BLOB.sub("_", code)), ext)))
+        code = mask_label(BLOB.sub("_", code), ext, lines[lineno] if lineno < len(lines) else "")
+        code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext))
+        if len(raw) > MINIFIED:
+            code = SHORT.sub("_", code)
+        yield lineno, names.sub("_", code) if names else code
 
 
 def regex_hits(lines, ext, entries=()):

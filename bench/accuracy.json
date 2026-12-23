@@ -1,7 +1,7 @@
 {
  "improvement": {
   "overall": {
-   "tp": 852,
+   "tp": 853,
    "fp": 0,
    "fn": 0,
    "precision": 1.0,
@@ -9,14 +9,14 @@
    "f1": 1.0
   },
   "readable": {
-   "tp": 852,
+   "tp": 853,
    "fp": 0,
    "fn": 0,
    "precision": 1.0,
    "recall": 1.0,
    "f1": 1.0
   },
-  "asym_exact_algorithm": 0.937625754527163,
+  "asym_exact_algorithm": 0.9377510040160643,
   "by_language": {
    ".hcl": {
     "tp": 5,
@@ -91,7 +91,7 @@
     "f1": 1.0
    },
    "JavaScript": {
-    "tp": 49,
+    "tp": 50,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -205,7 +205,7 @@
     "f1": 1.0
    },
    "asym": {
-    "tp": 497,
+    "tp": 498,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -215,7 +215,7 @@
   },
   "errors": [],
   "n_files": 163,
-  "n_labels": 852
+  "n_labels": 853
  },
  "control": {
   "overall": {

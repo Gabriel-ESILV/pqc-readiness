@@ -105,10 +105,11 @@ def build():
                       "threat": dict(zip(("en", "fr"), r.threat_i18n)),
                       "recommendation": dict(zip(("en", "fr"), r.recommendation_i18n)), "re": js(r.pattern),
                       "needles": list(R.NEEDLES[r.id])})
+    assert set(R.VAGUE) <= {n for r in R.RULES for n in R.NEEDLES[r.id]}
     data = {
-        "rules": rules,
+        "rules": rules, "vague": list(R.VAGUE),
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
-        "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
+        "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "cLike": sorted(S.C_LIKE), "initialsOf": list(S.INITIALS_OF), "minified": S.MINIFIED, "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
         "extensions": sorted(S.EXTENSIONS), "before": S.BEFORE,
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS),
@@ -137,6 +138,7 @@ def build():
                                                       (S, "ROUTE_ENTRY"), (S, "PLAIN_VALUE"), (S, "SENTENCE"), (S, "COMMAND"),
                                                       (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "VENDOR_DIR"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "INVENTORY"), (S, "NOT_TEXT"), (S, "TEMPLATE_LIT"),
                                                       (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
+                                                      (S, "IMPORT_START"), (S, "PROTOTYPE"), (S, "TF_NAME"), (S, "INITIALS"), (S, "LABEL"), (S, "CHOICE"), (S, "VALUE"), (S, "USAGE"), (S, "SHORT"), (S, "TOOL"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"))},
     }
     set_lang("en")

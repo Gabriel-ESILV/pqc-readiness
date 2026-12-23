@@ -51,12 +51,18 @@ RULES = [
     _r("RSA", "RSA", CRITICAL, SHOR,
        ("Key exchange: ML-KEM-768 (hybrid X25519+ML-KEM). Signatures: ML-DSA-65.",
         "Échange de clés : ML-KEM-768 (hybride X25519+ML-KEM). Signature : ML-DSA-65."),
-       r"(?<![A-Za-z0-9À-ɏ])RSA(?![A-Za-z0-9À-ɏ]|-MD(?![A-Za-z0-9À-ɏ])| Message-Digest)|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?![a-z]))|Pkcs1v15"           # RsaKey, isRsa, Rsa2048
+       r"(?<![A-Za-z0-9À-ɏ])(?!(?-i:rSA))RSA(?![A-Za-z0-9À-ɏ]|-MD(?![A-Za-z0-9À-ɏ])| Message-Digest)|withRSA|RSA/ECB|RSASignaturePadding|(?-i:Rsa(?![a-z]))|Pkcs1v15"           # RsaKey, isRsa, Rsa2048
        r"|(?<![A-Za-z0-9À-ɏ])RSA[-_]?(?:1024|2048|3072|4096|8192)(?![0-9])|(?-i:(?<![A-Za-z0-9À-ɏ])RSA(?=SHA\d)|(?<=_)pkcs1(?=[_(]))"   # rsa4096, RSASHA1, to_pkcs1_der()
        r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=md5|ha1|256|384|512)RSA(?![A-Za-z0-9])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!" + UI_WORD + "))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, rsaCipher; not rsaHelp: "…"
        r"|PKCS1_OAEP|pkcs1_15|pkcs1_?pad"
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\b|RSASSA)"   # "RS256", Algorithm::RS256, jwt-go, Nimbus RSASSAVerifier
-       r"|\bgenrsa\b|(?<![A-Za-z0-9À-ɏ])rsa:\d{3,5}\b"),                       # shell: openssl genrsa, openssl req -newkey rsa:2048
+       r"|\bgenrsa\b|(?<![A-Za-z0-9À-ɏ])rsa:\d{3,5}\b"                       # shell: openssl genrsa, openssl req -newkey rsa:2048
+       # names used by the main libraries (bench/api.py): RSAPSS, RSAOAEP, RSAES_OAEP_SHA_256, JOSE's RSA1_5, JWKRSA
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])RSA(?=OAEP|PSS|PSK|PKCS|ES(?![A-Za-z])|1(?:_5)?(?![A-Za-z0-9]))|(?<=JWK)RSA(?![A-Za-z0-9])|(?<=SSH)RSA(?![A-Za-z0-9])"
+       # PSS, OAEP and PKCS #1 v1.5 are RSA paddings; ISO 9796-2, X9.31 and Naccache-Stern rest on factoring as well
+       r"|(?<![A-Za-z0-9])(?:PKCS1|PSS)WithSHA|(?:PSS|OAEP)ParameterSpec|PSSSigner|(?:OAEP|PKCS1)Encoding|ISO9796d2|X931(?:Signer|Verif)|NaccacheStern|PKCS1_MGF1"
+       # Node's publicEncrypt(), PHP's openssl_public_encrypt(), Ruby's public_encrypt(): RSA only
+       r"|(?<![A-Za-z0-9])(?:public|private)(?:En|De)crypt(?![a-z]))|(?<![A-Za-z0-9])(?:public|private)_(?:en|de)crypt(?![A-Za-z0-9])"),
     _r("ECDH", "ECDH / X25519", CRITICAL, SHOR,
        ("Move to hybrid X25519 + ML-KEM-768 (ANSSI recommends hybridisation).",
         "Passer en hybride X25519 + ML-KEM-768 (recommandation ANSSI : hybridation)."),
@@ -64,28 +70,52 @@ RULES = [
        r"|(?<!mlkem768)(?<!sntrup761)(?<!0)X25519(?![-_]?ML[-_]?KEM|Kyber)|(?-i:ecdh(?=[A-Z])(?!Curve))"
        r"|(?<![A-Za-z0-9À-ɏ\\])X448(?![0-9]|[0-9a-f]+(?![A-Za-z0-9])|MLKEM)|(?-i:(?<=[a-z])X448)|"                 # not the hexadecimal 0x4489 or "\x448f"
        r"curve25519|Curve25519\.KeyAgreement|P(?:256|384|521)\.KeyAgreement|ec\.ECDH|KeyAgreement\.getInstance\(\"EC|createECDH|ECDiffieHellman|(?-i:[\"']XDH[\"'])"
-       r"|(?-i:CurveP(?:256|384|521))"),
+       r"|(?-i:CurveP(?:256|384|521))"
+       # AECDH (OpenSSL), ECDHES (JOSE), CKM_ECDH1_DERIVE (PKCS #11), ECDHBasicAgreement (Bouncy Castle), Signal's X3DH, ECMQV, ECIES (encryption to an elliptic-curve key)
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:[AE]ECDH(?![A-Za-z])|X3DH(?![A-Za-z])|ECDHE?(?:PSK|ES|SS)(?![A-Za-z])|ECDH(?=1_|[CU]?[A-Z][a-z])|ECMQV(?![a-z])|XDH(?=U?[A-Z][a-z]))"
+       r"|(?<=[a-z])ECIES|(?:Ethereum|(?<![A-Za-z0-9]))IES(?:Engine|Parameters|WithCipher)|KEY_ALGORITHM_XDH|SM2KeyExchange)|(?<![A-Za-z0-9])ecies(?![a-z])"
+       # NaCl and libsodium do not name the curve: crypto_box and crypto_kx are X25519, crypto_sign (below) is Ed25519
+       r"|(?<![A-Za-z0-9])crypto_(?:box|kx|scalarmult)(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.box(?![a-z]))|curve448|ristretto255"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
-       r"\bDiffie.?Hellman\b|(?-i:(?<![A-Za-z0-9À-ɏ])(?:[ak]?(?:DHE|EDH)|[ak]DH[dr]?)(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])A?DH[-_](?:anon|RSA|DSS|AES|DES)|(?<![A-Za-z0-9À-ɏ])DH(?:Gen)?(?:Parameter|Public|Private))"
+       r"(?<![A-Za-z0-9])Diffie.?Hellman|(?-i:(?<=[a-z])DiffieHellman|(?<![A-Za-z0-9À-ɏ])(?:[ak]?(?:DHE|EDH)|[ak]DH[dr]?)(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])A?DH[-_](?:anon|RSA|DSS|AES|DES)|(?<![A-Za-z0-9À-ɏ])DH(?:Gen)?(?:Parameter|Public|Private))"
        r"|(?<![A-Za-z0-9À-ɏ])(?:dhe|edh)[-_](?:rsa|dss)|\bDHKEM\b|\bffdhe(?:2048|3072|4096|6144|8192)\b|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"
-       r"|(?<![A-Za-z0-9À-ɏ])dh(?:[-_]?param|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"
-       r"|(?-i:PKey::DH\b)|generate_(?:key|parameters)\(\s*[\"']DH[\"']"),   # Ruby: OpenSSL::PKey::DH.new, OpenSSL::PKey.generate_parameters("DH")
+       r"|(?<![A-Za-z0-9À-ɏ])dh(?:[-_]?param|xparam|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"
+       r"|(?-i:PKey::DH\b)|generate_(?:key|parameters)\(\s*[\"']DH[\"']"   # Ruby: OpenSSL::PKey::DH.new, OpenSSL::PKey.generate_parameters("DH")
+       # DH in capitals, alone or in a name (DH *dh, DH_new, EVP_PKEY_DH, SSL_OP_SINGLE_DH_USE). "DH" in quotes can be the code of a region: only where Java
+       # takes the name of an algorithm. TPMI_DH_: the TPM's data handles
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ\"'`])(?<!TPMI_)DHX?(?![A-Za-z0-9À-ɏ\"'`])|(?<=getInstance\()\"DH\"|(?<![A-Za-z0-9])FFDHE?(?![A-Za-z0-9])|ffdhe(?:2048|3072|4096|6144|8192)(?![0-9])"
+       r"|(?<![A-Za-z0-9À-ɏ])DH(?=(?:MQV|U)?(?:Key|Param|Public|Private|Basic|Group|Agreement|Gen|Exchange|Standard|Unified|Validation|Secret|Error)(?![a-z])|Param|Gen|Compute)"
+       r"|(?<![A-Z])Dh(?=(?:Key|Param|Pub|Priv|Group|Bits|Prime|Secret|Generat|Exchange|Spki|Agree))|(?<=wc_)Dh(?=[A-Z_])|(?<![A-Za-z0-9])Dh(?=::)"
+       # dh in lower case only inside a longer name (SSL_CTX_set_tmp_dh, dh_params): alone it is a directory handle or a height
+       r"|(?<=_)dhm?(?![A-Za-z0-9])|(?<![A-Za-z0-9_])dh_(?=param|group|key|gen|comp|pub|priv|secret|shared|prime|nid|bits|check|agree))|(?<=_)DHM(?=_)"
+       # ElGamal, MQV and Cramer-Shoup: the same discrete logarithm
+       r"|(?-i:El_?[Gg]amal|ELGAMAL|(?<=[_.:])elgamal|elgamal(?=[_.:(A-Z])|(?<![A-Za-z0-9])MQV(?=[A-Z][a-z])|(?<=_)MQV(?![A-Za-z])|CramerShoup)"),
     # --- Asymmetric: signatures -> ML-DSA (FIPS 204) / SLH-DSA (FIPS 205)
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
-       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa[A-Z]|(?<=[a-z])ECDSA(?![a-z]))|withECDSA|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:(?<=[a-z])EdDSA(?![a-z]))|ec_paramgen_curve"
+       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa(?![a-z])|ECDSA(?![a-z])|ECDSAwith|(?<![A-Za-z0-9])ECDsa(?=[A-Z])|(?<=[a-z])ECDsa(?![a-z]))|(?<![A-Za-z0-9])ecdsa(?=(?:256|384|521)(?![0-9]))|withECDSA|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:E[Dd]DSA(?![a-z])|(?<![A-Za-z])eddsa(?=[A-Z]))|ec_paramgen_curve"
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\.(?=[A-Z][a-z]))|nistp(?:256|384|521|(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
        r"|sec(?:p\d|t[1245])\d\d[kr]\d(?!MLKEM)|prime(?:192|239|256)v\d|brainpoolp\d{3}[rt]1|(?-i:\bEVP_EC_gen\b|\bEVP_PKEY_EC\b)|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
        r"|(?-i:OPENSSL_KEYTYPE_EC\b|EllipticCurve(?:Private|Public)Key|EllipticCurveSignatureAlgorithm)"   # PHP openssl_pkey_new, pyca types
        r"|(?-i:PKey::EC\b)|(?:generate_key|_keygen|_new_from_name)\([^)]*[\"']EC[\"']"   # Ruby OpenSSL::PKey::EC / generate_key("EC"), OpenSSL 3 EVP_PKEY_Q_keygen(…, "EC", …)
-       r"|(?-i:\bECDSA(?=[A-Z][a-z])|\b(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable"
-       r"|NamedCurve(?:Parameter)?Spec|ParameterSpec|Parameters|(?:Private|Public)KeyParameters|Point|Curve)\b)"   # Bouncy Castle lightweight API, ECDSASigner
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable"
+       r"|NamedCurve(?:Parameter)?Spec|ParameterSpec|(?:PK)?Parameters|(?:Private|Public)?KeyParameters|Point|Curve(?:Type)?|Key|Field(?:Fp|F2m)?|Algorithm|KeyXmlFormat)(?![A-Za-z0-9])"   # Bouncy Castle, Java, .NET
+       r"|(?<![A-Za-z0-9])EC(?:PK)?PARAMETERS|(?:Ed|X)EC(?:Key|Point|Private|Public))"
        r"|(?-i:EC(?:Private|Public)Key|ECGenParameterSpec)"
        r"|(?-i:BEGIN EC (?:PRIVATE KEY|PARAMETERS))|(?-i:(?<![A-Za-z])ecdsa(?=[A-Z][a-z])(?!" + UI_WORD + r")|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
        r"|\bEC_SIGN_|(?<![A-Za-z0-9À-ɏ])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
-       r"|(?-i:SigningMethodES(?:256|384|512)\b|ECDSAWith|KEY_ALGORITHM_EC\b)"),   # jwt-go, Go x509.ECDSAWithSHA1, Android KeyProperties, JWT_ALGORITHM=ES256                           # cloud KMS key specs   # SignatureAlgorithm.ES256, ParseECPrivateKey
+       r"|(?-i:SigningMethodES(?:256|384|512)\b|KEY_ALGORITHM_EC\b)"   # jwt-go, Android KeyProperties
+       # the elliptic-curve interface of OpenSSL (EC_KEY, EC_GROUP, EC_POINT), of its Rust binding and of WebCrypto (EcKey, EcGroup, EcKeyGenParams). EC_KEY_NOT_FOUND is an error code
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:EC_(?:P?KEY|GROUP|POINTs?|PUBKEY|METHOD|GF2m|GFp|curve|builtin|get_builtin|EDWARDS|MONTGOMERY)(?![A-Za-z0-9])(?!_(?:NOT|EXIST|INVALID|MISSING|UNKNOWN|ERR|FAIL))"
+       r"|ec_(?:key|point|curves?|pubkey|privkey|pkey|(?:public|private)_key|param(?:eter)?s)(?![A-Za-z0-9])|CKK_EC(?![A-Za-z0-9]))|(?<![A-Z])Ec(?:Key|Point|Curve|NamedCurve|Private|Public)(?![a-z])|(?<![A-Za-z0-9])EcGroup(?![a-z])"
+       # ECC stands for elliptic curves next to a word of cryptography; alone it can be a memory's error-correcting code
+       r"|(?<![A-Za-z0-9])(?:(?:ALG(?:O|ORITHM)?|KEY|KEY_TYPE|TYPE_IS|SRK)_ECC(?![A-Za-z0-9])|TPM\w{1,2}_ECC_|ECC_(?=FAMILY|CURVE|KEY|POINT|PARAMETER|NIST|SECG|GOST|PUB|PRIV|FULL)|wc_ecc|(?:srk|alg|key)_ecc(?![A-Za-z0-9])|mbedtls_ecp_"
+       r"|ecc_(?=curve|p?key|point|pub|priv|sign)|ECC(?=(?:FULL)?(?:KEY|PUBLIC|PRIVATE)|Key|Public|Private)|ecc(?=Key|Curve|Point|Detail|Public|Private))|(?<![A-Z])Ecc(?=Key|Curve|Point|Public|Private))|(?-i:[\"']ECC[\"'])"
+       # Ed25519 behind NaCl's generic name, and the other signatures that rest on elliptic curves or discrete logarithms
+       r"|(?<![A-Za-z0-9])(?<!ERR_)crypto_sign(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.sign(?![a-z]))|(?<![/\w])edwards(?:25519|448)|(?-i:Schnorr|SCHNORR|(?<=[_.:])schnorr|schnorr(?=[_.:(A-Z]))|(?<![A-Za-z0-9])bls12[-_]?3(?:77|81)"
+       r"|(?-i:GOST3410|DSTU4145|BIP340|(?<![A-Za-z0-9])(?:ECDAA|ECNRSigner|ECVKO|ECCSI|SAKKE|BLS(?:Signer|Key|Private|Public))|Eccsi(?=[A-Z])|SM[29](?:Engine|Signer|Key|Enc|Sig|DSA|PKE)|(?<=_)SM2(?![A-Za-z0-9])|(?<![A-Za-z0-9])Id::(?:EC|SM2)(?![A-Za-z0-9])|kSec(?:Attr)?KeyTypeEC)|(?-i:[\"']SM2[\"'])"),
     _r("DSA", "DSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204).", "ML-DSA-65 (FIPS 204)."),
        r"withDSA|(?<![A-Za-z0-9À-ɏ])ssh-dss\b"
@@ -93,15 +123,17 @@ RULES = [
        r"|(?<!ML[-_])(?<!SLH[-_])(?<![A-Za-z0-9À-ɏ])DSA(?![A-Za-z0-9À-ɏ])(?![-_: ]{1,2}(?:statement|notice|report|moderat|classif|appeal|communit|complian|transparen|regulat|obligat|illegal|trusted|complain|trader|risk|audit"
        # …and from PostgreSQL's dynamic shared memory areas (dsa_pointer, dsa_allocate)
        r"|area|pointer|allocat|segment|attach|detach|pin\b|unpin))"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Pub|Priv|Param|Verif)))"      # DSAPublicKey, EVP_PKEY_DSA
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])DSA(?=[A-Z][a-z])|(?<=[a-z])DSA(?![a-z])|(?<![A-Za-z])dsa(?=(?:Key|Sign|Pub|Priv|Param|Verif|With))|(?<![A-Za-z0-9À-ɏ])DSAparam"      # DSAPublicKey, EVP_PKEY_DSA
+       # InvalidDsaKey, wc_DsaSign; not MlDsaKey nor SlhDsaSignature, which are post-quantum
+       r"|(?<![A-Z])(?<!Ml)(?<!ml)(?<!Slh)(?<!slh)Dsa(?=(?:Key|Sig|Pub|Priv|Param|Verif)|::(?:generate|from_|params))|(?<=wc_)Dsa(?=[A-Z]))"
        # DSS, the standard that defines DSA: only next to a word of cryptography ("PCI DSS" is a payment standard)
        r"|(?-i:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\"']DSS[\"']|(?<=[:\"'][!+])DSS(?![A-Za-z0-9À-ɏ]))"),
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
-       r"(?<![A-Za-z0-9À-ɏ])md5(?![0-9])|(?<=hmac|cram)md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=[a-z]{3})md5(?![A-Za-z0-9+/=])|(?<=[a-z0-9])Md5(?![a-z0-9])|\bmd51(?:_array)?\()"),        # HmacMD5, HMACMD5, createMd5()
+       r"(?<![A-Za-z0-9À-ɏ])md5(?![0-9])|(?<=hmac|cram)md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=[A-Z])MD5(?![0-9])|(?<=[a-z]{3})md5(?![A-Za-z0-9+/=])|(?<![A-Za-z0-9+/=])[a-z]?[abd-z]md5(?![A-Za-z0-9+/=])|(?<=[a-z0-9])Md5(?![a-z0-9])|X509_(?:issuer|subject)_name_hash_old|\bmd51(?:_array)?\()"),        # HmacMD5, HMACMD5, createMd5()
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
        r"(?<![A-Za-z0-9À-ɏ])(?<!CIRCLE_)(?<!git[-_])(?<!commit[-_])S?SHA-?1(?![0-9])|(?<=hmac)sha1(?![0-9])"           # CIRCLE_SHA1, commit_sha1: a commit id
-       r"|(?-i:(?<=[a-z])(?<![Gg]it)(?<!ommit)SHA1(?![0-9])|(?<=[DR]SA)SHA1(?![0-9])|(?<=[a-z0-9])Sha1(?![a-z0-9]))"  # withSHA1, RSASHA1, createSha1()
+       r"|(?-i:(?<=[a-z])(?<![Gg]it)(?<!ommit)SHA1(?![0-9])|(?<=[A-Z5])SHA1(?![0-9])|(?<=wc_)(?:Init)?Sha(?![a-z0-9])|(?<=[a-z0-9])Sha1(?![a-z0-9]))"  # withSHA1, RSASHA1, createSha1()
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])SHA_1(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])SHA_(?:CTX|DIGEST_LENGTH|Init|Update|Final|CBLOCK)(?![A-Za-z0-9À-ɏ])|(?<=[Ww]ith)SHA-?1(?![0-9])|getInstance\(\s*\"SHA\"\s*[,)])"                                         # OAEPWithSHA-1AndMGF1Padding; "SHA" is SHA-1 in Java
        # a bare "SHA" means SHA-1 only at the end of a cipher-suite name (TLS_RSA_WITH_AES_128_CBC_SHA, DES-CBC3-SHA, RC4-SHA);
        # elsewhere (head_sha, GITHUB_SHA, NULL_SHA) it is a git commit id
@@ -110,15 +142,17 @@ RULES = [
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
        # "des" in lower case is a French, German and Catalan word and a common variable name: only capitals, a mode
        # (des-cbc, des_ede3) or a cipher call count, and not "LISTE DES TÂCHES"
-       r"(?-i:(?<![A-Za-z0-9À-ɏ])(?<![A-ZÀ-Ý] )(?:3|Triple)?DES(?:40)?(?![A-Za-z0-9À-ɏ])(?! [A-ZÀ-Ý]{2}))"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:3?DES(?:ede|3(?![0-9])|(?=[A-Z][a-z]))|T?Des(?=::)|Tdes(?:Ede|Eee)[23](?![A-Za-z0-9À-ɏ])|t?des(?=::))|TripleD(?:ES|es)|KEY_ALGORITHM_3DES\b|Algorithm3?DES)"
-       r"|(?<![A-Za-z0-9À-ɏ])(?:3des|t(?:riple[-_]?)?des|des3|desede|des[-_](?:cbc|ecb|cfb|ofb|ctr|ede)3?)(?![A-Za-z0-9À-ɏ])|\bEVP_des_|(?<=\s)-des(?:3|-ede3)?\b"
+       r"(?-i:(?<![A-Za-z0-9À-ɏ])(?<![A-ZÀ-Ý] )(?:3|Triple)?DES(?:40|X|2)?(?![A-Za-z0-9À-ɏ])(?! [A-ZÀ-Ý]{2})|(?<=[a-z])3?DES(?![A-Za-z0-9]))"
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:3?DES(?:ede|3(?![0-9])|(?=[A-Z][a-z]))|T?Des(?=::)|Tdes(?:Ede|Eee)[23](?![A-Za-z0-9À-ɏ])|t?des(?=::))|TripleD(?:ES|es)|KEY_ALGORITHM_3DES\b|(?<![A-Za-z])DesEde|(?<=wc_)Des3?(?=_|[A-Z]))"
+       r"|(?<![A-Za-z0-9À-ɏ])(?:3des|t(?:riple[-_]?)?des|des3|desede|des[-_](?:cbc|ecb|cfb|ofb|ctr|ede)3?)(?![A-Za-z0-9À-ɏ])|\bEVP_desx?_|(?<=mbedtls_)des3?_|(?<=\s)-des(?:3|-ede3)?\b"
        r"|(?<![A-Za-z0-9_])des(?:\.|->)(?:set|encrypt|decrypt|create|new|key|iv|mode|padding|init|update|final|finish|block)"
        r"|(?:cipher|algo(?:rithm)?|crypt\w*)\W[^\n]{0,24}[\"']des[\"']"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
-       r"AES[-_]?128|AES[-_](?:GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB)[-_]128|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
-       r"|AES-(?:GCM|CBC|CTR|KW)[\"']?\s*,\s*length\s*:\s*128"),
+       r"AES[-_]?128|AES[-_](?:GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB|KEY(?:_?(?:SIZE|LEN(?:GTH)?))?)[-_]128(?![0-9])|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
+       r"|AES-(?:GCM|CBC|CTR|KW)[\"']?\s*,\s*length\s*:\s*128"
+       # aesKeyLength: 128, .keyBits.aes = 128 (TPM); AES_set_encrypt_key(key, 128, …); JOSE's A128GCM, A128KW and A128CBC-HS256
+       r"|(?<![A-Za-z0-9])aes\w{0,12}\s*[=:]\s*128(?![0-9])|AES_set_(?:en|de)crypt_key\([^,()]+,\s*128(?![0-9])|(?-i:(?<![A-Za-z0-9])A128(?:GCM(?:KW)?|KW|CTR|CBC[-_]HS256)(?![A-Za-z0-9]))"),
     # --- Already post-quantum (detected for the inventory)
     _r("PQC", "ML-KEM / ML-DSA / SLH-DSA", INFO, ("Quantum-resistant", "Résistant au quantique"),
        ("Nothing to do: check that the implementation is FIPS-compliant.", "RAS — vérifier la conformité FIPS de l'implémentation."),
@@ -126,23 +160,43 @@ RULES = [
 ]
 
 # Literal parts, in lower case: a rule can only match a text that contains one of them. Checking them first avoids trying
-# ten patterns on every line (tests/test_rules_speed.py proves that no alternative of a pattern escapes its list).
+# ten patterns on every line (tests/test_rules_speed.py proves that no alternative of a pattern escapes its list). Short and
+# few: each one is searched for in every file.
 NEEDLES = {
-    "RSA": ("rsa", "pkcs", "s256", "s384", "s512"),
-    "ECDH": ("ecdh", "x25519", "x448", "curve25519", "keyagreement", "ecdiffie", "xdh", "curvep"),
-    "DH": ("dh", "diffie"),
-    "ECDSA": ("ecdsa", "ed25519", "eddsa", "ec_param", "es256", "es384", "es512", "elliptic", "ecc.", "nistp", "secp",
-              "sect1", "sect2", "sect4", "sect5", "prime192", "prime239", "prime256", "brainpool", "evp_ec_gen", "evp_pkey_ec", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keytype_ec",
-              "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecparam", "ecpriv", "ecpub", "ecpoint", "eccurve", "ecgen", "begin ec", "ed448",
-              ".signing", "ec_sign_", "ecc_", "ec-hsm", "key_algorithm_ec"),
+    "RSA": ("rsa", "pkcs", "s256", "s384", "s512", "pss", "oaep", "iso9796d2", "x931", "naccache", "encrypt", "decrypt"),
+    "ECDH": ("ecdh", "x25519", "x448", "curve", "keyagreement", "ecdiffie", "xdh", "x3dh", "ecmqv", "ecies", "iesengine", "iesparam", "ieswith", "sm2", "crypto_", "nacl.",
+             "ristretto255"),
+    "DH": ("dh", "diffie", "gamal", "mqv", "cramershoup"),
+    "ECDSA": ("ecdsa", "ed25519", "ed448", "eddsa", "ec_", "es256", "es384", "es512", "elliptic", "ecc", "nistp", "secp", "sect1", "sect2", "sect4", "sect5", "prime", "brainpool",
+              "getinstance", "generatekeypair", "_keygen", "generate_key", "_new_from_name", "keytype_ec", "pkey_ec", "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecp", "ecg", "ecfield",
+              "ecalgorithm", "begin ec", "ec-hsm", ".signing", "algorithm_ec", "ckk_ec", "keytypeec", "id::ec", "crypto_", "nacl.", "edwards", "schnorr", "bls", "gost3410", "dstu4145",
+              "bip340", "ecdaa", "ecnrsigner", "ecvko", "sakke", "sm2", "sm9"),
     "DSA": ("dsa", "dss"),
-    "MD5": ("md5",),
+    "MD5": ("md5", "name_hash_old"),
     "SHA1": ("sha",),
     "DES": ("des",),
     "AES128": ("128", "urandom(16"),
     "PQC": ("kem", "dsa", "kyber", "dilithium", "sphincs", "sntrup"),
 }
-_PLAN = [(r.id, r.pattern.search, NEEDLES[r.id]) for r in RULES]
+# Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
+VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
+         ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg")
+
+
+def _least(words) -> tuple:
+    """Without the words that hold another one: a text with "ecdsa" has "dsa" too."""
+    return tuple(w for w in dict.fromkeys(words) if not any(o != w and o in w for o in words))
+
+
+_PLAN = [(r.id, r.pattern.search, _least(NEEDLES[r.id])) for r in RULES]
+EVERY_NEEDLE = _least([n for r in RULES for n in NEEDLES[r.id]])
+
+
+def needles_in(text: str) -> tuple:
+    """The literal parts a whole file holds, looked for once: most files hold none, and the lines of the others are
+    searched for these only."""
+    low = text.lower()
+    return tuple(n for n in EVERY_NEEDLE if n in low)
 
 
 def matching(text: str) -> list:
@@ -157,13 +211,12 @@ def matching(text: str) -> list:
     return out
 
 
-def may_match(text: str) -> bool:
-    """False when no rule can match: the line needs no further work."""
+def may_match(text: str, needles=EVERY_NEEDLE) -> bool:
+    """False when no rule can match: the line needs no further work. `needles`: those of its file."""
     low = text.lower()
-    for _, _, needles in _PLAN:
-        for n in needles:
-            if n in low:
-                return True
+    for n in needles:
+        if n in low:
+            return True
     return False
 
 
@@ -180,9 +233,9 @@ def family(rule_id: str) -> str:
     return FAMILY.get(rule_id, rule_id)
 
 
-# A URL or a route path in a string ("/admin/audit/md5-usage", "https://x.example/rsa/keys") names a page, not a use
+# A URL or a route path in a string ("/admin/audit/md5-usage", "https://x.example/rsa/keys", "github.com/x448/float16") names a page, not a use
 # of the algorithm. Paths to key and certificate files ("/etc/ssh/ssh_host_rsa_key", "certs/rsa.pem") stay readable.
-ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|/[\w.~%{}:*?()\[\]|-]+(?:/[\w.~%{}:*?()\[\]|-]*)+/?)")
+ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|(?:[A-Za-z0-9-]+\.)+[a-z]{2,}/[\w.~/@+-]+|/[\w.~%{}:*?()\[\]|-]+(?:/[\w.~%{}:*?()\[\]|-]*)+/?)")
 KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|dsa|ecdsa|ed25519)|host_\w+_key|_key\b", re.IGNORECASE)
 
 

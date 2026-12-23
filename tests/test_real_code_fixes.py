@@ -208,7 +208,7 @@ def test_the_digital_services_act_is_not_a_signature(tmp_path):
 def test_dss_only_next_to_cryptography(tmp_path):
     for i, use in enumerate(("case SSH_KEYTYPE_DSS:", "k = CURLKHTYPE_DSS;", "#ifdef LIBSSH2_HOSTKEY_TYPE_DSS", "Authentication.DSS,", '"SRP-DSS-AES-256-CBC-SHA",', 'String DSS = "DSS";',
                              "DSS_DH = 13,", 'parse("ALL:!eNULL:!DSS:!SEED");', "int NID_auth_dss = 1049;")):
-        assert "DSA" in _hits(tmp_path, f"d{i}.c", use + "\n") or "RSA" in _hits(tmp_path, f"d{i}.c", use + "\n"), use
+        assert {"DSA", "RSA", "DH"} & set(_hits(tmp_path, f"d{i}.c", use + "\n")), use            # one finding per line and family
     assert _hits(tmp_path, "pay.py", "PCI_DSS = True\nlevel = 'PCI-DSS'\nif scope == 'pci_dss':\n    pass\n") == []
 
 

@@ -27,6 +27,8 @@ CALLS = {
     "ec.ECDSA": "ECDSA", "ec.generate_private_key": "ECDSA", "Ed25519PrivateKey.generate": "ECDSA",
     "Ed448PrivateKey.generate": "ECDSA", "ECC.generate": "ECDSA", "DSS.new": "ECDSA",
     "SigningKey.generate": "ECDSA",
+    "ec.derive_private_key": "ECDSA", "ec.get_curve_for_oid": "ECDSA", "ECC.construct": "ECDSA", "ECC.import_key": "ECDSA", "DH.key_agreement": "ECDH",      # Crypto.Protocol.DH works on ECC keys
+    "padding.MGF1": "RSA", "padding.calculate_max_pss_salt_length": "RSA",
     "dsa.generate_private_key": "DSA", "DSA.generate": "DSA",
     # Weak hashes / symmetric
     "hashlib.md5": "MD5", "hashes.MD5": "MD5", "MD5.new": "MD5",
@@ -137,6 +139,8 @@ def python_hits(source: str, entries=()):
             # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
             # PQC included, since a parameter is never an import
             tell(node.arg, node.lineno)
+        elif isinstance(node, ast.keyword) and node.arg:
+            tell(node.arg, node.lineno)              # Attachment(md5=tag): the field of a call is a name chosen for the algorithm too
         elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
             m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
             if m:

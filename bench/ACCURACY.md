@@ -2,15 +2,16 @@
 
 ## On real projects
 
-78 open-source projects the scanner had never seen, in 3 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
+104 open-source projects the scanner had never seen, in 4 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
 
 | Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall (at most) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 26 | 30,105 | 2,400 | 521 | 85 | 0.84 | 0.82 | 298 | 63 | 0.96 |
 | 2 | 26 | 89,203 | 13,712 | 553 | 86 | 0.84 | 0.85 | 433 | 96 | 0.96 |
 | 3 | 26 | 56,472 | 8,240 | 299 | 38 | 0.87 | 0.78 | 225 | 14 | 0.98 |
+| 4 | 26 | 71,954 | 6,987 | 311 | 32 | 0.90 | 0.93 | 191 | 33 | 0.96 |
 
-Over the 3 rounds, 209 of the 1,373 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.
+Over the 4 rounds, 241 of the 1,684 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.
 
 With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
 
@@ -66,7 +67,7 @@ Written after the round-14 fixes (`ssh-dss`, PHP `OPENSSL_KEYTYPE_EC`, pyca `Ell
 
 Optimistic by construction.
 
-**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 852 labelled uses: 852 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
+**Precision 1.00 · recall 1.00 · F1 1.00** (163 files, 853 labelled uses: 853 found, 0 false alarms, 0 missed). Among asymmetric findings, the exact algorithm (RSA, ECDSA, ECDH…) is right 94% of the time.
 
 | Language | Precision | Recall | Found | False alarms | Missed |
 |---|---|---|---|---|---|
@@ -79,7 +80,7 @@ Optimistic by construction.
 | Docker | 1.00 | 1.00 | 17 | 0 | 0 |
 | Go | 1.00 | 1.00 | 99 | 0 | 0 |
 | Java | 1.00 | 1.00 | 66 | 0 | 0 |
-| JavaScript | 1.00 | 1.00 | 49 | 0 | 0 |
+| JavaScript | 1.00 | 1.00 | 50 | 0 | 0 |
 | Kotlin | 1.00 | 1.00 | 29 | 0 | 0 |
 | PHP | 1.00 | 1.00 | 30 | 0 | 0 |
 | Python | 1.00 | 1.00 | 89 | 0 | 0 |

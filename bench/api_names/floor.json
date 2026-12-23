@@ -1,0 +1,22 @@
+{
+ "OpenSSL": 0.99,
+ "Mbed TLS": 1.0,
+ "wolfCrypt": 1.0,
+ "libsodium": 1.0,
+ "PKCS#11": 1.0,
+ "TPM 2.0 TSS": 1.0,
+ "Windows CNG and CryptoAPI": 1.0,
+ "Apple CommonCrypto": 1.0,
+ "Apple Security": 1.0,
+ "Java": 1.0,
+ "Bouncy Castle": 1.0,
+ ".NET": 1.0,
+ "Go": 1.0,
+ "Python cryptography": 1.0,
+ "PyCryptodome": 1.0,
+ "rust-openssl": 1.0,
+ "PHP": 1.0,
+ "Node.js": 1.0,
+ "AWS KMS": 1.0,
+ "OpenSSH": 1.0
+}

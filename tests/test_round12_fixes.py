@@ -17,5 +17,5 @@ def test_ruby_openssl_classes(tmp_path):
 
 def test_no_match_without_the_class(tmp_path):
     got = _rules(tmp_path, "n.rb", "class ECHO; end\ne = PKey::ECC\nlog.info('could not load the OpenSSL::PKey::EC key')\n"
-                 "# OpenSSL::PKey::EC.generate\nrequire 'openssl'\nx = generate_key('ec_point')\n")
+                 "# OpenSSL::PKey::EC.generate\nrequire 'openssl'\nx = generate_key('ec_table')\n")
     assert got == []

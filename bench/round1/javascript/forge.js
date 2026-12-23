@@ -17,7 +17,7 @@ export function md5Hex(text) {
 }
 
 export function boxKeys() {
-  return nacl.box.keyPair(); // X25519 under the hood, not visible on this line
+  return nacl.box.keyPair(); // NaCl's generic name for an X25519 key pair, expect: ECDH
 }
 
 export function signRelease(privatePem, data) {

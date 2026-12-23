@@ -31,11 +31,16 @@
   const VENDOR_DIR = new RegExp(`^(?:${RE.VENDOR_DIR})$`), NOT_TEXT = new RegExp(RE.NOT_TEXT);
   const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
   const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
-  const BRACE_IMPORT = new Set(R.braceImportExt), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
+  const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
+  const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
+  const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
-  // matching() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal parts
+  // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
+  // parts, and a line is searched only for the parts its file holds
+  const least = (words) => [...new Set(words)].filter((w, _, all) => !all.some((o) => o !== w && w.includes(o)));
+  const EVERY = least(RULES.flatMap((r) => r.needles));
+  RULES.forEach((r) => { r.least = least(r.needles); });
   const hasOne = (low, needles) => { for (const n of needles) if (low.includes(n)) return true; return false; };
-  const mayMatch = (code) => { const low = code.toLowerCase(); return RULES.some((r) => hasOne(low, r.needles)); };
   const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
 
   function fileKind(name) {
@@ -72,13 +77,23 @@
   /** is_prose(): three plain words (two in a message, given what comes before the string on the line), and no code. */
   function isProse(text, before = "") {
     const n = (text.match(PROSE_WORD) || []).length;
-    return n >= 2 && (n >= 3 || MESSAGE.test(before)) && !CODE_TEXT.test(text);
+    return n >= 2 && (n >= 3 || MESSAGE.test(before)) && !CODE_TEXT.test(text) && !(n < 5 && text.includes(" -") && TOOL.test(text));
+  }
+  /** mask_label(): the text of a label or of a description; `after` is the next line of the file. */
+  function maskLabel(code, ext, after) {
+    const m = LABEL.exec(code) || ((ext === ".js" || ext === ".ts") && VALUE.test(after) ? CHOICE.exec(code) : null);
+    if (!m) return code;
+    TEXT_AT.lastIndex = m[0].length;
+    const text = TEXT_AT.exec(code);
+    if (!text && !PLAIN_EXT.has(ext)) return code;                        // a variable, a call: code
+    const end = text ? TEXT_AT.lastIndex : code.length;
+    return m[1] + '"' + (code.slice(m[0].length, end).match(INTERP) || []).join(" ") + '"' + code.slice(end);
   }
   function maskProse(code, ext) {
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => (
-      isProse(m, all.slice(Math.max(0, at - R.before), at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m));      // interpolated code stays, as in mask_prose()
+      isProse(m, all.slice(Math.max(0, at - R.before), at)) || routeLike(m.slice(1, -1)) ? '"' + (m.match(INTERP) || []).join(" ") + '"' : m.includes("[-") ? m.replace(USAGE, "") : m));      // interpolated code stays, as in mask_prose()
   }
   const textLine = (code) => (code.match(PROSE_WORD) || []).length >= 5 && !NOT_TEXT.test(code);
   function plainProse(code) {
@@ -87,13 +102,21 @@
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
   const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
-  function maskDecl(code) {
+  function maskDecl(code, ext) {
     code = code.replace(GO_RECEIVER, "$1");
-    const m = DECL_NAME.exec(code);
-    if (!m) return code;
-    const g = m.findIndex((x, i) => i > 0 && x);
-    const [a, b] = m.indices[g];
+    const m = DECL_NAME.exec(code) || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) : null);
+    if (!m) return ext === ".tf" || ext === ".hcl" ? code.replace(TF_NAME, '$1"_"') : code;
+    const [a, b] = m.indices[m.findIndex((x, i) => i > 0 && x)];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
+  }
+  /** initials(): the names of a file that are only the initials of a type (DisplayServerAndroid *dsa). */
+  function initials(text) {
+    const out = [];
+    for (const m of text.matchAll(INITIALS)) {
+      const [kind, name] = m[2] ? [m[1], m[2]] : [m[4], m[3]];
+      if (!out.includes(name) && kind.replace(/[^A-Z]/g, "").toLowerCase() === name) out.push(name);
+    }
+    return out;
   }
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
   function maskUrl(code) {
@@ -112,12 +135,18 @@
   const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
 
   /** The rules a piece of code sets off: matching() of pqc/rules.py. */
-  const rulesOf = (code) => { const low = code.toLowerCase(); return RULES.filter((r) => hasOne(low, r.needles) && r.rx.test(code)); };
+  const rulesOf = (code) => { const low = code.toLowerCase(); return RULES.filter((r) => hasOne(low, r.least) && r.rx.test(code)); };
 
   /** The lines of a file that set off a rule, before what the project ignores: [{ line, raw, code, rules }]. */
   function readLines(lines, ext) {
-    const found = []; let inBlock = false, goImports = false, braces = 0;
+    const found = [], text = lines.join("\n"), low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
+    if (!needles.length) return found;
+    const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
+    const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`, "g") : null;
+    const multi = BRACE_IMPORT.has(ext) || ext === ".go"; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
+      // nothing to find here, and nothing that changes how the next lines are read
+      if (!inBlock && !braces && !goImports && !raw.includes("/*") && !hasOne(raw.toLowerCase(), needles) && !(multi && IMPORT_START.test(raw))) return;
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
       if (BRACE_IMPORT.has(ext)) {
         if (braces > 0) { braces += depth(code); return; }
@@ -128,9 +157,12 @@
         if (goImports) { goImports = !code.includes(")"); return; }
       }
       if (ext === ".dockerfile") code = maskDocker(code);
-      if (!mayMatch(code) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
+      if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
-      code = maskGit(maskDecl(maskProse(maskUrl(code.replace(BLOB, "_")), ext)));
+      code = maskLabel(code.replace(BLOB, "_"), ext, lines[k + 1] ?? "");
+      code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext));
+      if (raw.length > R.minified) code = code.replace(SHORT, "_");
+      if (names) code = code.replace(names, "_");
       const rules = rulesOf(code);
       if (rules.length) found.push({ line: k + 1, raw, code, rules });
     });
@@ -171,7 +203,7 @@
     if (!m) return null;
     partRx = partRx || [`${R.ignore.starts}[A-Za-z0-9]+?${R.ignore.ends}`, `(?:${R.ignore.longer})[A-Za-z0-9]*?${R.ignore.ends}`].map((x) => new RegExp(x, "g"));
     const from = m.index, to = from + m[0].length, over = (x) => x.index < to && x.index + x[0].length > from;
-    const known = (w) => /[a-z]/.test(w) && r.needles.some((n) => w.includes(n) || (w.length > 2 && n.includes(w)));
+    const known = (w) => /[a-z]/.test(w) && r.needles.some((n) => w.includes(n) && !R.vague.includes(n));
     const parts = (rx) => [...code.matchAll(rx)].filter(over).map((x) => x[0].toLowerCase());
     const tries = [...parts(partRx[0]).filter(known), m[0].trim().toLowerCase(), ...parts(partRx[1])];       // dsa, then md5sum, then dsa_sign
     return tries.find((w) => /^[a-z0-9_][a-z0-9_.+-]*$/.test(w) && /[a-z]/.test(w) && !rulesOf(IGN.mask(IGN.entry(w), code)).includes(r)) || null;

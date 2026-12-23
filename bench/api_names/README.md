@@ -1,0 +1,51 @@
+# The names the cryptographic libraries use
+
+`python -m bench.api` asks the scanner about the public interface of 20 libraries, name by name.
+
+## Why it exists
+
+The four rounds on real projects (`bench/real_code`) draw the lines to read with a wider pattern than the rules. A name that the wider pattern does not know either
+stays invisible. While fixing the errors of round 4, a list of every identifier that looks like an algorithm showed such names: Diffie-Hellman written `DH`
+(`DH_new`, `SSL_OP_SINGLE_DH_USE`), OpenSSL's elliptic curves (`EC_KEY_new_by_curve_name`), NaCl's `crypto_box`, .NET's `GetECDsaPrivateKey()`.
+
+So this measure starts from the libraries instead of from the code that uses them. Which algorithm a name stands for is read from the library itself:
+its header file, its package, the class it extends, the build option that removes it (`bench/api.py` says which, library by library). Never from the scanner's patterns.
+
+## First list: 2,576 names, 20 libraries
+
+The rules of commit `2a618f5`, before any change, recognised **62 %** of them.
+
+| Library | Names | Recognised before |
+|---|---|---|
+| OpenSSL 3.5 | 626 | 57 % |
+| Mbed TLS 3.6 | 235 | 54 % |
+| wolfCrypt 5.9 | 406 | 42 % |
+| libsodium 1.0.22 | 169 | 51 % |
+| PKCS #11 3.1 | 155 | 82 % |
+| TPM 2.0 TSS 4.2 | 22 | 50 % |
+| Windows CNG and CryptoAPI | 116 | 84 % |
+| Apple CommonCrypto | 21 | 81 % |
+| Apple Security | 106 | 80 % |
+| Java 25 | 55 | 82 % |
+| Bouncy Castle | 149 | 44 % |
+| .NET 10 | 58 | 81 % |
+| Go 1.27 | 178 | 95 % |
+| Python `cryptography` 51 | 52 | 92 % |
+| PyCryptodome 3.24 | 30 | 83 % |
+| rust-openssl 0.10 | 64 | 66 % |
+| PHP 8.5 | 57 | 37 % |
+| Node.js 26 | 18 | 72 % |
+| AWS KMS | 26 | 81 % |
+| OpenSSH 10.6 | 33 | 100 % |
+
+The rules were then extended with this list in hand: they know all of it but one name (`ERR_load_EC_strings`). That second figure measures nothing, the tests only
+keep it from falling (`floor.json`).
+
+On the 104 projects of `bench/real_code` the new names add about 2,000 findings to 23,000. They were read by sampling every project; the handful that were wrong
+(a two-letter variable in minified JavaScript, a surname in a list, the name of a Go module) are fixed and tested.
+
+## Limits
+
+- Functions weigh as much as each other: 215 functions of OpenSSL share the prefix `EC_`.
+- One name per line of code. How a project wraps or renames these functions is what `bench/real_code` measures.
+- Names of general functions that take the algorithm as an argument (`EVP_PKEY_Q_keygen`, `Signature.getInstance`) are not in the list.
