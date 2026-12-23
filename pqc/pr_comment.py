@@ -63,12 +63,9 @@ def diff(base, head):
     now, again = (_minus(after, before, _what), _minus(before, after, _what)) if known else ([], [])
     out = {"added": _minus(moved_in, again, _what), "removed": _minus(moved_out, now, _what), "moved": moved,
            "ignored": now, "restored": again, "score": (base["score"], head["score"])}
-    if None not in out["score"]:
+    if now and head["score"] is not None:           # what the score would be if they were still counted
         from .scanner import readiness_score
-        same_terms = readiness_score(h + now) if now else head["score"]              # the score if they were still counted
-        out["progress"] = same_terms - (readiness_score(b + again) if again else base["score"])
-        if now:
-            out["score_counting"] = same_terms
+        out["score_counting"] = readiness_score(h + now)
     return out
 
 
@@ -164,7 +161,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
     head += _not_counted(report)
     d = diff(base, report) if base is not None else None
     if d:
-        delta = d.get("progress", 0)               # on equal terms: ignoring more is not progress
+        delta = 0 if None in d["score"] or d["ignored"] or d["restored"] else d["score"][1] - d["score"][0]     # no arrow when the list itself changed: said below
         if delta:
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"

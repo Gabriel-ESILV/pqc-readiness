@@ -232,7 +232,7 @@ def to_html(d, before, after):
             "after": {"target": after.get("target", ""), "score": after["score"], "grade": after.get("grade"), "findings": slim(after["findings"])},
             "fixed": slim(d["findings"]["removed"]), "added": slim(d["findings"]["added"]),
             "deps": d["dependencies"], "certs": d["certificates"],
-            "ignored": {"n": len(d["findings"]["ignored"]), "score": d["findings"].get("score_counting"), "progress": d["findings"].get("progress"),
+            "ignored": {"n": len(d["findings"]["ignored"]), "restored": len(d["findings"]["restored"]), "score": d["findings"].get("score_counting"),
                         "rows": [[None if k == MARK else k, n, _reason(after, k)] for k, n in ignored_labels(d["findings"]["ignored"])]}}
     fixed = sum(1 for f in d["findings"]["removed"] if f["risk"] != "INFO")
     todo = sum(1 for f in after["findings"] if f["risk"] != "INFO")

@@ -950,7 +950,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <summary>Un de ces noms n'est pas de la cryptographie dans votre projet ?</summary>
           <p class="small muted">Dans PostgreSQL, <code>dsa</code> désigne une zone de mémoire, pas une signature. Touchez un nom trouvé dans vos fichiers pour ne plus le compter ici : le score suit. Les clés, les signatures et les noms d'autres algorithmes (dsa_private_key, EdDSA, HMAC-SHA1) restent comptés.</p>
           <div class="words" id="pWords" role="group" aria-label="Noms trouvés dans vos fichiers"></div>
-          <label for="pList">La liste du projet : un nom par ligne, puis la raison. Si le nom sert aussi pour de vrai quelque part, limitez-le à un dossier ou à un fichier : <code>dsa in src/: mémoire partagée</code>.</label>
+          <label for="pList">La liste du projet : un nom par ligne, puis la raison. Si le nom désigne aussi l'algorithme ailleurs dans le projet, limitez-le à un dossier ou à un fichier : <code>dsa in src/: mémoire partagée</code>.</label>
           <textarea id="pList" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="dsa: zones de mémoire partagée, pas la signature"></textarea>
           <p class="small muted" id="pIgnMsg" role="status"></p>
           <details class="seen" id="pSeen" hidden><summary id="pSeenH"></summary><div id="pSeenList"></div></details>

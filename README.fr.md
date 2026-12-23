@@ -161,10 +161,10 @@ sha1 in bin/release.sh: numéros de commit
 
 - **Lu partout :** par `pqc scan`, l'Action GitHub, le hook de commit et [la page](https://gabriel-esilv.github.io/pqc-readiness/fr/#projet), dans le dossier scanné ou au-dessus dans le même dépôt Git. La page propose les noms trouvés dans vos fichiers et construit la liste avec vous.
 - **Ce qu'il couvre :** le nom seul ou à l'intérieur d'un autre (`dsa_free`, `ParallelQueryDSA`), en majuscules ou non, partout ou dans un dossier ou un fichier (`*` remplace un nom, `**` n'importe quelle profondeur). `*` à la place du nom veut dire tout ce que contient ce dossier.
-- **Ce qui reste compté quoi que dise la liste :** les clés, les signatures et les autres algorithmes construits sur le nom (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`), les suites de chiffrement TLS, les certificats et les fichiers de clés privées.
+- **Ce qui reste compté :** les clés, les signatures et les autres algorithmes construits sur le nom (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`) et les suites de chiffrement TLS. Les certificats et les fichiers de clés privées le sont toujours, même dans un dossier ignoré avec `*`.
 - **Rien ne disparaît en silence :** chaque rapport donne chaque entrée, sa raison et le nombre de constats qu'elle retire, ainsi que les lignes marquées `pqc: ignore`. `pqc diff` et le commentaire de pull request ne présentent jamais un constat ignoré comme corrigé. `--no-ignore` compte tout.
 
-Préférez un dossier quand le nom sert aussi pour de vrai quelque part. Dans PostgreSQL 19, `dsa` seul retire 549 constats sur 993, dont 20 sont les champs d'une vraie clé DSA dans `contrib/pgcrypto` ; limité à `src/` et `contrib/pg_stash_advice/`, il retire les 529 autres et rien de plus.
+Préférez un dossier quand le nom désigne aussi l'algorithme ailleurs dans le projet. Dans PostgreSQL 19, `dsa` seul retire 549 constats sur 993, dont 20 sont les champs d'une vraie clé DSA dans `contrib/pgcrypto` ; limité à `src/` et `contrib/pg_stash_advice/`, il retire les 529 autres et rien de plus.
 
 ### Score
 

@@ -27,7 +27,7 @@
   const IMPORT_OPEN = new RegExp(RE.IMPORT_OPEN), DEP_ENTRY = new RegExp(RE.DEP_ENTRY), LINT = new RegExp(RE.LINT), BLOB = new RegExp(RE.BLOB, "g");
   const SRC_FILE = new RegExp(RE.SRC_FILE, "g"), ROUTE_ENTRY = new RegExp(RE.ROUTE_ENTRY), PLAIN_VALUE = new RegExp(RE.PLAIN_VALUE);
   const SENTENCE = new RegExp(`^(?:${RE.SENTENCE})$`), COMMAND = new RegExp(RE.COMMAND);
-  const TEST_DIR = new RegExp(`^(?:${RE.TEST_DIR})$`), TEST_FILE = new RegExp(RE.TEST_FILE), TRANSLATION = new RegExp(RE.TRANSLATION), QT_TS = new RegExp("^" + RE.QT_TS);
+  const TEST_DIR = new RegExp(`^(?:${RE.TEST_DIR})$`), TEST_FILE = new RegExp(RE.TEST_FILE), TRANSLATION = new RegExp(RE.TRANSLATION), QT_TS = new RegExp("^" + RE.QT_TS), INVENTORY = new RegExp("^" + RE.INVENTORY);
   const VENDOR_DIR = new RegExp(`^(?:${RE.VENDOR_DIR})$`), NOT_TEXT = new RegExp(RE.NOT_TEXT);
   const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
   const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
@@ -157,7 +157,7 @@
   /** The lines of one file's text that set off a rule; `name` picks the comment syntax ("app.js", "Dockerfile", "sshd_config"). */
   function readText(text, name) {
     const ext = fileKind(name);
-    if (ext === ".ts" && QT_TS.test(text)) return [];           // a Qt translation file, in XML: not TypeScript
+    if ((ext === ".ts" && QT_TS.test(text)) || (ext === ".json" && INVENTORY.test(text))) return [];           // a Qt translation file; an earlier report
     return readLines(splitLines(text), ext);
   }
   /** Findings for one file's text. */

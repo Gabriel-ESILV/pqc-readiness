@@ -304,6 +304,10 @@ def _finding(rule_id, rel, lineno, raw_line):
 
 
 QT_TS = re.compile(r"\ufeff?\s*<(?:\?xml|!DOCTYPE TS)")
+# An inventory of cryptography is not a use of it: the JSON reports of an earlier `pqc scan`, `pqc tls` or `pqc diff` left in
+# the folder, a CycloneDX bill of materials
+INVENTORY = re.compile(r"\ufeff?\s*(?:\[?\s*\{\s*\"target\"\s*:\s*\"(?:[^\"\\]|\\.)*\"\s*,\s*\"(?:files_scanned|score)\"|\{\s*\"score\"\s*:\s*\[[^\]]*\]\s*,\s*\"grade\""
+                       r"|\{[^{}]{0,400}\"bomFormat\"\s*:\s*\"CycloneDX\")")
 
 
 def scan_file(path, root):
@@ -323,7 +327,7 @@ def read_file(path, root, ignore=Ignore()):
     ext = file_kind(path)
     entries = ignore.at(rel)
 
-    if ext == ".ts" and QT_TS.match(text):          # a Qt translation file, in XML: not TypeScript
+    if (ext == ".ts" and QT_TS.match(text)) or (ext == ".json" and INVENTORY.match(text)):          # a Qt translation file, in XML: not TypeScript
         return [], []
     hits = python_hits(text, entries) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)

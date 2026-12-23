@@ -950,7 +950,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <summary>Is one of these names not cryptography in your project?</summary>
           <p class="small muted">In PostgreSQL, <code>dsa</code> is a memory area, not a signature. Tap a name found in your files to stop counting it here: the score follows. Keys, signatures and the names of other algorithms (dsa_private_key, EdDSA, HMAC-SHA1) stay counted.</p>
           <div class="words" id="pWords" role="group" aria-label="Names found in your files"></div>
-          <label for="pList">The project's list, one name per line, then the reason. If the name is also used for real somewhere, limit it to a folder or a file: <code>dsa in src/: shared memory</code>.</label>
+          <label for="pList">The project's list, one name per line, then the reason. If the name is also the algorithm elsewhere in the project, limit it to a folder or a file: <code>dsa in src/: shared memory</code>.</label>
           <textarea id="pList" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="dsa: shared memory areas, not the signature"></textarea>
           <p class="small muted" id="pIgnMsg" role="status"></p>
           <details class="seen" id="pSeen" hidden><summary id="pSeenH"></summary><div id="pSeenList"></div></details>

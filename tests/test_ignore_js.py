@@ -107,3 +107,14 @@ def test_the_page_has_the_list():
         html = open(os.path.join(DOCS, page), encoding="utf-8").read()
         ids = set(re.findall(r'id="(\w+)"', html))
         assert {"pIgnore", "pWords", "pList", "pIgnMsg", "pSeen", "pSeenH", "pSeenList", "pIgnSave"} <= ids and html.count(I.NAME) >= 1
+
+
+def test_the_page_leaves_earlier_reports_out(tmp_path):
+    texts = ['{\n  "target": "a\\"b",\n  "files_scanned": 3, "findings": [{"rule": "RSA"}]}', '\ufeff{"bomFormat": "CycloneDX", "x": "RSA"}',
+             '[\n  {\n    "target": "x.fr:443",\n    "score": 60, "config": {"cert_key": "RSA"}}]', '{\n "score": [\n  1,\n  2\n ],\n "grade": ["F", "F"], "findings": {"added": [{"rule": "RSA"}]}}',
+             '{"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",\n "bomFormat" : "CycloneDX", "x": "RSA"}', '{"target": "RSA", "alg": "RS256"}', '{"a": {"b": "RSA"}, "bomFormat": "CycloneDX"}']
+    want = []
+    for i, text in enumerate(texts):
+        (tmp_path / f"{i}.json").write_text(text, encoding="utf-8")
+        want.append(len(S.scan_file(str(tmp_path / f"{i}.json"), str(tmp_path))))
+    assert node("console.log(JSON.stringify(d.map((t) => E.scanText(t, 'x.json').length)))", texts) == want == [0, 0, 0, 0, 0, 1, 1]

@@ -161,10 +161,10 @@ sha1 in bin/release.sh: commit ids
 
 - **Read everywhere:** `pqc scan`, the GitHub Action, the commit hook and [the page](https://gabriel-esilv.github.io/pqc-readiness/#projet), in the scanned folder or above it in the same Git repository. The page proposes the names found in your files and builds the list with you.
 - **What it covers:** the name alone or inside another (`dsa_free`, `ParallelQueryDSA`), capitals or not, everywhere or in a folder or file (`*` stands for any name, `**` for any depth). `*` as a name means everything in that folder.
-- **What stays counted whatever the list says:** keys, signatures and other algorithms built on the name (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`), TLS cipher suites, certificates and private key files.
+- **What stays counted:** keys, signatures and other algorithms built on the name (`dsa_private_key`, `EdDSA`, `HMAC-SHA1`) and TLS cipher suites. Certificates and private key files always are, even in a folder ignored with `*`.
 - **Nothing disappears silently:** every report gives each entry, its reason and the number of findings it takes out, as well as the lines marked `pqc: ignore`. `pqc diff` and the pull request comment never present an ignored finding as fixed. `--no-ignore` counts everything.
 
-Prefer a folder when the name is also used for real somewhere. In PostgreSQL 19, `dsa` alone takes out 549 findings of 993, 20 of which are the fields of a real DSA key in `contrib/pgcrypto`; limited to `src/` and `contrib/pg_stash_advice/`, it takes out the 529 others and nothing else.
+Prefer a folder when the name is also the algorithm elsewhere in the project. In PostgreSQL 19, `dsa` alone takes out 549 findings of 993, 20 of which are the fields of a real DSA key in `contrib/pgcrypto`; limited to `src/` and `contrib/pg_stash_advice/`, it takes out the 529 others and nothing else.
 
 ### Score
 

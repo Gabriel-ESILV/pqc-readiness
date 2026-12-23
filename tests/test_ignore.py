@@ -148,6 +148,20 @@ def test_an_entry_never_adds_a_finding():
     assert S.settle(S.regex_hits(lines, ".js", [I.entry("ecdh")]), lines) == ([("ECDSA", 1)], [])    # the curve is still there: the line stays, once
 
 
+def test_an_earlier_report_in_the_folder_is_not_code(tmp_path, monkeypatch):
+    """`pqc scan .` twice: the second run used to count the RSA of the first run's own report."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "a.c").write_text("RSA_new();\nMD5_Init(&c);\n")
+    first, _ = report(".", tmp_path / "pqc_report", cbom=True, sarif=True)
+    second, _ = report(".", tmp_path / "pqc_report", cbom=True, sarif=True)
+    assert [first[k] for k in ("score", "findings")] == [second[k] for k in ("score", "findings")] and len(second["findings"]) == 2
+    diff.main(["pqc_report.json", "pqc_report.json", "--json", "pqc_diff.json"])
+    (tmp_path / "tls.json").write_text(json.dumps([{"target": "x.fr:443", "score": 60, "grade": "C", "pq_probe": {}, "config": {"cert_key": "RSA"}}], indent=2))
+    (tmp_path / "sbom.json").write_text('{"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json", "bomFormat": "CycloneDX", "components": [{"name": "RSA"}]}')
+    (tmp_path / "conf.json").write_text('{"target": "RSA", "alg": "RS256"}')
+    assert sorted({f["file"] for f in report(".", tmp_path / "pqc_report")[0]["findings"]}) == ["a.c", "conf.json"]
+
+
 def test_command_line(project, tmp_path, capsys):
     try:
         S.main([project, "--out", str(tmp_path / "r"), "--lang", "fr"])
@@ -165,13 +179,13 @@ def test_comparison_does_not_call_it_fixed(project, tmp_path):
     plain, _ = report(project, tmp_path / "plain")
     d = diff.compare(plain, listed)["findings"]
     assert d["added"] == d["removed"] == [] and len(d["ignored"]) == 6 and d["restored"] == []         # the marked line was already ignored
-    assert d["score_counting"] == plain["score"] < listed["score"] and d["progress"] == 0
+    assert d["score_counting"] == plain["score"] < listed["score"]
     text = diff.to_markdown(diff.compare(plain, listed))
     assert "6 newly ignored**, which is not a fix: `dsa` (3), `* in docs/` (2), `sha1 in bin/` (1). With them, the score would be " + str(plain["score"]) in text
     page = diff.to_html(diff.compare(plain, listed), plain, listed)
-    assert '"ignored": {"n": 6, "score": ' + str(plain["score"]) in page and "@someone \\u003cb>" in page
+    assert '"ignored": {"n": 6, "restored": 0, "score": ' + str(plain["score"]) in page and "@someone \\u003cb>" in page
     back = diff.compare(listed, plain)["findings"]
-    assert back["added"] == back["removed"] == [] and len(back["restored"]) == 6 and "score_counting" not in back and back["progress"] == 0
+    assert back["added"] == back["removed"] == [] and len(back["restored"]) == 6 and "score_counting" not in back
     assert diff.failures(diff.compare(listed, plain), "any") == []          # taking a word off the list adds no cryptography
     old = {k: v for k, v in plain.items() if k != "ignored"}                 # a report made before the list existed
     assert len(diff.compare(old, listed)["findings"]["removed"]) == 6
@@ -182,7 +196,7 @@ def test_a_really_fixed_line_is_still_fixed(project, tmp_path):
     path = os.path.join(project, "tool.py")
     open(path, "w").write("import hashlib\nh = hashlib.sha256(b'x')\n")
     d = diff.compare(before, report(project, tmp_path / "a")[0])["findings"]
-    assert d["progress"] >= 0 and sorted(f["rule"] for f in d["removed"]) == ["MD5", "SHA1"] and [f["rule"] for f in d["restored"]] == ["DSA"] and not d["ignored"]
+    assert sorted(f["rule"] for f in d["removed"]) == ["MD5", "SHA1"] and [f["rule"] for f in d["restored"]] == ["DSA"] and not d["ignored"]
 
 
 def test_pull_request_comment(project, tmp_path):

@@ -105,6 +105,7 @@ const S = {
     todoH: "Still to migrate", todoSub: "What the second scan still finds, most urgent first, with what to do.",
     fixedH: "Fixed", fixedSub: "Findings of the first scan that the second one no longer finds. Line numbers are ignored: a line that only moved is not counted as fixed.",
     ignoredNote: (n, s) => `⚠️ ${n} finding(s) are now ignored at the project's request, which is not a fix.` + (s == null ? "" : ` With them, the score would be ${s}.`),
+    restoredNote: (n) => `${n} finding(s) are counted again: the project no longer asks to ignore them.`,
     ignoredH: "Newly ignored, not fixed", ignoredSub: "The code is still there: the project asks not to count it since the first scan, with a word in pqc-ignore.txt or a line marked pqc: ignore.",
     ihead: ["Ignored", "Findings", "Reason"], lines: "lines marked", onLine: "on each line", noReason: "no reason given",
     pqcH: "Post-quantum cryptography now in use", pqcSub: "Informational: nothing to do except check that the implementation is FIPS 203/204/205 compliant.",
@@ -130,6 +131,7 @@ const S = {
     todoH: "Reste à migrer", todoSub: "Ce que le second scan trouve encore, le plus urgent d'abord, avec quoi faire.",
     fixedH: "Corrigés", fixedSub: "Constats du premier scan que le second ne trouve plus. Les numéros de ligne sont ignorés : une ligne simplement déplacée ne compte pas comme corrigée.",
     ignoredNote: (n, s) => `⚠️ ${n} constat(s) désormais ignoré(s) à la demande du projet : ce n'est pas une correction.` + (s == null ? "" : ` Avec eux, le score serait de ${s}.`),
+    restoredNote: (n) => `${n} constat(s) de nouveau compté(s) : le projet ne demande plus de les ignorer.`,
     ignoredH: "Désormais ignorés, pas corrigés", ignoredSub: "Le code est toujours là : depuis le premier scan, le projet demande de ne plus le compter, par un mot de pqc-ignore.txt ou une ligne marquée pqc: ignore.",
     ihead: ["Ignoré", "Constats", "Raison"], lines: "lignes marquées", onLine: "sur chaque ligne", noReason: "aucune raison donnée",
     pqcH: "Cryptographie post-quantique désormais utilisée", pqcSub: "Pour information : rien à faire, sinon vérifier que l'implémentation est conforme aux FIPS 203/204/205.",
@@ -165,7 +167,7 @@ $("lede").textContent = S.lede(DATA.before.target, DATA.after.target);
 
 // ---------- score
 const b = DATA.before.score, a = DATA.after.score, known = b !== null && a !== null, d = known ? a - b : 0;
-const ign = DATA.ignored || { n: 0 }, real = known ? ign.progress ?? d : 0;       // ignoring more is not progress: no green
+const ign = DATA.ignored || { n: 0, restored: 0 }, real = ign.n || ign.restored ? 0 : d;       // the list changed: neither progress nor regression, no colour
 const shown = (s, g) => (s === null ? "–" : `${s}<span class="grade">${esc(g)}</span>`);       // no file read: no score
 $("scoreLabel").textContent = S.score;
 $("scores").innerHTML = `<span class="from">${shown(b, DATA.before.grade)}</span><span class="arrow" aria-hidden="true">→</span>` +
@@ -176,8 +178,9 @@ if (known) $("scale").innerHTML = `<div class="track"></div><div class="span" st
   `<div class="pin" style="left:${b}%"></div><div class="pin after" style="left:calc(${a}% - 1px)"></div>` +
   `<div class="ticks"><span>0</span><span>50</span><span>100</span></div>`;
 $("scaleNote").textContent = S.scaleNote;
-if (ign.n) {
-  $("ignoredNote").hidden = false; $("ignoredNote").textContent = S.ignoredNote(ign.n, ign.score === a ? null : ign.score);
+if (ign.n || ign.restored) {
+  $("ignoredNote").hidden = false;
+  $("ignoredNote").textContent = [ign.n ? S.ignoredNote(ign.n, ign.score === a ? null : ign.score) : "", ign.restored ? S.restoredNote(ign.restored) : ""].filter(Boolean).join(" ");
 }
 
 // ---------- counts
