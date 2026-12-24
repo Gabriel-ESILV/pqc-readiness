@@ -51,7 +51,8 @@ FROM_ROUND_5 = {
             r"|(?i:oaep|(?<![a-z])pss(?![a-z])|(?:public|private)_?(?:en|de)crypt|(?<![a-z0-9])p-?(?:256|384|521)(?![a-z0-9]))|(?<=_)PK_EC|(?i:jsencrypt|eccrypto)",
     "SHA1": r"(?<=[A-Za-z0-9][-_])SHA(?![A-Za-z0-9])|(?<=[\\/])SHA(?![A-Za-z0-9])", "DES": r"(?<![A-Za-z0-9])DES(?=[A-Z][a-z])", "AES128": r"(?<![A-Za-z0-9])A128",
 }
-# RC4, MD4 and Blowfish under any writing (rc4, RC-4, arcfour, md_4, blow fish, OpenSSL's bf), in text without long runs of base64
+# RC4, MD4 and Blowfish under any writing (rc4, RC-4, arcfour, md_4, blow fish, OpenSSL's bf), in text without long runs of base64. Too broad: 0xBF and
+# src4 match as well. Kept as it was, since the draw of round 6 depends on it
 OLD_CIPHERS = {
     "RC4": r"(?i:rc[-_]?4(?![0-9])|arc[-_ ]?four)", "MD4": r"(?i:md[-_]?4(?![0-9]))",
     "BLOWFISH": r"(?i:blow[-_ ]?fish|(?<![a-z0-9])bf[-_]?(?:cbc|ecb|cfb|ofb|ctr|set|key|init|enc|dec|block|cipher|crypt|compat)|[\"']bf[\"'])|(?<=[a-z:.])BF(?![A-Za-z0-9])",

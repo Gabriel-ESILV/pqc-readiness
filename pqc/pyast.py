@@ -12,7 +12,7 @@ import re
 import warnings
 
 from .ignore import judge
-from .rules import CURVES, CURVES_HERE, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
+from .rules import CIPHERS, CIPHERS_HERE, CURVES, CURVES_HERE, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -185,9 +185,9 @@ def python_hits(source: str, entries=()):
             elif node.value == "EC":                 # an elliptic-curve key, or Ecuador
                 if curves:
                     tell('"EC"' + CURVES_HERE, node.lineno)
-            elif node.value.lower() == "blowfish":   # the cipher, the emoji or bcrypt: the rest of the line says it
+            elif node.value.lower() == "blowfish":   # the cipher, the emoji or bcrypt: the rest of the line says it, or the file
                 if not OTHER_FISH.search(source):
-                    tell(lines[node.lineno - 1], node.lineno, lambda s: [r for r in matching(s) if r == "BLOWFISH"])
+                    tell(lines[node.lineno - 1] + (CIPHERS_HERE if CIPHERS.search(source) else ""), node.lineno, lambda s: [r for r in matching(s) if r == "BLOWFISH"])
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
                 tell(allowed(node.value), node.lineno)

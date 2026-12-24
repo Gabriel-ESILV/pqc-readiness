@@ -33,7 +33,8 @@ def _reports(tmp_path):
     out = []
     bad = tmp_path / "bad"
     bad.mkdir()
-    (bad / "a.js").write_text("const h = md5('<!--<script>'); // $& $1 $`\nconst k = createHash('md5').update('</script><img src=x onerror=alert(1)>');\nkem = ml_kem_768.keygen();\n")
+    (bad / "a.js").write_text("const h = md5('<!--<script>'); // $& $1 $`\nconst k = createHash('md5').update('</script><img src=x onerror=alert(1)>');\nkem = ml_kem_768.keygen();\n"
+                              "const c = createCipheriv('rc4', k); createCipheriv('bf-cbc', k);\nconst d = createHash('md4');\n")
     (bad / "package.json").write_text('{"dependencies": {"<b>node-rsa</b>": "1.0.0", "node-rsa": "^1.1.1", "@noble/post-quantum": "0.2.0"}}\n')
     for i, src in enumerate(("samples/legacy_bank_app", "samples/legacy_bank_app_migrated", "samples/dependencies_demo", str(bad))):
         run(os.path.join(ROOT, src), str(tmp_path / f"r{i}"))

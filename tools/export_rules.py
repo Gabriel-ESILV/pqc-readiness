@@ -140,10 +140,10 @@ def build():
                                                       (S, "IMPORT_OPEN"), (S, "DEP_ENTRY"), (S, "LINT"), (S, "BLOB"), (S, "SRC_FILE"),
                                                       (S, "ROUTE_ENTRY"), (S, "PLAIN_VALUE"), (S, "SENTENCE"), (S, "COMMAND"),
                                                       (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "VENDOR_DIR"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "INVENTORY"), (S, "NOT_TEXT"), (S, "TEMPLATE_LIT"),
-                                                      (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
+                                                      (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "MEMBER"), (S, "HEADER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
                                                       (S, "IMPORT_START"), (S, "PROTOTYPE"), (S, "TF_NAME"), (S, "INITIALS"), (S, "LABEL"), (S, "CHOICE"), (S, "VALUE"), (S, "USAGE"), (S, "SHORT"), (S, "TOOL"),
                                                       (S, "TRANSLATED"), (S, "SCREEN"), (S, "PS_DECL"), (S, "THROWN"), (S, "ORDINARY"), (S, "INNER_LABEL"), (S, "TEXT_NAME"),
-                                                      (R, "ROUTE"), (R, "KEY_FILE"), (R, "EC_NAME"), (R, "CURVES"), (R, "COUNTRY"), (R, "NUMBERED"), (R, "OTHER_FISH"), (R, "NOT_CIPHER"),
+                                                      (R, "ROUTE"), (R, "KEY_FILE"), (R, "EC_NAME"), (R, "CURVES"), (R, "COUNTRY"), (R, "NUMBERED"), (R, "OTHER_FISH"), (R, "NOT_CIPHER"), (R, "FISH_NAME"), (R, "CIPHERS"),
                                                       (R, "RELEASE"), (R, "RULED_OUT"), (R, "LISTED"))},
     }
     set_lang("en")

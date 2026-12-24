@@ -31,11 +31,12 @@
   const VENDOR_DIR = new RegExp(`^(?:${RE.VENDOR_DIR})$`), NOT_TEXT = new RegExp(RE.NOT_TEXT);
   const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
   const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
-  const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
+  const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), MEMBER = new RegExp(RE.MEMBER, "d"), HEADER = new RegExp(RE.HEADER, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
   const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
   const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g");
+  const FISH_NAME = new RegExp(RE.FISH_NAME), CIPHERS = new RegExp(RE.CIPHERS), CIPHERS_HERE = "␞";
   const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
   const [BOUND, SHOWN, FOR_THE_PAGE, LABEL_IS_VALUE] = [`^(?:${MK.BOUND})`, `^(?:${MK.SHOWN})$`, `^(?:${MK.FOR_THE_PAGE})$`, `^(?:${MK.LABEL_IS_VALUE})$`].map((x) => new RegExp(x));
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
@@ -158,9 +159,10 @@
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
   const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
-  function maskDecl(code, ext) {
+  function maskDecl(code, ext, after) {
     code = code.replace(GO_RECEIVER, "$1");
-    const m = (ext === ".ps1" ? PS_DECL : DECL_NAME).exec(code) || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) : null);
+    const m = (ext === ".ps1" ? PS_DECL : DECL_NAME).exec(code)
+      || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) || MEMBER.exec(code) || (after.trimStart().startsWith("{") ? HEADER.exec(code) : null) : null);
     if (!m) return ext === ".tf" || ext === ".hcl" ? code.replace(TF_NAME, '$1"_"') : code;
     const [a, b] = m.indices[m.findIndex((x, i) => i > 0 && x)];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
@@ -209,7 +211,8 @@
     if (listed !== text) lines = listed.split("\n");
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
     if (needles.includes("rc4") || needles.includes("md4")) short.push(...numbered(text));
-    const fish = needles.some((n) => FISH.includes(n)) && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
+    const cipher = needles.some((n) => FISH.includes(n)), fish = cipher && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
+    const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
     const curves = EC_NAME.test(text) && CURVES.test(text);
     const multi = BRACE_IMPORT.has(ext) || ext === ".go", opens = ext === ".ps1" ? "<#" : "/*"; let inBlock = false, goImports = false, braces = 0;
@@ -228,10 +231,12 @@
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
-      code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_")), ext, lines[k + 1] ?? "");
-      code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext));
+      const after = lines[k + 1] ?? "";
+      code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_")), ext, after);
+      code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext, after));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
+      if (quoted && FISH_NAME.test(code)) code += CIPHERS_HERE;
       if (curves && EC_NAME.test(code) && !COUNTRY.test(code)) code += CURVES_HERE;
       const rules = rulesOf(code);
       if (rules.length) found.push({ line: k + 1, raw: shown[k], code, rules });

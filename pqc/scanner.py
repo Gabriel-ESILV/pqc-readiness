@@ -22,7 +22,7 @@ from datetime import date
 
 from . import markup
 from .folders import Folders
-from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, about_curves, EC_NAME, CURVES, CURVES_HERE, LISTED, OTHER_FISH, NOT_CIPHER, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, about_curves, EC_NAME, CURVES, CURVES_HERE, LISTED, OTHER_FISH, NOT_CIPHER, FISH_NAME, CIPHERS, CIPHERS_HERE, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
@@ -59,7 +59,9 @@ HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", "
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
-                         r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"'])")
+                         r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"']"
+                         r"|export\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^{}]*\})\s*from\s"             # export { md4 } from './md4';
+                         r"|#\s*(?:ifndef|define)\s+\w*_H(?:H|PP|XX)?_*(?:INCLUDED_*)?\s*$)")              # the guard of a header: #ifndef RC4_NATIVE_HH
 # import { a, md5 } from "x"; use crate::{ crypto::{rsa_private_key}, … }; written over several lines
 IMPORT_OPEN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:use|import)\s[^;]*$")
 BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php"}
@@ -69,7 +71,10 @@ DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"
 # an annotation that silences a linter names the weak algorithm, the code below it uses it
 LINT = re.compile(r"^\s*(?:@Suppress\w*\(|\[(?:\w+\s*:\s*)?SuppressMessage\()")
 # a long run of base64 (a font, a WASM module) is data: "RSA" or "md5" in it is chance
-BLOB = re.compile(r"[A-Za-z0-9+/=]{120,}|(?<=sha512-)[A-Za-z0-9+/]{80,}={0,2}")      # and the checksum of a package in a lock file
+# ({120}…* and not {120,}: a browser runs out of memory on the second one, in a line of five million characters)
+BLOB = re.compile(r"[A-Za-z0-9+/=]{120}[A-Za-z0-9+/=]*|(?<=sha512-)[A-Za-z0-9+/]{80,}={0,2}"      # and the checksum of a package in a lock file
+                  # a key or an identifier of 32 bytes: no word in it, capitals, small letters and digits
+                  r"|(?<![A-Za-z0-9+/])(?=[A-Za-z0-9+/]{40})(?=[A-Za-z0-9+/]{0,118}[0-9])(?=[A-Za-z0-9+/]{0,118}[A-Z])(?=[A-Za-z0-9+/]{0,118}[a-z])(?![A-Za-z0-9+/]{0,111}(?:[a-z]{8}|[A-Z]{8}))[A-Za-z0-9+/]{40,119}={0,2}")
 # the name of a source file: require("./md5.js"), "src/sha1.c"
 SRC_FILE = re.compile(r"([\"'])[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)\1")
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
@@ -135,6 +140,12 @@ PROTOTYPE = re.compile(
     r"^\s*[-+]\s*\([^()]*(?:\([^()]*\))?[^()]*\)\s*([A-Za-z_]\w*)"
     r"|^\s*(?!(?:return|else|throw|new|delete|case|goto|co_\w+|typedef|using|sizeof|await|yield|do)\b)(?:[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+|\s*[*&]+\s*)){1,5}([A-Za-z_]\w*)\s*\("
     r"(?=\s*(?:void\s*)?\)|\s*(?:(?:const|struct|unsigned|enum)\s+)*[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s+(?:const\s+)?[*&]*\s*|\s*[*&]+\s*(?:const\s+)?)[A-Za-z_]\w*\s*[,)\[=])[^;{}]*\)[^;{}()]*;\s*$")
+# C++, the type on the line above: RC4::process(unsigned char const* data, size_t len), k5_md4_hash(…; a destructor; RC4_init(…) override
+MEMBER = re.compile(r"^((?:[A-Za-z_]\w*::)+~?[A-Za-z_]\w*)\s*\((?!.*;\s*$)|^\s*(?:virtual\s+)?((?:[A-Za-z_]\w*::)*~[A-Za-z_]\w*)\s*\("
+                    r"|^\s+([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override|final)\b"
+                    r"|^([A-Za-z_]\w*)\s*\((?=\s*(?:(?:const|struct|unsigned|signed|enum|volatile)\s+)*[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s*(?:const\b)?\s*[*&]+\s*(?:const\s+)?|\s+(?:const\s+)?)[A-Za-z_]\w*\s*(?:[,)\[=]|$))(?!.*;\s*$)")
+# …or anything that looks like a call and has a brace on the next line: RC4Cipher()
+HEADER = re.compile(r"^\s*(?!(?:if|for|while|switch|catch|foreach|using|lock|synchronized|else|do|return|fixed)\b)([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*(?:(?:const|noexcept|override|final|throws\s+[\w., ]+)\s*)*$")
 # PowerShell: function global:New-RsaKey {, whatever the capitals
 PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|local|private):)?([A-Za-z_][\w-]*)", re.IGNORECASE)
 # …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
@@ -148,14 +159,15 @@ def _blank(code: str, m, groups: int) -> str:
     return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 
-def mask_decl(code: str, ext: str = "") -> str:
+def mask_decl(code: str, ext: str = "", after: str = "") -> str:
+    """The name of a function or of a type where it is defined. `after`: the next line of the file."""
     code = GO_RECEIVER.sub(r"\1", code)
     m = PS_DECL.match(code) if ext == ".ps1" else DECL_NAME.search(code)
     if m:
         return _blank(code, m, m.re.groups)
     if ext in C_LIKE:
-        m = PROTOTYPE.match(code)
-        return _blank(code, m, PROTOTYPE.groups) if m else code
+        m = PROTOTYPE.match(code) or MEMBER.match(code) or (HEADER.match(code) if after.lstrip().startswith("{") else None)
+        return _blank(code, m, m.re.groups) if m else code
     return TF_NAME.sub(r'\1"_"', code) if ext in (".tf", ".hcl") else code
 
 
@@ -202,7 +214,7 @@ def plain_prose(code: str) -> bool:
 
 # A text shown to people, however short: displayName: 'MD5 Hash', Usage: "Checksum (default/md5)", "description": "* `hmac-md5` - MD5 HMAC". Not
 # 'description': 'md5:9e107d9d…', a checksum of the text
-LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*(?::|=>)|description\s*=(?!=))\s*)"
+LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*(?::|=>)|(?:description|\.(?:desc|description|help))\s*=(?!=))\s*)"
                    r"(?![\"'`]?\w+:[0-9a-f]{16})(?=\S)")
 # …and in the middle of a line: { label: 'ECC', value: item.ecc }
 INNER_LABEL = re.compile(r"(?<=[{,])(\s*[\"']?(?:label|placeholder|tooltip|title|caption|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*:\s*)(" + STRING_LIT.pattern + ")")
@@ -498,8 +510,11 @@ def code_lines(lines, ext):
     if "rc4" in needles or "md4" in needles:
         names += numbered(text)
     names = [r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])"] if names else []
-    if any(n in NEEDLES["BLOWFISH"] for n in needles) and OTHER_FISH.search(text):
+    fish = any(n in NEEDLES["BLOWFISH"] for n in needles)
+    if fish and OTHER_FISH.search(text):
         names.append(NOT_CIPHER.pattern)
+        fish = False
+    fish = fish and bool(FISH_NAME.search(text) and CIPHERS.search(text))
     names = re.compile("|".join(names)) if names else None
     curves = bool(EC_NAME.search(text) and CURVES.search(text))
     in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
@@ -528,12 +543,15 @@ def code_lines(lines, ext):
         if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
-        code = mask_label(allowed(TEXT_NAME.sub("_", BLOB.sub("_", code))), ext, lines[lineno] if lineno < len(lines) else "")
-        code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext))
+        after = lines[lineno] if lineno < len(lines) else ""
+        code = mask_label(allowed(TEXT_NAME.sub("_", BLOB.sub("_", code))), ext, after)
+        code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext, after))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)
         if names:
             code = names.sub("_", code)
+        if fish and FISH_NAME.search(code):
+            code += CIPHERS_HERE
         yield lineno, code + CURVES_HERE if curves and about_curves(code) else code
 
 

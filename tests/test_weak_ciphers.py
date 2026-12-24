@@ -7,8 +7,9 @@ import subprocess
 import pytest
 
 from pqc.ignore import entry
-from pqc.rules import matching
-from pqc.scanner import readiness_score, scan_file
+from pqc.pr_comment import render
+from pqc.rules import RULES_BY_ID, matching
+from pqc.scanner import readiness_score, run, scan_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = shutil.which("node")
@@ -107,8 +108,22 @@ def test_a_word_to_ignore_leaves_the_cipher_suites():
         assert bool({"RC4", "MD4", "BLOWFISH"} & set(matching(entry(word).mask(name)))) == stays, (word, name)
 
 
+def test_the_inventory_names_them(tmp_path):
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "a.js").write_text("const a = createCipheriv('rc4', k);\nconst b = createCipheriv('bf-cbc', k, v);\nconst c = createHash('md4');\n")
+    run(str(tmp_path / "app"), str(tmp_path / "rep"), cbom=True)
+    text = (tmp_path / "rep.cdx.json").read_text()
+    parts = {c["name"]: c["cryptoProperties"] for c in json.loads(text)["components"]}
+    assert {n: (p["algorithmProperties"]["primitive"], p["oid"]) for n, p in parts.items()} == {
+        "RC4": ("stream-cipher", "1.2.840.113549.3.4"), "Blowfish": ("block-cipher", "1.3.6.1.4.1.3029.1.1.2"), "MD4": ("hash", "1.2.840.113549.2.4")}
+    comment = render(json.load(open(tmp_path / "rep.json")), "x")
+    assert all(f"| {n} |" in comment for n in parts)
+    validation = pytest.importorskip("cyclonedx.validation.json")
+    from cyclonedx.schema import SchemaVersion
+    assert validation.JsonStrictValidator(SchemaVersion.V1_6).validate_str(text) is None
+
+
 def test_they_weigh_like_the_other_broken_ones():
     finding = lambda rule: [{"rule": rule, "risk": "HIGH"}]
-    from pqc.rules import RULES_BY_ID
     assert {RULES_BY_ID[r].risk for r in ("RC4", "MD4", "BLOWFISH", "MD5", "SHA1", "DES")} == {"HIGH"}
     assert len({readiness_score(finding(r)) for r in ("RC4", "MD4", "BLOWFISH", "DES")}) == 1

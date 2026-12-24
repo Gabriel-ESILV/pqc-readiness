@@ -70,6 +70,10 @@ Three causes make 17 of the 23 false alarms: `BLOWFISH_NUM_ROUNDS` in three copi
 The broader pattern was badly written: it takes the hexadecimal number `0xBF` for the initials of Blowfish and FFmpeg's `src4` for RC4, so most of the candidate lines drawn say nothing. All the 3,629
 candidate lines were therefore read or sorted afterwards, not only the 201 drawn: 29 uses are missing, 16 in radare2 (`struct blowfish_state`) and 13 in FFmpeg (`struct AVRC4`, `BF_set_key`). Recall at most 0.97.
 
+What it changed, for every algorithm: the guard of a header file is no longer read as a use, nor a C++ function or a constructor where it is defined with its type on the line above, nor what a module hands on
+(`export { md4 } from './md4'`), nor 32 bytes of base64. On the 130 projects of the first rounds that removes 52 findings, all of them guards or definitions, and adds none. In the 26 projects of this round,
+63 lines go and 27 of the 29 missing ones are found.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
@@ -92,6 +96,7 @@ How doubtful cases are judged:
 
 One of these rules changed after five rounds. Until 24 December 2026 a list that forbids an algorithm counted as a use, as any check of it does. For the owner of the project it is a false alarm:
 `!MD5` says that MD5 is refused. The published figures and `verdicts.csv` stay as they were; the 19 lines that the new rule decides otherwise are in `rejudged.csv`, which the measure of today applies.
+The scanner follows the same rule since. In the 26 projects of round 6, none of which served to write it, it takes out 14 findings (OpenVPN's `!kRSA`, a map of insecure signatures in Mattermost), all rightly.
 
 ## Limits
 

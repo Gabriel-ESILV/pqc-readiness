@@ -176,7 +176,7 @@ RULES = [
                                      "AES-256-GCM ou ChaCha20-Poly1305. RC4 est interdit dans TLS depuis 2015 (RFC 7465) et dans SSH depuis 2020 (RFC 8758)."),
        # rc4 is also a release candidate (the scanner masks version numbers), a return code after rc3 or the fourth arc of a drawing (NUMBERED), and
        # arc4random() has long stopped using RC4
-       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=[a-z])RC4(?=(?:40|56|128|256)(?![0-9]))|CryptoPP::(?:Weak1?::)?MARC4|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])"
+       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|AVRC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=[a-z])RC4(?=(?:40|56|128|256)(?![0-9]))|CryptoPP::(?:Weak1?::)?MARC4|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])"
        r"|(?<![A-Z])(?:Rc4|Arc4)(?![0-9a-z])(?!Random)|(?<=[a-z])Arc[Ff]our)|(?<![a-z])arc-?four"),
     _r("MD4", "MD4", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised. MD4 has been historic since 2011 (RFC 6150).",
                                      "SHA-256 minimum, SHA3-256 / SHA-384 conseillés. MD4 est déclaré historique depuis 2011 (RFC 6150)."),
@@ -187,9 +187,11 @@ RULES = [
                                                "AES-256-GCM : les blocs de 64 bits de Blowfish laissent fuir des données après environ 32 Go sous une même clé (Sweet32). bcrypt, construit dessus, est un autre sujet."),
        # "blowfish" is also an emoji and, in password files, the old name of bcrypt (CRYPT_BLOWFISH): in lower case it counts next to a mode, in a call, or
        # beside a word of encryption
-       r"blowfish(?:[-_/]?(?:cbc|ecb|cfb|ofb|ctr|gcm|compat)(?![a-z])|(?:128|192|256)(?![0-9]))|(?:cbc|ecb|cfb|ofb|ctr)[-_(]blowfish|(?-i:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)"
-       r"|(?-i:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test|test(?![a-z]))|\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\(|(?=[A-Z])(?!Secret)))"
+       r"blowfish(?:[-_/]?(?:cbc|ecb|cfb|ofb|ctr|gcm|compat)(?![a-z])|(?:128|192|256)(?![0-9]))|(?:cbc|ecb|cfb|ofb|ctr)[-_(]blowfish|(?-i:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH(?!_NUM_ROUNDS))"
+       r"|(?-i:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|state|alloc|self_test|test(?![a-z]))|\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\(|(?=[A-Z])(?!Secret))|(?<=[a-z0-9]_)(?<!crypt_)(?<!salt_)blowfish(?![A-Za-z0-9_]))"
        r"|(?:cipher|algo|(?<![a-z])alg(?![a-z])|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))[^\n]{0,60}[\"']blowfish[\"']|[\"']blowfish[\"'][^\n]{0,60}(?:cipher|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))"
+       # .name = "blowfish", in a file about ciphers (CIPHERS_HERE)
+       r"|[\"']blowfish[\"'][^␞]*␞"
        # OpenSSL's short name: bf-cbc, EVP_bf_cbc, BF_set_key, openssl enc -bf
        r"|(?<![a-z0-9])bf[-_](?:cbc|ecb|cfb(?:64)?|ofb(?:64)?)(?![a-z0-9])|EVP_bf_|(?-i:(?<![A-Za-z0-9])(?:BF_(?:set_key|encrypt|decrypt|KEY|options|(?:cbc|ecb|cfb64|ofb64)_encrypt)|bf_(?:set_?key|encrypt|decrypt))(?![A-Za-z0-9]))"
        r"|openssl\s+(?:enc\s+)?-bf(?![a-z0-9])"
@@ -311,8 +313,12 @@ def about_curves(code: str) -> bool:
 # What only the rest of the file can tell: rc4 after rc3 is a number (return codes, release candidates, arcs of a drawing), and so is md4 after md3 (a grid);
 # "blowfish" is an emoji among its fellows, and bcrypt in a file about passwords (there BF_set_key is a part of bcrypt too)
 NUMBERED = re.compile(r"(?<![A-Za-z0-9])(a?rc|A?RC|Rc|Arc|md|MD)3(?![A-Za-z0-9])")
-OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|[Oo]ctopus|[Tt]ropical[ _]?[Ff]ish|[Bb][Cc]rypt|BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
-NOT_CIPHER = re.compile(r"\":?(?:i-)?[Bb]lowfish:?\"|':?(?:i-)?[Bb]lowfish:?'|(?<![A-Za-z0-9])BF_[a-z]\w*")
+OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|[Oo]ctopus|[Tt]ropical[ _]?[Ff]ish|(?<![Ll]i)[Bb][Cc]rypt|(?<!LI)BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
+NOT_CIPHER = re.compile(r"\":?(?:i-)?(?i:blowfish):?\"|':?(?:i-)?[Bb]lowfish:?'|(?<![A-Za-z0-9])BF_[a-z]\w*")
+# …and without them, in a file about ciphers, a quoted "blowfish" is the cipher: the scanner adds CIPHERS_HERE at the end of the line, the rule asks for it
+FISH_NAME = re.compile(r"\"[Bb]lowfish\"|'[Bb]lowfish'")
+CIPHERS = re.compile(r"cipher|encrypt|decrypt", re.IGNORECASE)
+CIPHERS_HERE = "␞"
 # a version number: 2.5.0-rc4, v5rc4, Updates_2_5_0_rc4
 RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]?\d+(?![0-9])", re.IGNORECASE)
 # What a list rules out is not used: HIGH:!aNULL:!MD5, NORMAL:-ARCFOUR-128, sshd's "Ciphers -arcfour*,3des-cbc" (the dash is for the whole list),

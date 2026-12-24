@@ -37,7 +37,7 @@ PROFILE = {
     "DES": ("3DES", "block-cipher", ["encrypt", "decrypt"], 0, "1.2.840.113549.3.7"),
     "RC4": ("RC4", "stream-cipher", ["encrypt", "decrypt"], 0, "1.2.840.113549.3.4"),
     "MD4": ("MD4", "hash", ["digest"], 0, "1.2.840.113549.2.4"),
-    "BLOWFISH": ("Blowfish", "block-cipher", ["encrypt", "decrypt"], 0, "1.3.6.1.4.1.3029.1.2"),
+    "BLOWFISH": ("Blowfish", "block-cipher", ["encrypt", "decrypt"], 0, "1.3.6.1.4.1.3029.1.1.2"),       # Blowfish-CBC as cryptlib registered it; older releases of OpenSSL say 3029.1.2
     "AES128": ("AES-128", "block-cipher", ["encrypt", "decrypt"], 1, "2.16.840.1.101.3.4.1"),
 }
 PQC_LEVELS = {"512": 1, "768": 3, "1024": 5, "44": 2, "65": 3, "87": 5}
