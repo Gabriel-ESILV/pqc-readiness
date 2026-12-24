@@ -8,13 +8,13 @@ import pytest
 
 from bench import real
 
-FAMILIES = set(real.WIDE)
+FAMILIES = set(real.WIDE) | set(real.OLD_CIPHERS)
 
 
 def test_projects_are_pinned_and_used_once():
     P = real.projects()
-    assert len({p["repo"] for p in P}) == len(P) == 130
-    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26, 4: 26, 5: 26}
+    assert len({p["repo"] for p in P}) == len(P) == 156
+    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26, 4: 26, 5: 26, 6: 26}
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
 
 
@@ -27,6 +27,15 @@ def test_the_broad_pattern_knows_the_names_the_first_rounds_missed():
         assert real.WIDER[fam].search(x) and not real.WIDE[fam].search(x), x
     # the draws of the first four rounds stay what they were
     assert set(real.WIDER) == set(real.WIDE) and real.WIDE["MD5"].pattern == real.WIDER["MD5"].pattern
+
+
+def test_a_round_about_a_few_algorithms_draws_only_those(tmp_path, monkeypatch):
+    p = {"round": 6, "repo": "a/b", "language": "C", "tag": "v1", "commit": "0" * 40}
+    monkeypatch.setattr(real, "CACHE", str(tmp_path)); os.makedirs(real.folder(p))
+    open(os.path.join(real.folder(p), "a.c"), "w").write("RC4_set_key(&k, 16, d);\nMD5_Init(&c);\nx = arc4random();\nsha1 = 1;\np = \"" + "QmFzZTY0rc4" * 9 + "\";\ncol_md_4 = 2;\n")
+    n, found, cand, text = real.scan(p, candidates=True)
+    assert (n, found, cand) == (1, {("a.c", 1, "RC4")}, {("a.c", 3, "RC4"), ("a.c", 6, "MD4")}) and text["a.c", 3] == "x = arc4random();"
+    assert real.wide(4) is real.WIDE and real.wide(5) is real.WIDER and set(real.wide(6)) == set(real.ABOUT[6])
 
 
 def test_every_verdict_is_complete():

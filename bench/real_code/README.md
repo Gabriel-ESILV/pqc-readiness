@@ -49,11 +49,17 @@ What it changed: a text shown to people is recognised in the middle of a line to
 `"EC"` is the name of elliptic-curve keys in Java and in web keys, and the code of Ecuador: the rest of the file now settles it. On the 130 projects that brought 26 real uses in 11 of them
 and no country. The lines of this round are part of the weekly check like the others.
 
+### Round 6: RC4, MD4 and Blowfish only
+
+No rule knew these three algorithms until 24 December 2026. They are too rare in ordinary projects for a round like the first four to say anything about them, so the 26 projects of round 6 were chosen,
+from general knowledge and before opening any, for what they are likely to hold: 17 where one of the three has a reason to be (Kerberos, NTLM, SSH and SQL Server clients, readers of old PDF and Office
+files, remote desktops), and 9 ordinary ones, where their namesakes live (emoji, CSS grids, release candidates). Only the findings and the candidate lines of the three algorithms are drawn.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
    mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
-   list of a round is committed before any of its projects is scanned, and no project serves twice. Round 5 has its own choice, explained above.
+   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 and 6 have their own choice, explained above.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
    algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on) but gave no finding. The cap keeps one

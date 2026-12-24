@@ -27,6 +27,7 @@ from pqc.rules import family
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
 CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
 ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
+ABOUT = {6: ("RC4", "MD4", "BLOWFISH")}               # a round about the algorithms it has just learned: only their findings and their names are drawn
 CAP = {1: 30, 2: 30}  # lines judged per project and per kind (findings, candidates), 15 from round 3 on: one large project must not decide the result
 FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
 
@@ -50,8 +51,18 @@ FROM_ROUND_5 = {
             r"|(?i:oaep|(?<![a-z])pss(?![a-z])|(?:public|private)_?(?:en|de)crypt|(?<![a-z0-9])p-?(?:256|384|521)(?![a-z0-9]))|(?<=_)PK_EC|(?i:jsencrypt|eccrypto)",
     "SHA1": r"(?<=[A-Za-z0-9][-_])SHA(?![A-Za-z0-9])|(?<=[\\/])SHA(?![A-Za-z0-9])", "DES": r"(?<![A-Za-z0-9])DES(?=[A-Z][a-z])", "AES128": r"(?<![A-Za-z0-9])A128",
 }
+# RC4, MD4 and Blowfish under any writing (rc4, RC-4, arcfour, md_4, blow fish, OpenSSL's bf), in text without long runs of base64
+OLD_CIPHERS = {
+    "RC4": r"(?i:rc[-_]?4(?![0-9])|arc[-_ ]?four)", "MD4": r"(?i:md[-_]?4(?![0-9]))",
+    "BLOWFISH": r"(?i:blow[-_ ]?fish|(?<![a-z0-9])bf[-_]?(?:cbc|ecb|cfb|ofb|ctr|set|key|init|enc|dec|block|cipher|crypt|compat)|[\"']bf[\"'])|(?<=[a-z:.])BF(?![A-Za-z0-9])",
+}
+LONG_RUN = re.compile(r"[A-Za-z0-9+/=_-]{80,}")
 WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
-WIDE = {k: re.compile(v) for k, v in WIDE.items()}
+WIDE, OLD_CIPHERS = ({k: re.compile(v) for k, v in d.items()} for d in (WIDE, OLD_CIPHERS))
+
+
+def wide(round_):
+    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER
 
 
 def projects():
@@ -108,12 +119,12 @@ def fetch(judged=False):
 
 def scan(p, candidates=False):
     """(files read, findings {(file, line, family)}, candidates {(file, line, family)} if asked for, text of a line)."""
-    root = folder(p)
+    root, about = folder(p), ABOUT.get(p["round"])
     found, cand, text, n = set(), set(), {}, 0
     for path in S.iter_files(root):
         n += 1
         rel = os.path.relpath(path, root).replace(os.sep, "/")
-        here = {(f["line"], family(f["rule"])) for f in S.scan_file(path, root)}
+        here = {(f["line"], family(f["rule"])) for f in S.scan_file(path, root) if not about or family(f["rule"]) in about}
         found |= {(rel, l, f) for l, f in here}
         if not candidates:
             continue
@@ -124,7 +135,9 @@ def scan(p, candidates=False):
             code, block = S.strip_comment(raw, ext, block)
             if S.IMPORT_LINE.search(code):
                 continue
-            for fam, rx in (WIDE if p["round"] < 5 else WIDER).items():
+            if about:
+                code = LONG_RUN.sub("_", code)
+            for fam, rx in wide(p["round"]).items():
                 if (i, fam) not in here and rx.search(code):
                     cand.add((rel, i, fam))
         for rel_, l, f in [x for x in found | cand if x[0] == rel]:
