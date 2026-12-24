@@ -681,7 +681,247 @@ STANDARDS = {
     "Azure Key Vault": ("Azure/azure-sdk-for-go", "sdk/security/keyvault/azkeys/v1.6.0", ["sdk/security/keyvault/azkeys/constants.go"], ".go", azure),
     "Web Cryptography": ("microsoft/TypeScript", "v7.1.2", ["tsc/internal/bundled/libs/lib.dom.d.ts"], ".ts", browsers),
 }
-LISTS = {"names": LIBRARIES, "names2": SECOND, "names3": STANDARDS}
+# ---------------------------------------------------------------- Fourth list: the names of RC4, MD4 and Blowfish
+OLD_WORDS = (("RC4", r"RC4|ARC4|ARCFOUR"), ("MD4", r"MD4"), ("BLOWFISH", r"BLOWFISH|BF"))
+
+
+def old_words(paths, name, skip=r"(?!)", kind="const", text=read):
+    """Identifiers of a file or a folder that hold one of the three names as a word: the list of words is the standard's."""
+    def names(root):
+        for p in paths:
+            files = tree(root, p, (".h", ".in", ".php")) if os.path.isdir(os.path.join(root, p)) else [os.path.join(root, p)]
+            for n in {n for f in files for n in re.findall(name, bare(text(f)))}:
+                for fam, words in OLD_WORDS:
+                    if re.search(rf"(?:^|_)(?:{words})(?:_|$)", n, flags=re.I) and not re.search(skip, n):
+                        yield fam, kind, n
+    return names
+
+
+def openssl_old(root):
+    """The build options no-rc4, no-md4 and no-bf say which functions go with each algorithm; the object identifiers are named after them."""
+    for f in ("libcrypto.num", "libssl.num"):
+        for line in read(root, "util", f).splitlines():
+            name, _, _, info = line.split()[:4]
+            for opt, fam in (("RC4", "RC4"), ("MD4", "MD4"), ("BF", "BLOWFISH")):
+                if ":FUNCTION:" in info and opt in info.split(":")[-1].split(","):
+                    yield fam, "call", name
+    text = read(root, "include/openssl/obj_mac.h")
+    for key in sorted(set(re.findall(r"#\s*define NID_(\w+)", text))):
+        for fam, pat in (("RC4", r"rc4"), ("MD4", r"md4"), ("BLOWFISH", r"^bf_")):
+            if re.search(pat, key, flags=re.I):
+                for n in set(re.findall(rf"#\s*define [SL]N_{key}\s+\"([^\"]+)\"", text)):
+                    yield fam, "const", f'"{n}"'
+
+
+def wolfcrypt_old(root):
+    for h, fam in (("arc4", "RC4"), ("md4", "MD4")):
+        for m in re.finditer(r"WOLFSSL_API\s+[^;{}()]*?\b(wc_\w+)\s*\(", bare(read(root, "wolfssl/wolfcrypt", h + ".h"))):
+            yield fam, "call", m.group(1)
+
+
+def apple_old(root):
+    text = "\n".join(bare(read(p)) for p in tree(root, "include", ".h"))
+    for n in set(re.findall(r"\b(CC_MD4\w*)\s*\(", text)):
+        yield "MD4", "call", n
+    for n, w in set(re.findall(r"\b(kCC[A-Z]\w*(RC4|Blowfish|MD4)\w*)\b", text)):
+        yield w.upper(), "const", n
+
+
+def java_old(root):
+    """The names under which the provider of the JDK registers its algorithms."""
+    text = read(root, "src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java")
+    for n, cls in set(re.findall(r"psA?\(\"\w+\",\s*\"([^\"]+)\",\s*\"([^\"]+)\"", text)):
+        for fam, words in OLD_WORDS:
+            if re.search(words, cls, flags=re.I):
+                yield fam, "const", f'"{n}"'
+
+
+def bouncy_castle_old(root):
+    base, prov = "core/src/main/java/org/bouncycastle/crypto/", "prov/src/main/java/org/bouncycastle/jcajce/provider/"
+    for d, cls, fam in (("engines", "RC4Engine", "RC4"), ("engines", "BlowfishEngine", "BLOWFISH"), ("digests", "MD4Digest", "MD4")):
+        if os.path.exists(os.path.join(root, base, d, cls + ".java")):
+            yield fam, "class", cls
+    for f, fam in (("symmetric/ARC4", "RC4"), ("symmetric/Blowfish", "BLOWFISH"), ("digest/MD4", "MD4")):              # each class registers the names of its algorithm
+        for n in set(re.findall(r"addAlgorithm\(\"(?:Alg\.Alias\.)?\w+\.([A-Za-z]\w*)\"", read(root, prov + f + ".java"))):
+            yield fam, "const", f'"{n}"'
+
+
+def go_old(root):
+    text = "\n".join(read(p) for p in tree(root, "api", ".txt"))
+    for kind, n in re.findall(rf"^pkg crypto/rc4, (func|type) ({ID})", text, flags=re.M):
+        yield "RC4", "call" if kind == "func" else "const", "rc4." + n
+    if re.search(r"^pkg crypto, const MD4 ", text, flags=re.M):
+        yield "MD4", "const", "crypto.MD4"
+
+
+def go_x_old(root):
+    """golang.org/x/crypto: a package per algorithm (what blowfish exports only for bcrypt apart), and the ciphers of its SSH client."""
+    for d, fam in (("md4", "MD4"), ("blowfish", "BLOWFISH")):
+        for p in tree(root, d, ".go"):
+            if not p.endswith("_test.go"):
+                for kind, n in re.findall(r"^(func|type|const|var) ([A-Z]\w*)", read(p), flags=re.M):
+                    if n not in ("ExpandKey", "NewSaltedCipher"):
+                        yield fam, "call" if kind == "func" else "const", f"{d}.{n}"
+    for n, value in re.findall(r"^\s+(\w+)\s*=\s*\"([\w@.+-]+)\"", read(root, "ssh/common.go"), flags=re.M):
+        for fam, words in OLD_WORDS:
+            if re.match(rf"(?:{words})(?![a-z])", value, flags=re.I):
+                yield fam, "const", "ssh." + n
+                yield fam, "const", f'"{value}"'
+
+
+def pyca_old(root):
+    for n in re.findall(r"^class (\w+)", read(root, "src/cryptography/hazmat/decrepit/ciphers/algorithms.py"), flags=re.M):
+        for fam, words in OLD_WORDS:
+            if re.fullmatch(words, n, flags=re.I):
+                yield fam, "py", f"from cryptography.hazmat.decrepit.ciphers.algorithms import {n}|{n}"
+                yield fam, "py", f"from cryptography.hazmat.decrepit.ciphers import algorithms|algorithms.{n}"
+
+
+def pycryptodome_old(root):
+    for mod, fam in (("Cipher/ARC4", "RC4"), ("Cipher/Blowfish", "BLOWFISH"), ("Hash/MD4", "MD4")):
+        pkg, name = mod.split("/")
+        for n in sorted(set(re.findall(r"^def ([a-z]\w*)", read(root, "lib/Crypto", mod + ".pyi"), flags=re.M))):
+            yield fam, "py", f"from Crypto.{pkg} import {name}|{name}.{n}"
+
+
+def rust_openssl_old(root):
+    for n in re.findall(r"pub fn (\w+)\(", read(root, "openssl/src/symm.rs")):
+        for fam, pat in (("RC4", r"rc4\w*"), ("BLOWFISH", r"bf_\w+")):
+            if re.fullmatch(pat, n):
+                yield fam, "call", "Cipher::" + n
+
+
+def rust_crypto(crate, fam):
+    def names(root):
+        text = read(root, crate, "src/lib.rs")
+        for n in set(re.findall(r"^\s*pub (?:struct|type) (\w+)", text, flags=re.M)) | set(re.findall(rf"^\s*pub struct ({ID})", text, flags=re.M)):
+            yield fam, "const", f"{crate}::{n}"
+            yield fam, "call", f"{n}::new"
+    return names
+
+
+def php_old(root):
+    yield from old_words(["ext/openssl/openssl.stub.php"], r"(?<=\nconst )OPENSSL_\w+")(root)
+    if re.search(r"php_hash_register_algo\(\"md4\"", read(root, "ext/hash/hash.c")):
+        yield "MD4", "const", "'md4'"
+
+
+def mcrypt(root):
+    """MCRYPT_ENTRY2_2_4(BLOWFISH, "blowfish"): a constant and the value it holds."""
+    for const, value in re.findall(r"MCRYPT_ENTRY\w*\((\w+),\s*\"([^\"]+)\"", read(root, "mcrypt.c")):
+        for fam, words in OLD_WORDS:
+            if re.match(words, value, flags=re.I):
+                yield fam, "const", "MCRYPT_" + const
+                yield fam, "const", f"'{value}'"
+
+
+def gnutls_old(root):
+    yield from old_words(["lib/includes/gnutls"], r"\bGNUTLS_\w+")(root)
+    for f in ("ciphers", "mac"):                                                # the names of a priority string: NORMAL:+ARCFOUR-128
+        for n in re.findall(r"(?:\.name = |\{)\"([\w-]+)\"", read(root, f"lib/algorithms/{f}.c")):
+            for fam, words in OLD_WORDS:
+                if re.match(rf"(?:{words})(?:-|$)", n):
+                    yield fam, "const", f'"{n}"'
+
+
+def nss_old(root):
+    for n in set(re.findall(r"\b((?:RC4|MD4)_\w+)\s*\(", bare(read(root, "lib/freebl/blapi.h")))):
+        yield n[:3], "call", n
+    yield from old_words(["lib/util/secoidt.h"], r"\bSEC_OID_\w+")(root)
+
+
+def nettle_old(root):
+    for h, fam in (("arcfour", "RC4"), ("md4", "MD4"), ("blowfish", "BLOWFISH")):
+        text = bare(read(root, h + ".h"))
+        for n in sorted(set(re.findall(r"^#define (\w+) nettle_\w+", text, flags=re.M)) | set(re.findall(r"\b(nettle_get_\w+)\s*\(", text))):
+            if "bcrypt" not in n:
+                yield fam, "call", n
+
+
+def libtomcrypt_old(root):
+    for h, wanted in (("tomcrypt_cipher.h", {"LTC_RC4": "RC4", "LTC_RC4_STREAM": "RC4", "LTC_BLOWFISH": "BLOWFISH"}), ("tomcrypt_hash.h", {"LTC_MD4": "MD4"}), ("tomcrypt_prng.h", {"LTC_RC4": "RC4"})):
+        stack = []
+        for line in bare(read(root, "src/headers", h)).splitlines():
+            m = re.match(r"\s*#\s*(ifdef|if|ifndef|endif)\b\s*(\w*)", line)
+            if m:
+                stack.pop() if m.group(1) == "endif" else stack.append(m.group(2) if m.group(1) == "ifdef" else "")
+                continue
+            fam = next((wanted[s] for s in stack if s in wanted), None)
+            m = fam and re.match(r"(?:int|void|const \w+ ?\*?|unsigned long)\s+\*?(\w+)\s*\(", line)
+            if m:
+                yield fam, "call", m.group(1)
+
+
+def cpp_old(folders, suffix=".h", prefix=""):
+    def names(root):
+        for path, fam in folders:
+            files = [os.path.join(root, path)] if path.endswith(suffix) else list(tree(root, path, suffix))
+            for n in {n for p in files for n in re.findall(r"^(?:class|struct)\s+(?:(?:CRYPTOPP|BOTAN)_\w+(?:\([\w\W]*?\))?\s+)*(\w+)[^;{]*\{", bare(read(p)), flags=re.M)
+                      + re.findall(r"^(?:typedef\s[^;{]*?\b|(?:DOCUMENTED_)?TYPEDEF\([^;]*,\s*)(\w+)\)?\s*;?\s*$", bare(read(p)), flags=re.M)}:
+                yield fam, "class", prefix + n
+    return names
+
+
+def phpseclib_old(root):
+    for cls, fam in (("RC4", "RC4"), ("Blowfish", "BLOWFISH")):
+        if os.path.exists(os.path.join(root, "phpseclib/Crypt", cls + ".php")):
+            yield fam, "class", cls
+    if re.search(r"case 'md4", read(root, "phpseclib/Crypt/Hash.php")):
+        yield "MD4", "const", "'md4'"
+
+
+def ruby_old(root):
+    digests, ciphers = (re.search(r"%w\(([\w ]+)\)\.each", read(root, "lib/openssl", f + ".rb")).group(1).split() for f in ("digest", "cipher"))
+    for n, where, fam in (("MD4", digests, "MD4"), ("RC4", ciphers, "RC4"), ("BF", ciphers, "BLOWFISH")):
+        if n in where:
+            yield fam, "call", f"OpenSSL::{'Digest' if n == 'MD4' else 'Cipher'}::{n}.new"
+
+
+def strongswan_old(root):
+    for word, const in re.findall(r"^(\w+),\s*ENCRYPTION_ALGORITHM,\s*(\w+)", read(root, "src/libstrongswan/crypto/proposal/proposal_keywords_static.txt"), flags=re.M):
+        if const == "ENCR_BLOWFISH":
+            yield "BLOWFISH", "const", word
+
+
+def openpgp_old(root):
+    if re.search(r"^\s+blowfish: \d", read(root, "src/enums.js"), flags=re.M):
+        yield "BLOWFISH", "expr", "enums.symmetric.blowfish"
+
+
+# Written, extracted and committed after the three rules and before the scanner was asked about any of these names
+OLD = {
+    "OpenSSL (old ciphers)": ("openssl/openssl", "openssl-3.5.10", ["util/libcrypto.num", "util/libssl.num", "include/openssl"], ".c", openssl_old),
+    "wolfCrypt (old ciphers)": ("wolfSSL/wolfssl", "v5.9.6-stable", ["wolfssl/wolfcrypt"], ".c", wolfcrypt_old),
+    "PKCS#11 (old ciphers)": ("oasis-tcs/pkcs11", "3-01", ["published"], ".c", old_words(["published"], r"\bCK[KM]_\w+")),
+    "Windows (old ciphers)": ("mingw-w64/mingw-w64", "v14.0.0", ["mingw-w64-headers/include/bcrypt.h", "mingw-w64-headers/include/wincrypt.h", "mingw-w64-headers/include/ncrypt.h"], ".c",
+                              old_words(["mingw-w64-headers/include/bcrypt.h", "mingw-w64-headers/include/wincrypt.h", "mingw-w64-headers/include/ncrypt.h"], r"\b(?:BCRYPT|NCRYPT|CALG)_\w+")),
+    "CommonCrypto (old ciphers)": ("apple-oss-distributions/CommonCrypto", "CommonCrypto-600035", ["include"], ".swift", apple_old),
+    "Java (old ciphers)": ("openjdk/jdk", "jdk-25-ga", ["src/java.base/share/classes/com/sun/crypto/provider/SunJCE.java"], ".java", java_old),
+    "Bouncy Castle (old ciphers)": ("bcgit/bc-java", "r1rv87", ["core/src/main/java/org/bouncycastle/crypto", "prov/src/main/java/org/bouncycastle/jcajce/provider/symmetric",
+                                                              "prov/src/main/java/org/bouncycastle/jcajce/provider/digest"], ".java", bouncy_castle_old),
+    "Go (old ciphers)": ("golang/go", "go1.27.5", ["api"], ".go", go_old),
+    "Go x/crypto": ("golang/crypto", "v0.62.0", ["md4", "blowfish", "ssh/common.go"], ".go", go_x_old),
+    "Python cryptography (old ciphers)": ("pyca/cryptography", "51.0.1", ["src/cryptography/hazmat/decrepit"], ".py", pyca_old),
+    "PyCryptodome (old ciphers)": ("Legrandin/pycryptodome", "v3.24.1", ["lib/Crypto"], ".py", pycryptodome_old),
+    "rust-openssl (old ciphers)": ("rust-openssl/rust-openssl", "openssl-v0.10.83", ["openssl/src"], ".rs", rust_openssl_old),
+    "RustCrypto rc4": ("RustCrypto/stream-ciphers", "rc4-v0.2.0", ["rc4"], ".rs", rust_crypto("rc4", "RC4")),
+    "RustCrypto md4": ("RustCrypto/hashes", "md4-v0.11.0-rc.2", ["md4"], ".rs", rust_crypto("md4", "MD4")),
+    "RustCrypto blowfish": ("RustCrypto/block-ciphers", "blowfish-v0.10.0-rc.3", ["blowfish"], ".rs", rust_crypto("blowfish", "BLOWFISH")),
+    "PHP (old ciphers)": ("php/php-src", "php-8.5.14", ["ext/openssl/openssl.stub.php", "ext/hash/hash.c"], ".php", php_old),
+    "PHP mcrypt": ("php/pecl-encryption-mcrypt", "1.0.9", ["mcrypt.c"], ".php", mcrypt),
+    "GnuTLS (old ciphers)": ("gnutls/gnutls", "3.8.14", ["lib/includes/gnutls", "lib/algorithms/ciphers.c", "lib/algorithms/mac.c"], ".c", gnutls_old),
+    "Libgcrypt (old ciphers)": ("gpg/libgcrypt", "libgcrypt-1.12.5", ["src/gcrypt.h.in"], ".c", old_words(["src/gcrypt.h.in"], r"\bGCRY_\w+")),
+    "NSS (old ciphers)": ("nss-dev/nss", "NSS_3_135_RTM", ["lib/freebl/blapi.h", "lib/util/secoidt.h"], ".c", nss_old),
+    "Nettle (old ciphers)": ("gnutls/nettle", "nettle_4.0_release_20260205", ["*.h"], ".c", nettle_old),
+    "LibTomCrypt (old ciphers)": ("libtom/libtomcrypt", "v1.18.2", ["src/headers"], ".c", libtomcrypt_old),
+    "Botan (old ciphers)": ("randombit/botan", "3.14.1", ["src/lib/hash", "src/lib/block"], ".cpp", cpp_old([("src/lib/hash/md4", "MD4"), ("src/lib/block/blowfish", "BLOWFISH")], prefix="Botan::")),
+    "Crypto++ (old ciphers)": ("weidai11/cryptopp", "CRYPTOPP_8_9_0", ["*.h"], ".cpp", cpp_old([("arc4.h", "RC4"), ("md4.h", "MD4"), ("blowfish.h", "BLOWFISH")], prefix="CryptoPP::")),
+    "phpseclib (old ciphers)": ("phpseclib/phpseclib", "3.0.60", ["phpseclib/Crypt"], ".php", phpseclib_old),
+    "Ruby OpenSSL (old ciphers)": ("ruby/openssl", "v4.1.0", ["lib/openssl"], ".rb", ruby_old),
+    "IPsec (old ciphers)": ("strongswan/strongswan", "6.2.0", ["src/libstrongswan/crypto/proposal/proposal_keywords_static.txt"], ".conf", strongswan_old),
+    "OpenPGP (old ciphers)": ("openpgpjs/openpgpjs", "v6.3.3", ["src/enums.js"], ".js", openpgp_old),
+}
+LISTS = {"names": LIBRARIES, "names2": SECOND, "names3": STANDARDS}          # OLD joins them once the scanner has been asked
 
 
 def folder(cache, repo, tag):

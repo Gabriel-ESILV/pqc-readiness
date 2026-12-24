@@ -1,0 +1,553 @@
+{
+"OpenSSL (old ciphers)": {
+"repo": "openssl/openssl",
+"release": "openssl-3.5.10",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"call BF_cbc_encrypt",
+"call BF_cfb64_encrypt",
+"call BF_decrypt",
+"call BF_ecb_encrypt",
+"call BF_encrypt",
+"call BF_ofb64_encrypt",
+"call BF_options",
+"call BF_set_key",
+"call EVP_bf_cbc",
+"call EVP_bf_cfb64",
+"call EVP_bf_ecb",
+"call EVP_bf_ofb",
+"const \"BF-CBC\"",
+"const \"BF-CFB\"",
+"const \"BF-ECB\"",
+"const \"BF-OFB\"",
+"const \"bf-cbc\"",
+"const \"bf-cfb\"",
+"const \"bf-ecb\"",
+"const \"bf-ofb\""
+],
+"MD4": [
+"call EVP_md4",
+"call MD4",
+"call MD4_Final",
+"call MD4_Init",
+"call MD4_Transform",
+"call MD4_Update",
+"const \"MD4\"",
+"const \"RSA-MD4\"",
+"const \"md4\"",
+"const \"md4WithRSAEncryption\""
+],
+"RC4": [
+"call EVP_rc4",
+"call EVP_rc4_40",
+"call EVP_rc4_hmac_md5",
+"call RC4",
+"call RC4_options",
+"call RC4_set_key",
+"const \"PBE-SHA1-RC4-128\"",
+"const \"PBE-SHA1-RC4-40\"",
+"const \"RC4\"",
+"const \"RC4-40\"",
+"const \"RC4-HMAC-MD5\"",
+"const \"pbeWithSHA1And128BitRC4\"",
+"const \"pbeWithSHA1And40BitRC4\"",
+"const \"rc4\"",
+"const \"rc4-40\"",
+"const \"rc4-hmac-md5\""
+]
+}
+},
+"wolfCrypt (old ciphers)": {
+"repo": "wolfSSL/wolfssl",
+"release": "v5.9.6-stable",
+"ext": ".c",
+"names": {
+"MD4": [
+"call wc_InitMd4",
+"call wc_Md4Final",
+"call wc_Md4Update"
+],
+"RC4": [
+"call wc_Arc4Free",
+"call wc_Arc4Init",
+"call wc_Arc4Process",
+"call wc_Arc4SetKey"
+]
+}
+},
+"PKCS#11 (old ciphers)": {
+"repo": "oasis-tcs/pkcs11",
+"release": "3-01",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"const CKK_BLOWFISH",
+"const CKM_BLOWFISH_CBC",
+"const CKM_BLOWFISH_CBC_PAD",
+"const CKM_BLOWFISH_KEY_GEN"
+],
+"RC4": [
+"const CKK_RC4",
+"const CKM_PBE_SHA1_RC4_128",
+"const CKM_PBE_SHA1_RC4_40",
+"const CKM_RC4",
+"const CKM_RC4_KEY_GEN"
+]
+}
+},
+"Windows (old ciphers)": {
+"repo": "mingw-w64/mingw-w64",
+"release": "v14.0.0",
+"ext": ".c",
+"names": {
+"MD4": [
+"const BCRYPT_HMAC_MD4_ALG_HANDLE",
+"const BCRYPT_MD4_ALGORITHM",
+"const BCRYPT_MD4_ALG_HANDLE",
+"const CALG_MD4",
+"const NCRYPT_MD4_ALGORITHM"
+],
+"RC4": [
+"const BCRYPT_RC4_ALGORITHM",
+"const BCRYPT_RC4_ALG_HANDLE",
+"const CALG_RC4"
+]
+}
+},
+"CommonCrypto (old ciphers)": {
+"repo": "apple-oss-distributions/CommonCrypto",
+"release": "CommonCrypto-600035",
+"ext": ".swift",
+"names": {
+"BLOWFISH": [
+"const kCCAlgorithmBlowfish",
+"const kCCBlockSizeBlowfish",
+"const kCCKeySizeMaxBlowfish",
+"const kCCKeySizeMinBlowfish"
+],
+"MD4": [
+"call CC_MD4",
+"call CC_MD4_BLOCK_LONG",
+"call CC_MD4_Final",
+"call CC_MD4_Init",
+"call CC_MD4_Update",
+"const kCCDigestMD4"
+],
+"RC4": [
+"const kCCAlgorithmRC4",
+"const kCCContextSizeRC4",
+"const kCCKeySizeMaxRC4",
+"const kCCKeySizeMinRC4",
+"const kCCModeRC4"
+]
+}
+},
+"Java (old ciphers)": {
+"repo": "openjdk/jdk",
+"release": "jdk-25-ga",
+"ext": ".java",
+"names": {
+"BLOWFISH": [
+"const \"Blowfish\""
+],
+"RC4": [
+"const \"ARCFOUR\"",
+"const \"PBEWithSHA1AndRC4_128\"",
+"const \"PBEWithSHA1AndRC4_40\""
+]
+}
+},
+"Bouncy Castle (old ciphers)": {
+"repo": "bcgit/bc-java",
+"release": "r1rv87",
+"ext": ".java",
+"names": {
+"BLOWFISH": [
+"class BlowfishEngine",
+"const \"BLOWFISH\"",
+"const \"BLOWFISHCMAC\""
+],
+"MD4": [
+"class MD4Digest",
+"const \"MD4\""
+],
+"RC4": [
+"class RC4Engine",
+"const \"ARC4\"",
+"const \"ARCFOUR\"",
+"const \"PBEWITHSHA1AND128BITRC4\"",
+"const \"PBEWITHSHA1AND40BITRC4\"",
+"const \"PBEWITHSHAAND128BITRC4\"",
+"const \"PBEWITHSHAAND40BITRC4\"",
+"const \"PBEWITHSHAANDRC4\"",
+"const \"RC4\""
+]
+}
+},
+"Go (old ciphers)": {
+"repo": "golang/go",
+"release": "go1.27.5",
+"ext": ".go",
+"names": {
+"MD4": [
+"const crypto.MD4"
+],
+"RC4": [
+"call rc4.NewCipher",
+"const rc4.Cipher",
+"const rc4.KeySizeError"
+]
+}
+},
+"Go x/crypto": {
+"repo": "golang/crypto",
+"release": "v0.62.0",
+"ext": ".go",
+"names": {
+"BLOWFISH": [
+"call blowfish.NewCipher",
+"const blowfish.BlockSize",
+"const blowfish.Cipher",
+"const blowfish.KeySizeError"
+],
+"MD4": [
+"call md4.New",
+"const md4.BlockSize",
+"const md4.Size"
+],
+"RC4": [
+"const \"arcfour\"",
+"const \"arcfour128\"",
+"const \"arcfour256\"",
+"const ssh.InsecureCipherRC4",
+"const ssh.InsecureCipherRC4128",
+"const ssh.InsecureCipherRC4256"
+]
+}
+},
+"Python cryptography (old ciphers)": {
+"repo": "pyca/cryptography",
+"release": "51.0.1",
+"ext": ".py",
+"names": {
+"BLOWFISH": [
+"py from cryptography.hazmat.decrepit.ciphers import algorithms|algorithms.Blowfish",
+"py from cryptography.hazmat.decrepit.ciphers.algorithms import Blowfish|Blowfish"
+],
+"RC4": [
+"py from cryptography.hazmat.decrepit.ciphers import algorithms|algorithms.ARC4",
+"py from cryptography.hazmat.decrepit.ciphers.algorithms import ARC4|ARC4"
+]
+}
+},
+"PyCryptodome (old ciphers)": {
+"repo": "Legrandin/pycryptodome",
+"release": "v3.24.1",
+"ext": ".py",
+"names": {
+"BLOWFISH": [
+"py from Crypto.Cipher import Blowfish|Blowfish.new"
+],
+"MD4": [
+"py from Crypto.Hash import MD4|MD4.new"
+],
+"RC4": [
+"py from Crypto.Cipher import ARC4|ARC4.new"
+]
+}
+},
+"rust-openssl (old ciphers)": {
+"repo": "rust-openssl/rust-openssl",
+"release": "openssl-v0.10.83",
+"ext": ".rs",
+"names": {
+"BLOWFISH": [
+"call Cipher::bf_cbc",
+"call Cipher::bf_cfb64",
+"call Cipher::bf_ecb",
+"call Cipher::bf_ofb"
+],
+"RC4": [
+"call Cipher::rc4"
+]
+}
+},
+"RustCrypto rc4": {
+"repo": "RustCrypto/stream-ciphers",
+"release": "rc4-v0.2.0",
+"ext": ".rs",
+"names": {
+"RC4": [
+"call Rc4::new",
+"const rc4::Rc4"
+]
+}
+},
+"RustCrypto md4": {
+"repo": "RustCrypto/hashes",
+"release": "md4-v0.11.0-rc.2",
+"ext": ".rs",
+"names": {
+"MD4": [
+"call Md4::new",
+"const md4::Md4"
+]
+}
+},
+"RustCrypto blowfish": {
+"repo": "RustCrypto/block-ciphers",
+"release": "blowfish-v0.10.0-rc.3",
+"ext": ".rs",
+"names": {
+"BLOWFISH": [
+"call Blowfish::new",
+"call BlowfishLE::new",
+"const blowfish::Blowfish",
+"const blowfish::BlowfishLE"
+]
+}
+},
+"PHP (old ciphers)": {
+"repo": "php/php-src",
+"release": "php-8.5.14",
+"ext": ".php",
+"names": {
+"MD4": [
+"const 'md4'",
+"const OPENSSL_ALGO_MD4"
+]
+}
+},
+"PHP mcrypt": {
+"repo": "php/pecl-encryption-mcrypt",
+"release": "1.0.9",
+"ext": ".php",
+"names": {
+"BLOWFISH": [
+"const 'blowfish'",
+"const 'blowfish-compat'",
+"const MCRYPT_BLOWFISH",
+"const MCRYPT_BLOWFISH_COMPAT"
+],
+"RC4": [
+"const 'arcfour'",
+"const 'arcfour-iv'",
+"const MCRYPT_ARCFOUR",
+"const MCRYPT_ARCFOUR_IV"
+]
+}
+},
+"GnuTLS (old ciphers)": {
+"repo": "gnutls/gnutls",
+"release": "3.8.14",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"const GNUTLS_CIPHER_BLOWFISH_PGP_CFB"
+],
+"RC4": [
+"const \"ARCFOUR-128\"",
+"const \"ARCFOUR-40\"",
+"const GNUTLS_CIPHER_ARCFOUR",
+"const GNUTLS_CIPHER_ARCFOUR_128",
+"const GNUTLS_CIPHER_ARCFOUR_40",
+"const GNUTLS_PKCS8_USE_PKCS12_ARCFOUR",
+"const GNUTLS_PKCS_PKCS12_ARCFOUR",
+"const GNUTLS_PKCS_USE_PKCS12_ARCFOUR"
+]
+}
+},
+"Libgcrypt (old ciphers)": {
+"repo": "gpg/libgcrypt",
+"release": "libgcrypt-1.12.5",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"const GCRY_CIPHER_BLOWFISH",
+"const GCRY_MAC_CMAC_BLOWFISH"
+],
+"MD4": [
+"const GCRY_MAC_HMAC_MD4",
+"const GCRY_MD_MD4"
+],
+"RC4": [
+"const GCRY_CIPHER_ARCFOUR"
+]
+}
+},
+"NSS (old ciphers)": {
+"repo": "nss-dev/nss",
+"release": "NSS_3_135_RTM",
+"ext": ".c",
+"names": {
+"MD4": [
+"const SEC_OID_MD4",
+"const SEC_OID_PKCS1_MD4_WITH_RSA_ENCRYPTION"
+],
+"RC4": [
+"call RC4_AllocateContext",
+"call RC4_CreateContext",
+"call RC4_Decrypt",
+"call RC4_DestroyContext",
+"call RC4_Encrypt",
+"call RC4_InitContext",
+"const SEC_OID_PKCS12_PBE_WITH_SHA1_AND_128_BIT_RC4",
+"const SEC_OID_PKCS12_PBE_WITH_SHA1_AND_40_BIT_RC4",
+"const SEC_OID_PKCS12_RSA_ENCRYPTION_WITH_128_BIT_RC4",
+"const SEC_OID_PKCS12_RSA_ENCRYPTION_WITH_40_BIT_RC4",
+"const SEC_OID_PKCS12_V2_PBE_WITH_SHA1_AND_128_BIT_RC4",
+"const SEC_OID_PKCS12_V2_PBE_WITH_SHA1_AND_40_BIT_RC4",
+"const SEC_OID_RC4",
+"const SEC_OID_RC4_40",
+"const SEC_OID_RC4_56"
+]
+}
+},
+"Nettle (old ciphers)": {
+"repo": "gnutls/nettle",
+"release": "nettle_4.0_release_20260205",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"call blowfish128_set_key",
+"call blowfish_decrypt",
+"call blowfish_encrypt",
+"call blowfish_set_key"
+],
+"MD4": [
+"call md4_digest",
+"call md4_init",
+"call md4_update"
+],
+"RC4": [
+"call arcfour128_set_key",
+"call arcfour_crypt",
+"call arcfour_set_key"
+]
+}
+},
+"LibTomCrypt (old ciphers)": {
+"repo": "libtom/libtomcrypt",
+"release": "v1.18.2",
+"ext": ".c",
+"names": {
+"BLOWFISH": [
+"call blowfish_done",
+"call blowfish_ecb_decrypt",
+"call blowfish_ecb_encrypt",
+"call blowfish_keysize",
+"call blowfish_setup",
+"call blowfish_test"
+],
+"MD4": [
+"call md4_done",
+"call md4_init",
+"call md4_process",
+"call md4_test"
+],
+"RC4": [
+"call rc4_add_entropy",
+"call rc4_done",
+"call rc4_export",
+"call rc4_import",
+"call rc4_read",
+"call rc4_ready",
+"call rc4_start",
+"call rc4_stream_crypt",
+"call rc4_stream_done",
+"call rc4_stream_keystream",
+"call rc4_stream_setup",
+"call rc4_stream_test",
+"call rc4_test"
+]
+}
+},
+"Botan (old ciphers)": {
+"repo": "randombit/botan",
+"release": "3.14.1",
+"ext": ".cpp",
+"names": {
+"BLOWFISH": [
+"class Botan::Blowfish"
+],
+"MD4": [
+"class Botan::MD4"
+]
+}
+},
+"Crypto++ (old ciphers)": {
+"repo": "weidai11/cryptopp",
+"release": "CRYPTOPP_8_9_0",
+"ext": ".cpp",
+"names": {
+"BLOWFISH": [
+"class CryptoPP::Blowfish",
+"class CryptoPP::BlowfishDecryption",
+"class CryptoPP::BlowfishEncryption",
+"class CryptoPP::Blowfish_Info"
+],
+"MD4": [
+"class CryptoPP::MD4"
+],
+"RC4": [
+"class CryptoPP::ARC4",
+"class CryptoPP::ARC4_Base",
+"class CryptoPP::MARC4",
+"class CryptoPP::MARC4_Base"
+]
+}
+},
+"phpseclib (old ciphers)": {
+"repo": "phpseclib/phpseclib",
+"release": "3.0.60",
+"ext": ".php",
+"names": {
+"BLOWFISH": [
+"class Blowfish"
+],
+"RC4": [
+"class RC4"
+]
+}
+},
+"Ruby OpenSSL (old ciphers)": {
+"repo": "ruby/openssl",
+"release": "v4.1.0",
+"ext": ".rb",
+"names": {
+"BLOWFISH": [
+"call OpenSSL::Cipher::BF.new"
+],
+"MD4": [
+"call OpenSSL::Digest::MD4.new"
+],
+"RC4": [
+"call OpenSSL::Cipher::RC4.new"
+]
+}
+},
+"IPsec (old ciphers)": {
+"repo": "strongswan/strongswan",
+"release": "6.2.0",
+"ext": ".conf",
+"names": {
+"BLOWFISH": [
+"const blowfish",
+"const blowfish128",
+"const blowfish192",
+"const blowfish256"
+]
+}
+},
+"OpenPGP (old ciphers)": {
+"repo": "openpgpjs/openpgpjs",
+"release": "v6.3.3",
+"ext": ".js",
+"names": {
+"BLOWFISH": [
+"expr enums.symmetric.blowfish"
+]
+}
+}
+}
