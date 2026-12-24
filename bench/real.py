@@ -26,7 +26,7 @@ from pqc.rules import family
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
 CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
-ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
+ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1"), 7: (".html", ".htm", ".xhtml")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
 ABOUT = {6: ("RC4", "MD4", "BLOWFISH")}               # a round about the algorithms it has just learned: only their findings and their names are drawn
 CAP = {1: 30, 2: 30}  # lines judged per project and per kind (findings, candidates), 15 from round 3 on: one large project must not decide the result
 FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
@@ -59,11 +59,13 @@ OLD_CIPHERS = {
 }
 LONG_RUN = re.compile(r"[A-Za-z0-9+/=_-]{80,}")
 WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
+# From round 7 on, all together; without 0xBF, nor the grids of web pages (class="col-md-4")
+FROM_ROUND_7 = {**WIDER, "RC4": re.compile(OLD_CIPHERS["RC4"]), "MD4": re.compile(r"(?i:md_?4(?![0-9])|(?<!-)md-4(?![0-9]))"), "BLOWFISH": re.compile(OLD_CIPHERS["BLOWFISH"].replace("(?<=[a-z:.])BF", "(?<=[a-z:.])(?<!0x)BF"))}
 WIDE, OLD_CIPHERS = ({k: re.compile(v) for k, v in d.items()} for d in (WIDE, OLD_CIPHERS))
 
 
 def wide(round_):
-    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER
+    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER if round_ < 7 else FROM_ROUND_7
 
 
 def projects():
@@ -131,12 +133,13 @@ def scan(p, candidates=False):
             continue
         lines = S.read_text(path).splitlines()
         ext, block = S.file_kind(path), False
+        page = ext == ".html"                                    # a page: comments included, since // and /* open nothing in its text
         ext = ".ts" if ext in S.markup.KINDS else ext            # every line of a component, text included: what markup.py sets aside must be seen here
         for i, raw in enumerate(lines, 1):
-            code, block = S.strip_comment(raw, ext, block)
+            code, block = (raw, False) if page else S.strip_comment(raw, ext, block)
             if S.IMPORT_LINE.search(code):
                 continue
-            if about:
+            if about or page:                                    # a picture in base64 names every algorithm sooner or later
                 code = LONG_RUN.sub("_", code)
             for fam, rx in wide(p["round"]).items():
                 if (i, fam) not in here and rx.search(code):

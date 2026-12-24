@@ -74,14 +74,26 @@ What it changed, for every algorithm: the guard of a header file is no longer re
 (`export { md4 } from './md4'`), nor 32 bytes of base64. On the 130 projects of the first rounds that removes 52 findings, all of them guards or definitions, and adds none. In the 26 projects of this round,
 63 lines go and 27 of the 29 missing ones are found.
 
+### Round 7: HTML pages only
+
+HTML files were not opened until 25 December 2026. In the 156 projects above, used to write that part, 541 lines of 4,052 pages name an algorithm and none uses one: documentation, help, licences, the name of a task in
+a diagram. A round of ordinary projects would again have said nothing. The 26 projects of round 7 were therefore chosen, from general knowledge and before opening any, for what their pages are likely to hold:
+
+- 9 applications whose screens are templates (a certificate manager, a password manager, identity servers, a VPN server, a container registry, Node-RED…);
+- 10 whose server writes the pages (malware analysis, a package index, two certificate authorities, the administration of routers and of clouds, security lessons…);
+- 6 made of pages with scripts in them (wallets, encrypted pages, WebRTC and WebAuthn demonstrations, a tracing tool), and one made of help pages, where algorithms are only talked about.
+
+Only their `.html`, `.htm` and `.xhtml` files are read, for all the algorithms together. The candidate lines are taken from the whole page, text and comments included. As in components, the text between the tags, titles, labels,
+captions of buttons, `id`, `name` and `class` are not uses; the value of a form (`<option value="RS256">`), a condition of a template and a field it shows (`{{ file.md5 }}`) are.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
    mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
-   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 and 6 have their own choice, explained above.
+   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5, 6 and 7 have their own choice, explained above.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
-   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on) but gave no finding. The cap keeps one
+   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from round 7) but gave no finding. The cap keeps one
    project with a table of 300 cipher suites from deciding the result.
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.

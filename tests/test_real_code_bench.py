@@ -13,8 +13,8 @@ FAMILIES = set(real.WIDE) | set(real.OLD_CIPHERS)
 
 def test_projects_are_pinned_and_used_once():
     P = real.projects()
-    assert len({p["repo"] for p in P}) == len(P) == 156
-    assert Counter(p["round"] for p in P) == {1: 26, 2: 26, 3: 26, 4: 26, 5: 26, 6: 26}
+    assert len({p["repo"] for p in P}) == len(P) == 182
+    assert Counter(p["round"] for p in P) == {n: 26 for n in range(1, 8)}
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
 
 
@@ -36,6 +36,16 @@ def test_a_round_about_a_few_algorithms_draws_only_those(tmp_path, monkeypatch):
     n, found, cand, text = real.scan(p, candidates=True)
     assert (n, found, cand) == (1, {("a.c", 1, "RC4")}, {("a.c", 3, "RC4"), ("a.c", 6, "MD4")}) and text["a.c", 3] == "x = arc4random();"
     assert real.wide(4) is real.WIDE and real.wide(5) is real.WIDER and set(real.wide(6)) == set(real.ABOUT[6])
+
+
+def test_every_line_of_a_page_is_a_candidate(tmp_path, monkeypatch):
+    """The text of a page is not code: // and /* open no comment there, or a miss below them would never be seen."""
+    p = {"round": 7, "repo": "a/b", "language": "Go", "tag": "v1", "commit": "0" * 40}
+    monkeypatch.setattr(real, "CACHE", str(tmp_path)); os.makedirs(real.folder(p))
+    open(os.path.join(real.folder(p), "a.html"), "w").write("<p>files: static/*</p>\n<option value='sha1'>http://x // SHA-1</option>\n<p>MD5</p>\n<div class='col-md-4 md4'>\n<img src='data:," + "QmFzZTY0md5" * 9 + "'>\n0xBF bf-cbc\n")
+    n, found, cand, text = real.scan(p, candidates=True)
+    assert (n, found, cand) == (1, {("a.html", 2, "SHA1")}, {("a.html", 3, "MD5"), ("a.html", 4, "MD4"), ("a.html", 6, "BLOWFISH")})
+    assert not real.wide(7)["MD4"].search("col-md-4") and not real.wide(7)["BLOWFISH"].search("0xBF") and real.wide(6) is real.OLD_CIPHERS
 
 
 def test_every_verdict_is_complete():
