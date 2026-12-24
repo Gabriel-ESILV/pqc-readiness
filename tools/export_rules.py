@@ -112,8 +112,11 @@ def build():
         "hashComment": sorted(S.HASH_COMMENT), "slashComment": sorted(S.SLASH_COMMENT), "knownNames": S.KNOWN_NAMES, "aliases": S.ALIASES, "unread": S.UNREAD,
         "braceImportExt": sorted(S.BRACE_IMPORT_EXT), "cLike": sorted(S.C_LIKE), "initialsOf": list(S.INITIALS_OF), "minified": S.MINIFIED, "plainExt": sorted(S.PLAIN_EXT), "templateExt": sorted(S.TEMPLATE_EXT),
         "extensions": sorted(S.EXTENSIONS), "before": S.BEFORE,
-        # Vue and Svelte components (pqc/markup.py)
-        "markup": {"kinds": list(K.KINDS), "re": {k: js(getattr(K, k)) for k in ("VUE", "SVELTE", "ATTR", "EXPRESSION", "BOUND", "SHOWN", "FOR_THE_PAGE", "LABEL_IS_VALUE", "QUOTED", "INSERTED")}},
+        # Vue and Svelte components, HTML pages (pqc/markup.py)
+        "markup": {"kinds": list(K.KINDS), "re": {k: js(getattr(K, k)) for k in (
+            "VUE", "SVELTE", "ATTR", "EXPRESSION", "BOUND", "SHOWN", "FOR_THE_PAGE", "LABEL_IS_VALUE", "QUOTED", "INSERTED",
+            "PAGE", "PAGE_ATTR", "SCRIPT_TYPE", "IS_SCRIPT", "IS_TEMPLATE", "STATEMENT", "PAGE_BOUND", "DECORATION", "PAGE_SHOWN", "PAGE_LINK", "FOR_THIS_PAGE", "PAGE_DATA", "SHOWS_VALUE", "DRAWING",
+            "BUTTON", "TEXT_VALUE", "DATA", "PAGE_TEXT", "THYMELEAF", "NOT_COMPUTED", "COMPUTED", "SLASH")}},
         "weight": S.WEIGHT,
         "skipDirs": sorted(S.SKIP_DIRS), "shownFolders": S.SHOWN_FOLDERS,
         # the Markdown report's sentences, so a project scanned in the page gives the same report as `pqc scan`
@@ -142,7 +145,8 @@ def build():
                                                       (S, "TEST_DIR"), (S, "TEST_FILE"), (S, "VENDOR_DIR"), (S, "TRANSLATION"), (S, "QT_TS"), (S, "INVENTORY"), (S, "NOT_TEXT"), (S, "TEMPLATE_LIT"),
                                                       (S, "CODE_TEXT"), (S, "MESSAGE"), (S, "GO_RECEIVER"), (S, "MEMBER"), (S, "HEADER"), (S, "GIT_LINE"), (S, "GIT_ID"), (S, "XML_ALG"),
                                                       (S, "IMPORT_START"), (S, "PROTOTYPE"), (S, "TF_NAME"), (S, "INITIALS"), (S, "LABEL"), (S, "CHOICE"), (S, "VALUE"), (S, "USAGE"), (S, "SHORT"), (S, "TOOL"),
-                                                      (S, "TRANSLATED"), (S, "SCREEN"), (S, "PS_DECL"), (S, "THROWN"), (S, "ORDINARY"), (S, "INNER_LABEL"), (S, "TEXT_NAME"),
+                                                      (S, "TRANSLATED"), (S, "SCREEN"), (S, "PS_DECL"), (S, "THROWN"), (S, "ORDINARY"), (S, "INNER_LABEL"), (S, "PROP_LABEL"), (S, "TEXT_NAME"),
+                                                      (S, "ON_PAGE"), (S, "TAG"), (S, "MARKUP_TEXT"), (S, "REGEX_LIT"), (S, "REGEX_AFTER"),
                                                       (R, "ROUTE"), (R, "KEY_FILE"), (R, "EC_NAME"), (R, "CURVES"), (R, "COUNTRY"), (R, "NUMBERED"), (R, "OTHER_FISH"), (R, "NOT_CIPHER"), (R, "FISH_NAME"), (R, "CIPHERS"),
                                                       (R, "RELEASE"), (R, "RULED_OUT"), (R, "LISTED"))},
     }

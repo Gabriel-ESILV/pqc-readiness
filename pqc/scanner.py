@@ -37,7 +37,7 @@ KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf
                "package-lock.json": ".lock", "npm-shrinkwrap.json": ".lock", "pnpm-lock.yaml": ".lock", "packages.lock.json": ".lock"}
 # other extensions of the same languages, read with the same comment syntax
 ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
-           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1"}
+           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1", ".htm": ".html", ".xhtml": ".html"}
 # Source code in languages the rules were not written for: not read, and the report says so. A project written in Dart
 # must not get an A because nothing was looked at.
 UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy", ".gradle": "Groovy", ".clj": "Clojure", ".cljs": "Clojure",
@@ -51,7 +51,7 @@ SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}        # th
 TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
 # Copies of other people's code: like node_modules, checked as dependencies. --include-vendored reads them.
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
-TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$|[._-][Tt]ests?\.psm?1$")
+TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$|[._-][Tt]ests?\.psm?1$|(?:^|[._])tests?\.(?:html?|xhtml)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
 TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
@@ -150,6 +150,10 @@ HEADER = re.compile(r"^\s*(?!(?:if|for|while|switch|catch|foreach|using|lock|syn
 PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|local|private):)?([A-Za-z_][\w-]*)", re.IGNORECASE)
 # …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
 SCREEN = re.compile(r"\bwrite-(?:host|verbose|debug|warning|information|error|progress|log\w*)\b[^|;]*$|\bShould(?:Process|Continue)\([^)]*$", re.IGNORECASE)
+# …and what a script writes on a page or in the console: alert("invalid RSA key"), title.textContent = "SHA-1: " + hash. The tags stay: <option value="RS256">
+ON_PAGE = re.compile(r"(?:(?:\b(?:alert|confirm|prompt|document\.write(?:ln)?|console\.(?:log|info|debug|warn|error))|\.(?:text|html))\(|\.(?:textContent|innerText|innerHTML|outerHTML)\s*\+?=)\s*"
+                     r"(?:(?:\"[^\"]*\"|'[^']*'|`[^`]*`|[\w.$\[\]()]+)\s*[+,]\s*)*$")
+TAG = re.compile(r"</?[A-Za-z][^<>]*>")
 # Terraform: the name given to a resource (resource "azurerm_disk_encryption_set" "des")
 TF_NAME = re.compile(r"^(\s*(?:resource|data)\s+\"[^\"]*\"\s+)\"[^\"]*\"")
 
@@ -218,11 +222,16 @@ LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|pla
                    r"(?![\"'`]?\w+:[0-9a-f]{16})(?=\S)")
 # …and in the middle of a line: { label: 'ECC', value: item.ecc }
 INNER_LABEL = re.compile(r"(?<=[{,])(\s*[\"']?(?:label|placeholder|tooltip|title|caption|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*:\s*)(" + STRING_LIT.pattern + ")")
+# …and in a tag: <Field label="MD5" value={file.md5}>
+PROP_LABEL = re.compile(r"(?<=\s)((?:label|title|placeholder|tooltip|caption|heading|hint|alt|aria-[a-z]+|[a-z]\w*(?:Label|Title|Placeholder|Tooltip|Caption|Hint|Text))=)(" + STRING_LIT.pattern + ")")
 # { name: 'RSA 2048', value: 'rsa_2048' } over two lines: the name is the label of a choice
 CHOICE = re.compile(r"^(\s*name\s*:\s*)(?=[\"'`])")
 VALUE = re.compile(r"\s*value\s*:")
 # the name of a text of the interface: I18N_FORM_SMTP_AUTHENTICATION_CRAM_MD5
 TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])I18N_\w+")
+# the text between two tags, in a string that builds a page or in JSX: "<h3>RSA key</h3>". Not <option>RS256</option>, where it is the value
+_TAG = r"(?:h[1-6]|p|div|span|td|th|li|dt|dd|b|strong|i|em|u|small|a|button|label|legend|caption|title|summary|figcaption|code|pre|font|center)"
+MARKUP_TEXT = re.compile(r"(?<![\w$)\]])(<" + _TAG + r"(?:\s[^<>]*)?(?<!=)>)[^<>{}\"'`$]+|(?<=[>}\"'`])[^<>{}\"'`$]+(?=</" + _TAG + r"\s*>)")
 # the usage of a command: printf("  [--tls-engine-kpass-sha1]\n")
 USAGE = re.compile(r"\[--?\w[\w-]*(?:[ =|][^\[\]]*)?\]")
 
@@ -231,7 +240,8 @@ def mask_label(code: str, ext: str = "", after: str = "") -> str:
     """The text of a label or of a description. `after`: the next line of the file."""
     m = LABEL.match(code) or (CHOICE.match(code) if ext in (".js", ".ts") and VALUE.match(after) else None)
     if not m:
-        return INNER_LABEL.sub(r'\1""', code)
+        code = INNER_LABEL.sub(r'\1""', code)
+        return PROP_LABEL.sub(r'\1""', code) if ext in (".js", ".ts") else code
     text = TEMPLATE_LIT.match(code, m.end())
     if not text and ext not in PLAIN_EXT:            # a variable, a call: code
         return code
@@ -247,8 +257,9 @@ def mask_prose(code: str, ext: str = "") -> str:
     def sub(m):
         text = m.group(0)
         before = m.string[max(0, m.start() - BEFORE):m.start()]
-        if is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)):
-            return '"' + " ".join(INTERP.findall(text)) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
+        page = ext in (".js", ".ts") and ON_PAGE.search(before)
+        if page or is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)):
+            return '"' + " ".join(INTERP.findall(text) + (TAG.findall(text) if page else [])) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return USAGE.sub("", text) if "[-" in text else text
     return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
 
@@ -409,6 +420,11 @@ def strip_powershell(line: str, in_block: bool):
     return "".join(out), in_block
 
 
+# JavaScript: a regular expression can hold // and /*, as in replace(/^https?:\/\//, ""); what comes before it
+REGEX_LIT = re.compile(r"/(?![/*>])(?:[^\\/\[]|\\.|\[(?:[^\]\\]|\\.)*\])+/")
+REGEX_AFTER = re.compile(r"(?:^|[(,=:\[!&|?;+]|\b(?:return|typeof|case))\s*$")
+
+
 def strip_comment(line: str, ext: str, in_block: bool):
     """Strip comments from a line (respecting strings). Returns (code, in_block)."""
     if ext == ".ps1":
@@ -432,6 +448,10 @@ def strip_comment(line: str, ext: str, in_block: bool):
                 quote = None
         elif c in "\"'`":
             quote = c; out.append(c)
+        elif c == "/" and ext in (".js", ".ts") and nxt not in "/*" and REGEX_AFTER.search("".join(out[-12:])) and (m := REGEX_LIT.match(line, i)):
+            out.append(m.group(0))
+            i = m.end()
+            continue
         elif ext in SLASH_COMMENT and c == "/" and nxt == "/":
             break
         elif ext in SLASH_COMMENT and c == "/" and nxt == "*":
@@ -501,7 +521,7 @@ def code_lines(lines, ext):
     needles = needles_in(text)
     if not needles:
         return
-    if ext in markup.KINDS:                    # a Vue or Svelte component: its code, read like TypeScript
+    if ext in markup.KINDS:                    # a Vue or Svelte component, an HTML page: its code, read like TypeScript
         text = markup.code_of(text, ext)
         lines, ext = text.split("\n"), ".ts"
     if LISTED.search(text):
@@ -518,12 +538,14 @@ def code_lines(lines, ext):
     names = re.compile("|".join(names)) if names else None
     curves = bool(EC_NAME.search(text) and CURVES.search(text))
     in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
-    opens = "<#" if ext == ".ps1" else "/*"
+    opens, closes = ("<#", "#>") if ext == ".ps1" else ("/*", "*/")
+    last = text.count("\n", 0, text.rfind(closes) + 1) + 1                       # the line where the last comment closes
     for lineno, raw in enumerate(lines, 1):
         # nothing to find here, and nothing that changes how the next lines are read: no comment to open, no import over several lines
         if not in_block and not braces and not go_imports and opens not in raw and not may_match(raw, needles) and not (multi and IMPORT_START.match(raw)):
             continue
         code, in_block = strip_comment(raw, ext, in_block)
+        in_block = in_block and lineno < last      # never closed, it was not a comment but a path (static/*) in a text over several lines
         if ext in BRACE_IMPORT_EXT:            # import { a, md5 } from "x" and use crate::{ … }; over several lines
             if braces > 0:
                 braces += code.count("{") - code.count("}")
@@ -544,7 +566,7 @@ def code_lines(lines, ext):
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
         after = lines[lineno] if lineno < len(lines) else ""
-        code = mask_label(allowed(TEXT_NAME.sub("_", BLOB.sub("_", code))), ext, after)
+        code = mask_label(allowed(MARKUP_TEXT.sub(r"\1", TEXT_NAME.sub("_", BLOB.sub("_", code)))), ext, after)
         code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext, after))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)

@@ -34,11 +34,18 @@
   const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), MEMBER = new RegExp(RE.MEMBER, "d"), HEADER = new RegExp(RE.HEADER, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
-  const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
+  const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), PROP_LABEL = new RegExp(RE.PROP_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
   const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g");
   const FISH_NAME = new RegExp(RE.FISH_NAME), CIPHERS = new RegExp(RE.CIPHERS), CIPHERS_HERE = "␞";
   const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
-  const [BOUND, SHOWN, FOR_THE_PAGE, LABEL_IS_VALUE] = [`^(?:${MK.BOUND})`, `^(?:${MK.SHOWN})$`, `^(?:${MK.FOR_THE_PAGE})$`, `^(?:${MK.LABEL_IS_VALUE})$`].map((x) => new RegExp(x));
+  const start = (k) => new RegExp(`^(?:${MK[k]})`), full = (k) => new RegExp(`^(?:${MK[k]})$`);
+  const BOUND = start("BOUND"), SHOWN = full("SHOWN"), FOR_THE_PAGE = full("FOR_THE_PAGE"), LABEL_IS_VALUE = full("LABEL_IS_VALUE");
+  // HTML pages
+  const PAGE = new RegExp(MK.PAGE, "gd"), PAGE_ATTR = new RegExp(MK.PAGE_ATTR, "gd"), PAGE_TEXT = new RegExp(MK.PAGE_TEXT, "g"), DECORATION = new RegExp(MK.DECORATION, "g");
+  const SCRIPT_TYPE = new RegExp(MK.SCRIPT_TYPE), IS_SCRIPT = full("IS_SCRIPT"), IS_TEMPLATE = new RegExp(MK.IS_TEMPLATE), STATEMENT = full("STATEMENT"), BUTTON = new RegExp(MK.BUTTON), SHOWS_VALUE = full("SHOWS_VALUE");
+  const PAGE_BOUND = start("PAGE_BOUND"), PAGE_SHOWN = full("PAGE_SHOWN"), PAGE_LINK = full("PAGE_LINK"), FOR_THIS_PAGE = full("FOR_THIS_PAGE"), PAGE_DATA = full("PAGE_DATA"), TEXT_VALUE = start("TEXT_VALUE"), DATA = new RegExp(MK.DATA), DRAWING = full("DRAWING");
+  const THYMELEAF = start("THYMELEAF"), NOT_COMPUTED = new RegExp(MK.NOT_COMPUTED, "g"), COMPUTED = new RegExp(MK.COMPUTED, "g"), SLASH = new RegExp(MK.SLASH, "g");
+  const ON_PAGE = new RegExp(RE.ON_PAGE), TAG = new RegExp(RE.TAG, "g"), MARKUP_TEXT = new RegExp(RE.MARKUP_TEXT, "g"), REGEX_LIT = new RegExp(RE.REGEX_LIT, "y"), REGEX_AFTER = new RegExp(RE.REGEX_AFTER);
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
@@ -47,7 +54,7 @@
   const EVERY = least(RULES.flatMap((r) => r.needles)), FISH = R.rules.find((r) => r.id === "BLOWFISH").needles;
   RULES.forEach((r) => { r.least = least(r.needles); });
   const hasOne = (low, needles) => { for (const n of needles) if (low.includes(n)) return true; return false; };
-  const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
+  const HASH = new Set(R.hashComment), SLASHES = new Set(R.slashComment), EXT = new Set(R.extensions);
 
   function fileKind(name) {
     name = name.split(/[\\/]/).pop().toLowerCase();
@@ -59,14 +66,75 @@
     return R.aliases[ext] || ext;
   }
 
+  const blank = (t) => t.replace(/[^\n]/g, " ");
+  const blankWords = (t) => {                                                       // the code a template holds stays: `${fingerprint('md5')} (MD5)`
+    let s = "", i = 0;
+    if (t[0] === "`") for (const x of t.matchAll(INSERTED)) { s += blank(t.slice(i, x.index)) + x[0]; i = x.index + x[0].length; }
+    return s + blank(t.slice(i));
+  };
+
+  /** page_code() of pqc/markup.py: an HTML page, everything but its code turned into spaces (same lines). */
+  function pageCode(text) {
+    let out = "", at = 0;
+    const put = (from, to, part) => { if (from >= at) { out += blank(text.slice(at, from)) + part; at = to; } };       // {{ … }} in the text of an <option> has been read with it
+    const expression = (from, to, shown, also) => {
+      let part = text.slice(from, to).replace(PAGE_TEXT, blank);
+      if (also) part = part.replace(also, blank);
+      put(from, to, shown ? part.replace(QUOTED, blankWords) : part);
+    };
+    const inside = (from, to, shown) => {
+      for (const m of text.slice(from, to).matchAll(PAGE)) read(m, (k) => m.indices[k].map((i) => i + from), shown);
+    };
+    function read(m, span, shown) {
+      const [, type, script, , template, tag, , inserted, word] = m;
+      if (script !== undefined) {
+        const kind = SCRIPT_TYPE.exec(type);
+        if (!kind || IS_SCRIPT.test(kind[1])) put(...span(2), script);
+        else if (IS_TEMPLATE.test(kind[1])) inside(...span(2));
+      } else if (tag !== undefined) attributes(tag.toLowerCase(), ...span(6));
+      // not {{> part of a page }}, nor <%@ a directive %>, <%: a translation %>, <%+ a file %>, nor {% a word that holds no expression %}
+      else if (!((inserted && inserted.replace(/^[{\-~ ]+/, "").startsWith(">")) || (template && "@:+".includes(template[0])) || (word && !STATEMENT.test(word)))) {
+        for (const k of [3, 4, 7, 9, 10, 11]) if (m[k] !== undefined) expression(...span(k), shown);
+      }
+    }
+    function attributes(tag, from, to) {
+      const part = text.slice(from, to), shows = SHOWS_VALUE.test(tag) || (tag === "input" && BUTTON.test(part)), drawing = DRAWING.test(tag);
+      let valued = false;
+      for (const a of part.matchAll(PAGE_ATTR)) {
+        const span = (k) => a.indices[k].map((i) => i + from);
+        if (a[1] !== undefined) { inside(...span(1)); continue; }
+        const k = [3, 4, 5].find((i) => a[i] !== undefined);
+        if (k === undefined) continue;
+        const name = a[2].toLowerCase(), bare = name.replace(DECORATION, ""), call = a[k].slice(0, 11).toLowerCase() === "javascript:";      // href="javascript:sign('ES256')"
+        const bound = call || PAGE_BOUND.test(name), link = !call && PAGE_LINK.test(bare), hook = !call && FOR_THIS_PAGE.test(bare);
+        valued = valued || bare === "value" || bare === "ngvalue";
+        const shown = PAGE_SHOWN.test(bare) || (shows && bare === "value");
+        const [x, y] = span(k), at0 = span(2)[0], thymeleaf = THYMELEAF.test(name);
+        if (thymeleaf && link) {                                                    // th:href="@{/keys/{id}(id=${key.id})}"
+          for (const e of a[k].matchAll(COMPUTED)) expression(x + e.index, x + e.index + e[0].length, true);
+        } else if (bound) {
+          if (hook && !link && bare !== "class" && bare !== "style") continue;
+          if (!shown && !link) put(at0, x - (k < 5), text.slice(at0, x - (k < 5)));  // the name and its "="
+          expression(x, y, shown || link, thymeleaf && NOT_COMPUTED);
+        } else if (shown || link || drawing || (hook && !PAGE_DATA.test(name)) || (k === 5 && a[k].includes("//"))) inside(x, y, shown);
+        else if (k < 5) expression(at0, y + 1);                                     // the quotes stay: it is a string
+        else put(at0, y, a[0].replace(SLASH, " "));
+      }
+      if (tag === "textarea" || (tag === "option" && !valued)) {
+        const t = TEXT_VALUE.exec(text.slice(to + 1))[0];
+        if (tag === "option" || DATA.test(t)) put(to + 1, to + 1 + t.length, t);
+      }
+    }
+    inside(0, text.length);
+    put(text.length, text.length, "");
+    return out;
+  }
+
   /** code_of() of pqc/markup.py: a Vue or Svelte component, everything but its code turned into spaces (same lines). */
   function codeOf(text, kind) {
+    if (kind === ".html") return pageCode(text);
     let out = "", at = 0;
-    const blank = (t) => t.replace(/[^\n]/g, " "), blankWords = (t) => {             // the code a template holds stays: `${fingerprint('md5')} (MD5)`
-      let s = "", i = 0;
-      if (t[0] === "`") for (const x of t.matchAll(INSERTED)) { s += blank(t.slice(i, x.index)) + x[0]; i = x.index + x[0].length; }
-      return s + blank(t.slice(i));
-    }, skip = (to) => { out += blank(text.slice(at, to)); at = to; };
+    const skip = (to) => { out += blank(text.slice(at, to)); at = to; };
     const keep = (from, to, shown) => { skip(from); const part = text.slice(from, to); out += shown ? part.replace(QUOTED, blankWords) : part; at = to; };
     for (const m of text.matchAll(kind === ".vue" ? VUE : SVELTE)) {
       if (m[1] === "script") keep(...m.indices[2]);
@@ -83,7 +151,7 @@
             keep(x, y, shown);
           } else if (kind === ".svelte" && a[k].includes("{")) {
             for (const e of a[k].matchAll(EXPRESSION)) keep(x + e.index + 1, x + e.index + e[0].length - 1, shown);
-          } else if (!shown && !FOR_THE_PAGE.test(name)) keep(start, y + 1);
+          } else if (!shown && !FOR_THE_PAGE.test(name)) keep(SHOWN.test(name) ? x - 1 : start, y + 1);      // a label that is a value goes without its name
         }
       }
     }
@@ -105,6 +173,7 @@
     return [out, inBlock];
   }
 
+  const regexAt = (line, i) => { REGEX_LIT.lastIndex = i; return REGEX_LIT.test(line); };
   function stripComment(line, ext, inBlock) {
     if (ext === ".ps1") return stripPowershell(line, inBlock);
     if (!inBlock && !line.includes("/") && !line.includes("#")) return [line, false];        // no comment can start here
@@ -117,8 +186,10 @@
         if (c === "\\") { out += nxt; i += 2; continue; }
         if (c === quote) quote = null;
       } else if (c === '"' || c === "'" || c === "`") { quote = c; out += c; }
-      else if (SLASH.has(ext) && c === "/" && nxt === "/") break;
-      else if (SLASH.has(ext) && c === "/" && nxt === "*") { inBlock = true; i += 2; continue; }
+      else if (c === "/" && (ext === ".js" || ext === ".ts") && nxt && nxt !== "/" && nxt !== "*" && REGEX_AFTER.test(out.slice(-12)) && regexAt(line, i)) {
+        out += line.slice(i, REGEX_LIT.lastIndex); i = REGEX_LIT.lastIndex; continue;
+      } else if (SLASHES.has(ext) && c === "/" && nxt === "/") break;
+      else if (SLASHES.has(ext) && c === "/" && nxt === "*") { inBlock = true; i += 2; continue; }
       else if (HASH.has(ext) && c === "#") break;
       else out += c;
       i++;
@@ -136,7 +207,10 @@
   /** mask_label(): the text of a label or of a description; `after` is the next line of the file. */
   function maskLabel(code, ext, after) {
     const m = LABEL.exec(code) || ((ext === ".js" || ext === ".ts") && VALUE.test(after) ? CHOICE.exec(code) : null);
-    if (!m) return code.replace(INNER_LABEL, '$1""');
+    if (!m) {
+      code = code.replace(INNER_LABEL, '$1""');
+      return ext === ".js" || ext === ".ts" ? code.replace(PROP_LABEL, '$1""') : code;
+    }
     TEXT_AT.lastIndex = m[0].length;
     const text = TEXT_AT.exec(code);
     if (!text && !PLAIN_EXT.has(ext)) return code;                        // a variable, a call: code
@@ -147,8 +221,9 @@
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => {
-      const before = all.slice(Math.max(0, at - R.before), at);
-      if (isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before))) return '"' + (m.match(INTERP) || []).join(" ") + '"';     // interpolated code stays, as in mask_prose()
+      const before = all.slice(Math.max(0, at - R.before), at), page = (ext === ".js" || ext === ".ts") && ON_PAGE.test(before);
+      if (page || isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before)))
+        return '"' + [...(m.match(INTERP) || []), ...((page && m.match(TAG)) || [])].join(" ") + '"';                                 // interpolated code stays, as in mask_prose()
       return m.includes("[-") ? m.replace(USAGE, "") : m;
     });
   }
@@ -206,7 +281,7 @@
     let text = lines.join("\n");
     const found = [], shown = lines, low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
     if (!needles.length) return found;
-    if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component: its code
+    if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component, an HTML page: its code
     const listed = withoutLists(text);
     if (listed !== text) lines = listed.split("\n");
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
@@ -215,11 +290,14 @@
     const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
     const curves = EC_NAME.test(text) && CURVES.test(text);
-    const multi = BRACE_IMPORT.has(ext) || ext === ".go", opens = ext === ".ps1" ? "<#" : "/*"; let inBlock = false, goImports = false, braces = 0;
+    const multi = BRACE_IMPORT.has(ext) || ext === ".go", [opens, closes] = ext === ".ps1" ? ["<#", "#>"] : ["/*", "*/"];
+    const last = text.slice(0, text.lastIndexOf(closes) + 1).split("\n").length;                 // the line where the last comment closes
+    let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
       // nothing to find here, and nothing that changes how the next lines are read
       if (!inBlock && !braces && !goImports && !raw.includes(opens) && !hasOne(raw.toLowerCase(), needles) && !(multi && IMPORT_START.test(raw))) return;
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
+      inBlock = inBlock && k + 1 < last;                       // never closed, it was not a comment but a path (static/*) in a text over several lines
       if (BRACE_IMPORT.has(ext)) {
         if (braces > 0) { braces += depth(code); return; }
         if (IMPORT_OPEN.test(code)) { braces = depth(code); return; }
@@ -232,7 +310,7 @@
       if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       const after = lines[k + 1] ?? "";
-      code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_")), ext, after);
+      code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_").replace(MARKUP_TEXT, "$1")), ext, after);
       code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext, after));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");

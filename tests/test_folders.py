@@ -83,7 +83,7 @@ def working_folder(tmp_path):
     """A project as it is on a developer's disk, after a build."""
     use = {".py": "import hashlib\nhashlib.md5(b'x')\n", ".js": "crypto.createHash('md5');\n", ".sh": "openssl genrsa 2048\n", ".rs": "let k = RsaPrivateKey::new(&mut rng, 2048);\n", ".c": "MD5_Init(&ctx);\n"}
     files = ["src/app.py", "build/release.sh", "build/out/copy.py", "target/debug/bindings.rs", "web/dist/bundle.js", "web/src/build/plugin.js", ".venv2/lib/x.py", "logs/dump.py", "logs/keep.py", ".idea/run.js",
-             "docs/_build/a.js", "empty/notes.txt", "reports/index.html", "lib/dist/deep/b.c", "node_modules/a/i.js"]
+             "docs/_build/a.js", "empty/notes.txt", "reports/summary.pdf", "lib/dist/deep/b.c", "node_modules/a/i.js"]
     for rel in files:
         p = tmp_path / "app" / rel
         p.parent.mkdir(parents=True, exist_ok=True)
