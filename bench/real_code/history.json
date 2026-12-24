@@ -84,5 +84,20 @@
   "precision": 0.884,
   "recall_estimated": 0.979,
   "precision_weighted": 0.936
+ },
+ {
+  "round": 7,
+  "date": "2026-12-25",
+  "only": ".html .htm .xhtml",
+  "projects": 26,
+  "files": 14387,
+  "findings": 555,
+  "read": 147,
+  "false": 18,
+  "candidates_read": 144,
+  "missed": 11,
+  "precision": 0.878,
+  "recall_estimated": 0.943,
+  "precision_weighted": 0.94
  }
 ]
