@@ -299,7 +299,7 @@ self.PQC_RULES = {
     "en": "AES-256-GCM or ChaCha20-Poly1305. RC4 has been forbidden in TLS since 2015 (RFC 7465) and in SSH since 2020 (RFC 8758).",
     "fr": "AES-256-GCM ou ChaCha20-Poly1305. RC4 est interdit dans TLS depuis 2015 (RFC 7465) et dans SSH depuis 2020 (RFC 8758)."
    },
-   "re": "(?:(?<![A-Za-z0-9])(?<![\\\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])|(?<![A-Z])(?:Rc4|Arc4)(?![0-9a-z])(?!Random)|(?<=[a-z])Arc[Ff]our)|(?<![a-zA-Z])[aA][rR][cC]-?[fF][oO][uU][rR]",
+   "re": "(?:(?<![A-Za-z0-9])(?<![\\\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=[a-z])RC4(?=(?:40|56|128|256)(?![0-9]))|CryptoPP::(?:Weak1?::)?MARC4|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])|(?<![A-Z])(?:Rc4|Arc4)(?![0-9a-z])(?!Random)|(?<=[a-z])Arc[Ff]our)|(?<![a-zA-Z])[aA][rR][cC]-?[fF][oO][uU][rR]",
    "needles": [
     "rc4",
     "arcfour",
@@ -338,12 +338,13 @@ self.PQC_RULES = {
     "en": "AES-256-GCM: Blowfish's 64-bit blocks leak data after about 32 GB under one key (Sweet32). bcrypt, which is built on it, is another matter.",
     "fr": "AES-256-GCM : les blocs de 64 bits de Blowfish laissent fuir des données après environ 32 Go sous une même clé (Sweet32). bcrypt, construit dessus, est un autre sujet."
    },
-   "re": "[bB][lL][oO][wW][fF][iI][sS][hH][-_/]?(?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB]|[oO][fF][bB]|[cC][tT][rR]|[gG][cC][mM])(?![a-zA-Z])|(?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB]|[oO][fF][bB]|[cC][tT][rR])[-_(][bB][lL][oO][wW][fF][iI][sS][hH]|(?:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)|(?:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test)|\\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\\(|(?=[A-Z])(?!Secret)))|(?:[cC][iI][pP][hH][eE][rR]|[aA][lL][gG][oO]|[eE][nN][cC][rR][yY][pP][tT]|[dD][eE][cC][rR][yY][pP][tT]|[tT][wW][oO][fF][iI][sS][hH]|[cC][aA][sS][tT]5|[sS][eE][rR][pP][eE][nN][tT]|[cC][aA][mM][eE][lL][lL][iI][aA]|[\\\"'](?:3?[dD][eE][sS]|[aA][eE][sS]|[iI][dD][eE][aA]|[rR][cC]4))[^\\n]{0,60}[\\\"'][bB][lL][oO][wW][fF][iI][sS][hH][\\\"']|[\\\"'][bB][lL][oO][wW][fF][iI][sS][hH][\\\"'][^\\n]{0,60}(?:[cC][iI][pP][hH][eE][rR]|[eE][nN][cC][rR][yY][pP][tT]|[dD][eE][cC][rR][yY][pP][tT]|[tT][wW][oO][fF][iI][sS][hH]|[cC][aA][sS][tT]5|[sS][eE][rR][pP][eE][nN][tT]|[cC][aA][mM][eE][lL][lL][iI][aA]|[\\\"'](?:3?[dD][eE][sS]|[aA][eE][sS]|[iI][dD][eE][aA]|[rR][cC]4))|(?<![a-z0-9A-Z])[bB][fF][-_](?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB](?:64)?|[oO][fF][bB](?:64)?)(?![a-z0-9A-Z])|[Ee][Vv][Pp]_[bB][fF]_|(?:(?<![A-Za-z0-9])(?:BF_(?:set_key|encrypt|decrypt|KEY|options|(?:cbc|ecb|cfb64|ofb64)_encrypt)|bf_(?:set_?key|encrypt|decrypt))(?![A-Za-z0-9]))|[oO][pP][eE][nN][sS][sS][lL]\\s+(?:[eE][nN][cC]\\s+)?-[bB][fF](?![a-z0-9A-Z])",
+   "re": "[bB][lL][oO][wW][fF][iI][sS][hH](?:[-_/]?(?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB]|[oO][fF][bB]|[cC][tT][rR]|[gG][cC][mM]|[cC][oO][mM][pP][aA][tT])(?![a-zA-Z])|(?:128|192|256)(?![0-9]))|(?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB]|[oO][fF][bB]|[cC][tT][rR])[-_(][bB][lL][oO][wW][fF][iI][sS][hH]|(?:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)|(?:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test|test(?![a-z]))|\\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\\(|(?=[A-Z])(?!Secret)))|(?:[cC][iI][pP][hH][eE][rR]|[aA][lL][gG][oO]|(?<![a-zA-Z])[aA][lL][gG](?![a-zA-Z])|[eE][nN][cC][rR][yY][pP][tT]|[dD][eE][cC][rR][yY][pP][tT]|[tT][wW][oO][fF][iI][sS][hH]|[cC][aA][sS][tT]5|[sS][eE][rR][pP][eE][nN][tT]|[cC][aA][mM][eE][lL][lL][iI][aA]|[\\\"'](?:3?[dD][eE][sS]|[aA][eE][sS]|[iI][dD][eE][aA]|[rR][cC]4))[^\\n]{0,60}[\\\"'][bB][lL][oO][wW][fF][iI][sS][hH][\\\"']|[\\\"'][bB][lL][oO][wW][fF][iI][sS][hH][\\\"'][^\\n]{0,60}(?:[cC][iI][pP][hH][eE][rR]|[eE][nN][cC][rR][yY][pP][tT]|[dD][eE][cC][rR][yY][pP][tT]|[tT][wW][oO][fF][iI][sS][hH]|[cC][aA][sS][tT]5|[sS][eE][rR][pP][eE][nN][tT]|[cC][aA][mM][eE][lL][lL][iI][aA]|[\\\"'](?:3?[dD][eE][sS]|[aA][eE][sS]|[iI][dD][eE][aA]|[rR][cC]4))|(?<![a-z0-9A-Z])[bB][fF][-_](?:[cC][bB][cC]|[eE][cC][bB]|[cC][fF][bB](?:64)?|[oO][fF][bB](?:64)?)(?![a-z0-9A-Z])|[Ee][Vv][Pp]_[bB][fF]_|(?:(?<![A-Za-z0-9])(?:BF_(?:set_key|encrypt|decrypt|KEY|options|(?:cbc|ecb|cfb64|ofb64)_encrypt)|bf_(?:set_?key|encrypt|decrypt))(?![A-Za-z0-9]))|[oO][pP][eE][nN][sS][sS][lL]\\s+(?:[eE][nN][cC]\\s+)?-[bB][fF](?![a-z0-9A-Z])|[Cc][iI][pP][hH][eE][rR]::[Bb][Ff](?![A-Za-z0-9])|[sS][yY][mM][mM][eE][tT][rR][iI][cC]\\.[bB][lL][oO][wW][fF][iI][sS][hH]|(?<![a-zA-Z])(?:[pP][rR][oO][pP][oO][sS][aA][lL][sS]?|[iI][kK][eE]|[eE][sS][pP]|[aA][hH]|[pP][hH][aA][sS][eE]2(?:[aA][lL][gG])?)\\s*=[^\\n]{0,80}(?<![a-zA-Z])[bB][lL][oO][wW][fF][iI][sS][hH](?![a-zA-Z])",
    "needles": [
     "blowfish",
     "bf-",
     "bf_",
-    "-bf"
+    "-bf",
+    "::bf"
    ]
   },
   {
@@ -444,7 +445,8 @@ self.PQC_RULES = {
   "modp",
   "bf-",
   "bf_",
-  "-bf"
+  "-bf",
+  "::bf"
  ],
  "hashComment": [
   ".bash",

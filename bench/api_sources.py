@@ -921,7 +921,7 @@ OLD = {
     "IPsec (old ciphers)": ("strongswan/strongswan", "6.2.0", ["src/libstrongswan/crypto/proposal/proposal_keywords_static.txt"], ".conf", strongswan_old),
     "OpenPGP (old ciphers)": ("openpgpjs/openpgpjs", "v6.3.3", ["src/enums.js"], ".js", openpgp_old),
 }
-LISTS = {"names": LIBRARIES, "names2": SECOND, "names3": STANDARDS}          # OLD joins them once the scanner has been asked
+LISTS = {"names": LIBRARIES, "names2": SECOND, "names3": STANDARDS, "names4": OLD}
 
 
 def folder(cache, repo, tag):

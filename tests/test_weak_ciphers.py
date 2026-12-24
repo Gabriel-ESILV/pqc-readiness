@@ -32,6 +32,11 @@ LINES = [
     ("a.java", 'Cipher.getInstance("Blowfish/CBC/PKCS5Padding");', ["BLOWFISH"]), ("a.go", "blowfish.NewCipher(k)", ["BLOWFISH"]), ("a.js", "const c = ['aes', 'blowfish', 'des'];", ["BLOWFISH"]),
     ("a.js", "createCipheriv('bf-cbc', k, v)", ["BLOWFISH"]), ("a.conf", "cipher BF-CBC", ["BLOWFISH"]), ("a.sh", "openssl enc -bf -in a", ["BLOWFISH"]), ("a.rs", "Cipher::bf_cbc();", ["BLOWFISH"]),
     ("a.swift", "x(kCCAlgorithmBlowfish)", ["BLOWFISH"]), ("a.c", 't = "cbc(blowfish)";', ["BLOWFISH"]),
+    # names learned from the interfaces of the libraries (bench/api_names/names4.json)
+    ("a.go", "c = append(c, ssh.InsecureCipherRC4128)", ["RC4"]), ("a.cpp", "CryptoPP::MARC4 c;", ["RC4"]), ("a.rb", "c = OpenSSL::Cipher::BF.new", ["BLOWFISH"]),
+    ("a.js", "if (a === enums.symmetric.blowfish) {}", ["BLOWFISH"]), ("a.conf", "proposals = blowfish-md5", ["MD5", "BLOWFISH"]), ("a.conf", "esp = blowfish256-sha1", ["SHA1", "BLOWFISH"]),
+    ("a.php", "openMcrypt('blowfish-compat');", ["BLOWFISH"]), ("a.c", "blowfish128_set_key(&c, k);", ["BLOWFISH"]),
+    ("a.java", "MarcReader r = new Marc4jReader();", []), ("a.rb", "Marshal::BF = 1", []), ("a.yaml", "- blowfish # the fish", []),
     # what looks like them
     ("a.c", "x = arc4random();", []), ("a.c", "#if HAVE_ARC4RANDOM", []), ("a.c", "arc4random_buf(p, n);", []), ("a.swift", "let d = 24 + arc4random_uniform(24)", []),
     ("a.js", "v = '2.5.0-rc4';", []), ("a.php", "new Updates_2_5_0_rc4();", []), ("a.yaml", "image: app:v5rc4", []), ("a.ts", "renderC4(model);", []), ("a.js", "f(src4)", []),

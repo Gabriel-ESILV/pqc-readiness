@@ -15,7 +15,7 @@ NODE = shutil.which("node")
 FAMILIES = {FAMILY.get(r.id, r.id) for r in RULES}
 
 
-@pytest.mark.parametrize("which, total", [("names", 2500), ("names2", 1400), ("names3", 650)])
+@pytest.mark.parametrize("which, total", [("names", 2500), ("names2", 1400), ("names3", 650), ("names4", 230)])
 def test_the_lists_are_consistent(which, total):
     libs = api.names(which)
     assert set(libs) == set(api.LISTS[which]) and not set(libs) & {lib for w in api.LISTS if w != which for lib in api.LISTS[w]}
@@ -38,10 +38,10 @@ def test_floor():
     assert not low, low
 
 
-def test_the_command_prints_the_three_lists(capsys):
+def test_the_command_prints_the_lists(capsys):
     api.main(["--check"])
     out = capsys.readouterr().out
-    assert [out.count(x) for x in ("First list", "Second list", "Third list", "ALL")] == [1, 1, 1, 3] and "OpenSSL" in out and "Azure Key Vault" in out
+    assert [out.count(x) for x in ("First list", "Second list", "Third list", "Fourth list", "ALL")] == [1, 1, 1, 1, 4] and "OpenSSL" in out and "Azure Key Vault" in out
 
 
 def test_a_name_is_read_in_a_line_of_code():

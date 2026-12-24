@@ -1,6 +1,6 @@
 # The names the cryptographic libraries use
 
-`python -m bench.api` asks the scanner about 4,684 names, one by one: the public interface of 36 libraries, the registries of the standards, the values two clouds take.
+`python -m bench.api` asks the scanner about 4,919 names, one by one: the public interface of 39 libraries, the registries of the standards, the values two clouds take.
 
 ## Why it exists
 
@@ -104,6 +104,26 @@ About one name in four was missing again: the curves of web keys, the Diffie-Hel
 The rules were extended a third time: 663 of the 687 are now known. Left out: `aes`, `des` and `sha` as keywords of an IPsec proposal, `"EC"` or `"DH"` alone in quotes (Ecuador, a region),
 the drafts of HPKE and a few rare signatures. On the 104 real projects this third list adds 478 findings, all read: one is a log message that names a constant, the others are real uses, such as web keys in Nextcloud, n8n, Gitea and Ghost, Salt's default
 `OAEP-SHA1`, the pre-computed groups and curves in Deno, the parsing of private keys in Spring Boot.
+
+## Fourth list: 235 names of RC4, MD4 and Blowfish
+
+Until 24 December 2026 no rule knew these three. The rules were written from what the 130 projects of `bench/real_code` hold and from memory; the list, taken from 28 of the same interfaces,
+was committed (`03825ca`) before the scanner was asked. The cipher suites are left out, as in the first lists.
+
+Its first answer, with the rules of `2d0da99`: **221 of 235, 94 %**. Better than the 62 to 77 % of the other lists, because three algorithms with one name each leave less to forget than RSA, elliptic curves and their thousand functions.
+
+| Source | Names | Recognised at first | What was missing |
+|---|---|---|---|
+| IPsec proposals (strongSwan) | 4 | 0 | `blowfish128` in `proposals = …` |
+| OpenPGP.js | 1 | 0 | `enums.symmetric.blowfish` |
+| Ruby OpenSSL | 3 | 2 | `OpenSSL::Cipher::BF` |
+| PHP's mcrypt | 8 | 6 | `'blowfish'` alone in quotes, `'blowfish-compat'` |
+| Crypto++ | 9 | 7 | `MARC4`, a variant of RC4 |
+| Go x/crypto | 13 | 11 | `ssh.InsecureCipherRC4128` |
+| Nettle, LibTomCrypt | 33 | 31 | `blowfish128_set_key`, `blowfish_test` |
+| The 20 others | 164 | 164 | |
+
+They are all known now, which measures nothing, as above.
 
 ## What it changed
 

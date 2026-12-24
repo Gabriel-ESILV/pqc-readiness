@@ -176,7 +176,7 @@ RULES = [
                                      "AES-256-GCM ou ChaCha20-Poly1305. RC4 est interdit dans TLS depuis 2015 (RFC 7465) et dans SSH depuis 2020 (RFC 8758)."),
        # rc4 is also a release candidate (the scanner masks version numbers), a return code after rc3 or the fourth arc of a drawing (NUMBERED), and
        # arc4random() has long stopped using RC4
-       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])"
+       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=[a-z])RC4(?=(?:40|56|128|256)(?![0-9]))|CryptoPP::(?:Weak1?::)?MARC4|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])"
        r"|(?<![A-Z])(?:Rc4|Arc4)(?![0-9a-z])(?!Random)|(?<=[a-z])Arc[Ff]our)|(?<![a-z])arc-?four"),
     _r("MD4", "MD4", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised. MD4 has been historic since 2011 (RFC 6150).",
                                      "SHA-256 minimum, SHA3-256 / SHA-384 conseillés. MD4 est déclaré historique depuis 2011 (RFC 6150)."),
@@ -187,12 +187,14 @@ RULES = [
                                                "AES-256-GCM : les blocs de 64 bits de Blowfish laissent fuir des données après environ 32 Go sous une même clé (Sweet32). bcrypt, construit dessus, est un autre sujet."),
        # "blowfish" is also an emoji and, in password files, the old name of bcrypt (CRYPT_BLOWFISH): in lower case it counts next to a mode, in a call, or
        # beside a word of encryption
-       r"blowfish[-_/]?(?:cbc|ecb|cfb|ofb|ctr|gcm)(?![a-z])|(?:cbc|ecb|cfb|ofb|ctr)[-_(]blowfish|(?-i:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)"
-       r"|(?-i:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test)|\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\(|(?=[A-Z])(?!Secret)))"
-       r"|(?:cipher|algo|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))[^\n]{0,60}[\"']blowfish[\"']|[\"']blowfish[\"'][^\n]{0,60}(?:cipher|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))"
+       r"blowfish(?:[-_/]?(?:cbc|ecb|cfb|ofb|ctr|gcm|compat)(?![a-z])|(?:128|192|256)(?![0-9]))|(?:cbc|ecb|cfb|ofb|ctr)[-_(]blowfish|(?-i:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)"
+       r"|(?-i:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test|test(?![a-z]))|\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\(|(?=[A-Z])(?!Secret)))"
+       r"|(?:cipher|algo|(?<![a-z])alg(?![a-z])|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))[^\n]{0,60}[\"']blowfish[\"']|[\"']blowfish[\"'][^\n]{0,60}(?:cipher|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))"
        # OpenSSL's short name: bf-cbc, EVP_bf_cbc, BF_set_key, openssl enc -bf
        r"|(?<![a-z0-9])bf[-_](?:cbc|ecb|cfb(?:64)?|ofb(?:64)?)(?![a-z0-9])|EVP_bf_|(?-i:(?<![A-Za-z0-9])(?:BF_(?:set_key|encrypt|decrypt|KEY|options|(?:cbc|ecb|cfb64|ofb64)_encrypt)|bf_(?:set_?key|encrypt|decrypt))(?![A-Za-z0-9]))"
-       r"|openssl\s+(?:enc\s+)?-bf(?![a-z0-9])"),
+       r"|openssl\s+(?:enc\s+)?-bf(?![a-z0-9])"
+       # Ruby's class, OpenPGP.js, and the proposals of an IPsec connection
+       r"|Cipher::BF(?![A-Za-z0-9])|symmetric\.blowfish|(?<![a-z])(?:proposals?|ike|esp|ah|phase2(?:alg)?)\s*=[^\n]{0,80}(?<![a-z])blowfish(?![a-z])"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
        r"AES[-_]?128|AES[-_](?:GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB|CMAC|GMAC|KEY(?:_?(?:SIZE|LEN(?:GTH)?))?)[-_]128(?![0-9])|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
@@ -227,14 +229,14 @@ NEEDLES = {
     "DES": ("des",),
     "RC4": ("rc4", "arcfour", "arc-four"),
     "MD4": ("md4", "md-4"),
-    "BLOWFISH": ("blowfish", "bf-", "bf_", "-bf"),
+    "BLOWFISH": ("blowfish", "bf-", "bf_", "-bf", "::bf"),
     "AES128": ("128", "urandom(16", "gcry_cipher"),
     "PQC": ("kem", "dsa", "kyber", "dilithium", "sphincs", "sntrup"),
 }
 # Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
 VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
          ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg", "pki.p", "pk_ec", "gcry_", "gcry_cipher", "ansix9",
-         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp", "bf-", "bf_", "-bf")
+         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp", "bf-", "bf_", "-bf", "::bf")
 
 
 def _least(words) -> tuple:

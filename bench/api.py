@@ -5,7 +5,7 @@ a function that nobody there uses. This measure starts from the other end: the p
 given release, then the registries of the standards and the values two clouds take. Which algorithm a name stands for is read
 from the source itself (bench/api_sources.py says how), never decided with the scanner's own patterns.
 
-  python -m bench.api build DIR   fetch the interface files into DIR and write the lists of bench/api_names (names.json, names2.json, names3.json)
+  python -m bench.api build DIR   fetch the interface files into DIR and write the lists of bench/api_names (names.json to names4.json)
   python -m bench.api             ask the scanner about each name and print the share it recognises, per source
   python -m bench.api -v          same, with every name it does not recognise
   python -m bench.api --check     exit code 1 if a library fell below the recorded floor (tests)
@@ -97,7 +97,7 @@ def main(argv=None):
     m = {}
     for i, which in enumerate(LISTS):
         part = measure(which)
-        print(("" if i == 0 else "\n") + ("First list: 20 libraries", "Second list: 16 other libraries", "Third list: standards and cloud services")[i])
+        print(("" if i == 0 else "\n") + ("First list: 20 libraries", "Second list: 16 other libraries", "Third list: standards and cloud services", "Fourth list: RC4, MD4 and Blowfish")[i])
         for lib, (n, missed) in part.items():
             print(f"  {lib:28s} {n - len(missed):4d} of {n:4d}  {(n - len(missed)) / n:6.1%}")
             if "-v" in args:
