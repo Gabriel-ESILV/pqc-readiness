@@ -69,5 +69,20 @@
   "precision": 0.956,
   "recall_estimated": 0.976,
   "precision_weighted": 0.978
+ },
+ {
+  "round": 6,
+  "date": "2026-12-24",
+  "about": "RC4 MD4 BLOWFISH",
+  "projects": 26,
+  "files": 57074,
+  "findings": 1151,
+  "read": 198,
+  "false": 23,
+  "candidates_read": 201,
+  "missed": 3,
+  "precision": 0.884,
+  "recall_estimated": 0.979,
+  "precision_weighted": 0.936
  }
 ]

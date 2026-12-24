@@ -55,6 +55,21 @@ No rule knew these three algorithms until 24 December 2026. They are too rare in
 from general knowledge and before opening any, for what they are likely to hold: 17 where one of the three has a reason to be (Kerberos, NTLM, SSH and SQL Server clients, readers of old PDF and Office
 files, remote desktops), and 9 ordinary ones, where their namesakes live (emoji, CSS grids, release candidates). Only the findings and the candidate lines of the three algorithms are drawn.
 
+| Algorithm | Findings read | False alarms | Precision | Candidate lines read | Misses |
+|---|---|---|---|---|---|
+| RC4 | 124 | 10 | 0.92 | 84 | 0 |
+| MD4 | 41 | 3 | 0.93 | 18 | 0 |
+| Blowfish | 33 | 10 | 0.70 | 99 | 3 |
+| The three | 198 | 23 | **0.88** (95 % interval 0.79 to 0.95) | 201 | 3 (recall at most 0.98) |
+
+The projects: OpenVPN, FreeRDP, MIT Kerberos, rsync, FFmpeg, radare2, qpdf, KeePassXC, Apache POI, PDFBox, JSch, Hutool, Impacket, Paramiko, PDF.js, SSH.NET, go-mssqldb; Mattermost, Rocket.Chat, Wagtail,
+Forem, Spring Framework, Joomla, Keycloak, Element, Oh My Zsh. In 57,074 files the scanner reported 1,151 lines; 6 projects have none, Paramiko included, where no line names them any more.
+
+Three causes make 17 of the 23 false alarms: `BLOWFISH_NUM_ROUNDS` in three copies of the same bcrypt (7), a C++ or Java function where it is defined (6), the guard of a header file (`#ifndef RC4_NATIVE_HH`, 4).
+
+The broader pattern was badly written: it takes the hexadecimal number `0xBF` for the initials of Blowfish and FFmpeg's `src4` for RC4, so most of the candidate lines drawn say nothing. All the 3,629
+candidate lines were therefore read or sorted afterwards, not only the 201 drawn: 29 uses are missing, 16 in radare2 (`struct blowfish_state`) and 13 in FFmpeg (`struct AVRC4`, `BF_set_key`). Recall at most 0.97.
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
