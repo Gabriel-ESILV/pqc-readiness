@@ -13,7 +13,7 @@ ADVICE = {
     "RSA": "ML-KEM-768 for key exchange (hybrid with X25519), ML-DSA-65 for signatures",
     "ECDH": "hybrid X25519 + ML-KEM-768", "DH": "ML-KEM-768 in hybrid mode",
     "ECDSA": "ML-DSA-65 (FIPS 204), or SLH-DSA for long-term signatures", "DSA": "ML-DSA-65 (FIPS 204)",
-    "MD5": "SHA-256 minimum", "SHA1": "SHA-256 minimum", "DES": "AES-256-GCM", "AES128": "AES-256",
+    "MD5": "SHA-256 minimum", "SHA1": "SHA-256 minimum", "DES": "AES-256-GCM", "RC4": "AES-256-GCM", "MD4": "SHA-256 minimum", "BLOWFISH": "AES-256-GCM", "AES128": "AES-256",
     "PQC": "already post-quantum: check FIPS compliance",
 }
 

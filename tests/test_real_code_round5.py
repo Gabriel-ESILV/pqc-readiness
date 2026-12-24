@@ -27,7 +27,7 @@ CASES = [
     ("e.vue", "<template>\n<a :label=\"`${t('key')} (MD5)`\" />\n<a :label=\"`${md5(key)} (SHA-1)`\" />\n<a :title=\"'RSA'\" :value=\"'RSA'\" />\n</template>\n", [(3, "MD5"), (4, "RSA")]),
     # what an error carries, and what a script asks before it acts
     ("f.ps1", "throw \"Invalid RSA JWK. Missing '$_' parameter.\"\nif ($PSCmdlet.ShouldProcess(\"Generating RSA request\")) { $ecdsa.Sign($d) }\n", [(2, "ECDSA")]),
-    ("g.js", "throw new Error('Unsupported algorithm: RSA-OAEP');\nthrow new CapabilityError('AUTH CRAM-MD5');\nif (error) { h = 'HIGH !MD5'; }\n", [(2, "MD5"), (3, "MD5")]),
+    ("g.js", "throw new Error('Unsupported algorithm: RSA-OAEP');\nthrow new CapabilityError('AUTH CRAM-MD5');\nif (error) { h = 'HIGH +MD5'; }\n", [(2, "MD5"), (3, "MD5")]),
     # a revision of git, in its own words
     ("h.ts", "const s = params.extended_sha1 || '';\nconst h = params.file_sha1;\n", [(2, "SHA1")]),
     # "EC": the keys of elliptic curves when the file speaks of them, Ecuador otherwise

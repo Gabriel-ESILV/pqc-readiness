@@ -137,15 +137,24 @@ def draw(items, p, kind):
     return sorted(random.Random(f"{p['repo']}:{kind}").sample(items, cap)) if len(items) > cap else items
 
 
-def verdicts():
-    path = os.path.join(HERE, "verdicts.csv")
+def _table(name):
+    path = os.path.join(HERE, name)
     return list(csv.DictReader(open(path, encoding="utf-8"))) if os.path.exists(path) else []
+
+
+def verdicts():
+    return _table("verdicts.csv")
+
+
+def rejudged():
+    """{(repo, file, line, family): verdict} of the lines that a later change of the judging rules decides otherwise. The verdicts of a round stay as published."""
+    return {(r["repo"], r["file"], r["line"], r["family"]): r["verdict"] for r in _table("rejudged.csv")}
 
 
 def measure(rows=None):
     """The scanner of today against the verdicts, per project. Only the files that `pqc scan` reads by default count: a line
     in test code, in copied third-party code or in a translation is not reported, whatever it says. Only files with a verdict are scanned."""
-    out = {}
+    out, again = {}, rejudged()
     rows = verdicts() if rows is None else rows
     for p in projects():
         root = folder(p)
@@ -159,7 +168,7 @@ def measure(rows=None):
             if r["file"] not in found:
                 found[r["file"]] = {(f["line"], family(f["rule"])) for f in S.scan_file(os.path.join(root, r["file"]), root)}
             hit = (int(r["line"]), r["family"]) in found[r["file"]]
-            if r["verdict"] == "use":
+            if again.get((r["repo"], r["file"], r["line"], r["family"]), r["verdict"]) == "use":
                 c["tp" if hit else "fn"] += 1
             elif hit:
                 c["fp"] += 1

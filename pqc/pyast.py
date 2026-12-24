@@ -12,7 +12,7 @@ import re
 import warnings
 
 from .ignore import judge
-from .rules import CURVES, CURVES_HERE, RULES, matching, route_like
+from .rules import CURVES, CURVES_HERE, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -34,6 +34,7 @@ CALLS = {
     "hashlib.md5": "MD5", "hashes.MD5": "MD5", "MD5.new": "MD5",
     "hashlib.sha1": "SHA1", "hashes.SHA1": "SHA1", "SHA1.new": "SHA1", "SHA.new": "SHA1",
     "algorithms.TripleDES": "DES", "DES3.new": "DES", "DES.new": "DES",
+    "algorithms.ARC4": "RC4", "ARC4.new": "RC4", "MD4.new": "MD4", "algorithms.Blowfish": "BLOWFISH", "Blowfish.new": "BLOWFISH",
 }
 # packages whose own name says what their classes do: `from nacl.public import SealedBox`, `from ecdsa import VerifyingKey`
 PACKAGES = {"nacl.public": "ECDH", "nacl.signing": "ECDSA", "ecdsa": "ECDSA", "fastecdsa": "ECDSA", "coincurve": "ECDSA", "secp256k1": "ECDSA", "ed25519": "ECDSA", "ecies": "ECDH",
@@ -43,13 +44,14 @@ STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
     "ES256": "ECDSA", "ES384": "ECDSA", "ES512": "ECDSA", "ES256K": "ECDSA", "EdDSA": "ECDSA",
     "aes-128-gcm": "AES128", "aes-128-cbc": "AES128", "aes128": "AES128",
 }
-HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1"}
+HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1", "md4": "MD4"}
 PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphincs")
 PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
 SOURCE_NAME = re.compile(r"[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)")   # "mozilla-sha1/sha1.c"
 XML_ALG = re.compile(r"https?://www\.w3\.org/\d{4}/(?:\d\d/)?xml(?:dsig|enc)[\w-]*#")           # …/xmldsig-more#rsa-sha256 names an algorithm
 # a command given as one string: subprocess.run("openssl genrsa -out key.pem 2048", shell=True)
 COMMAND = re.compile(r"\b(?:openssl|gpg2?|ssh-keygen|keytool|certtool|certutil|md5sum|sha1sum)\s+-?-?\w")
+FORBIDDEN = re.compile(FORBIDDEN)
 WORD = re.compile(r"(?:(?<=\s)|^)[a-z]+(?=\s|$|[.,;:!?])")          # five plain words: a sentence about the command, not the command
 PEM_KEY = re.compile(r"-----BEGIN (?:RSA|EC|DSA) PRIVATE KEY-----")
 
@@ -79,6 +81,28 @@ def _named(text):
     return [rule] if rule and len(text) <= 12 else []
 
 
+def _ruled_out(tree):
+    """The parts of the tree that say what is forbidden: WEAK_CIPHERS = ["RC4"], connect(disabled_algorithms={"pubkeys": ["ssh-rsa"]}), excluded_hashes.add("md5")."""
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            pairs = [(_dotted(t), [node.value]) for t in node.targets]
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+            pairs = [(_dotted(node.target), [node.value])]
+        elif isinstance(node, ast.keyword):
+            pairs = [(node.arg, [node.value])]
+        elif isinstance(node, ast.Dict):
+            pairs = [(k.value, [v]) for k, v in zip(node.keys, node.values) if isinstance(k, ast.Constant) and isinstance(k.value, str)]
+        elif isinstance(node, ast.Call):
+            pairs = [(_dotted(node.func), node.args)]
+        else:
+            continue
+        for name, parts in pairs:
+            if name and FORBIDDEN.search(name):
+                out.update(id(n) for part in parts if part is not None for n in ast.walk(part))
+    return out
+
+
 def python_hits(source: str, entries=()):
     """List of (rule_id, lineno, entry of the project's list that takes it out or None). None on a syntax error.
 
@@ -93,7 +117,7 @@ def python_hits(source: str, entries=()):
     except (SyntaxError, ValueError):
         return None
 
-    aliases, hits, docs, curves = {}, [], set(), bool(CURVES.search(source))
+    aliases, hits, docs, curves, lines, numbers = {}, [], set(), bool(CURVES.search(source)), source.splitlines(), numbered(source)
     for node in ast.walk(tree):
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
             docs.add(id(node.value))             # a docstring, or a string used as a comment
@@ -104,6 +128,8 @@ def python_hits(source: str, entries=()):
             for a in node.names:
                 aliases[a.asname or a.name] = f"{node.module}.{a.name}"
 
+    ruled_out = _ruled_out(tree) if FORBIDDEN.search(source) else ()
+
     def resolve(name):
         head, _, rest = name.partition(".")
         full = aliases.get(head, head)
@@ -113,6 +139,8 @@ def python_hits(source: str, entries=()):
         hits.extend((rule_id, lineno, by) for rule_id, by in judge(text, rules_of, entries))
 
     for node in ast.walk(tree):
+        if id(node) in ruled_out:
+            continue
         if isinstance(node, ast.Call):
             name = _dotted(node.func)
             if not name:
@@ -139,7 +167,7 @@ def python_hits(source: str, entries=()):
             # names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA, a variable called md5),
             # not their resolved import path; imports never reach this point
             name = _dotted(node)
-            if name:
+            if name and name not in numbers:
                 tell(name, node.lineno)
         elif isinstance(node, ast.arg):
             # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
@@ -157,9 +185,12 @@ def python_hits(source: str, entries=()):
             elif node.value == "EC":                 # an elliptic-curve key, or Ecuador
                 if curves:
                     tell('"EC"' + CURVES_HERE, node.lineno)
+            elif node.value.lower() == "blowfish":   # the cipher, the emoji or bcrypt: the rest of the line says it
+                if not OTHER_FISH.search(source):
+                    tell(lines[node.lineno - 1], node.lineno, lambda s: [r for r in matching(s) if r == "BLOWFISH"])
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
-                tell(node.value, node.lineno)
+                tell(allowed(node.value), node.lineno)
             elif len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5:
                 tell(node.value, node.lineno)
     return hits

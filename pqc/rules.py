@@ -11,7 +11,7 @@ from .i18n import pick
 
 # Risk levels
 CRITICAL = "CRITICAL"   # broken by Shor's algorithm (asymmetric)
-HIGH = "HIGH"           # already weak classically (MD5, SHA-1, DES...)
+HIGH = "HIGH"           # already weak classically (MD5, SHA-1, DES, RC4...)
 MEDIUM = "MEDIUM"       # weakened by Grover (short symmetric key)
 INFO = "INFO"           # already quantum-resistant
 
@@ -150,7 +150,7 @@ RULES = [
        # InvalidDsaKey, wc_DsaSign; not MlDsaKey nor SlhDsaSignature, which are post-quantum
        r"|(?<![A-Z])(?<!Ml)(?<!ml)(?<!Slh)(?<!slh)Dsa(?=(?:Key|Sig|Pub|Priv|Param|Verif)|::(?:generate|from_|params))|(?<=wc_)Dsa(?=[A-Z]))"
        # DSS, the standard that defines DSA: only next to a word of cryptography ("PCI DSS" is a payment standard)
-       r"|(?-i:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\"']DSS[\"']|(?<=[:\"'][!+])DSS(?![A-Za-z0-9À-ɏ]))"),
+       r"|(?-i:(?:KEY_?TYPE|KHTYPE|HOSTKEY|SSH|PROV|CALG|SRP|DHE?|EDH|WITH|SIGN|[Aa]uth\w*)[-_.]DSS|[Aa]uth_dss|(?<![A-Za-z0-9À-ɏ])DSS[-_](?:SHA|DH|WITH|AES|SIGN|KEY|PUBLIC|PRIVATE)|[\"']DSS[\"']|(?<=[:\"'A-Z]\+)DSS(?![A-Za-z0-9À-ɏ]))"),
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
        r"(?<![A-Za-z0-9À-ɏ])md5(?![0-9])|(?<=hmac|cram)md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=[A-Z])MD5(?![0-9])|(?<=[a-z]{3})md5(?![A-Za-z0-9+/=])|(?<![A-Za-z0-9+/=])[a-z]?[abd-z]md5(?![A-Za-z0-9+/=])|(?<=[a-z0-9])Md5(?![a-z0-9])|X509_(?:issuer|subject)_name_hash_old|\bmd51(?:_array)?\()"),        # HmacMD5, HMACMD5, createMd5()
@@ -172,6 +172,27 @@ RULES = [
        r"|(?<![A-Za-z0-9])des3?_(?:init|encrypt|decrypt|set_key|setup|keysize|check_parity|fix_parity)(?![a-z])|(?<![A-Za-z0-9])forge\.des(?![A-Za-z])"
        r"|(?<![A-Za-z0-9_])des(?:\.|->)(?:set|encrypt|decrypt|create|new|key|iv|mode|padding|init|update|final|finish|block)"
        r"|(?:cipher|algo(?:rithm)?|crypt\w*)\W[^\n]{0,24}[\"']des[\"']"),
+    _r("RC4", "RC4", HIGH, CLASSIC, ("AES-256-GCM or ChaCha20-Poly1305. RC4 has been forbidden in TLS since 2015 (RFC 7465) and in SSH since 2020 (RFC 8758).",
+                                     "AES-256-GCM ou ChaCha20-Poly1305. RC4 est interdit dans TLS depuis 2015 (RFC 7465) et dans SSH depuis 2020 (RFC 8758)."),
+       # rc4 is also a release candidate (the scanner masks version numbers), a return code after rc3 or the fourth arc of a drawing (NUMBERED), and
+       # arc4random() has long stopped using RC4
+       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?:A?RC4|a?rc4)(?![0-9])(?!_?(?:RANDOM|random))|(?<=[a-z])A?RC4(?![0-9])(?!Random)|(?<=AND)RC4(?![0-9])|(?<=BIT)RC4(?![0-9])"
+       r"|(?<![A-Z])(?:Rc4|Arc4)(?![0-9a-z])(?!Random)|(?<=[a-z])Arc[Ff]our)|(?<![a-z])arc-?four"),
+    _r("MD4", "MD4", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised. MD4 has been historic since 2011 (RFC 6150).",
+                                     "SHA-256 minimum, SHA3-256 / SHA-384 conseillés. MD4 est déclaré historique depuis 2011 (RFC 6150)."),
+       # not md4c, which reads Markdown, nor a column of a grid (xs12 sm6 md4), nor SIMD4
+       r"(?-i:(?<![A-Za-z0-9])(?<![\"'][A-Z]{2}-)(?<!^[A-Z]{2}-)(?<!(?:xs|sm|lg)\d )(?<!(?:xs|sm|lg)\d\d )(?:MD4(?!C(?![a-zT]))|md4(?!c(?![a-z]))|MD-4)(?![0-9])|(?<=[a-z])MD4(?![0-9])|(?<=HMAC)MD4(?![0-9])"
+       r"|(?<=hmac)md4(?![0-9])|(?<![A-Z])Md4(?![0-9a-z]))"),
+    _r("BLOWFISH", "Blowfish", HIGH, CLASSIC, ("AES-256-GCM: Blowfish's 64-bit blocks leak data after about 32 GB under one key (Sweet32). bcrypt, which is built on it, is another matter.",
+                                               "AES-256-GCM : les blocs de 64 bits de Blowfish laissent fuir des données après environ 32 Go sous une même clé (Sweet32). bcrypt, construit dessus, est un autre sujet."),
+       # "blowfish" is also an emoji and, in password files, the old name of bcrypt (CRYPT_BLOWFISH): in lower case it counts next to a mode, in a call, or
+       # beside a word of encryption
+       r"blowfish[-_/]?(?:cbc|ecb|cfb|ofb|ctr|gcm)(?![a-z])|(?:cbc|ecb|cfb|ofb|ctr)[-_(]blowfish|(?-i:Blowfish(?!_?(?:init|expand0?)state|_stream2word|_(?:en|de)cipher|[Ss]ecret)|MCRYPT_BLOWFISH|(?<!CRYPT_)BLOWFISH)"
+       r"|(?-i:(?<!crypt_)(?<!salt_)blowfish(?:_(?:set|init|start|setup|encrypt|decrypt|crypt|ctx|context|key|block|done|enc|dec|free|mode|self_test)|\.(?:[Nn]ew|encrypt|decrypt|mode|[Bb]lock|Cipher|KeySize)|::|\(|(?=[A-Z])(?!Secret)))"
+       r"|(?:cipher|algo|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))[^\n]{0,60}[\"']blowfish[\"']|[\"']blowfish[\"'][^\n]{0,60}(?:cipher|encrypt|decrypt|twofish|cast5|serpent|camellia|[\"'](?:3?des|aes|idea|rc4))"
+       # OpenSSL's short name: bf-cbc, EVP_bf_cbc, BF_set_key, openssl enc -bf
+       r"|(?<![a-z0-9])bf[-_](?:cbc|ecb|cfb(?:64)?|ofb(?:64)?)(?![a-z0-9])|EVP_bf_|(?-i:(?<![A-Za-z0-9])(?:BF_(?:set_key|encrypt|decrypt|KEY|options|(?:cbc|ecb|cfb64|ofb64)_encrypt)|bf_(?:set_?key|encrypt|decrypt))(?![A-Za-z0-9]))"
+       r"|openssl\s+(?:enc\s+)?-bf(?![a-z0-9])"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
        r"AES[-_]?128|AES[-_](?:GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB|CMAC|GMAC|KEY(?:_?(?:SIZE|LEN(?:GTH)?))?)[-_]128(?![0-9])|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
@@ -204,13 +225,16 @@ NEEDLES = {
     "MD5": ("md5", "name_hash_old"),
     "SHA1": ("sha",),
     "DES": ("des",),
+    "RC4": ("rc4", "arcfour", "arc-four"),
+    "MD4": ("md4", "md-4"),
+    "BLOWFISH": ("blowfish", "bf-", "bf_", "-bf"),
     "AES128": ("128", "urandom(16", "gcry_cipher"),
     "PQC": ("kem", "dsa", "kyber", "dilithium", "sphincs", "sntrup"),
 }
 # Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
 VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
          ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg", "pki.p", "pk_ec", "gcry_", "gcry_cipher", "ansix9",
-         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp")
+         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp", "bf-", "bf_", "-bf")
 
 
 def _least(words) -> tuple:
@@ -280,6 +304,43 @@ CURVES_HERE = "␟"
 def about_curves(code: str) -> bool:
     """In a file that speaks of elliptic curves: does this line hold "EC", the name of their keys?"""
     return bool(EC_NAME.search(code)) and not COUNTRY.search(code)
+
+
+# What only the rest of the file can tell: rc4 after rc3 is a number (return codes, release candidates, arcs of a drawing), and so is md4 after md3 (a grid);
+# "blowfish" is an emoji among its fellows, and bcrypt in a file about passwords (there BF_set_key is a part of bcrypt too)
+NUMBERED = re.compile(r"(?<![A-Za-z0-9])(a?rc|A?RC|Rc|Arc|md|MD)3(?![A-Za-z0-9])")
+OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|[Oo]ctopus|[Tt]ropical[ _]?[Ff]ish|[Bb][Cc]rypt|BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
+NOT_CIPHER = re.compile(r"\":?(?:i-)?[Bb]lowfish:?\"|':?(?:i-)?[Bb]lowfish:?'|(?<![A-Za-z0-9])BF_[a-z]\w*")
+# a version number: 2.5.0-rc4, v5rc4, Updates_2_5_0_rc4
+RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]?\d+(?![0-9])", re.IGNORECASE)
+# What a list rules out is not used: HIGH:!aNULL:!MD5, NORMAL:-ARCFOUR-128, sshd's "Ciphers -arcfour*,3des-cbc" (the dash is for the whole list),
+# jdk.tls.disabledAlgorithms=SSLv3, RC4; excludeCipherSuites("SSL_RSA_WITH_RC4_128_MD5"); Disable-TlsCipherSuite -Name …
+# FORBIDDEN is the name of such a list: BLACKLISTED_CIPHERS, weak_hashes, unsupportedAlgorithms, cipherDenylist (allowWeakCiphers says the opposite)
+FORBIDDEN = (r"(?i:(?<!allow)(?<!enable)(?<!allow[-_])(?<!enable[-_])(?:disabled?|exclud(?:ed?|ing)|black[-_]?list(?:ed)?|den(?:y|ied)|forbidden|banned|blocked|bad|weak|insecure|unsafe|unsupported|disallowed"
+             r"|rejected|prohibited)[-_. ]?(?:(?:tls|ssl|ssh|hash(?:ing)?|sign(?:ing|ature)?|crypto(?:graphic)?|encryption|key|kex|mac|jwt)[-_. ]?){0,2}(?:algorithms|algos|algs|ciphers|(?:cipher[-_. ]?)?suites"
+             r"|hashes|digests|macs)|(?:ciphers?|suites?|algorithms?|algos?|hash(?:es)?)[-_]?(?:black|deny|block)[-_]?list(?:ed)?)")
+RULED_OUT = re.compile(r"(?:^|(?<=[\s\"'`:,=]))!(?:[ake][A-Z]|[A-Z0-9])[A-Za-z0-9.+-]*(?=[\s\"'`:,;@]|$)|(?<=:)-[A-Z0-9][A-Za-z0-9.+-]*(?=[\s\"'`:,;]|$)"
+                       r"|(?:Ciphers|MACs|KexAlgorithms|HostKeyAlgorithms|(?:Pubkey|Hostbased)Accepted\w+|CASignatureAlgorithms)[ =]+-[^\s\"']+"
+                       r"|" + FORBIDDEN + r"[\"'\]>]*\s*(?:\[\]\s*)?(?:[=:,({]|(?<=\s)[\"']|\.(?:add|push|append|contains|includes|has)\w*\().*|[Dd]isable-TlsCipherSuite\s.*")
+# …and such a list over several lines: BLACKLISTED_CIPHERS = listOf( then one name or a few on each line; or lines that end with a backslash
+_ITEM = (r"(?:[ubL]?(?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)(?:_s|\.(?:into|to_string|to_owned)\(\))?|[\w.$][\w.$/+-]*(?:::?[\w.$/+-]+)*)(?:[ \t]*(?::|=>)[ \t]*(?:[Tt]rue|1|\{\}|struct\{\}\{\}|\(\)))?")
+_REMARK = r"(?:(?://|#|/\*)[^\n]*)?"
+LISTED = re.compile(FORBIDDEN + r"[^\n;]*(?:[\[({:=][ \t]*" + _REMARK + r"(?:\n[ \t]*(?:(?:-[ \t]+)?" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r")*[ \t]*,?[ \t]*)?" + _REMARK + r"(?=\n|$))+|\\(?:\n[^\n]*\\)*\n[^\n]*)")
+
+
+def allowed(line: str) -> str:
+    """Without the version numbers and what a list of ciphers rules out."""
+    return RULED_OUT.sub("_", RELEASE.sub("_", line))
+
+
+def without_lists(text: str) -> str:
+    """The same lines, those of a list of forbidden algorithms emptied; the first one, which names the list, is for allowed()."""
+    return LISTED.sub(lambda m: m.group(0).split("\n", 1)[0] + "\n" * m.group(0).count("\n"), text)
+
+
+def numbered(text: str) -> list:
+    """rc4, arc4, md4, when the file has the third of the series."""
+    return sorted({m.group(1) + "4" for m in NUMBERED.finditer(text)})
 
 
 def route_like(text: str) -> bool:

@@ -145,6 +145,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 - **Autres langages (Java, JS/TS, Go, C/C++, C#…), regex.** Elles s'appliquent après retrait des commentaires (`//`, `/* */`, `#`) et des lignes d'import.
 - **Un seul constat par ligne et par famille.** `createECDH('prime256v1')` compte une seule fois, en ECDH. `SHA1withRSA` compte deux fois (RSA et SHA-1), car ce sont deux problèmes distincts.
 - **La prose n'est pas un usage.** Une chaîne écrite pour des humains (ligne de log, message d'erreur) est ignorée : `log("rotated the RSA key")` ne déclenche pas d'alerte.
+- **Ce qu'une liste interdit n'est pas un usage.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")` : les algorithmes nommés là sont ceux que le projet refuse, ils ne déclenchent donc pas d'alerte.
 - **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier. Pour tout un projet, voir [plus bas](#les-noms-qui-veulent-dire-autre-chose-dans-votre-projet).
 - **Votre code d'abord.** Le code de test (dossiers `tests/`, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), les copies de code tiers (`vendor/`, `third_party/`, `Pods/`…) et les fichiers de traduction sont laissés de côté par défaut, et le rapport dit combien. `--include-tests` et `--include-vendored` réintègrent les deux premiers. Les fichiers de verrouillage ne sont lus que par le contrôle des dépendances.
 - **Pas ce que la dernière compilation a laissé.** Les dossiers écartés par `.gitignore` (`target/`, `out/`, `coverage/`, un environnement virtuel…) ne sont pas lus, `dist/` non plus ; `build/` l'est quand `.gitignore` le garde, car il contient souvent des scripts. Le rapport nomme les dossiers non lus, `--all-folders` les lit. Un fichier nommé seul dans `.gitignore`, comme `.env`, est toujours lu, et l'inventaire des certificats regarde partout.
@@ -219,7 +220,7 @@ Il affiche un résumé Markdown : le score avant et après ; les constats ajout�
 
 ## Hook pre-commit
 
-Bloque un commit qui **ajoute** de la cryptographie cassée par un ordinateur quantique (RSA, ECDSA, ECDH, DH, DSA) ou déjà faible (MD5, SHA-1, DES, 3DES), et toute clé privée. Seules les lignes ajoutées par le commit sont jugées : modifier un ancien fichier ne bloque pas sur son RSA existant, et un fichier simplement déplacé passe. Dans `.pre-commit-config.yaml` :
+Bloque un commit qui **ajoute** de la cryptographie cassée par un ordinateur quantique (RSA, ECDSA, ECDH, DH, DSA) ou déjà faible (MD5, SHA-1, DES, 3DES, RC4, MD4, Blowfish), et toute clé privée. Seules les lignes ajoutées par le commit sont jugées : modifier un ancien fichier ne bloque pas sur son RSA existant, et un fichier simplement déplacé passe. Dans `.pre-commit-config.yaml` :
 
 ```yaml
 repos:
@@ -272,7 +273,7 @@ Le certificat RSA ou ECDSA est signalé mais **non pénalisé** : les certificat
 ## Classification des risques
 
 - **CRITIQUE** (`CRITICAL`), cassé par Shor : RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → passer à ML-KEM / ML-DSA, en hybride
-- **ÉLEVÉ** (`HIGH`), déjà faible sans quantique : MD5, SHA-1, DES/3DES
+- **ÉLEVÉ** (`HIGH`), déjà faible sans quantique : MD5, SHA-1, DES/3DES, RC4, MD4, Blowfish
 - **MOYEN** (`MEDIUM`), affaibli par Grover : AES-128 → AES-256
 - **INFO** : algorithme déjà post-quantique, inventorié sans pénalité
 

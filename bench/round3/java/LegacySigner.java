@@ -28,7 +28,7 @@ public class LegacySigner {
     }
 
     public Cipher blowfish(byte[] key) throws Exception {
-        return Cipher.getInstance("Blowfish/CBC/PKCS5Padding");
+        return Cipher.getInstance("Blowfish/CBC/PKCS5Padding"); // expect: BLOWFISH
     }
 
     public KeyPair x448() throws Exception {

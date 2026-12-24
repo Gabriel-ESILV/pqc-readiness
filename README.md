@@ -145,6 +145,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 - **Other languages (Java, JS/TS, Go, C/C++, C#…): regex**, applied after stripping comments (`//`, `/* */`, `#`) and import lines.
 - **One finding per line and family.** `createECDH('prime256v1')` counts once, as ECDH. `SHA1withRSA` counts twice (RSA and SHA-1), since those are two separate problems.
 - **Prose is not a use.** A string written for humans (a log line, an error message) is ignored, so `log("rotated the RSA key")` raises no alert.
+- **What a list rules out is not a use.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")`: the algorithms named there are the ones the project refuses, so they raise no alert.
 - **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum. For a whole project, see [below](#names-that-mean-something-else-in-your-project).
 - **Your code first.** Test code (`tests/` folders, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), copies of third-party code (`vendor/`, `third_party/`, `Pods/`…) and translation files are left out by default, and the report says how many. `--include-tests` and `--include-vendored` bring the first two back. Lock files are read by the dependency check only.
 - **Not what the last build left behind.** The folders that `.gitignore` sets aside (`target/`, `out/`, `coverage/`, a virtual environment…) are not read, nor is `dist/`; `build/` is, when `.gitignore` leaves it in, since it often holds scripts. The report names the folders it did not read, `--all-folders` reads them. A single file named in `.gitignore`, such as `.env`, is still read, and the certificate inventory looks everywhere.
@@ -219,7 +220,7 @@ It prints a Markdown summary: the score before and after; findings added and rem
 
 ## pre-commit hook
 
-Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, 3DES), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:
+Stops a commit that **adds** cryptography a quantum computer breaks (RSA, ECDSA, ECDH, DH, DSA) or that is already weak (MD5, SHA-1, DES, 3DES, RC4, MD4, Blowfish), and any private key. Only the lines the commit adds are judged: editing an old file does not block on its existing RSA, and a file that only moves passes. In `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
@@ -272,7 +273,7 @@ RSA or ECDSA certificates are reported but **not penalized**: ML-DSA certificate
 ## Risk levels
 
 - **CRITICAL**, broken by Shor: RSA, ECDSA/EdDSA, ECDH/X25519, DH, DSA → move to ML-KEM / ML-DSA, in hybrid mode
-- **HIGH**, already weak without quantum: MD5, SHA-1, DES/3DES
+- **HIGH**, already weak without quantum: MD5, SHA-1, DES/3DES, RC4, MD4, Blowfish
 - **MEDIUM**, weakened by Grover: AES-128 → AES-256
 - **INFO**: already post-quantum, inventoried without penalty
 

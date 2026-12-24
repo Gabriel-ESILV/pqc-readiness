@@ -65,9 +65,12 @@ and no country. The lines of this round are part of the weekly check like the ot
 How doubtful cases are judged:
 
 - **Not a use:** commit ids, documentation and examples, imports and dependency names, the name of a function or type where it is defined, log and help text,
-  interface text, addresses, random base64 or hexadecimal, a bare `PKCS1` format name.
-- **A use:** a variable, field, parameter, type or constant named after the primitive; a cipher-suite list, even to forbid one (`!MD5`); the file name of a key;
+  interface text, addresses, random base64 or hexadecimal, a bare `PKCS1` format name, an algorithm that a list rules out (`HIGH:!MD5`, `disabledAlgorithms=…`, `DISALLOWED_CIPHERS`).
+- **A use:** a variable, field, parameter, type or constant named after the primitive; a cipher-suite list; the file name of a key;
   the address that identifies an algorithm in XML signatures; an algorithm in a schema or an API description.
+
+One of these rules changed after five rounds. Until 24 December 2026 a list that forbids an algorithm counted as a use, as any check of it does. For the owner of the project it is a false alarm:
+`!MD5` says that MD5 is refused. The published figures and `verdicts.csv` stay as they were; the 19 lines that the new rule decides otherwise are in `rejudged.csv`, which the measure of today applies.
 
 ## Limits
 

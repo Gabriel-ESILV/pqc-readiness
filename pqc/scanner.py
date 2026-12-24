@@ -22,7 +22,7 @@ from datetime import date
 
 from . import markup
 from .folders import Folders
-from .rules import route_like, matching, may_match, needles_in, about_curves, EC_NAME, CURVES, CURVES_HERE, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, about_curves, EC_NAME, CURVES, CURVES_HERE, LISTED, OTHER_FISH, NOT_CIPHER, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, add_lang_arg, set_lang
@@ -492,8 +492,15 @@ def code_lines(lines, ext):
     if ext in markup.KINDS:                    # a Vue or Svelte component: its code, read like TypeScript
         text = markup.code_of(text, ext)
         lines, ext = text.split("\n"), ".ts"
+    if LISTED.search(text):
+        lines = without_lists(text).split("\n")
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
-    names = re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])") if names else None
+    if "rc4" in needles or "md4" in needles:
+        names += numbered(text)
+    names = [r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])"] if names else []
+    if any(n in NEEDLES["BLOWFISH"] for n in needles) and OTHER_FISH.search(text):
+        names.append(NOT_CIPHER.pattern)
+    names = re.compile("|".join(names)) if names else None
     curves = bool(EC_NAME.search(text) and CURVES.search(text))
     in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
     opens = "<#" if ext == ".ps1" else "/*"
@@ -521,7 +528,7 @@ def code_lines(lines, ext):
         if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
-        code = mask_label(TEXT_NAME.sub("_", BLOB.sub("_", code)), ext, lines[lineno] if lineno < len(lines) else "")
+        code = mask_label(allowed(TEXT_NAME.sub("_", BLOB.sub("_", code))), ext, lines[lineno] if lineno < len(lines) else "")
         code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)

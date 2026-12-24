@@ -143,7 +143,7 @@ def test_names_glued_to_other_words(tmp_path):
                                      ("Algorithm::RS256", "RSA"), ("x = dsa_pn;", "DSA"), ("case EVP_PKEY_DSA:", "DSA"), ("DSAPublicKey pub = k;", "DSA"),
                                      ('hash = hmacsha1(k, m);', "SHA1"), ("ssha1 = x;", "SHA1"), ("x = md51(s);", "MD5"),
                                      ('MessageDigest.getInstance("SHA");', "SHA1"), ('c("RSA/ECB/OAEPWithSHA-1AndMGF1Padding");', "SHA1"),
-                                     ("var ellipticCurves = x;", "ECDSA"), ('n = "ecdsa-sha2-nistp256";', "ECDSA"), ('"!aECDH:!MD5"', "ECDH"),
+                                     ("var ellipticCurves = x;", "ECDSA"), ('n = "ecdsa-sha2-nistp256";', "ECDSA"), ('"ALL:aECDH:!MD5"', "ECDH"),
                                      ("TLS_DH_anon_WITH_AES_256_CBC_SHA", "DH"), ("x = kDHE & m;", "DH"))):
         assert rule in _hits(tmp_path, f"g{i}.go", use + "\n"), use
     # 0x4489 is a number, "dhe" is Albanian, "társa" is Hungarian and "boşlanırsa" Turkish
@@ -207,7 +207,7 @@ def test_the_digital_services_act_is_not_a_signature(tmp_path):
 
 def test_dss_only_next_to_cryptography(tmp_path):
     for i, use in enumerate(("case SSH_KEYTYPE_DSS:", "k = CURLKHTYPE_DSS;", "#ifdef LIBSSH2_HOSTKEY_TYPE_DSS", "Authentication.DSS,", '"SRP-DSS-AES-256-CBC-SHA",', 'String DSS = "DSS";',
-                             "DSS_DH = 13,", 'parse("ALL:!eNULL:!DSS:!SEED");', "int NID_auth_dss = 1049;")):
+                             "DSS_DH = 13,", 'parse("HIGH+DSS:!eNULL:!SEED");', "int NID_auth_dss = 1049;")):
         assert {"DSA", "RSA", "DH"} & set(_hits(tmp_path, f"d{i}.c", use + "\n")), use            # one finding per line and family
     assert _hits(tmp_path, "pay.py", "PCI_DSS = True\nlevel = 'PCI-DSS'\nif scope == 'pci_dss':\n    pass\n") == []
 

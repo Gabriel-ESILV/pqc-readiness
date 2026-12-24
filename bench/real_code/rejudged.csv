@@ -1,0 +1,20 @@
+round,repo,file,line,family,verdict,why
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,188,MD5,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,192,DES,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,192,asym,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,193,DES,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,190,asym,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+1,composer/composer,src/Composer/Util/StreamContextFactory.php,191,asym,no,"a cipher list that rules it out (!MD5, !aECDH, !KRB5-DES-CBC3-SHA)"
+2,ktorio/ktor,ktor-server/ktor-server-jetty-jakarta/jvm/src/io/ktor/server/jetty/jakarta/ServerInitializer.kt,80,asym,no,the argument of addExcludeCipherSuites()
+2,ktorio/ktor,ktor-server/ktor-server-jetty/jvm/src/io/ktor/server/jetty/ServerInitializer.kt,80,DES,no,the argument of addExcludeCipherSuites()
+2,ktorio/ktor,ktor-server/ktor-server-jetty/jvm/src/io/ktor/server/jetty/ServerInitializer.kt,83,DES,no,the argument of addExcludeCipherSuites()
+2,apache/tomcat,java/org/apache/tomcat/util/net/openssl/ciphers/OpenSSLCipherConfigurationParser.java,498,asym,no,a cipher string that rules it out (!DSS)
+2,saltstack/salt,salt/crypt.py,382,asym,no,a member of FIPS_FORBIDDEN_ALGORITHMS
+3,thunderbird/thunderbird-android,legacy/core/src/main/java/com/fsck/k9/helper/DefaultTrustedSocketFactory.kt,72,DES,no,a member of DISALLOWED_CIPHERS
+3,thunderbird/thunderbird-android,legacy/core/src/main/java/com/fsck/k9/helper/DefaultTrustedSocketFactory.kt,77,asym,no,a member of DISALLOWED_CIPHERS
+3,thunderbird/thunderbird-android,legacy/core/src/main/java/com/fsck/k9/helper/DefaultTrustedSocketFactory.kt,84,asym,no,a member of DISALLOWED_CIPHERS
+3,thunderbird/thunderbird-android,legacy/core/src/main/java/com/fsck/k9/helper/DefaultTrustedSocketFactory.kt,88,SHA1,no,a member of DISALLOWED_CIPHERS
+3,thunderbird/thunderbird-android,legacy/core/src/main/java/com/fsck/k9/helper/DefaultTrustedSocketFactory.kt,89,DES,no,a member of DISALLOWED_CIPHERS
+5,1Panel-dev/1Panel,frontend/src/views/website/website/batch-op/https.vue,42,DES,no,"a cipher list that rules it out (!DES, !MD5)"
+5,1Panel-dev/1Panel,frontend/src/views/website/website/batch-op/https.vue,42,MD5,no,"a cipher list that rules it out (!DES, !MD5)"
+5,1Panel-dev/1Panel,frontend/src/views/website/website/config/basic/https/index.vue,88,MD5,no,"a cipher list that rules it out (!DES, !MD5)"

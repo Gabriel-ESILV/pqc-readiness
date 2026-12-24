@@ -1,7 +1,7 @@
 {
  "improvement": {
   "overall": {
-   "tp": 855,
+   "tp": 845,
    "fp": 0,
    "fn": 0,
    "precision": 1.0,
@@ -9,14 +9,14 @@
    "f1": 1.0
   },
   "readable": {
-   "tp": 855,
+   "tp": 845,
    "fp": 0,
    "fn": 0,
    "precision": 1.0,
    "recall": 1.0,
    "f1": 1.0
   },
-  "asym_exact_algorithm": 0.938,
+  "asym_exact_algorithm": 0.9373737373737374,
   "by_language": {
    ".hcl": {
     "tp": 5,
@@ -59,7 +59,7 @@
     "f1": 1.0
    },
    "Config": {
-    "tp": 170,
+    "tp": 162,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -83,7 +83,7 @@
     "f1": 1.0
    },
    "Java": {
-    "tp": 66,
+    "tp": 67,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -115,7 +115,7 @@
     "f1": 1.0
    },
    "Python": {
-    "tp": 90,
+    "tp": 87,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -172,8 +172,16 @@
     "recall": 1.0,
     "f1": 1.0
    },
+   "BLOWFISH": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
    "DES": {
-    "tp": 38,
+    "tp": 36,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -181,7 +189,7 @@
     "f1": 1.0
    },
    "MD5": {
-    "tp": 67,
+    "tp": 64,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -197,7 +205,7 @@
     "f1": 1.0
    },
    "SHA1": {
-    "tp": 121,
+    "tp": 120,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -205,7 +213,7 @@
     "f1": 1.0
    },
    "asym": {
-    "tp": 500,
+    "tp": 495,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
@@ -215,7 +223,7 @@
   },
   "errors": [],
   "n_files": 163,
-  "n_labels": 855
+  "n_labels": 845
  },
  "control": {
   "overall": {

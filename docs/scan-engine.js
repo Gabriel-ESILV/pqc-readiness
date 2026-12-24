@@ -35,6 +35,7 @@
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
   const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
+  const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g");
   const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
   const [BOUND, SHOWN, FOR_THE_PAGE, LABEL_IS_VALUE] = [`^(?:${MK.BOUND})`, `^(?:${MK.SHOWN})$`, `^(?:${MK.FOR_THE_PAGE})$`, `^(?:${MK.LABEL_IS_VALUE})$`].map((x) => new RegExp(x));
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
@@ -42,7 +43,7 @@
   // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
   // parts, and a line is searched only for the parts its file holds
   const least = (words) => [...new Set(words)].filter((w, _, all) => !all.some((o) => o !== w && w.includes(o)));
-  const EVERY = least(RULES.flatMap((r) => r.needles));
+  const EVERY = least(RULES.flatMap((r) => r.needles)), FISH = R.rules.find((r) => r.id === "BLOWFISH").needles;
   RULES.forEach((r) => { r.least = least(r.needles); });
   const hasOne = (low, needles) => { for (const n of needles) if (low.includes(n)) return true; return false; };
   const HASH = new Set(R.hashComment), SLASH = new Set(R.slashComment), EXT = new Set(R.extensions);
@@ -173,6 +174,12 @@
     }
     return out;
   }
+  /** allowed() of pqc/rules.py: without the version numbers and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
+  const allowed = (t) => t.replace(RELEASE, "_").replace(RULED_OUT, "_");
+  /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
+  const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
+  /** numbered(): rc4, arc4, md4, when the file has the third of the series. */
+  const numbered = (text) => [...new Set([...text.matchAll(NUMBERED)].map((m) => m[1] + "4"))];
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
   function maskUrl(code) {
     code = code.replace(XML_ALG, "").replace(URL, (m) => {        // interpolations inside a URL are code (_blank_url in scanner.py)
@@ -198,8 +205,12 @@
     const found = [], shown = lines, low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
     if (!needles.length) return found;
     if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component: its code
+    const listed = withoutLists(text);
+    if (listed !== text) lines = listed.split("\n");
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
-    const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`, "g") : null;
+    if (needles.includes("rc4") || needles.includes("md4")) short.push(...numbered(text));
+    const fish = needles.some((n) => FISH.includes(n)) && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
+    const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
     const curves = EC_NAME.test(text) && CURVES.test(text);
     const multi = BRACE_IMPORT.has(ext) || ext === ".go", opens = ext === ".ps1" ? "<#" : "/*"; let inBlock = false, goImports = false, braces = 0;
     lines.forEach((raw, k) => {
@@ -217,7 +228,7 @@
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
-      code = maskLabel(code.replace(BLOB, "_").replace(TEXT_NAME, "_"), ext, lines[k + 1] ?? "");
+      code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_")), ext, lines[k + 1] ?? "");
       code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");

@@ -9,7 +9,7 @@ def _rules(tmp_path, name, text):
 
 
 def test_ssh_dss(tmp_path):
-    got = _rules(tmp_path, "c.py", 'client.connect(h, disabled_algorithms={"pubkeys": ["ssh-dss"]})\nx = "ssh-dssx"\nhost_dss = 1\n')
+    got = _rules(tmp_path, "c.py", 'transport.get_security_options().key_types = ["ssh-dss"]\nx = "ssh-dssx"\nhost_dss = 1\n')
     assert got == [(1, "DSA")]
 
 

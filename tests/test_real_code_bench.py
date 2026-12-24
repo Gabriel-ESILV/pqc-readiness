@@ -41,6 +41,15 @@ def test_every_verdict_is_complete():
         assert bool(r["why"]) == ((r["kind"], r["verdict"]) in (("finding", "no"), ("candidate", "use"))), r
 
 
+def test_a_line_judged_again_was_judged_otherwise():
+    """The rule of 24 December 2026: what a list rules out is not a use. The verdicts published before stay as they were."""
+    before = {(r["repo"], r["file"], r["line"], r["family"]): (r["round"], r["verdict"]) for r in real.verdicts()}
+    rows = real._table("rejudged.csv")
+    assert len(rows) == len(real.rejudged()) == 19
+    for r in rows:
+        assert before[r["repo"], r["file"], r["line"], r["family"]] == (r["round"], "use") and r["verdict"] == "no" and r["why"], r
+
+
 def test_history_agrees_with_the_verdicts():
     rows = real.verdicts()
     for h in json.load(open(os.path.join(real.HERE, "history.json"))):

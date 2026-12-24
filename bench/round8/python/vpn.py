@@ -8,7 +8,7 @@ def ssh_client(host: str, key_path: str) -> paramiko.SSHClient:
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.RejectPolicy())
     key = paramiko.RSAKey.from_private_key_file(key_path)  # expect: RSA
-    client.connect(host, username="deploy", pkey=key, disabled_algorithms={"pubkeys": ["ssh-dss"]})  # expect: DSA
+    client.connect(host, username="deploy", pkey=key, disabled_algorithms={"pubkeys": ["ssh-dss"]})
     return client
 
 

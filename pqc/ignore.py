@@ -30,7 +30,7 @@ _L = "A-Za-z0-9\u00c0-\u024f"
 STARTS = rf"(?:(?<![{_L}])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))"
 ENDS = rf"(?:(?![{_L}])|(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))"
 # Longer names in which a word keeps its cryptographic meaning, whatever it stands for elsewhere in the project: they stay
-# counted. Ignoring "dsa" leaves EdDSA, ML-DSA and dsa_private_key alone, "sha1" HMAC-SHA1, "des" 3DES and cipher suites.
+# counted. Ignoring "dsa" leaves EdDSA, ML-DSA and dsa_private_key alone, "sha1" HMAC-SHA1, "des" 3DES, "rc4" and "blowfish" cipher suites.
 LONGER = re.compile(STARTS + "(?:" + "|".join((
     r"(?:TLS|SSL)_(?:[A-Z0-9]+_)+WITH_[A-Z0-9_]+", r"(?:[A-Z0-9]+-){2,}(?:SHA(?:256|384)?|MD5)(?![A-Za-z0-9-])",        # TLS_RSA_WITH_DES_CBC_SHA, DES-CBC3-SHA
     r"(?i:" + "|".join((
@@ -39,6 +39,7 @@ LONGER = re.compile(STARTS + "(?:" + "|".join((
         r"(?:sha[-_]?1|md5)[-_]?(?:with[-_]?)?(?:rsa|ecdsa|dsa|hmac)",                                                    # SHA1withRSA
         r"(?:rsa|e[cd]?dsa|dsa|ecdh|dh)[-_.]?(?:priv|pub|key|sign|verif|gen|param)", r"(?:ssh|id)[-_](?:rsa|dsa|dss)",    # a key, a signature
         r"(?:ec|ed|ml|slh|fn)[-_ ]?dsa", r"ec[-_ ]?dhe?", r"(?:3|triple)[-_ ]?des", r"des[-_]?ede", r"des[-_/](?:cbc|ecb|cfb|ofb)",
+        r"(?:rc4|arc4|arcfour)[-_](?:(?:40|56|64|128)(?![0-9])|md5|sha|hmac)", r"hmac[-_ ]?md4", r"(?:blowfish|bf)[-_/](?:cbc|ecb|cfb|ofb|ctr)",
         r"aes[-_ ]?128", r"sha[-_ ]?1(?![0-9])")) + ")")) + ")")
 
 

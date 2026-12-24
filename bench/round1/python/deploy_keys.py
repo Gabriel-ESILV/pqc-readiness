@@ -26,7 +26,7 @@ def ed_agent_key(path):
 def connect(host, key):
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.RejectPolicy())
-    client.connect(host, pkey=key, disabled_algorithms={"pubkeys": ["ssh-rsa"]})  # expect: RSA
+    client.connect(host, pkey=key, disabled_algorithms={"pubkeys": ["ssh-rsa"]})
     return client
 
 

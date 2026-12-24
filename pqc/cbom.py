@@ -6,7 +6,7 @@ Each distinct algorithm found by `pqc scan` becomes one component with:
   - cryptoProperties.assetType = "algorithm", the primitive (pke, signature, key-agree, hash,
     block-cipher, kem) and the crypto functions;
   - nistQuantumSecurityLevel: 0 for algorithms broken by a quantum computer (RSA, ECC, DH) or
-    already broken classically (MD5, SHA-1, DES), 1 for AES-128, the FIPS level for ML-KEM / ML-DSA
+    already broken classically (MD5, MD4, SHA-1, DES, RC4, Blowfish), 1 for AES-128, the FIPS level for ML-KEM / ML-DSA
     when the parameter set is visible;
   - evidence.occurrences: every file and line where it is used;
   - properties: pqc-readiness risk level and migration advice.
@@ -35,6 +35,9 @@ PROFILE = {
     "MD5": ("MD5", "hash", ["digest"], 0, "1.2.840.113549.2.5"),
     "SHA1": ("SHA-1", "hash", ["digest"], 0, "1.3.14.3.2.26"),
     "DES": ("3DES", "block-cipher", ["encrypt", "decrypt"], 0, "1.2.840.113549.3.7"),
+    "RC4": ("RC4", "stream-cipher", ["encrypt", "decrypt"], 0, "1.2.840.113549.3.4"),
+    "MD4": ("MD4", "hash", ["digest"], 0, "1.2.840.113549.2.4"),
+    "BLOWFISH": ("Blowfish", "block-cipher", ["encrypt", "decrypt"], 0, "1.3.6.1.4.1.3029.1.2"),
     "AES128": ("AES-128", "block-cipher", ["encrypt", "decrypt"], 1, "2.16.840.1.101.3.4.1"),
 }
 PQC_LEVELS = {"512": 1, "768": 3, "1024": 5, "44": 2, "65": 3, "87": 5}
