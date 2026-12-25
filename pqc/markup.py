@@ -83,8 +83,10 @@ PAGE = re.compile(
 SCRIPT_TYPE = re.compile(r"(?:^|\s)(?i:type)\s*=\s*[\"']?([^\s\"'>;]+)")
 IS_SCRIPT = re.compile(r"module|(?:(?:text|application)/)?(?:x-)?(?:java|ecma|j|live|type|coffee)script(?:1\.\d)?|text/(?:babel|jsx)|(?:text|application)/json", re.IGNORECASE)
 IS_TEMPLATE = re.compile(r"template|html|handlebars|hbs|mustache|tmpl|underscore|ractive|x-dot|ng-", re.IGNORECASE)
-# The words of {% … %} that hold an expression: not trans, include, url, block, macro…
+# The words of {% … %} that hold an expression. The others (trans, include, block, macro…) name a text or a file: only what they are given counts,
+# as in {% include "key.html" with alg=key.md5 %}, and for an address its arguments: {% url 'report' md5 %}
 STATEMENT = re.compile(r"(?:els?e?_?)?if|for|set|assign|with|case|when|unless|call|do|filter|print|let|switch|capture")
+ARGUMENT = re.compile(r"(?<![\w.-])[A-Za-z_]\w*\s*=\s*[A-Za-z_][\w.]*")
 # Attributes whose value is an expression: Angular, AngularJS, Vue, Alpine, htmx, Knockout, Thymeleaf, and onclick
 PAGE_BOUND = re.compile(r"[:@*(\[]|v-|(?:data-)?ng-(?!href|src|attr-)|x-(?:data|init|show|if|for|on|bind|model|text|html|effect)(?![a-z])|hx-on|data-bind$|(?:data-)?th[:-]|on[a-z]{3,}$")
 # …and what its name is without that: [attr.title], (click), ng-attr-title, th:title
@@ -149,11 +151,14 @@ def page_code(text: str) -> str:
                 inside(*m.span(2))
         elif tag is not None:
             attributes(tag.lower(), *m.span(6))
-        # not {{> part of a page }}, nor <%@ a directive %>, <%: a translation %>, <%+ a file %>, nor {% a word that holds no expression %}
-        elif not (inserted and inserted.lstrip("{-~ ").startswith(">") or template and template[0] in "@:+" or word and not STATEMENT.fullmatch(word)):
+        elif word and word != "url" and not STATEMENT.fullmatch(word):
+            for x in ARGUMENT.finditer(QUOTED.sub(blank_words, statement)):
+                expression(m.start(9) + x.start(), m.start(9) + x.end())
+        # not {{> part of a page }}, nor <%@ a directive %>, <%: a translation %>, <%+ a file %>
+        elif not (inserted and inserted.lstrip("{-~ ").startswith(">") or template and template[0] in "@:+"):
             for k in (3, 4, 7, 9, 10, 11):
                 if m.group(k) is not None:
-                    expression(*m.span(k), shown=shown)
+                    expression(*m.span(k), shown=shown or word == "url")
 
     def attributes(tag, start, end):
         shows, drawing, valued = bool(SHOWS_VALUE.fullmatch(tag) or (tag == "input" and BUTTON.search(text, start, end))), DRAWING.fullmatch(tag), False

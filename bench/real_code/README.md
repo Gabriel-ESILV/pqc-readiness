@@ -86,6 +86,27 @@ a diagram. A round of ordinary projects would again have said nothing. The 26 pr
 Only their `.html`, `.htm` and `.xhtml` files are read, for all the algorithms together. The candidate lines are taken from the whole page, text and comments included. As in components, the text between the tags, titles, labels,
 captions of buttons, `id`, `name` and `class` are not uses; the value of a form (`<option value="RS256">`), a condition of a template and a field it shows (`{{ file.md5 }}`) are.
 
+| Pages | Findings read | False alarms | Precision | Candidate lines read | Misses |
+|---|---|---|---|---|---|
+| Templates of the interface: Bitwarden, Lemur, Zitadel, ThingsBoard, Harbor, TheHive, MITREid Connect, Pritunl, Node-RED | 46 | 0 | 1.00 | 6 | 0 |
+| Written by the server: Horizon, CAPEv2, MobSF, Warehouse, CTFd, WebGoat, EJBCA, Dogtag, OpenVPN UI, LuCI | 64 | 15 | 0.77 | 75 | 11 |
+| Scripts in the page, or help: bitaddress.org, coinb.in, StatiCrypt, WebRTC samples, webauthn.io, Catapult; ZAP's add-ons | 37 | 3 | 0.92 | 63 | 0 |
+| All | 147 | 18 | **0.88** (95 % interval 0.68 to 0.99) | 144 | 11 (recall at most 0.94) |
+
+In 14,387 pages the scanner reported 555 lines. 11 of the 26 projects have none, among them Bitwarden (893 pages) and ThingsBoard (1,314), where the pages name no algorithm at all; in 11 of the 15 others no line read was a false alarm.
+The interval is wide because 13 of the 18 errors are one name in one project: `EasyRSAReqCity`, a field named after the tool EasyRSA. In the same way 10 of the 11 misses are one form in MobSF, a variable given to the tag that
+builds an address (`{% url 'report' checksum=md5 %}`).
+
+All 555 findings and all 947 candidate lines were then read or sorted. 30 findings are wrong, 25 of them because of EasyRSA (precision 0.95 over all the lines), and 44 uses are missing: the 29 addresses of MobSF, 3 lines of
+`SHA256withEC` and 12 of webauthn.io (`algES256`, `'rs256'`), which the broader pattern did not know either. Recall at most 0.92.
+
+What it changed, for every language: `SHA256withEC`, `algES256` and `'es256'` are known; EasyRSA is a tool, except for the size of its keys; a series such as `gmd3`, `gmd4`, `gmd5` is not MD5; the text a script puts on a page
+(`cell.title = "MD5"`), the place of an element (`$("#md5token")`) and the address of a request are not uses. In the 26 projects the 30 false alarms go and the 44 missing uses are found.
+
+No page of Node-RED had been read. Its own code lives in `packages/node_modules`, a folder the scanner never opened although the project's `.gitignore` names it to keep it. Scanned whole, Node-RED went from 31 files, no finding and
+100/100 to 786 files and 62/100, for an RSA key (SSH), MD5 and SHA-1. Its copy of the types of Node's `crypto` module alone had given 561 findings: type declarations (`.d.ts`) describe code that is elsewhere and are no longer read
+(350 findings of the 156 other projects, nearly all in Deno's copies; none of them had been drawn).
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
@@ -113,7 +134,7 @@ The scanner follows the same rule since. In the 26 projects of round 6, none of 
 ## Limits
 
 - A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound. `bench/api_names` measures that blind spot from the other end, with the names
-  of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds.
+  of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds, and so is what round 7 showed (`algES256`).
 - One reader judged the lines, the same who wrote the rules.
 - Until the end of round 5 a folder called `build/` or `dist/` was skipped without a word: 597 and 573 files of the 130 projects, hand-written code for most of the first and
   bundles for most of the second (97 of the scripts of GitHub's runner images are in `build/`). What such files hold was therefore not measured. The scanner now goes by `.gitignore` and names the folders it does not read; in the

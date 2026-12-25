@@ -61,11 +61,13 @@ LONG_RUN = re.compile(r"[A-Za-z0-9+/=_-]{80,}")
 WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
 # From round 7 on, all together; without 0xBF, nor the grids of web pages (class="col-md-4")
 FROM_ROUND_7 = {**WIDER, "RC4": re.compile(OLD_CIPHERS["RC4"]), "MD4": re.compile(r"(?i:md_?4(?![0-9])|(?<!-)md-4(?![0-9]))"), "BLOWFISH": re.compile(OLD_CIPHERS["BLOWFISH"].replace("(?<=[a-z:.])BF", "(?<=[a-z:.])(?<!0x)BF"))}
+# …and what round 7 showed it could not see: algES256, "es256"
+FROM_ROUND_8 = {**FROM_ROUND_7, "asym": re.compile(WIDER["asym"].pattern + r"|(?<=[a-z])[RPE]S(?:256|384|512)(?![0-9])|[\"'][rpe]s(?:256|384|512)[\"']")}
 WIDE, OLD_CIPHERS = ({k: re.compile(v) for k, v in d.items()} for d in (WIDE, OLD_CIPHERS))
 
 
 def wide(round_):
-    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER if round_ < 7 else FROM_ROUND_7
+    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER if round_ < 7 else FROM_ROUND_7 if round_ < 8 else FROM_ROUND_8
 
 
 def projects():

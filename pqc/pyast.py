@@ -12,7 +12,7 @@ import re
 import warnings
 
 from .ignore import judge
-from .rules import CIPHERS, CIPHERS_HERE, CURVES, CURVES_HERE, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
+from .rules import CIPHERS, CIPHERS_HERE, CURVES, CURVES_HERE, EASY_RSA, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -136,7 +136,7 @@ def python_hits(source: str, entries=()):
         return f"{full}.{rest}" if rest else full
 
     def tell(text, lineno, rules_of=matching):
-        hits.extend((rule_id, lineno, by) for rule_id, by in judge(text, rules_of, entries))
+        hits.extend((rule_id, lineno, by) for rule_id, by in judge(EASY_RSA.sub("_", text), rules_of, entries))
 
     for node in ast.walk(tree):
         if id(node) in ruled_out:

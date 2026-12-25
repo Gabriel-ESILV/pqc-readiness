@@ -21,7 +21,7 @@
   }
 
   // ---- a port of pqc/folders.py: the folders that hold no code of the project's own (what its .gitignore files set aside, dist/ and build/)
-  const ANY_FILE = "\uffff\uffff\uffff", parent = (p) => p.slice(0, Math.max(0, p.lastIndexOf("/")));
+  const ANY_FILE = "\uffff\uffff\uffff", parent = (p) => p.slice(0, Math.max(0, p.lastIndexOf("/"))), base = (p) => p.slice(p.lastIndexOf("/") + 1);
   const above = (p) => { const out = []; while (p) { p = parent(p); out.push(p); } return out; };
   /** A line of .gitignore as [regex on the path below its folder, true if it brings files back, true if it is about folders only], or null. */
   function pattern(line) {
@@ -58,12 +58,18 @@
       for (const p of text.split("\n").map(pattern)) if (p) try { ps.unshift({ rx: new RegExp(`^(?:${p[0]})$`), src: p[0], back: p[1], only: p[2] }); } catch (_) { /* [z-a]: matches nothing */ }
       this.rules.set(folder, ps.length ? { any: new RegExp(`^(?:${ps.map((p) => `(?:${p.src})`).join("|")})$`), ps } : null);
     }
-    ignored(path, isFolder) {                    // as git decides: the last line that matches, the closest .gitignore first
+    decision(path, isFolder) {                   // the line that decides, as in git: the last one that matches, the closest .gitignore first; null if none is about this path
       for (const f of above(path)) {
         const rules = this.rules.get(f), rel = f ? path.slice(f.length + 1) : path;
-        if (rules && rules.any.test(rel)) { const p = rules.ps.find((x) => (isFolder || !x.only) && x.rx.test(rel)); if (p) return !p.back; }
+        if (rules && rules.any.test(rel)) { const p = rules.ps.find((x) => (isFolder || !x.only) && x.rx.test(rel)); if (p) return p; }
       }
-      return false;
+      return null;
+    }
+    ignored(path, isFolder) { const p = this.decision(path, isFolder); return !!p && !p.back; }
+    /** Is this node_modules one that .gitignore names by its path to keep it? !packages/node_modules: the project's own code, as in Node-RED. */
+    broughtBack(folder) {
+      const p = folder.includes("/") && base(folder) !== ".git" ? this.decision(folder, true) : null;
+      return !!p && p.back && !p.src.startsWith("(?:.*/)?");
     }
     /** "in"; "aside", with all that it holds; or "content": set aside but for the files brought back one by one. */
     state(folder) {
@@ -86,15 +92,16 @@
   function folders(gitignores) { const f = new Folders(); gitignores.forEach((g) => f.learn(parent(g.rel), g.text)); return f; }
 
   /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
-  const outside = (rel) => rel.split("/").slice(0, -1).some((d) => SKIP.has(d));
-  const keep = (rel, includeTests, known = BY_NAME) => !outside(rel) && E.readable(rel) && !E.whyLeftOut(rel, includeTests) && known.reads(rel);
+  const skipped = (folder, known) => SKIP.has(base(folder)) && !known.broughtBack(folder);
+  const outside = (rel, known) => above(rel).some((f) => f && skipped(f, known));
+  const keep = (rel, includeTests, known = BY_NAME) => !outside(rel, known) && E.readable(rel) && !E.whyLeftOut(rel, includeTests) && known.reads(rel);
 
   /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose, and the names of the folders not read.
    *  notEntered: names of those a dropped folder was not even listed for. */
   function leftOut(rels, includeTests, known = BY_NAME, notEntered = []) {
     const n = { tests: 0, vendored: 0, translations: 0 }, names = new Set(notEntered);
     for (const rel of rels) {
-      if (outside(rel) || !E.readable(rel)) continue;
+      if (outside(rel, known) || !E.readable(rel)) continue;
       const why = known.reads(rel) ? E.whyLeftOut(rel, includeTests) : "folder";
       if (why === "folder") names.add(known.name(parent(rel))); else if (why) n[why]++;
     }
@@ -104,7 +111,7 @@
 
   /** Should a dropped folder be entered at all? Not when the code scan, the dependency check and the certificates all leave it
    *  out (node_modules, virtual environments, build output): saves listing them. */
-  const enter = (name, rel = name, known = BY_NAME) => !((SKIP.has(name) || known.state(rel) === "aside") && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
+  const enter = (name, rel = name, known = BY_NAME) => !((skipped(rel, known) || known.state(rel) === "aside") && (!DEPS || DEPS.SKIP_DIRS.has(name)) && (!CERTS || CERTS.SKIP_DIRS.has(name)));
   const never = (name) => SKIP.has(name);        // not even counted
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
@@ -190,7 +197,7 @@
   function unreadCode(rels, includeTests, known = BY_NAME) {
     const n = {};
     for (const rel of rels) {
-      if (outside(rel) || E.whyLeftOut(rel, includeTests) || !known.reads(rel)) continue;
+      if (outside(rel, known) || E.whyLeftOut(rel, includeTests) || !known.reads(rel)) continue;
       const m = /[^.].*(\.[^.]+)$/.exec(rel.split("/").pop().toLowerCase()), lang = m && R.unread[m[1]];
       if (lang) n[lang] = (n[lang] || 0) + 1;
     }

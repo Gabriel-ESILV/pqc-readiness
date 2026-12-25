@@ -42,9 +42,10 @@
   const BOUND = start("BOUND"), SHOWN = full("SHOWN"), FOR_THE_PAGE = full("FOR_THE_PAGE"), LABEL_IS_VALUE = full("LABEL_IS_VALUE");
   // HTML pages
   const PAGE = new RegExp(MK.PAGE, "gd"), PAGE_ATTR = new RegExp(MK.PAGE_ATTR, "gd"), PAGE_TEXT = new RegExp(MK.PAGE_TEXT, "g"), DECORATION = new RegExp(MK.DECORATION, "g");
-  const SCRIPT_TYPE = new RegExp(MK.SCRIPT_TYPE), IS_SCRIPT = full("IS_SCRIPT"), IS_TEMPLATE = new RegExp(MK.IS_TEMPLATE), STATEMENT = full("STATEMENT"), BUTTON = new RegExp(MK.BUTTON), SHOWS_VALUE = full("SHOWS_VALUE");
+  const SCRIPT_TYPE = new RegExp(MK.SCRIPT_TYPE), IS_SCRIPT = full("IS_SCRIPT"), IS_TEMPLATE = new RegExp(MK.IS_TEMPLATE), STATEMENT = full("STATEMENT"), ARGUMENT = new RegExp(MK.ARGUMENT, "g"), BUTTON = new RegExp(MK.BUTTON), SHOWS_VALUE = full("SHOWS_VALUE");
   const PAGE_BOUND = start("PAGE_BOUND"), PAGE_SHOWN = full("PAGE_SHOWN"), PAGE_LINK = full("PAGE_LINK"), FOR_THIS_PAGE = full("FOR_THIS_PAGE"), PAGE_DATA = full("PAGE_DATA"), TEXT_VALUE = start("TEXT_VALUE"), DATA = new RegExp(MK.DATA), DRAWING = full("DRAWING");
   const THYMELEAF = start("THYMELEAF"), NOT_COMPUTED = new RegExp(MK.NOT_COMPUTED, "g"), COMPUTED = new RegExp(MK.COMPUTED, "g"), SLASH = new RegExp(MK.SLASH, "g");
+  const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g");
   const ON_PAGE = new RegExp(RE.ON_PAGE), TAG = new RegExp(RE.TAG, "g"), MARKUP_TEXT = new RegExp(RE.MARKUP_TEXT, "g"), REGEX_LIT = new RegExp(RE.REGEX_LIT, "y"), REGEX_AFTER = new RegExp(RE.REGEX_AFTER);
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
@@ -61,6 +62,7 @@
     if (/^\.env(?:\.[\w.-]+)?$/.test(name)) return ".env";
     if ((name === "dockerfile" || name === "containerfile" || /^(?:(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile))$/.test(name))
         && !/\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$/.test(name)) return ".dockerfile";
+    if (/\.d\.[cm]?ts$/.test(name)) return ".d.ts";          // TypeScript's declarations describe code that is elsewhere: not read
     if (R.knownNames[name]) return R.knownNames[name];
     const i = name.lastIndexOf("."), ext = i > 0 ? name.slice(i) : "";
     return R.aliases[ext] || ext;
@@ -92,9 +94,12 @@
         if (!kind || IS_SCRIPT.test(kind[1])) put(...span(2), script);
         else if (IS_TEMPLATE.test(kind[1])) inside(...span(2));
       } else if (tag !== undefined) attributes(tag.toLowerCase(), ...span(6));
-      // not {{> part of a page }}, nor <%@ a directive %>, <%: a translation %>, <%+ a file %>, nor {% a word that holds no expression %}
-      else if (!((inserted && inserted.replace(/^[{\-~ ]+/, "").startsWith(">")) || (template && "@:+".includes(template[0])) || (word && !STATEMENT.test(word)))) {
-        for (const k of [3, 4, 7, 9, 10, 11]) if (m[k] !== undefined) expression(...span(k), shown);
+      else if (word && word !== "url" && !STATEMENT.test(word)) {
+        const from = span(9)[0];
+        for (const x of m[9].replace(QUOTED, blankWords).matchAll(ARGUMENT)) expression(from + x.index, from + x.index + x[0].length);
+      // not {{> part of a page }}, nor <%@ a directive %>, <%: a translation %>, <%+ a file %>
+      } else if (!((inserted && inserted.replace(/^[{\-~ ]+/, "").startsWith(">")) || (template && "@:+".includes(template[0])))) {
+        for (const k of [3, 4, 7, 9, 10, 11]) if (m[k] !== undefined) expression(...span(k), shown || word === "url");
       }
     }
     function attributes(tag, from, to) {
@@ -221,7 +226,8 @@
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => {
-      const before = all.slice(Math.max(0, at - R.before), at), page = (ext === ".js" || ext === ".ts") && ON_PAGE.test(before);
+      const before = all.slice(Math.max(0, at - R.before), at), script = ext === ".js" || ext === ".ts", page = script && ON_PAGE.test(before);
+      if (script && (SELECTOR.test(m) || (m.includes("/") && REQUEST.test(before)))) return '"' + (m.match(INTERP) || []).join(" ") + '"';
       if (page || isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before)))
         return '"' + [...(m.match(INTERP) || []), ...((page && m.match(TAG)) || [])].join(" ") + '"';                                 // interpolated code stays, as in mask_prose()
       return m.includes("[-") ? m.replace(USAGE, "") : m;
@@ -251,12 +257,12 @@
     }
     return out;
   }
-  /** allowed() of pqc/rules.py: without the version numbers and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
-  const allowed = (t) => t.replace(RELEASE, "_").replace(RULED_OUT, "_");
+  /** allowed() of pqc/rules.py: without the version numbers, a tool named after RSA and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
+  const allowed = (t) => t.replace(EASY_RSA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
   /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
   const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
-  /** numbered(): rc4, arc4, md4, when the file has the third of the series. */
-  const numbered = (text) => [...new Set([...text.matchAll(NUMBERED)].map((m) => m[1] + "4"))];
+  /** numbered(): rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3. */
+  const numbered = (text) => [...new Set([...text.matchAll(NUMBERED)].flatMap((m) => (m[1].length > 2 && m[1].endsWith("md") ? ["4", "5"] : ["4"]).map((n) => m[1] + n)))];
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
   function maskUrl(code) {
     code = code.replace(XML_ALG, "").replace(URL, (m) => {        // interpolations inside a URL are code (_blank_url in scanner.py)
@@ -285,7 +291,7 @@
     const listed = withoutLists(text);
     if (listed !== text) lines = listed.split("\n");
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
-    if (needles.includes("rc4") || needles.includes("md4")) short.push(...numbered(text));
+    if (["rc4", "md4", "md5"].some((n) => needles.includes(n))) short.push(...numbered(text));
     const cipher = needles.some((n) => FISH.includes(n)), fish = cipher && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
     const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;

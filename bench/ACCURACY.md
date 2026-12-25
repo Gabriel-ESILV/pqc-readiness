@@ -17,6 +17,8 @@ Round 5 read only the `.vue`, `.svelte`, `.ps1`, `.psm1` files of 26 other proje
 
 Round 6 read only what the scanner says of RC4, MD4 and Blowfish, which no rule knew before, in 26 other projects: 57,074 files, 1,151 findings, 198 of them read, 23 wrong, **precision 0.88**; 201 candidate lines read, 3 misses, recall at most 0.98.
 
+Round 7 read only the `.html`, `.htm`, `.xhtml` files of 26 other projects, as soon as the scanner could open them: 14,387 files, 555 findings, 147 of them read, 18 wrong, **precision 0.88**; 144 candidate lines read, 11 misses, recall at most 0.94.
+
 With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
 
 ## On code written for the measurement

@@ -55,7 +55,7 @@ RULES = [
        r"|(?<![A-Za-z0-9À-ɏ])RSA[-_]?(?:1024|2048|3072|4096|8192)(?![0-9])|(?-i:(?:(?<![A-Za-z0-9À-ɏ])|(?<=NSEC3))RSA(?=SHA\d|MD5|15(?![0-9]))|(?<=_)pkcs1(?=[_(]))"   # rsa4096, RSASHA1, to_pkcs1_der()
        r"|(?-i:RSA(?=[A-Z][a-z])|(?<=[a-z])RSA(?![a-z])|(?<=md5|ha1|256|384|512)RSA(?![A-Za-z0-9])|(?<=[A-Za-z_])PKCS#?1(?![0-9])|(?<![A-Za-z])rsa(?=[A-Z][a-z])(?!" + UI_WORD + "))"   # RSAKeyPairGenerator, withRSA, ParsePKCS1PublicKey, rsaCipher; not rsaHelp: "…"
        r"|PKCS1_OAEP|pkcs1_15|pkcs1_?pad"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\b|RSASSA)"   # "RS256", Algorithm::RS256, jwt-go, Nimbus RSASSAVerifier
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])[RP]S(?:256|384|512)(?![A-Za-z0-9À-ɏ])|SigningMethod[RP]S(?:256|384|512)\b|RSASSA|[\"'][rp]s(?:256|384|512)[\"'])"   # "RS256", Algorithm::RS256, jwt-go, Nimbus RSASSAVerifier, 'rs256'
        r"|\bgenrsa\b|(?<![A-Za-z0-9À-ɏ])rsa:\d{3,5}\b"                       # shell: openssl genrsa, openssl req -newkey rsa:2048
        # names used by the main libraries (bench/api.py): RSAPSS, RSAOAEP, RSAES_OAEP_SHA_256, JOSE's RSA1_5, JWKRSA
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])RSA(?=OAEP|PSS|PSK|PKCS|ES(?![A-Za-z])|1(?:_5)?(?![A-Za-z0-9]))|(?<=JWK)RSA(?![A-Za-z0-9])|(?<=SSH)RSA(?![A-Za-z0-9])"
@@ -64,7 +64,7 @@ RULES = [
        # Node's publicEncrypt(), PHP's openssl_public_encrypt(), Ruby's public_encrypt(): RSA only
        r"|(?<![A-Za-z0-9])(?:public|private)(?:En|De)crypt(?![a-z])|(?<![A-Za-z0-9])RSASS(?![A-Za-z])"
        # OAEP, PSS with a verb or a salt, and the names of certificates: rsaesOaep, rsassaPss, id-rsassa-pkcs1-v1_5-with-sha3-256
-       r"|(?<![A-Za-z])(?:OAEP|[Oo]aep)(?![a-z])|(?<=[a-z])O(?:AEP|aep)(?![a-z])|(?:sign|verify)_pss(?![a-z])|(?<![A-Za-z0-9])pss_salt|(?<![A-Za-z0-9])Pss(?=::)|(?<![A-Za-z])rsa(?:(?:es|ssa)(?![a-z])|(?=OAEP))|(?<=Algorithm)[RP]S(?:256|384|512)(?![A-Za-z0-9])"
+       r"|(?<![A-Za-z])(?:OAEP|[Oo]aep)(?![a-z])|(?<=[a-z])O(?:AEP|aep)(?![a-z])|(?:sign|verify)_pss(?![a-z])|(?<![A-Za-z0-9])pss_salt|(?<![A-Za-z0-9])Pss(?=::)|(?<![A-Za-z])rsa(?:(?:es|ssa)(?![a-z])|(?=OAEP))|(?<=[a-z])[RP]S(?:256|384|512)(?![A-Za-z0-9])"
        # JSEncrypt, a browser library that does RSA only; PKCS in the settings of Windows' TLS
        r"|JSEncrypt|KeyExchangeAlgorithms[\\/]+PKCS(?![A-Za-z0-9])"
        # the keys of node-forge's pki are RSA keys: forge.pki.privateKeyFromPem()
@@ -105,8 +105,8 @@ RULES = [
     _r("ECDSA", "ECDSA / EdDSA", CRITICAL, SHOR,
        ("ML-DSA-65 (FIPS 204), or SLH-DSA (FIPS 205) for long-term signatures.",
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
-       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa(?![a-z])|ECDSA(?![a-z])|ECDSAwith|(?<![A-Za-z0-9])ECDsa(?=[A-Z])|(?<=[a-z])ECDsa(?![a-z]))|(?<![A-Za-z0-9])ecdsa(?=p?(?:256|384|521)(?![0-9]))|withECDSA|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:E[Dd]DSA(?![a-z])|(?<![A-Za-z])eddsa(?=[A-Z]))|ec_paramgen_curve"
-       r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\.(?=[A-Z][a-z]))|nist(?:[pkbt]\d{3}(?!\d)|p(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
+       r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa(?![a-z])|ECDSA(?![a-z])|ECDSAwith|(?<![A-Za-z0-9])ECDsa(?=[A-Z])|(?<=[a-z])ECDsa(?![a-z]))|(?<![A-Za-z0-9])ecdsa(?=p?(?:256|384|521)(?![0-9]))|withECDSA|(?-i:(?<=\d)[Ww]ithEC(?![A-Za-z]))|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?<=[a-z])E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:E[Dd]DSA(?![a-z])|(?<![A-Za-z])eddsa(?=[A-Z]))|ec_paramgen_curve"
+       r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[\"']es(?:256k?|384|512)[\"']|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\.(?=[A-Z][a-z]))|nist(?:[pkbt]\d{3}(?!\d)|p(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
        r"|sec(?:p_?\d|t[1245])\d\d[kr]\d(?!MLKEM)|prime(?:192|239|256)v\d|brainpoolp\d{3}[rt]1|(?-i:\bEVP_EC_gen\b|(?<![A-Za-z0-9])EVP_PKEY_EC(?![A-Za-z0-9]))|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
        # the curves of FIPS 186 as web keys and Web Cryptography name them ("crv": "P-256"), RustCrypto's crates (p256::SecretKey), and the key type "EC" or "OKP"
        # (not in the name of a hybrid: MLKEM768-P256)
@@ -133,7 +133,7 @@ RULES = [
        # Ed25519 behind NaCl's generic name, and the other signatures that rest on elliptic curves or discrete logarithms
        r"|(?<![A-Za-z0-9])(?<!ERR_)crypto_sign(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.sign(?:ing)?(?![a-z]))|(?<![/\w])edwards(?:25519|448)|(?-i:Schnorr|SCHNORR|(?<=[_.:])schnorr|schnorr(?=[_.:(A-Z]))|(?<![A-Za-z0-9])bls12[-_]?3(?:77|81)"
        # the binary curves of ANSI X9.62, as certificates name them, and the Chinese signature with its hash
-       r"|(?<![A-Za-z0-9])c2(?:pnb|tnb|onb)\d{3}[vwr]\d|(?-i:SM2[-_](?:SM3|with)|sm2(?=\.(?:do[A-Z]|generate|sign|verify|encrypt|decrypt))|(?<![A-Za-z])eccrypto(?![a-z])|sm2sig|curveSM2(?!MLKEM)|NID_sm2|(?<=Algorithm)ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z])eccsi_|(?<![A-Za-z])(?:ecc|ECC)-(?:nist|NIST|sec)(?![a-z]))"
+       r"|(?<![A-Za-z0-9])c2(?:pnb|tnb|onb)\d{3}[vwr]\d|(?-i:SM2[-_](?:SM3|with)|sm2(?=\.(?:do[A-Z]|generate|sign|verify|encrypt|decrypt))|(?<![A-Za-z])eccrypto(?![a-z])|sm2sig|curveSM2(?!MLKEM)|NID_sm2|(?<=[a-z])ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z])eccsi_|(?<![A-Za-z])(?:ecc|ECC)-(?:nist|NIST|sec)(?![a-z]))"
        # "EC" in a file that speaks of elliptic curves (see CURVES below), the other names of X9.62 (Encoding.X962, X962Parameters) and Bouncy Castle's package
        r"|(?-i:(?:\"EC\"|'EC')(?=[^\n]*␟)|X962(?![0-9])|Math\.EC\.(?=[A-Z]))"
        # GOST R 34.10, the Russian signature, and its curves in TLS (GC256A); GOST alone is also a hash and a cipher
@@ -224,7 +224,7 @@ NEEDLES = {
               "ecalgorithm", "begin ec", "ec-hsm", ".signing", "algorithm_ec", "ckk_ec", "keytypeec", "id::ec", "crypto_", "nacl.", "edwards", "schnorr", "bls", "gost", "dstu4145",
               "bip340", "x962", "math.ec.", "ecdaa", "ecnr", "ecvko", "sakke", "sm2", "sm9", "pk_ec", "gcry_", "ec2n", "x9.6", "ansix9", "ansi_x9", "encoding.x9", "gc256", "gc512", "kcdsa", "ec::create",
               "ec::load", "ec::convert", "p-192", "p-224", "p-256", "p-384", "p-521", "p192", "p224", "p256", "p384", "p521", "k256::", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec",
-              "type::ec", "type_ec", "typeec", "key_ec", "ecjwk", "cka_ec", "ckf_ec", "c2pnb", "c2tnb", "c2onb"),
+              "type::ec", "type_ec", "typeec", "key_ec", "ecjwk", "cka_ec", "ckf_ec", "withec", "c2pnb", "c2tnb", "c2onb"),
     "DSA": ("dsa", "dss"),
     "MD5": ("md5", "name_hash_old"),
     "SHA1": ("sha",),
@@ -238,7 +238,7 @@ NEEDLES = {
 # Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
 VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
          ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg", "pki.p", "pk_ec", "gcry_", "gcry_cipher", "ansix9",
-         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "modp", "bf-", "bf_", "-bf", "::bf")
+         "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "withec", "modp", "bf-", "bf_", "-bf", "::bf")
 
 
 def _least(words) -> tuple:
@@ -312,13 +312,15 @@ def about_curves(code: str) -> bool:
 
 # What only the rest of the file can tell: rc4 after rc3 is a number (return codes, release candidates, arcs of a drawing), and so is md4 after md3 (a grid);
 # "blowfish" is an emoji among its fellows, and bcrypt in a file about passwords (there BF_set_key is a part of bcrypt too)
-NUMBERED = re.compile(r"(?<![A-Za-z0-9])(a?rc|A?RC|Rc|Arc|md|MD)3(?![A-Za-z0-9])")
+NUMBERED = re.compile(r"(?<![A-Za-z0-9])(a?rc|A?RC|Rc|Arc|md|MD|[a-z]{1,8}md)3(?![A-Za-z0-9])")
 OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|[Oo]ctopus|[Tt]ropical[ _]?[Ff]ish|(?<![Ll]i)[Bb][Cc]rypt|(?<!LI)BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
 NOT_CIPHER = re.compile(r"\":?(?:i-)?(?i:blowfish):?\"|':?(?:i-)?[Bb]lowfish:?'|(?<![A-Za-z0-9])BF_[a-z]\w*")
 # …and without them, in a file about ciphers, a quoted "blowfish" is the cipher: the scanner adds CIPHERS_HERE at the end of the line, the rule asks for it
 FISH_NAME = re.compile(r"\"[Bb]lowfish\"|'[Bb]lowfish'")
 CIPHERS = re.compile(r"cipher|encrypt|decrypt", re.IGNORECASE)
 CIPHERS_HERE = "␞"
+# EasyRSA is a tool that manages certificates: EasyRSAReqCity is a city. EasyRSAKeySize is about its keys
+EASY_RSA = re.compile(r"easy[-_]?rsa(?![-_]?key)", re.IGNORECASE)
 # a version number: 2.5.0-rc4, v5rc4, Updates_2_5_0_rc4
 RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]?\d+(?![0-9])", re.IGNORECASE)
 # What a list rules out is not used: HIGH:!aNULL:!MD5, NORMAL:-ARCFOUR-128, sshd's "Ciphers -arcfour*,3des-cbc" (the dash is for the whole list),
@@ -337,8 +339,8 @@ LISTED = re.compile(FORBIDDEN + r"[^\n;]*(?:[\[({:=][ \t]*" + _REMARK + r"(?:\n[
 
 
 def allowed(line: str) -> str:
-    """Without the version numbers and what a list of ciphers rules out."""
-    return RULED_OUT.sub("_", RELEASE.sub("_", line))
+    """Without the version numbers, a tool named after RSA and what a list of ciphers rules out."""
+    return RULED_OUT.sub("_", RELEASE.sub("_", EASY_RSA.sub("_", line)))
 
 
 def without_lists(text: str) -> str:
@@ -347,8 +349,8 @@ def without_lists(text: str) -> str:
 
 
 def numbered(text: str) -> list:
-    """rc4, arc4, md4, when the file has the third of the series."""
-    return sorted({m.group(1) + "4" for m in NUMBERED.finditer(text)})
+    """rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3 (not md5 after md3, the third version of a design)."""
+    return sorted({m.group(1) + n for m in NUMBERED.finditer(text) for n in ("45" if len(m.group(1)) > 2 and m.group(1).endswith("md") else "4")})
 
 
 def route_like(text: str) -> bool:

@@ -151,9 +151,12 @@ PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|
 # …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
 SCREEN = re.compile(r"\bwrite-(?:host|verbose|debug|warning|information|error|progress|log\w*)\b[^|;]*$|\bShould(?:Process|Continue)\([^)]*$", re.IGNORECASE)
 # …and what a script writes on a page or in the console: alert("invalid RSA key"), title.textContent = "SHA-1: " + hash. The tags stay: <option value="RS256">
-ON_PAGE = re.compile(r"(?:(?:\b(?:alert|confirm|prompt|document\.write(?:ln)?|console\.(?:log|info|debug|warn|error))|\.(?:text|html))\(|\.(?:textContent|innerText|innerHTML|outerHTML)\s*\+?=)\s*"
+ON_PAGE = re.compile(r"(?:(?:\b(?:alert|confirm|prompt|document\.write(?:ln)?|console\.(?:log|info|debug|warn|error))|\.(?:text|html))\(|\.(?:textContent|innerText|innerHTML|outerHTML|title|placeholder|alt)\s*\+?=)\s*"
                      r"(?:(?:\"[^\"]*\"|'[^']*'|`[^`]*`|[\w.$\[\]()]+)\s*[+,]\s*)*$")
 TAG = re.compile(r"</?[A-Za-z][^<>]*>")
+# …the place of an element on it: $("#md5token"); and an address given to a request: .load("crypto/hashing/md5")
+SELECTOR = re.compile(r"[\"'`][#.][A-Za-z][\w-]*[\"'`]")
+REQUEST = re.compile(r"(?:\bfetch|\$\.(?:get|post|getJSON)|\baxios(?:\.\w+)?|\.load)\(\s*$")
 # Terraform: the name given to a resource (resource "azurerm_disk_encryption_set" "des")
 TF_NAME = re.compile(r"^(\s*(?:resource|data)\s+\"[^\"]*\"\s+)\"[^\"]*\"")
 
@@ -257,7 +260,10 @@ def mask_prose(code: str, ext: str = "") -> str:
     def sub(m):
         text = m.group(0)
         before = m.string[max(0, m.start() - BEFORE):m.start()]
-        page = ext in (".js", ".ts") and ON_PAGE.search(before)
+        script = ext in (".js", ".ts")
+        page = script and ON_PAGE.search(before)
+        if script and (SELECTOR.fullmatch(text) or ("/" in text and REQUEST.search(before))):
+            return '"' + " ".join(INTERP.findall(text)) + '"'
         if page or is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)):
             return '"' + " ".join(INTERP.findall(text) + (TAG.findall(text) if page else [])) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return USAGE.sub("", text) if "[-" in text else text
@@ -330,17 +336,17 @@ def _walk(root, all_folders=False, aside=None):
     (folders.py). aside: a set that receives the names of those where there was something to read."""
     folders = Folders()
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         base = os.path.relpath(dirpath, root).replace(os.sep, "/")
         base = "" if base == "." else base + "/"
-        if all_folders:
-            yield from (base + n for n in filenames)
-            continue
         if ".gitignore" in filenames:
             try:
                 folders.learn(base[:-1], read_text(os.path.join(dirpath, ".gitignore")))
             except OSError:
                 pass
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS or folders.brought_back(base + d)]
+        if all_folders:
+            yield from (base + n for n in filenames)
+            continue
         for n in filenames:
             if folders.reads(base + n):
                 yield base + n
@@ -389,6 +395,8 @@ def file_kind(path: str) -> str:
     if (name in ("dockerfile", "containerfile") or re.fullmatch(r"(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile)", name)) \
             and not re.search(r"\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$", name):
         return ".dockerfile"                                # Dockerfile, Dockerfile.prod, api.Dockerfile, Containerfile
+    if re.search(r"\.d\.[cm]?ts$", name):                 # TypeScript's declarations describe code that is elsewhere, often Node's or the browser's: not read
+        return ".d.ts"
     ext = os.path.splitext(name)[1]
     return KNOWN_NAMES.get(name) or ALIASES.get(ext, ext)
 
@@ -527,7 +535,7 @@ def code_lines(lines, ext):
     if LISTED.search(text):
         lines = without_lists(text).split("\n")
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
-    if "rc4" in needles or "md4" in needles:
+    if "rc4" in needles or "md4" in needles or "md5" in needles:
         names += numbered(text)
     names = [r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])"] if names else []
     fish = any(n in NEEDLES["BLOWFISH"] for n in needles)

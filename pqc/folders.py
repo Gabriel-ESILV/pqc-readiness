@@ -5,7 +5,8 @@ code and of its dependencies. The project has already told git which folders tho
 
   - a folder that .gitignore sets aside, itself (target/) or through its content (logs/*), is not read;
   - neither is dist/, nearly always the output of a build even when it is committed;
-  - build/ is read only when a .gitignore above it leaves it in: it often holds scripts, but without a .gitignore nothing tells them from an output.
+  - build/ is read only when a .gitignore above it leaves it in: it often holds scripts, but without a .gitignore nothing tells them from an output;
+  - node_modules is read only when .gitignore names it by its path to keep it (!packages/node_modules): some projects write their packages there.
 
 A single file named by .gitignore is still read (.env, config/local.yml): git leaves it out because it is private, not because it is a copy.
 The report names the folders that were not read, `--all-folders` reads them. docs/scan-project.js holds a port of this module (tests/test_folders.py
@@ -84,16 +85,26 @@ class Folders:
                 pass
         self.rules[folder] = (re.compile("|".join(f"(?:{p[0].pattern})" for p in ps)), ps) if ps else None
 
-    def ignored(self, path: str, is_folder: bool) -> bool:
-        """As git decides for this path alone: the last line that matches, the closest .gitignore first."""
+    def decision(self, path: str, is_folder: bool):
+        """The line that decides for this path alone, as git does: the last one that matches, the closest .gitignore first. None if no line is about it."""
         for f in above(path):
             rules = self.rules.get(f)
             rel = path[len(f) + 1:] if f else path
             if rules and rules[0].fullmatch(rel):
-                for rx, back, only in rules[1]:
-                    if (is_folder or not only) and rx.fullmatch(rel):
-                        return not back
-        return False
+                for p in rules[1]:
+                    if (is_folder or not p[2]) and p[0].fullmatch(rel):
+                        return p
+        return None
+
+    def ignored(self, path: str, is_folder: bool) -> bool:
+        p = self.decision(path, is_folder)
+        return bool(p) and not p[1]
+
+    def brought_back(self, folder: str) -> bool:
+        """Is this node_modules one that .gitignore names by its path to keep it? !packages/node_modules: the project's own code, as in Node-RED. Not !node_modules,
+        which keeps copies of the dependencies."""
+        p = self.decision(folder, True) if "/" in folder and not folder.endswith("/.git") else None
+        return bool(p) and p[1] and not p[0].pattern.startswith("(?:.*/)?")
 
     def state(self, folder: str) -> str:
         """"in"; "aside", with all that it holds; or "content": set aside but for the files brought back one by one."""
