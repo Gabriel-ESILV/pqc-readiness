@@ -76,6 +76,7 @@
     return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("");
   }
 
+  const decimal = (x) => (Number.isInteger(x) ? `${x}.0` : String(x));         // as Python writes it: 1.0
   /** build() of pqc/cbom.py. */
   function cbom(report, now = new Date()) {
     return { bomFormat: "CycloneDX", specVersion: "1.6", serialNumber: `urn:uuid:${uuid()}`, version: 1,
@@ -83,8 +84,10 @@
         tools: { components: [{ type: "application", name: "pqc-readiness", version: P.version, externalReferences: [{ type: "vcs", url: "https://github.com/Gabriel-ESILV/pqc-readiness" }] }] },
         component: { type: "application", "bom-ref": "target", name: String(report.target) },
         properties: [...(report.score === null ? [] : [prop("score", String(report.score)), prop("grade", report.grade)]),
+          ...(report.score === null || (report.read_share ?? null) === null ? [] : [prop("read-share", decimal(report.read_share))]),
           ...IGN.rows(report.ignored).map(([label, n, reason]) => prop("ignored", `${label} (${n})` + (reason ? `: ${reason}` : "")))] },
-      components: [...algorithms(report.findings), ...libraries(report.dependencies || []), ...certificates(report.certificates || [])] };
+      components: [...algorithms(report.findings), ...libraries(report.dependencies || []), ...certificates(report.certificates || [])],
+      ...(report.partial ? { compositions: [{ aggregate: "incomplete", assemblies: ["target"] }] } : {}) };
   }
 
   return { dashboard, cbom };

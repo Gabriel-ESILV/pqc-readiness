@@ -1,5 +1,5 @@
 /* scan-engine.js — the pqc scanner's line-by-line pass, in the browser. A port of code_lines(), settle(),
- * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py and of code_of() from pqc/markup.py, with the rules and
+ * strip_comment(), the mask_…() filters and file_kind() from pqc/scanner.py, of code_of() from pqc/markup.py and of script_kind() from pqc/coverage.py, with the rules and
  * filters generated from the Python code (scan-rules.js, tools/export_rules.py) and the project's own words to ignore
  * (scan-ignore.js, loaded first). tests/test_scan_js.py runs it on
  * every corpus file and requires the same findings as Python. Python files: the command-line tool reads their syntax
@@ -14,7 +14,7 @@
   try { new RegExp("(?<=a)(?<!b)c"); new RegExp("a", "d"); }
   catch (e) {
     return { supported: false, scanText: () => [], score: () => ({ score: 0, grade: "–" }), blankDocstrings: (t) => t,
-             fileKind: () => "", readable: () => false, whyLeftOut: () => null, readText: () => [], settle: () => ({ kept: [], ignored: [] }), wordFor: () => null };
+             fileKind: () => "", scriptKind: () => "", reads: () => false, readable: () => false, whyLeftOut: () => null, readText: () => [], settle: () => ({ kept: [], ignored: [] }), wordFor: () => null };
   }
   const RE = {};
   for (const [k, v] of Object.entries(R.re)) RE[k] = v;
@@ -45,7 +45,7 @@
   const SCRIPT_TYPE = new RegExp(MK.SCRIPT_TYPE), IS_SCRIPT = full("IS_SCRIPT"), IS_TEMPLATE = new RegExp(MK.IS_TEMPLATE), STATEMENT = full("STATEMENT"), ARGUMENT = new RegExp(MK.ARGUMENT, "g"), BUTTON = new RegExp(MK.BUTTON), SHOWS_VALUE = full("SHOWS_VALUE");
   const PAGE_BOUND = start("PAGE_BOUND"), PAGE_SHOWN = full("PAGE_SHOWN"), PAGE_LINK = full("PAGE_LINK"), FOR_THIS_PAGE = full("FOR_THIS_PAGE"), PAGE_DATA = full("PAGE_DATA"), TEXT_VALUE = start("TEXT_VALUE"), DATA = new RegExp(MK.DATA), DRAWING = full("DRAWING");
   const THYMELEAF = start("THYMELEAF"), NOT_COMPUTED = new RegExp(MK.NOT_COMPUTED, "g"), COMPUTED = new RegExp(MK.COMPUTED, "g"), SLASH = new RegExp(MK.SLASH, "g");
-  const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g");
+  const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g"), DEBHELPER = new RegExp(RE.DEBHELPER, "g");
   const ON_PAGE = new RegExp(RE.ON_PAGE), TAG = new RegExp(RE.TAG, "g"), MARKUP_TEXT = new RegExp(RE.MARKUP_TEXT, "g"), REGEX_LIT = new RegExp(RE.REGEX_LIT, "y"), REGEX_AFTER = new RegExp(RE.REGEX_AFTER);
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
@@ -66,6 +66,16 @@
     if (R.knownNames[name]) return R.knownNames[name];
     const i = name.lastIndexOf("."), ext = i > 0 ? name.slice(i) : "";
     return R.aliases[ext] || ext;
+  }
+
+  // script_kind() of pqc/coverage.py: what a file without an extension holds, from its first line; "" if it is not a script
+  const HANDS_OVER = new RegExp(R.coverage.handsOver), RUNS = new Map(Object.entries(R.coverage.runs));
+  const runs = (word) => RUNS.get(word.slice(word.lastIndexOf("/") + 1).toLowerCase().replace(/[0-9.]+$/, "")) || "";
+  function scriptKind(text) {
+    const lines = splitLines(text.slice(0, R.coverage.head)).slice(0, 10);
+    if (!lines.length || !lines[0].startsWith("#!")) return "";
+    const kind = lines[0].slice(2).split(/\s+/).map(runs).find(Boolean) || "";           // env -S and with-contenv come before the program, options after it
+    return (kind === ".sh" && lines.slice(1).map((l) => HANDS_OVER.exec(l)).map((m) => (m ? runs(m[1]) : "")).find(Boolean)) || kind;
   }
 
   const blank = (t) => t.replace(/[^\n]/g, " ");
@@ -258,7 +268,7 @@
     return out;
   }
   /** allowed() of pqc/rules.py: without the version numbers, a tool named after RSA and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
-  const allowed = (t) => t.replace(EASY_RSA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
+  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
   /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
   const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
   /** numbered(): rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3. */
@@ -345,11 +355,12 @@
     return { kept, ignored };
   }
 
+  /** A Qt translation file, in XML; the report of an earlier scan. */
+  const notCode = (text, ext) => (ext === ".ts" && QT_TS.test(text)) || (ext === ".json" && INVENTORY.test(text));
   /** The lines of one file's text that set off a rule; `name` picks the comment syntax ("app.js", "Dockerfile", "sshd_config"). */
-  function readText(text, name) {
-    const ext = fileKind(name);
+  function readText(text, name, ext = fileKind(name)) {
     if (text.startsWith("\ufeff")) text = text.slice(1);
-    if ((ext === ".ts" && QT_TS.test(text)) || (ext === ".json" && INVENTORY.test(text))) return [];           // a Qt translation file; an earlier report
+    if (notCode(text, ext)) return [];
     return readLines(splitLines(text), ext);
   }
   /** Findings for one file's text. */
@@ -405,5 +416,5 @@
     return TRANSLATION.test(rel) ? "translations" : null;
   }
 
-  return { supported: true, scanText, readText, settle, wordFor, score, blankDocstrings, fileKind, readable: (name) => EXT.has(fileKind(name)), whyLeftOut, codeOf };
+  return { supported: true, scanText, readText, settle, wordFor, score, blankDocstrings, fileKind, scriptKind, notCode, reads: (kind) => EXT.has(kind), readable: (name) => EXT.has(fileKind(name)), whyLeftOut, codeOf };
 });

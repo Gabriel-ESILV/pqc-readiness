@@ -2,6 +2,7 @@
  * SKIP_DIRS and those .gitignore sets aside left out, only the file types it reads), the same report JSON (which
  * `pqc dashboard --code` reads) and the same Markdown report. Built on scan-engine.js; tests/test_scan_project_js.py
  * checks it against pqc/scanner.py, tests/test_folders.py against pqc/folders.py.
+ * The share of the code that was read is a port of pqc/coverage.py (tests/test_coverage.py).
  * Dependency manifests and lock files are judged by scan-deps.js (pqc/deps.py), certificates and private keys by
  * scan-certs.js (pqc/certs.py). Nothing leaves the page. */
 (function (root, factory) {
@@ -11,7 +12,8 @@
   "use strict";
   const ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, INFO: 3 };
   const SKIP = new Set(R.skipDirs);
-  const MAX_BYTES = 1 << 20;            // larger files are minified bundles or data, not code: counted as skipped
+  const C = R.coverage, NAMELESS = new Set(C.nameless), MOSTLY_TEXT = new Set(C.mostlyText);
+  const MAX_BYTES = C.maxBytes;         // larger files are minified bundles or data, not code: counted as skipped
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);   // code-point order, like Python's sort on str
 
   /** "project/src/app.py" -> {top: "project", rel: "src/app.py"}; a file picked on its own keeps its name. */
@@ -51,7 +53,7 @@
     return [out, back, folders];
   }
   class Folders {
-    constructor() { this.rules = new Map(); this.known = new Map(); }
+    constructor() { this.rules = new Map(); this.known = new Map(); this.kinds = new Map(); }       // kinds: of the scripts without an extension, once their first line is read
     learn(folder, text) {                        // before the folders it holds are asked about
       this.known.delete(folder);
       const ps = [];
@@ -91,22 +93,32 @@
   /** The folders of a selection, once its .gitignore files are read: [{rel, text}]. */
   function folders(gitignores) { const f = new Folders(); gitignores.forEach((g) => f.learn(parent(g.rel), g.text)); return f; }
 
-  /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
   const skipped = (folder, known) => SKIP.has(base(folder)) && !known.broughtBack(folder);
   const outside = (rel, known) => above(rel).some((f) => f && skipped(f, known));
-  const keep = (rel, includeTests, known = BY_NAME) => !outside(rel, known) && E.readable(rel) && !E.whyLeftOut(rel, includeTests) && known.reads(rel);
+  /** Its name, when a folder of packages is left out by its name alone: no .gitignore says that it holds dependencies. */
+  const packages = (folder, known) => (skipped(folder, known) && !base(folder).startsWith(".") && known.state(folder) === "in" ? folder : null);
+
+  /** kind_of() of pqc/scanner.py: the kind of a file by its name or, for a script without an extension, by its first line. */
+  const kindOf = (rel, known = BY_NAME) => { const kind = E.fileKind(rel); return (NAMELESS.has(kind) && known.kinds.get(rel)) || kind; };
+  const ours = (rel, includeTests, known) => !outside(rel, known) && !E.whyLeftOut(rel, includeTests) && known.reads(rel);
+  /** Is the first line of this file needed to tell what it holds? */
+  const nameless = (rel, includeTests, known = BY_NAME) => NAMELESS.has(E.fileKind(rel)) && ours(rel, includeTests, known);
+  /** Would `pqc scan` read this file? `rel` is relative to the scanned folder. */
+  const keep = (rel, includeTests, known = BY_NAME) => E.reads(kindOf(rel, known)) && ours(rel, includeTests, known);
 
   /** left_out() of pqc/scanner.py: files of a type the scan reads, left out on purpose, and the names of the folders not read.
    *  notEntered: names of those a dropped folder was not even listed for. */
-  function leftOut(rels, includeTests, known = BY_NAME, notEntered = []) {
-    const n = { tests: 0, vendored: 0, translations: 0 }, names = new Set(notEntered);
+  function leftOut(rels, includeTests, known = BY_NAME, notEntered = {}) {
+    const n = { tests: 0, vendored: 0, translations: 0 }, folders = new Set(notEntered.folders), kept = new Set(notEntered.packages);
     for (const rel of rels) {
-      if (outside(rel, known) || !E.readable(rel)) continue;
+      if (!E.readable(rel)) continue;
+      const top = above(rel).reverse().find((f) => f && skipped(f, known));
+      if (top) { if (!parent(rel).slice(top.length + 1).split("/").some((d) => SKIP.has(d))) kept.add(packages(top, known)); continue; }
       const why = known.reads(rel) ? E.whyLeftOut(rel, includeTests) : "folder";
-      if (why === "folder") names.add(known.name(parent(rel))); else if (why) n[why]++;
+      if (why === "folder") folders.add(known.name(parent(rel))); else if (why) n[why]++;
     }
-    names.delete(null);
-    return { ...Object.fromEntries(Object.entries(n).filter(([, v]) => v)), ...(names.size ? { folders: [...names].sort(cmp) } : {}) };
+    const names = (key, set) => { set.delete(null); return set.size ? { [key]: [...set].sort(cmp) } : {}; };
+    return { ...Object.fromEntries(Object.entries(n).filter(([, v]) => v)), ...names("folders", folders), ...names("packages", kept) };
   }
 
   /** Should a dropped folder be entered at all? Not when the code scan, the dependency check and the certificates all leave it
@@ -115,8 +127,37 @@
   const never = (name) => SKIP.has(name);        // not even counted
   const MAX_MANIFEST_BYTES = 20 << 20;  // lock files are often several MB
 
-  /** A file, read once: the lines that set off a rule. They can then be settled again with another list of words to ignore. */
-  const read = ({ rel, text }) => ({ rel, found: E.readText(E.fileKind(rel) === ".py" ? E.blankDocstrings(text) : text, rel) });
+  /** A file, read once: the lines that set off a rule, and what it counts for in the share of the code that was read. The lines can then be
+   *  settled again with another list of words to ignore. */
+  const read = ({ rel, text, size = 0, kind = E.fileKind(rel) }) => ({ rel, weight: readWeight(size, kind, text), found: E.readText(kind === ".py" ? E.blankDocstrings(text) : text, rel, kind) });
+
+  // ---- a port of pqc/coverage.py: the share of the code that was read
+  function scripts(page) {                       // characters in the scripts of an HTML page
+    page = page.toLowerCase().replace(/\r\n/g, "\n");
+    let n = 0, i = 0;
+    while ((i = page.indexOf("<script", i)) >= 0) {
+      const start = page.indexOf(">", i), end = page.indexOf("</script", start + 1);
+      if (start < 0 || end < 0) break;
+      n += page.slice(start + 1, end).replace(/[^\x00-\x7f]+/g, "").length; i = end;
+    }
+    return n;
+  }
+  function readWeight(size, kind, text) {
+    if (kind === ".json" || size > C.maxBytes || E.notCode(text, kind) || ((kind === ".js" || kind === ".ts") && size > C.longLines * text.split(/\r\n?|\n/).length)) return 0;
+    return Math.min(kind === ".html" ? scripts(text) : size, C.cap);
+  }
+  const unreadWeight = (size, language) => Math.floor(Math.min(size, C.cap) / (MOSTLY_TEXT.has(language) ? 4 : 1));
+  /** share(): how much of the code was read, and whether it is too little for the score to speak for the project. */
+  function share(readBytes, unreadBytes, left) {
+    const total = readBytes + unreadBytes;
+    if (!total) return { read_share: null, partial: ["tests", "vendored", "folders", "packages"].some((k) => k in left) };
+    const part = Math.floor((readBytes * 1000 + Math.floor(total / 2)) / total) / 1000;
+    return { read_share: part, partial: part < C.partial };
+  }
+  function shareText(part, lang) {
+    const n = Math.floor(Math.round(part * 1000) / 10), [few, most, sign] = lang === "en" ? ["less than 1", "more than 99", "%"] : ["moins de 1", "plus de 99", "\u00a0%"];
+    return (n < 1 ? few : n > 99 ? most : n) + sign;
+  }
 
   /** Findings, what the project asks to ignore, score and grade of the files. list: what PQCIgnore.parse() gives, with
    *  the name of its file, or null. */
@@ -137,12 +178,13 @@
   }
 
   /** The report JSON of `pqc scan` for already-read files: code [{rel, text}] or what read() gives, manifests or lock files
-   *  [{rel, text}], certificate and key files [{rel, bytes}], unreadCode() and leftOut() of every path, the project's list. */
-  function report(target, files, lang, manifests, certFiles, unread, left, now, list) {
+   *  [{rel, text}], certificate and key files [{rel, bytes}], unreadFiles() and leftOut() of every path, the project's list. */
+  function report(target, files, lang, manifests, certFiles, { unread = {}, weight = 0 } = {}, left = {}, now, list) {
+    files = files.map((f) => (f.found ? f : read(f)));
     const { score, grade, ignored, findings } = judge(files, lang, list);
     const dependencies = DEPS && manifests ? DEPS.scan(manifests, lang) : [];
     const certificates = CERTS && certFiles ? CERTS.scan(certFiles, lang, now) : [];
-    return { target, files_scanned: files.length, score, grade, unread: unread || {}, left_out: left || {}, ignored, findings, dependencies, certificates };
+    return { target, files_scanned: files.length, score, grade, ...share(files.reduce((n, f) => n + f.weight, 0), weight, left), unread, left_out: left, ignored, findings, dependencies, certificates };
   }
 
   /** The words that set off the findings, most frequent first: [[word, number of findings]]. */
@@ -173,9 +215,9 @@
   /** to_markdown() of pqc/scanner.py, sentence for sentence. */
   function markdown(rep, lang, date) {
     const n = {}; rep.findings.forEach((f) => { n[f.risk] = (n[f.risk] || 0) + 1; });
+    const line = note(rep, lang);
     const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, files: rep.files_scanned }),
-      rep.score === null ? T("md_noscore", lang, {}) : T("md_score", lang, { score: rep.score, grade: rep.grade }),
-      ...(Object.keys(rep.unread || {}).length ? [T("md_unread", lang, { x: unreadText(rep.unread) })] : []),
+      rep.score === null ? T("md_noscore", lang, {}) : T("md_score", lang, { score: rep.score, grade: rep.grade, most: most(rep, lang) }), ...(line ? [line] : []),
       ...(Object.keys(rep.left_out || {}).length ? [T("md_left", lang, { x: leftText(rep.left_out, lang) })] : []), T("md_table", lang, {}), "|---|---|"];
     for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
     out.push(...ignoredMd(rep.ignored || {}, lang), T("md_plan", lang, {}));
@@ -193,19 +235,38 @@
       + (CERTS && rep.certificates && rep.certificates.length ? CERTS.markdown(rep.certificates, lang) : "");
   }
 
-  /** unread_code() of pqc/scanner.py: source files in languages the rules do not cover, {language: number of files}. */
-  function unreadCode(rels, includeTests, known = BY_NAME) {
+  /** unread_files() of pqc/scanner.py: {unread: {language: number of files}, weight}, for the files of the project [{rel, size}]. */
+  function unreadFiles(items, includeTests, known = BY_NAME) {
     const n = {};
-    for (const rel of rels) {
-      if (outside(rel, known) || E.whyLeftOut(rel, includeTests) || !known.reads(rel)) continue;
-      const m = /[^.].*(\.[^.]+)$/.exec(rel.split("/").pop().toLowerCase()), lang = m && R.unread[m[1]];
-      if (lang) n[lang] = (n[lang] || 0) + 1;
+    let weight = 0;
+    for (const { rel, size = 0 } of items) {
+      const m = /[^.].*(\.[^.]+)$/.exec(base(rel).toLowerCase()), ext = m ? m[1] : "";
+      if (!(ext in C.unread) && !NAMELESS.has(ext)) continue;
+      const language = C.unread[ext in C.unread ? ext : kindOf(rel, known)];
+      if (!language || !ours(rel, includeTests, known)) continue;
+      n[language] = (n[language] || 0) + 1;
+      weight += unreadWeight(size, language);
     }
-    return Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1] || cmp(a[0], b[0])));
+    if (n.Pascal && n.Puppet) { n.Pascal += n.Puppet; delete n.Puppet; }              // .pp is Pascal's too
+    return { unread: Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]))), weight };
   }
+
+  /** read_note() of pqc/scanner.py: what the report says of the code that was not read, "" when all of it was. */
+  function note(rep, lang) {
+    const unread = rep.unread || {}, scored = rep.score !== null, part = rep.read_share ?? null, some = Object.keys(unread).length;
+    if (!some && !(rep.partial && scored)) return "";
+    const out = [];
+    if (scored && part !== null) {
+      const x = shareText(part, lang);
+      out.push(rep.partial ? T("md_partial", lang, { x }) : T("md_share", lang, { x: x[0].toUpperCase() + x.slice(1) }));
+    } else if (scored && rep.partial) out.push(T("md_nocode", lang, {}));
+    if (some) out.push(T("md_unread", lang, { x: unreadText(unread) }), ...(scored ? [T(rep.partial ? "md_silent_most" : "md_silent", lang, {})] : []));
+    return "> " + (scored && part !== null && part >= C.nearlyAll ? "" : "⚠️ ") + out.join(" ") + "\n";
+  }
+  const most = (rep, lang) => (rep.partial ? T("md_most", lang, {}) : "");
   const folderNames = (v) => v.slice(0, R.shownFolders).map((x) => "`" + x.replace(/`/g, "'").replace(/\|/g, "\\|") + "`").join(", ") + (v.length > R.shownFolders ? "…" : "");
-  const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, k === "folders" ? { n: v.length, x: folderNames(v) } : { n: v })).join(", ");
-  const unreadText = (u) => Object.entries(u).map(([k, v]) => `${k} (${v})`).join(", ");
+  const leftText = (l, lang) => Object.entries(l).map(([k, v]) => T("md_left_" + k, lang, Array.isArray(v) ? { n: v.length, x: folderNames(v) } : { n: v })).join(", ");
+  const unreadText = (u) => Object.entries(u).slice(0, C.shown).map(([k, v]) => `${k} (${v})`).join(", ") + (Object.keys(u).length > C.shown ? "…" : "");
 
   /** read_text() of pqc/scanner.py: UTF-8, or UTF-16 when the file starts with the mark of that encoding. */
   function decode(buffer) {
@@ -216,5 +277,5 @@
   const manifest = (rel) => !!DEPS && DEPS.wanted(rel);
   const certificate = (rel) => !!CERTS && CERTS.wanted(rel);
 
-  return { supported: E.supported, split, folders, Folders, keep, enter, never, readable: E.readable, manifest, certificate, unreadCode, unreadText, leftOut, decode, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
+  return { supported: E.supported, split, folders, Folders, keep, nameless, kindOf, scriptKind: E.scriptKind, HEAD: C.head, enter, never, packages, readable: E.readable, manifest, certificate, unreadFiles, readWeight, share, leftOut, note, most, decode, read, judge, words, report, markdown, MAX_BYTES, MAX_MANIFEST_BYTES };
 });

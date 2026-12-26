@@ -19,7 +19,7 @@ import sys
 from .i18n import pick
 from .ignore import load as load_ignore
 from .rules import CRITICAL, HIGH, MEDIUM, RISK_ORDER
-from .scanner import EXTENSIONS, file_kind, read_file as read_code
+from .scanner import EXTENSIONS, kind_of, read_file as read_code
 
 LEVEL = {"critical": CRITICAL, "high": HIGH, "medium": MEDIUM}
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -66,7 +66,7 @@ def check(files, fail_on=HIGH, whole=False):
                                            "fr": "ne jamais versionner une clé privée : la retirer et utiliser un coffre à secrets"})))
                 elif c["expired"]:
                     warnings.append((path, 1, f"{c['subject']} ({c['key']})", c["issues"][-1]))
-        if file_kind(path) not in EXTENSIONS:
+        if kind_of(path) not in EXTENSIONS:
             continue
         added = None if staged is None else staged.get(os.path.normpath(path).replace(os.sep, "/"), set())
         for f in read_code(path, ".", ignore)[0]:

@@ -41,6 +41,9 @@ outputs:
   grade:
     description: "Grade A-F; empty when no file could be read"
     value: ${{ steps.scan.outputs.grade }}
+  read-share:
+    description: "Share of the code that was read, from 0 to 1: the rest is in languages the rules do not cover. Under 0.5 the score is a maximum. Empty when there was no code to read"
+    value: ${{ steps.scan.outputs.read-share }}
   cbom:
     description: "Path of the CycloneDX 1.6 CBOM"
     value: ${{ steps.scan.outputs.cbom }}
@@ -76,8 +79,11 @@ runs:
         [ "$INCLUDE_VENDORED" = "true" ] && EXTRA="$EXTRA --include-vendored"
         pqc scan "$SCAN_PATH" --out pqc_report --cbom --sarif $EXTRA
         python - <<'PY' >> "$GITHUB_OUTPUT"
-        import json; r = json.load(open("pqc_report.json"))
-        print(f"score={'' if r['score'] is None else r['score']}"); print(f"grade={r['grade'] or ''}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
+        import json, sys; r = json.load(open("pqc_report.json"))
+        text = lambda x: "" if x is None else x
+        print(f"score={text(r['score'])}"); print(f"grade={text(r['grade'])}"); print(f"read-share={text(r['read_share'])}"); print("cbom=pqc_report.cdx.json"); print("sarif=pqc_report.sarif")
+        if r["partial"] and r["score"] is not None:
+            print("::warning title=Post-quantum readiness::Partial result: less than half of the code was read, so the score is a maximum. The report names the languages the rules do not cover.", file=sys.stderr)
         PY
     - name: Scan the base branch
       if: github.event_name == 'pull_request' && inputs.compare-base == 'true'

@@ -12,8 +12,9 @@ import json
 import os
 import sys
 
-from .i18n import add_lang_arg, pick, set_lang
+from .i18n import MSG, add_lang_arg, lang, pick, set_lang
 from .deps import RENAMED
+from .coverage import share_text, shares
 from .ignore import MARK
 from .pr_comment import ORDER, diff as findings_diff, ignored_labels
 
@@ -29,6 +30,7 @@ TXT = {
              "fr": "code de sortie 1 si le changement ajoute un constat de ce niveau ou plus, ou une clé privée"},
     "title": {"en": "## What changed between the two reports", "fr": "## Ce qui a changé entre les deux rapports"},
     "score": {"en": "Score", "fr": "Score"}, "unchanged": {"en": "unchanged", "fr": "inchangé"},
+    "shares": {"en": "⚠️ Share of the code that was read: {x} before, {y} after. The score says nothing about the rest.", "fr": "⚠️ Part du code qui a été lue : {x} avant, {y} après. Le score ne dit rien du reste."},
     "findings": {"en": "### Findings", "fr": "### Constats"},
     "none": {"en": "No cryptography added or removed.", "fr": "Aucune cryptographie ajoutée ou retirée."},
     "ignored": {"en": "⚠️ **{n}**, which is not a fix: {x}.", "fr": "⚠️ **{n}**, ce n'est pas une correction : {x}."},
@@ -124,6 +126,7 @@ def certs_diff(before, after):
 # ---------------------------------------------------------------- everything
 def compare(before, after):
     return {"score": (before["score"], after["score"]), "grade": (before.get("grade"), after.get("grade")),
+            "partial": (bool(before.get("partial")), bool(after.get("partial"))), "shares": shares(before, after),
             "findings": findings_diff(before, after), "dependencies": deps_diff(before, after),
             "certificates": certs_diff(before, after)}
 
@@ -149,9 +152,11 @@ def to_markdown(d, max_rows=30):
     (s0, s1), (g0, g1) = d["score"], d["grade"]
     known = s0 is not None and s1 is not None           # a report where no file was read has no score
     delta = s1 - s0 if known else 0
-    show = lambda s, g: "–" if s is None else f"{s}/100 ({g})"
-    out = [_("title"), "", f"**{_('score')}: {show(s0, g0)} → {show(s1, g1)}** "
+    show = lambda s, g, partial: "–" if s is None else (pick(MSG["md_most"]) if partial else "") + f"{s}/100 ({g})"
+    out = [_("title"), "", f"**{_('score')}: {show(s0, g0, d['partial'][0])} → {show(s1, g1, d['partial'][1])}** "
            + (f"({'+' if delta > 0 else '−'}{abs(delta)})" if delta else f"({_('unchanged')})" if known else ""), ""]
+    if d["shares"]:
+        out += [_("shares", **dict(zip("xy", (share_text(p, lang()) for p in d["shares"])))), ""]
 
     f = d["findings"]
     out += [_("findings"), ""]
@@ -222,14 +227,14 @@ def to_html(d, before, after):
     dependencies and certificates. Styles and icon come from the dashboard template, so both pages look alike."""
     import html as _html
     from . import dashboard
-    from .i18n import lang
     dash = open(dashboard.TEMPLATE_PATH, encoding="utf-8").read()
     style = dash[dash.index("<style>"):dash.index("</style>") + len("</style>")]
     icon = next(l for l in dash.splitlines() if l.startswith('<link rel="icon"'))
     keep = ("rule", "algorithm", "risk", "file", "line", "snippet", "recommendation")
     slim = lambda fs: [{k: f.get(k) for k in keep} for f in fs]
-    data = {"before": {"target": before.get("target", ""), "score": before["score"], "grade": before.get("grade")},
-            "after": {"target": after.get("target", ""), "score": after["score"], "grade": after.get("grade"), "findings": slim(after["findings"])},
+    data = {"before": {"target": before.get("target", ""), "score": before["score"], "grade": before.get("grade"), "partial": d["partial"][0]},
+            "after": {"target": after.get("target", ""), "score": after["score"], "grade": after.get("grade"), "partial": d["partial"][1], "findings": slim(after["findings"])},
+            "shares": d["shares"] and [share_text(p, lang()) for p in d["shares"]],
             "fixed": slim(d["findings"]["removed"]), "added": slim(d["findings"]["added"]),
             "deps": d["dependencies"], "certs": d["certificates"],
             "ignored": {"n": len(d["findings"]["ignored"]), "restored": len(d["findings"]["restored"]), "score": d["findings"].get("score_counting"),

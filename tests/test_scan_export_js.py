@@ -29,14 +29,16 @@ def _split(page):
 
 
 def _reports(tmp_path):
-    """The two demo apps, the dependency demo, and a project full of text that could break a page."""
+    """The two demo apps, the dependency demo, a project full of text that could break a page and one of which only a small part is read."""
     out = []
     bad = tmp_path / "bad"
     bad.mkdir()
     (bad / "a.js").write_text("const h = md5('<!--<script>'); // $& $1 $`\nconst k = createHash('md5').update('</script><img src=x onerror=alert(1)>');\nkem = ml_kem_768.keygen();\n"
                               "const c = createCipheriv('rc4', k); createCipheriv('bf-cbc', k);\nconst d = createHash('md4');\n")
     (bad / "package.json").write_text('{"dependencies": {"<b>node-rsa</b>": "1.0.0", "node-rsa": "^1.1.1", "@noble/post-quantum": "0.2.0"}}\n')
-    for i, src in enumerate(("samples/legacy_bank_app", "samples/legacy_bank_app_migrated", "samples/dependencies_demo", str(bad))):
+    (tmp_path / "part").mkdir()
+    (tmp_path / "part" / "main.dart").write_text("final d = md5.convert(b);\n" * 20), (tmp_path / "part" / "ci.yml").write_text("hash: md5\n")
+    for i, src in enumerate(("samples/legacy_bank_app", "samples/legacy_bank_app_migrated", "samples/dependencies_demo", str(bad), str(tmp_path / "part"))):
         run(os.path.join(ROOT, src), str(tmp_path / f"r{i}"))
         out.append(json.load(open(tmp_path / f"r{i}.json", encoding="utf-8")))
     return out
@@ -71,14 +73,14 @@ def test_same_cbom_as_the_tool(tmp_path):
     seen = set()
     for rep in _reports(tmp_path):
         got = json.loads(node("console.log(JSON.stringify(X.cbom(d, new Date(Date.UTC(2026, 11, 23, 18, 0, 5, 123)))))", rep))
-        want = cbom.build(rep["target"], rep["findings"], rep["score"], rep["grade"], rep["dependencies"], rep["certificates"])
+        want = cbom.build(rep["target"], rep["findings"], rep["score"], rep["grade"], rep["dependencies"], rep["certificates"], None, rep["read_share"], rep["partial"])
         assert re.fullmatch(r"urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", got["serialNumber"])
         assert got["metadata"]["timestamp"] == "2026-12-23T18:00:05Z"
         for b in (got, want):
             b.pop("serialNumber"), b["metadata"].pop("timestamp")
         assert got == want
-        seen |= {c["type"] for c in got["components"]} | {c["name"] for c in got["components"]}
-    assert {"cryptographic-asset", "library", "platform", "RSA", "ML-KEM-768"} <= seen
+        seen |= {c["type"] for c in got["components"]} | {c["name"] for c in got["components"]} | {c["aggregate"] for c in got.get("compositions", [])}
+    assert {"cryptographic-asset", "library", "platform", "RSA", "ML-KEM-768", "incomplete"} <= seen
 
 
 @needs_node

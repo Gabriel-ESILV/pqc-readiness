@@ -101,13 +101,17 @@ def _read(root, **more):
 def test_the_output_of_a_build_is_not_read(working_folder):
     assert _read(working_folder) == [".env", "build/release.sh", "logs/keep.py", "src/app.py", "web/src/build/plugin.js"]
     # .venv2 and .idea are the settings of tools, empty/ and reports/ held nothing to read: not mentioned
-    assert S.left_out(working_folder) == {"folders": ["build/out", "docs/_build", "lib/dist", "logs", "target", "web/dist"]}
+    packages = {"packages": ["node_modules"]}                                        # no .gitignore says that it holds dependencies
+    assert S.left_out(working_folder) == {"folders": ["build/out", "docs/_build", "lib/dist", "logs", "target", "web/dist"], **packages}
     everything = _read(working_folder, all_folders=True)
     assert len(everything) == 13 and "target/debug/bindings.rs" in everything and not any("node_modules" in x for x in everything)
-    assert S.left_out(working_folder, all_folders=True) == {}
+    assert S.left_out(working_folder, all_folders=True) == packages
     os.remove(os.path.join(working_folder, ".gitignore"))                            # nothing tells build/ from an output any more
     assert "build/release.sh" not in _read(working_folder) and "target/debug/bindings.rs" in _read(working_folder)
-    assert S.left_out(working_folder) == {"folders": ["build", "lib/dist", "web/dist", "web/src/build"]}
+    assert S.left_out(working_folder) == {"folders": ["build", "lib/dist", "web/dist", "web/src/build"], **packages}
+    for line in ("node_modules\n", "node_modules/*\n", "/node_modules/\n"):           # said, there is nothing to add
+        open(os.path.join(working_folder, ".gitignore"), "w").write(line)
+        assert "packages" not in S.left_out(working_folder), line
 
 
 @pytest.mark.skipif(NODE is None, reason="node not installed")
@@ -117,10 +121,10 @@ def test_the_page_reads_the_same_files(working_folder, with_gitignore):
         os.remove(os.path.join(working_folder, ".gitignore"))
     paths = [os.path.relpath(os.path.join(d, f), working_folder).replace(os.sep, "/") for d, _, fs in os.walk(working_folder) for f in fs]
     gitignores = [{"rel": p, "text": open(os.path.join(working_folder, p)).read()} for p in paths if os.path.basename(p) == ".gitignore"]
-    got = json.loads(subprocess.run([NODE, "-e", LOAD + "const f = P.folders(d.g); console.log(JSON.stringify([d.p.filter((p) => P.keep(p, false, f)).sort(), P.leftOut(d.p, false, f), P.leftOut(d.p, false, f, ['build/out', 'x']).folders]));", DOCS],
+    got = json.loads(subprocess.run([NODE, "-e", LOAD + "const f = P.folders(d.g); console.log(JSON.stringify([d.p.filter((p) => P.keep(p, false, f)).sort(), P.leftOut(d.p, false, f), P.leftOut(d.p, false, f, {folders: ['build/out', 'x'], packages: ['y/venv']})]));", DOCS],
                                     input=json.dumps({"p": paths, "g": gitignores}), capture_output=True, text=True, check=True).stdout)
     left = S.left_out(working_folder)
-    assert got == [_read(working_folder), left, sorted({*left["folders"], "build/out", "x"})]
+    assert got == [_read(working_folder), left, {"folders": sorted({*left["folders"], "build/out", "x"}), "packages": ["node_modules", "y/venv"]}]
 
 
 @pytest.mark.parametrize("lang, sentence", [

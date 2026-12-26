@@ -53,6 +53,7 @@ footer { color: var(--text-secondary); font-size: 12px; margin: 24px 0 8px; }
       <div class="scale" id="scale" aria-hidden="true"></div>
       <p class="sub" id="scaleNote"></p>
       <p class="sub" id="ignoredNote" hidden></p>
+      <p class="sub" id="readNote" hidden></p>
     </section>
     <div class="counts" id="counts"></div>
   </div>
@@ -97,7 +98,7 @@ const S = {
   en: {
     title: "Before and after: what the migration changed",
     lede: (a, b) => `Two scans of the same code base compared with pqc diff: ${a} → ${b}.`,
-    score: "Readiness score (0 to 100)", from: "before", to: "after", pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "unchanged",
+    score: "Readiness score (0 to 100)", from: "before", to: "after", most: "at most", readNote: (x, y) => `⚠️ Share of the code that was read: ${x} before, ${y} after. The score says nothing about the rest.`, pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "unchanged",
     scaleNote: "Grey mark: before. Blue mark: after.",
     cFixed: "Fixed", cTodo: "Still to migrate", cNew: "New since the first scan", cPqc: "Post-quantum in place",
     hFixed: "Every use of vulnerable cryptography that no longer appears.", hTodo: "Vulnerable uses left in the second scan.",
@@ -123,7 +124,7 @@ const S = {
   fr: {
     title: "Avant et après : ce que la migration a changé",
     lede: (a, b) => `Deux scans de la même base de code comparés avec pqc diff : ${a} → ${b}.`,
-    score: "Score de maturité (0 à 100)", from: "avant", to: "après", pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "inchangé",
+    score: "Score de maturité (0 à 100)", from: "avant", to: "après", most: "au mieux", readNote: (x, y) => `⚠️ Part du code qui a été lue : ${x} avant, ${y} après. Le score ne dit rien du reste.`, pts: (d) => `${d > 0 ? "+" : "−"}${Math.abs(d)} points`, same: "inchangé",
     scaleNote: "Repère gris : avant. Repère bleu : après.",
     cFixed: "Corrigés", cTodo: "Reste à migrer", cNew: "Nouveaux depuis le premier scan", cPqc: "Post-quantique en place",
     hFixed: "Chaque usage de crypto vulnérable qui n'apparaît plus.", hTodo: "Usages vulnérables encore présents au second scan.",
@@ -168,10 +169,10 @@ $("lede").textContent = S.lede(DATA.before.target, DATA.after.target);
 // ---------- score
 const b = DATA.before.score, a = DATA.after.score, known = b !== null && a !== null, d = known ? a - b : 0;
 const ign = DATA.ignored || { n: 0, restored: 0 }, real = ign.n || ign.restored ? 0 : d;       // the list changed: neither progress nor regression, no colour
-const shown = (s, g) => (s === null ? "–" : `${s}<span class="grade">${esc(g)}</span>`);       // no file read: no score
+const shown = (r) => (r.score === null ? "–" : `${r.partial ? `<span class="grade">${S.most}</span> ` : ""}${r.score}<span class="grade">${esc(r.grade)}</span>`);       // no file read: no score
 $("scoreLabel").textContent = S.score;
-$("scores").innerHTML = `<span class="from">${shown(b, DATA.before.grade)}</span><span class="arrow" aria-hidden="true">→</span>` +
-  `<span class="to">${shown(a, DATA.after.grade)}</span>` +
+$("scores").innerHTML = `<span class="from">${shown(DATA.before)}</span><span class="arrow" aria-hidden="true">→</span>` +
+  `<span class="to">${shown(DATA.after)}</span>` +
   (known ? `<span class="delta" style="color:var(${real > 0 ? "--good-text" : real < 0 ? "--critical" : "--text-secondary"})">${d ? S.pts(d) : S.same}</span>` +
   `<span class="visually-hidden">${S.from} ${b}/100, ${S.to} ${a}/100</span>` : "");
 if (known) $("scale").innerHTML = `<div class="track"></div><div class="span" style="left:${Math.min(a, b)}%;width:${Math.abs(d)}%"></div>` +
@@ -181,6 +182,10 @@ $("scaleNote").textContent = S.scaleNote;
 if (ign.n || ign.restored) {
   $("ignoredNote").hidden = false;
   $("ignoredNote").textContent = [ign.n ? S.ignoredNote(ign.n, ign.score === a ? null : ign.score) : "", ign.restored ? S.restoredNote(ign.restored) : ""].filter(Boolean).join(" ");
+}
+if (DATA.shares) {
+  $("readNote").hidden = false;
+  $("readNote").textContent = S.readNote(...DATA.shares);
 }
 
 // ---------- counts

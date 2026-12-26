@@ -89,16 +89,16 @@ def test_same_report(lang, project, tmp_path):  # noqa: F811
     try:
         os.remove(os.path.join(project, "tool.py")), os.remove(os.path.join(project, "keys.py"))       # the page reads Python line by line
         rep, md = report(project, tmp_path / "r", cbom=True)
-        files = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8").read()} for r in ("area.c", "bin/release.sh", "docs/api.yaml")]
+        files = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8").read(), "size": os.path.getsize(os.path.join(project, r))} for r in ("area.c", "bin/release.sh", "docs/api.yaml")]
         got, text, props, again = node(
             "const list = { file: I.NAME, ...I.parse(d.list) }, read = d.files.map(P.read);"
             "const r = P.report(d.target, d.files, d.lang, [], [], {}, {}, undefined, list);"
             "console.log(JSON.stringify([r, P.markdown({ ...r, target: 'p' }, d.lang, d.date), X.cbom(r).metadata.properties, { ...P.judge(read, d.lang, list) }]))",
             {"files": files, "list": open(os.path.join(project, I.NAME), encoding="utf-8").read(), "lang": lang, "target": project, "date": S.date.today().isoformat()})
         assert got == rep and text == md and "e.vil" in md
-        assert props == json.load(open(tmp_path / "r.cdx.json", encoding="utf-8"))["metadata"]["properties"] and len(props) == 7
+        assert props == json.load(open(tmp_path / "r.cdx.json", encoding="utf-8"))["metadata"]["properties"] and len(props) == 8
         assert again == {k: rep[k] for k in ("score", "grade", "ignored", "findings")}                   # settled again from what was read once
-        assert cbom.build("x", [], None, None, ignored=rep["ignored"])["metadata"]["properties"] == props[2:]
+        assert cbom.build("x", [], None, None, ignored=rep["ignored"])["metadata"]["properties"] == props[3:]
     finally:
         set_lang("en")
 

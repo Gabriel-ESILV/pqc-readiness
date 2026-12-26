@@ -113,9 +113,12 @@ def test_split_paths():
 def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
     set_lang(lang)
     try:
+        S.run(project, os.path.join(project, "..", "r"))
+        tool = json.load(open(os.path.join(project, "..", "r.json"), encoding="utf-8"))
         n, want = S.scan(project)
+        size = lambda r: os.path.getsize(os.path.join(project, r))
         rels = [os.path.relpath(p, project).replace(os.sep, "/") for p in S.iter_files(project)]
-        files = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8", errors="ignore").read()} for r in rels]
+        files = [{"rel": r, "size": size(r), "text": open(os.path.join(project, r), encoding="utf-8", errors="ignore").read()} for r in rels]
         from pqc.deps import scan_dependencies
         mani = [{"rel": r, "text": open(os.path.join(project, r), encoding="utf-8", errors="replace").read()} for r in tree(project)]
         import base64
@@ -123,14 +126,15 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         certs = [{"rel": r, "b64": base64.b64encode(open(os.path.join(project, r), "rb").read()).decode()} for r in tree(project)]
         rep = node("const cf = d.certs.map((f) => ({rel: f.rel, bytes: new Uint8Array(Buffer.from(f.b64, 'base64'))}))"
                    ".filter((f) => P.certificate(f.rel));"
-                   "console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)), cf, P.unreadCode(d.all, false), P.leftOut(d.all, false))))",
-                   {"files": files, "lang": lang, "mani": mani, "certs": certs, "all": tree(project)})
+                   "console.log(JSON.stringify(P.report('bank', d.files, d.lang, d.mani.filter((f) => P.manifest(f.rel)), cf, P.unreadFiles(d.sizes, false), P.leftOut(d.all, false))))",
+                   {"files": files, "lang": lang, "mani": mani, "certs": certs, "all": tree(project), "sizes": [{"rel": r, "size": size(r)} for r in tree(project)]})
         assert rep["dependencies"] == scan_dependencies(project) and rep["dependencies"]
         assert rep["certificates"] == scan_certificates(project) and rep["certificates"]
         assert rep["files_scanned"] == n and rep["target"] == "bank"
-        assert set(rep) == {"target", "files_scanned", "score", "grade", "unread", "left_out", "ignored", "findings", "dependencies", "certificates"}
-        assert rep["left_out"] == S.left_out(project) == {"tests": 8, "vendored": 2, "translations": 1}
-        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 1}
+        assert list(rep) == list(tool) == ["target", "files_scanned", "score", "grade", "read_share", "partial", "unread", "left_out", "ignored", "findings", "dependencies", "certificates"]
+        assert rep["read_share"] == tool["read_share"] and 0.9 < rep["read_share"] < 1 and rep["partial"] is tool["partial"] is False
+        assert rep["left_out"] == S.left_out(project) == {"tests": 8, "vendored": 2, "translations": 1, "packages": ["node_modules"]}
+        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 1, "packages": ["node_modules"]}
         assert rep["unread"] == S.unread_code(project) == {"Dart": 2, "Scala": 1}
         strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
         assert strip(rep["findings"]) == strip(want) and strip(want)
@@ -165,8 +169,8 @@ def test_no_score_when_no_file_is_read(lang, tmp_path):
     """A project whose language is not covered gets no score and no grade, in the page as in the tool."""
     (tmp_path / "bank").mkdir(); (tmp_path / "bank" / "main.dart").write_text("final d = md5.convert(b);\n")
     root = str(tmp_path / "bank")
-    rep = node("console.log(JSON.stringify([P.report('bank', [], d.lang, [], [], P.unreadCode(d.all, false)), P.unreadCode(['tests/a.dart', '.sql', 'x/y.SQL'], true)]))",
-               {"lang": lang, "all": tree(root)})
+    rep = node("console.log(JSON.stringify([P.report('bank', [], d.lang, [], [], P.unreadFiles(d.all, false)), P.unreadFiles(['tests/a.dart', '.sql', 'x/y.SQL'].map((rel) => ({ rel })), true).unread]))",
+               {"lang": lang, "all": [{"rel": r, "size": 27} for r in tree(root)]})
     assert rep[0]["score"] is None and rep[0]["grade"] is None and rep[0]["unread"] == S.unread_code(root) == {"Dart": 1}
     assert rep[1] == {"Dart": 1, "SQL": 1}
     set_lang(lang)

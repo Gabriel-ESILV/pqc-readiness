@@ -5,7 +5,8 @@ import os
 from collections import Counter
 
 MARKER = "<!-- pqc-readiness-report -->"
-from .i18n import normalize_risk
+from .coverage import share_text, shares
+from .i18n import MSG, normalize_risk
 
 RISK = {"CRITICAL": "🔴 Critical", "HIGH": "🟠 High", "MEDIUM": "🟡 Medium", "INFO": "🟢 Post-quantum"}
 ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "INFO": 3}
@@ -62,7 +63,7 @@ def diff(base, head):
     known = before is not None and after is not None
     now, again = (_minus(after, before, _what), _minus(before, after, _what)) if known else ([], [])
     out = {"added": _minus(moved_in, again, _what), "removed": _minus(moved_out, now, _what), "moved": moved,
-           "ignored": now, "restored": again, "score": (base["score"], head["score"])}
+           "ignored": now, "restored": again, "score": (base["score"], head["score"]), "shares": shares(base, head)}
     if now and head["score"] is not None:           # what the score would be if they were still counted
         from .scanner import readiness_score
         out["score_counting"] = readiness_score(h + now)
@@ -83,6 +84,8 @@ def _diff_md(d, max_rows=15):
     s0, s1 = ("–" if s is None else s for s in d["score"])          # a branch where no file was read has no score
     delta = s1 - s0 if None not in d["score"] else 0
     out = ["", "#### What this pull request changes", ""]
+    if d["shares"] and d["shares"][0] != d["shares"][1]:
+        out += ["⚠️ Share of the code that was read: {} on the base branch, {} here. The score says nothing about the rest.".format(*(share_text(p, "en") for p in d["shares"])), ""]
     ignored = []
     if d["ignored"]:
         same = d.get("score_counting")
@@ -153,11 +156,13 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
     rows = sorted(groups.items(), key=lambda kv: (ORDER.get(kv[1][0]["risk"], 9), kv[0]))
     crit = sum(1 for x in f if x["risk"] == "CRITICAL")
     none = report["score"] is None
-    title = "no score, no file that pqc reads was found" if none else f"{report['score']}/100 (grade {report['grade']})"
+    partial = bool(report.get("partial")) and not none
+    title = "no score, no file that pqc reads was found" if none else f"{'at most ' if partial else ''}{report['score']}/100 (grade {report['grade']})"
     head = (f"{MARKER}\n### 🔐 Post-quantum readiness: **{title}**\n\n"
             f"{report['files_scanned']} files scanned · {len(f)} findings · {crit} critical (broken by a quantum computer)\n")
-    if report.get("unread"):
-        head += "\n⚠️ Not read, the rules do not cover these languages (files): " + ", ".join(f"{k} ({v})" for k, v in report["unread"].items()) + "\n"
+    from .scanner import read_note
+    note = read_note(report.get("unread"), report.get("read_share"), partial, not none, lambda key, **kw: MSG[key]["en"].format(**kw), "en")
+    head += "\n" + note[2:] if note else ""
     head += _not_counted(report)
     d = diff(base, report) if base is not None else None
     if d:
@@ -166,7 +171,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"
     if not f:
-        return head + ("" if none else "\nNo vulnerable cryptography found. 🎉\n") + "\n".join(_extras(report)) + ("\n" if _extras(report) else "")
+        return head + ("" if none else "\nNo vulnerable cryptography found in what was read.\n" if partial else "\nNo vulnerable cryptography found. 🎉\n") + "\n".join(_extras(report)) + ("\n" if _extras(report) else "")
     lines = ["", "| Algorithm | Risk | Where | Migrate to |", "|---|---|---|---|"]
     if d:
         lines = ["", f"<details><summary>Full inventory of the branch ({len(f)} findings)</summary>", ""] + lines[1:]

@@ -21,11 +21,12 @@ from collections import Counter
 from datetime import date
 
 from . import markup
+from .coverage import HEAD, NAMELESS, NEARLY_ALL, UNREAD, read_weight, script_kind, share, share_text, unread_weight
 from .folders import Folders
 from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, about_curves, EC_NAME, CURVES, CURVES_HERE, LISTED, OTHER_FISH, NOT_CIPHER, FISH_NAME, CIPHERS, CIPHERS_HERE, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
-from .i18n import t, add_lang_arg, set_lang
+from .i18n import t, lang, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
@@ -37,14 +38,9 @@ KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf
                "package-lock.json": ".lock", "npm-shrinkwrap.json": ".lock", "pnpm-lock.yaml": ".lock", "packages.lock.json": ".lock"}
 # other extensions of the same languages, read with the same comment syntax
 ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
-           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1", ".htm": ".html", ".xhtml": ".html"}
-# Source code in languages the rules were not written for: not read, and the report says so. A project written in Dart
-# must not get an A because nothing was looked at.
-UNREAD = {".dart": "Dart", ".scala": "Scala", ".sc": "Scala", ".groovy": "Groovy", ".gradle": "Groovy", ".clj": "Clojure", ".cljs": "Clojure",
-          ".ex": "Elixir", ".exs": "Elixir", ".erl": "Erlang", ".hs": "Haskell", ".ml": "OCaml", ".fs": "F#", ".fsx": "F#", ".vb": "Visual Basic",
-          ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia",
-          ".sol": "Solidity", ".pas": "Pascal", ".cbl": "COBOL", ".cob": "COBOL", ".cpy": "COBOL", ".abap": "ABAP",
-          ".f90": "Fortran", ".zig": "Zig", ".nim": "Nim", ".cls": "Apex", ".sql": "SQL"}
+           ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1", ".htm": ".html", ".xhtml": ".html",
+           ".rake": ".rb", ".gemspec": ".rb", ".podspec": ".rb", ".ru": ".rb", ".thor": ".rb", ".jbuilder": ".rb", ".phtml": ".php", ".ksh": ".sh",
+           ".ino": ".cpp", ".inl": ".h", ".ipp": ".h", ".tcc": ".h", ".tpp": ".h"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}        # the output of a build is another matter: folders.py
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
 # "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
@@ -53,7 +49,7 @@ TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
 TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$|[._-][Tt]ests?\.psm?1$|(?:^|[._])tests?\.(?:html?|xhtml)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
-TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
+TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties|ftl)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
@@ -333,7 +329,7 @@ def _holds_code(folder) -> bool:
 
 def _walk(root, all_folders=False, aside=None):
     """Paths in the project, "/" between folders, outside SKIP_DIRS and, unless all_folders, outside the folders that hold no code of its own
-    (folders.py). aside: a set that receives the names of those where there was something to read."""
+    (folders.py). aside: receives the names of those where there was something to read, {"folders": set, "packages": set}."""
     folders = Folders()
     for dirpath, dirnames, filenames in os.walk(root):
         base = os.path.relpath(dirpath, root).replace(os.sep, "/")
@@ -343,7 +339,11 @@ def _walk(root, all_folders=False, aside=None):
                 folders.learn(base[:-1], read_text(os.path.join(dirpath, ".gitignore")))
             except OSError:
                 pass
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS or folders.brought_back(base + d)]
+        for d in [d for d in dirnames if d in SKIP_DIRS and not folders.brought_back(base + d)]:
+            dirnames.remove(d)
+            # by its name alone, when no .gitignore says that it holds dependencies: the report names it, in case it holds the project's own code
+            if aside is not None and not d.startswith(".") and folders.state(base + d) == "in" and _holds_code(os.path.join(dirpath, d)):
+                aside["packages"].add(base + d)
         if all_folders:
             yield from (base + n for n in filenames)
             continue
@@ -351,11 +351,11 @@ def _walk(root, all_folders=False, aside=None):
             if folders.reads(base + n):
                 yield base + n
             elif aside is not None and file_kind(n) in EXTENSIONS:
-                aside.add(folders.name(base[:-1]))
+                aside["folders"].add(folders.name(base[:-1]))
         for d in [d for d in dirnames if folders.state(base + d) == "aside"]:
             dirnames.remove(d)
-            if aside is not None and folders.name(base + d) not in aside and _holds_code(os.path.join(dirpath, d)):
-                aside.add(folders.name(base + d))
+            if aside is not None and folders.name(base + d) not in aside["folders"] and _holds_code(os.path.join(dirpath, d)):
+                aside["folders"].add(folders.name(base + d))
 
 
 def why_left_out(rel, include_tests=False, include_vendored=False):
@@ -369,22 +369,46 @@ def why_left_out(rel, include_tests=False, include_vendored=False):
 
 def iter_files(root, include_tests=False, include_vendored=False, all_folders=False):
     for rel in _walk(root, all_folders):
-        if file_kind(rel) in EXTENSIONS and not why_left_out(rel, include_tests, include_vendored):
-            yield os.path.join(root, rel)
+        kind = file_kind(rel)
+        if (kind in EXTENSIONS or kind in NAMELESS) and not why_left_out(rel, include_tests, include_vendored):
+            path = os.path.join(root, rel)
+            if kind in EXTENSIONS or kind_of(path) in EXTENSIONS:
+                yield path
 
 
 def left_out(root, include_tests=False, include_vendored=False, all_folders=False):
-    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number, "folders": [names]}."""
-    aside = set()
+    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number, "folders": [names], "packages": [names]}."""
+    aside = {"folders": set(), "packages": set()}
     n = Counter(why_left_out(rel, include_tests, include_vendored) for rel in _walk(root, all_folders, aside) if file_kind(rel) in EXTENSIONS)
-    out = {k: n[k] for k in ("tests", "vendored", "translations") if n[k]}
-    return {**out, "folders": sorted(aside - {None})} if aside - {None} else out
+    return {**{k: n[k] for k in ("tests", "vendored", "translations") if n[k]}, **{k: sorted(v - {None}) for k, v in aside.items() if v - {None}}}
 
 
 def unread_code(root, include_tests=False, include_vendored=False, all_folders=False):
     """Source files in a language the rules do not cover, as {language: number of files}, most numerous first."""
-    n = Counter(UNREAD[e] for e, rel in ((os.path.splitext(r.lower())[1], r) for r in _walk(root, all_folders)) if e in UNREAD and not why_left_out(rel, include_tests, include_vendored))
-    return dict(sorted(n.items(), key=lambda kv: (-kv[1], kv[0])))
+    return unread_files(root, include_tests, include_vendored, all_folders)[0]
+
+
+def unread_files(root, include_tests=False, include_vendored=False, all_folders=False):
+    """(unread_code(), what these files count for in the share of the code that was read)."""
+    n, weight = Counter(), 0
+    for rel in _walk(root, all_folders):
+        ext = os.path.splitext(rel.lower())[1]
+        if (ext in UNREAD or ext in NAMELESS) and not why_left_out(rel, include_tests, include_vendored):
+            path = os.path.join(root, rel)
+            language = UNREAD.get(ext if ext in UNREAD else kind_of(path))
+            if language:
+                n[language] += 1
+                weight += unread_weight(_size(path), language)
+    if n["Pascal"] and n["Puppet"]:                 # .pp is Pascal's too
+        n["Pascal"] += n.pop("Puppet")
+    return dict(sorted(((k, v) for k, v in n.items() if v), key=lambda kv: (-kv[1], kv[0]))), weight
+
+
+def _size(path) -> int:
+    try:
+        return os.path.getsize(path)
+    except OSError:                                 # a link to nowhere
+        return 0
 
 
 def file_kind(path: str) -> str:
@@ -399,6 +423,18 @@ def file_kind(path: str) -> str:
         return ".d.ts"
     ext = os.path.splitext(name)[1]
     return KNOWN_NAMES.get(name) or ALIASES.get(ext, ext)
+
+
+def kind_of(path: str) -> str:
+    """file_kind(), or for a file whose name says nothing what its first line says: ".sh" for #!/usr/bin/env bash."""
+    kind = file_kind(path)
+    if kind not in NAMELESS or not os.path.isfile(path):
+        return kind
+    try:
+        with open(path, "rb") as f:
+            return script_kind(f.read(HEAD).decode("utf-8-sig", errors="ignore").replace("\r\n", "\n")) or kind
+    except OSError:
+        return kind
 
 
 def strip_powershell(line: str, in_block: bool):
@@ -502,24 +538,30 @@ def read_text(path) -> str:
 
 def read_file(path, root, ignore=Ignore()):
     """(findings, what the project's list or a `pqc: ignore` comment takes out) for a file."""
+    return _read(path, root, ignore)[:2]
+
+
+def _read(path, root, ignore):
+    """read_file(), and what the file counts for in the share of the code that was read."""
     try:
         text = read_text(path)
     except OSError:
-        return [], []
+        return [], [], 0
     rel = os.path.relpath(path, root)
     lines = text.splitlines()
-    ext = file_kind(path)
+    ext = kind_of(path)
     entries = ignore.at(rel)
+    weight = read_weight(_size(path), ext, text)
 
     if (ext == ".ts" and QT_TS.match(text)) or (ext == ".json" and INVENTORY.match(text)):          # a Qt translation file, in XML: not TypeScript
-        return [], []
+        return [], [], 0
     hits = python_hits(text, entries) if ext == ".py" else None
     if hits is None:                      # regex (other languages or invalid Python)
         hits = regex_hits(lines, ext, entries)
     kept, out = settle(hits, lines, ignore.marks)
     raw = lambda n: lines[n - 1] if 0 < n <= len(lines) else ""
     return ([_finding(rule_id, rel, n, raw(n)) for rule_id, n in kept],
-            [dict(_finding(rule_id, rel, n, raw(n)), ignored_by=by) for rule_id, n, by in out])
+            [dict(_finding(rule_id, rel, n, raw(n)), ignored_by=by) for rule_id, n, by in out], weight)
 
 
 def code_lines(lines, ext):
@@ -612,16 +654,17 @@ def scan(root, include_tests=False, include_vendored=False):
 
 
 def scan_project(root, include_tests=False, include_vendored=False, ignore=Ignore(), all_folders=False):
-    """(number of files read, findings, findings taken out by the project's list or by a `pqc: ignore` comment)."""
-    findings, out, n_files = [], [], 0
+    """(number of files read, findings, findings taken out by the project's list or by a `pqc: ignore` comment, what the files count for: coverage.py)."""
+    findings, out, n_files, weight = [], [], 0, 0
     for path in iter_files(root, include_tests, include_vendored, all_folders):
         n_files += 1
-        kept, ignored = read_file(path, root, ignore)
+        kept, ignored, w = _read(path, root, ignore)
         findings += kept
         out += ignored
+        weight += w
     for xs in (findings, out):
         xs.sort(key=lambda f: (RISK_ORDER[f["risk"]], f["file"], f["line"]))
-    return n_files, findings, out
+    return n_files, findings, out, weight
 
 
 # ---------------------------------------------------------------- Score
@@ -646,18 +689,41 @@ def grade(score):
 
 
 # ---------------------------------------------------------------- Report
-SHOWN_FOLDERS = 4
+SHOWN_FOLDERS, SHOWN_LANGUAGES = 4, 8
 
 
 def unread_text(unread):
     """"Dart (120), Scala (3)"."""
-    return ", ".join(f"{k} ({v})" for k, v in (unread or {}).items())
+    return ", ".join([f"{k} ({v})" for k, v in (unread or {}).items()][:SHOWN_LANGUAGES]) + ("…" if len(unread or {}) > SHOWN_LANGUAGES else "")
+
+
+def read_note(unread, part=None, partial=False, scored=True, say=t, language=None):
+    """What the report says of the code that was not read: the share that was, when it is known, and the languages of the rest. "" when all of it was read."""
+    if not unread and not (partial and scored):
+        return ""
+    out = []
+    if scored:                                      # without a score, that no file was read is already said
+        if part is not None:
+            x = share_text(part, language or lang())
+            out.append(say("md_partial", x=x) if partial else say("md_share", x=x[:1].upper() + x[1:]))
+        elif partial:
+            out.append(say("md_nocode"))
+    if unread:
+        out.append(say("md_unread", x=unread_text(unread)))
+        if scored:
+            out.append(say("md_silent_most" if partial else "md_silent"))
+    return "> " + ("" if scored and part is not None and part >= NEARLY_ALL else "⚠️ ") + " ".join(out) + "\n"
+
+
+def plain(line):
+    """A line of the Markdown report as the terminal shows it."""
+    return line.strip("> \n").replace("⚠️ ", "").replace("`", "").replace("**", "")
 
 
 def left_text(left):
     """"24 test files (`--include-tests` reads them), 3 translation files, 2 folders set aside by `.gitignore` or by their name (`dist`, `web/out`; …)"."""
     names = lambda v: ", ".join(md_code(x) for x in v[:SHOWN_FOLDERS]) + ("…" if len(v) > SHOWN_FOLDERS else "")
-    return ", ".join(t("md_left_folders", n=len(v), x=names(v)) if k == "folders" else t("md_left_" + k, n=v) for k, v in (left or {}).items())
+    return ", ".join(t("md_left_" + k, n=len(v), x=names(v)) if isinstance(v, list) else t("md_left_" + k, n=v) for k, v in (left or {}).items())
 
 
 def md_text(s):
@@ -683,13 +749,14 @@ def ignored_md(ignored):
     return out
 
 
-def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=None):
+def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=None, part=None, partial=False):
     counts = Counter(f["risk"] for f in findings)
+    note = read_note(unread, part, partial, score is not None)
     out = [
         t("md_title", name=os.path.basename(os.path.abspath(root))),
         t("md_generated", date=date.today().isoformat(), files=n_files),
-        t("md_score", score=score, grade=grade(score)) if score is not None else t("md_noscore"),
-    ] + ([t("md_unread", x=unread_text(unread))] if unread else []) + ([t("md_left", x=left_text(left))] if left else []) + [
+        t("md_score", score=score, grade=grade(score), most=t("md_most") if partial else "") if score is not None else t("md_noscore"),
+    ] + ([note] if note else []) + ([t("md_left", x=left_text(left))] if left else []) + [
         t("md_table"), "|---|---|",
     ]
     for risk in (CRITICAL, HIGH, MEDIUM, INFO):
@@ -713,8 +780,9 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=
 
 def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, certs=True, include_vendored=False, ignore=True, all_folders=False):
     listed = load_ignore(path) if ignore else EVERYTHING
-    n_files, findings, taken_out = scan_project(path, include_tests, include_vendored, listed, all_folders)
-    unread, left = (f(path, include_tests, include_vendored, all_folders) for f in (unread_code, left_out))
+    n_files, findings, taken_out, code = scan_project(path, include_tests, include_vendored, listed, all_folders)
+    (unread, more), left = (f(path, include_tests, include_vendored, all_folders) for f in (unread_files, left_out))
+    part, partial = share(code, more, left)                     # of the code, that was read; too small for the score to speak for the project
     ignored = ignored_summary(listed, taken_out, path)
     score = readiness_score(findings) if n_files else None       # no file read: no score, rather than a misleading 100/100
     mark = grade(score) if n_files else None
@@ -727,26 +795,27 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
         from .certs import scan_certificates, to_markdown as certs_markdown
         certificates = scan_certificates(path)
     with open(out + ".json", "w", encoding="utf-8") as f:
-        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "unread": unread, "left_out": left, "ignored": ignored,
+        json.dump({"target": path, "files_scanned": n_files, "score": score, "grade": mark, "read_share": part, "partial": partial, "unread": unread, "left_out": left, "ignored": ignored,
                    "findings": findings, "dependencies": dependencies, "certificates": certificates}, f, ensure_ascii=False, indent=2)
     with open(out + ".md", "w", encoding="utf-8") as f:
-        f.write(to_markdown(path, n_files, findings, score, unread, left, ignored) + (deps_markdown(dependencies) if dependencies else "")
+        f.write(to_markdown(path, n_files, findings, score, unread, left, ignored, part, partial) + (deps_markdown(dependencies) if dependencies else "")
                 + (certs_markdown(certificates) if certificates else ""))
     if cbom:
         from .cbom import write as write_cbom
-        write_cbom(out + ".cdx.json", path, findings, score, mark, dependencies, certificates, ignored)
+        write_cbom(out + ".cdx.json", path, findings, score, mark, dependencies, certificates, ignored, part, partial)
     if sarif:
         from .sarif import write as write_sarif
         write_sarif(out + ".sarif", path, findings)
-    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=mark) if n_files else t("scan_noscore", path=path))
-    if unread:
-        print(t("scan_unread", x=unread_text(unread)))
+    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=mark, most=t("md_most") if partial else "") if n_files else t("scan_noscore", path=path))
+    note = read_note(unread, part, partial, bool(n_files))
+    if note:
+        print(plain(note))
     if left:
-        print(t("md_left", x=left_text(left)).strip("> \n").replace("`", ""))
+        print(plain(t("md_left", x=left_text(left))))
     if ignored_rows(ignored):
         print(t("scan_ignored", x=", ".join(f"{t('md_ignored_lines').replace('`', '') if label == MARK else label} ({n})" for label, n, _ in ignored_rows(ignored))))
     for n, text in ignored.get("wrong", []):
-        print(t("md_ignored_wrong", n=n, x=text[:120]).replace("`", ""))
+        print(plain(t("md_ignored_wrong", n=n, x=text[:120])))
     print(f"-> {out}.json / {out}.md" + (f" / {out}.cdx.json (CycloneDX 1.6 CBOM)" if cbom else "")
           + (f" / {out}.sarif (GitHub code scanning)" if sarif else ""))
     return score

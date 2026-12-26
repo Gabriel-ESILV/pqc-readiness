@@ -321,6 +321,8 @@ CIPHERS = re.compile(r"cipher|encrypt|decrypt", re.IGNORECASE)
 CIPHERS_HERE = "␞"
 # EasyRSA is a tool that manages certificates: EasyRSAReqCity is a city. EasyRSAKeySize is about its keys
 EASY_RSA = re.compile(r"easy[-_]?rsa(?![-_]?key)", re.IGNORECASE)
+# …and so is debhelper, which builds Debian's packages: DH_VERBOSE=1
+DEBHELPER = re.compile(r"(?<![A-Za-z0-9])DH_(?:VERBOSE|QUIET|COMPAT|OPTIONS|NO_ACT|ALWAYS_EXCLUDE|EXTRA_ADDONS|MISSING)(?![A-Za-z0-9])")
 # a version number: 2.5.0-rc4, v5rc4, Updates_2_5_0_rc4
 RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]?\d+(?![0-9])", re.IGNORECASE)
 # What a list rules out is not used: HIGH:!aNULL:!MD5, NORMAL:-ARCFOUR-128, sshd's "Ciphers -arcfour*,3des-cbc" (the dash is for the whole list),
@@ -339,8 +341,8 @@ LISTED = re.compile(FORBIDDEN + r"[^\n;]*(?:[\[({:=][ \t]*" + _REMARK + r"(?:\n[
 
 
 def allowed(line: str) -> str:
-    """Without the version numbers, a tool named after RSA and what a list of ciphers rules out."""
-    return RULED_OUT.sub("_", RELEASE.sub("_", EASY_RSA.sub("_", line)))
+    """Without the version numbers, the tools named like an algorithm and what a list of ciphers rules out."""
+    return RULED_OUT.sub("_", RELEASE.sub("_", DEBHELPER.sub("_", EASY_RSA.sub("_", line))))
 
 
 def without_lists(text: str) -> str:

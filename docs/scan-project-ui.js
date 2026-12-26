@@ -7,6 +7,7 @@
   const box = document.getElementById("projet");
   if (!box) return;
   const FR = document.documentElement.lang === "fr", LG = FR ? "fr" : "en";
+  const some = (names) => names.slice(0, 4).join(", ") + (names.length > 4 ? "…" : "");
   const L = FR ? {
     old: "Ce navigateur est trop ancien pour le scanner de la page : il faut Chrome 90, Firefox 88 ou Safari 16.4 au minimum. L'outil en ligne de commande fonctionne partout avec Python 3.10 ou plus.",
     reading: (i, n) => `Lecture de ${i} fichier${n > 1 ? "s" : ""} sur ${n}…`, selection: "sélection",
@@ -19,12 +20,12 @@
     certsCols: ["Risque", "Sujet", "Clé", "Valide jusqu'au", "À savoir", "Fichier"], privKey: "Clé privée",
     st: { upgrade: "À mettre à jour", classical: "Classique uniquement", check: "À vérifier", ready: "Prêt", pqc: "Post-quantique" },
     left: { tests: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de test laissé${n > 1 ? "s" : ""} de côté`, vendored: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de code tiers recopié laissé${n > 1 ? "s" : ""} de côté`, translations: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de traduction laissé${n > 1 ? "s" : ""} de côté`,
-      folders: (x) => ` · ${x.length} dossier${x.length > 1 ? "s" : ""} non lu${x.length > 1 ? "s" : ""}, d'après .gitignore ou ${x.length > 1 ? "leur" : "son"} nom : ${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""}` },
+      folders: (x) => ` · ${x.length} dossier${x.length > 1 ? "s" : ""} non lu${x.length > 1 ? "s" : ""}, d'après .gitignore ou ${x.length > 1 ? "leur" : "son"} nom : ${some(x)}`,
+      packages: (x) => ` · ${x.length} dossier${x.length > 1 ? "s" : ""} de paquets installés non lu${x.length > 1 ? "s" : ""} : ${some(x)}` },
     ignored: (n) => ` · ${n} ignoré${n > 1 ? "s" : ""} à la demande du projet`, lines: "lignes marquées pqc: ignore",
     ignNow: (n, x) => `${n} résultat${n > 1 ? "s" : ""} non compté${n > 1 ? "s" : ""} : ${x}.`, ignWhy: "Ajoutez la raison après les deux-points : elle figure dans les rapports.",
     ignWrong: (n) => `Ligne ${n} non comprise : écrivez « nom: raison », ou « nom in dossier/: raison ».`, ignFound: "La liste pqc-ignore.txt de ce projet est appliquée.",
     chip: (w, n) => `${w} ${n} résultat${n > 1 ? "s" : ""}, ne pas compter`, seen: (n) => (n > 1 ? `Vérifier les ${n} lignes qui ne sont plus comptées` : "Vérifier la ligne qui n'est plus comptée"), moreLines: (n) => `… et ${n} autre${n > 1 ? "s" : ""} ligne${n > 1 ? "s" : ""} dans ce fichier`,
-    unread: (x) => `Non lus, les règles ne couvrent pas ces langages (fichiers) : ${x}. Le score ne dit rien d'eux.`,
     skipped: (n) => ` · ${n} fichier${n > 1 ? "s" : ""} de plus de 1 Mo ignoré${n > 1 ? "s" : ""}`,
     clean: "Aucune cryptographie vulnérable trouvée dans ces fichiers.",
     more: (n) => `… et ${n} autre${n > 1 ? "s" : ""} fichier${n > 1 ? "s" : ""}, tous dans le rapport JSON.`,
@@ -43,12 +44,12 @@
     certsCols: ["Risk", "Subject", "Key", "Valid until", "To know", "File"], privKey: "Private key",
     st: { upgrade: "Upgrade", classical: "Classical only", check: "Check", ready: "Ready", pqc: "Post-quantum" },
     left: { tests: (n) => ` · ${n} test file${n > 1 ? "s" : ""} left out`, vendored: (n) => ` · ${n} file${n > 1 ? "s" : ""} of copied third-party code left out`, translations: (n) => ` · ${n} translation file${n > 1 ? "s" : ""} left out`,
-      folders: (x) => ` · ${x.length} folder${x.length > 1 ? "s" : ""} not read, going by .gitignore or ${x.length > 1 ? "their" : "its"} name: ${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""}` },
+      folders: (x) => ` · ${x.length} folder${x.length > 1 ? "s" : ""} not read, going by .gitignore or ${x.length > 1 ? "their" : "its"} name: ${some(x)}`,
+      packages: (x) => ` · ${x.length} folder${x.length > 1 ? "s" : ""} of installed packages not read: ${some(x)}` },
     ignored: (n) => ` · ${n} ignored at the project's request`, lines: "lines marked pqc: ignore",
     ignNow: (n, x) => `${n} finding${n > 1 ? "s" : ""} not counted: ${x}.`, ignWhy: "Add the reason after the colon: it appears in the reports.",
     ignWrong: (n) => `Line ${n} not understood: write “name: reason”, or “name in folder/: reason”.`, ignFound: "This project's pqc-ignore.txt is applied.",
     chip: (w, n) => `${w} ${n} finding${n === 1 ? "" : "s"}, do not count`, seen: (n) => (n > 1 ? `Check the ${n} lines no longer counted` : "Check the line no longer counted"), moreLines: (n) => `… and ${n} more line${n > 1 ? "s" : ""} in this file`,
-    unread: (x) => `Not read, the rules do not cover these languages (files): ${x}. The score says nothing about them.`,
     skipped: (n) => ` · ${n} file${n > 1 ? "s" : ""} over 1 MB skipped`,
     clean: "No vulnerable cryptography found in these files.",
     more: (n) => `… and ${n} more file${n > 1 ? "s" : ""}, all in the JSON report.`,
@@ -95,9 +96,9 @@
       const rel = path + e.name;
       if (e.isFile) { const file = await fileOf(e); if (file) acc.push({ rel, file }); }
       else if (e.isDirectory && PQCProject.enter(e.name, rel, acc.known)) await walk(await readDir(e), rel + "/", acc);
-      else if (e.isDirectory && !PQCProject.never(e.name)) {
-        const name = acc.known.name(rel);
-        if (name && !acc.notEntered.includes(name) && await holdsCode(e)) acc.notEntered.push(name);
+      else if (e.isDirectory) {
+        const pack = PQCProject.never(e.name), name = pack ? PQCProject.packages(rel, acc.known) : acc.known.name(rel), names = acc.notEntered[pack ? "packages" : "folders"];
+        if (name && !names.includes(name) && await holdsCode(e)) names.push(name);
       }
     }
   }
@@ -105,7 +106,7 @@
     const entries = [...(dt.items || [])].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
     if (!entries.length) return fromInput(dt.files);
     const one = entries.length === 1 && entries[0].isDirectory;      // one folder: paths are relative to it, like `pqc scan folder`
-    const acc = Object.assign([], { known: new PQCProject.Folders(), notEntered: [] });
+    const acc = Object.assign([], { known: new PQCProject.Folders(), notEntered: { folders: [], packages: [] } });
     await walk(one ? await readDir(entries[0]) : entries, "", acc);
     return Object.assign(acc.map((x) => ({ top: one ? entries[0].name : "", ...x })), { notEntered: acc.notEntered });
   }
@@ -118,6 +119,11 @@
     const top = items.length && items.every((x) => x.top && x.top === items[0].top) ? items[0].top : L.selection;
     const gitignores = await Promise.all(items.filter((x) => isGitignore(x.rel) && x.file.size <= 1e6).map(async (x) => ({ rel: x.rel, text: PQCProject.decode(await x.file.arrayBuffer().catch(() => new ArrayBuffer(0))) })));
     const known = PQCProject.folders(gitignores);
+    // a script without an extension says in its first line what it is written in
+    await Promise.all(items.filter((x) => x.file.size && PQCProject.nameless(x.rel, tests, known)).map(async (x) => {
+      const kind = PQCProject.scriptKind(PQCProject.decode(await x.file.slice(0, PQCProject.HEAD).arrayBuffer().catch(() => new ArrayBuffer(0))));
+      if (kind) known.kinds.set(x.rel, kind);
+    }));
     const picked = items.filter((x) => PQCProject.keep(x.rel, tests, known));
     big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES).length;
     const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);
@@ -134,15 +140,15 @@
         if (performance.now() - shown > 120) { status.textContent = L.reading(k, all); shown = performance.now(); await new Promise((r) => setTimeout(r)); }
         try {
           if (binary) dest.push({ rel: it.rel, bytes: new Uint8Array(await it.file.arrayBuffer()) });
-          else { const f = { rel: it.rel, text: PQCProject.decode(await it.file.arrayBuffer()) }; dest.push(dest === files ? PQCProject.read(f) : f); }
+          else { const f = { rel: it.rel, text: PQCProject.decode(await it.file.arrayBuffer()), size: it.file.size, kind: PQCProject.kindOf(it.rel, known) }; dest.push(dest === files ? PQCProject.read(f) : f); }
         } catch (_) { /* unreadable: left out, like an OSError in the tool */ }
       }
     }
     let text = null;
     if (own) try { text = await own.file.text(); } catch (_) { /* unreadable: no list */ }
     busy = false;
-    const rels = items.map((x) => x.rel), unread = PQCProject.unreadCode(rels, tests, known), others = Object.keys(unread).length ? " " + L.unread(PQCProject.unreadText(unread)) : "";
-    if (!files.length && !manifests.length && !certFiles.length) { status.textContent = L.none + others + (big ? L.skipped(big) : ""); last = null; return; }
+    const rels = items.map((x) => x.rel), unread = PQCProject.unreadFiles(items.map((x) => ({ rel: x.rel, size: x.file.size })), tests, known);
+    if (!files.length && !manifests.length && !certFiles.length) { status.innerHTML = esc(L.none) + " " + said({ unread: unread.unread, score: null }) + esc(big ? L.skipped(big) : ""); last = null; return; }
     if (text !== null || !last || last.target !== top) list.value = text || "";          // the same folder again (tests included…): keep what was typed
     code = files; found = text !== null;
     last = PQCProject.report(top, files, LG, manifests, certFiles, unread, PQCProject.leftOut(rels, tests, known, items.notEntered), undefined, names());
@@ -241,15 +247,19 @@
     template().catch(() => {});                       // ready before the click
   }
 
+  /** What the report says of the code that was not read (a line of the Markdown report). */
+  const said = (rep) => esc(PQCProject.note(rep, LG).replace(/^> |\n$/g, "")).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
   function renderScore() {
     const g = $("pGrade"), rep = last, ignored = rep.ignored.findings ? rep.ignored.findings.length : 0;
     g.textContent = rep.grade || "–";
-    g.style.color = rep.score === null ? "var(--ink-2)" : rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
-    $("pScore").textContent = `${rep.score === null ? "–" : rep.score}/100`;
+    // a good grade on a small part of the project is not a good grade: no green then
+    g.style.color = rep.score === null || (rep.partial && rep.score >= 75) ? "var(--ink-2)" : rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
+    $("pScore").textContent = `${rep.score === null ? "–" : PQCProject.most(rep, LG) + rep.score}/100`;
     const crit = rep.findings.filter((f) => f.risk === "CRITICAL").length;
     const act = rep.dependencies.filter((d) => d.status === "upgrade" || d.status === "classical").length;
     $("pSummary").textContent = L.summary(rep.files_scanned, rep.findings.length, crit) + (ignored ? L.ignored(ignored) : "") + (act ? L.depsAct(act) : "") + Object.entries(rep.left_out).map(([k, n]) => L.left[k](n)).join("") + (big ? L.skipped(big) : "");
-    $("pUnread").textContent = Object.keys(rep.unread).length ? "⚠️ " + L.unread(PQCProject.unreadText(rep.unread)) : "";
+    $("pUnread").innerHTML = said(rep);
     $("pName").textContent = rep.target;
   }
 

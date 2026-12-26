@@ -58,7 +58,7 @@ def _pqc_profile(snippets):
     return name, "signature", ["sign", "verify", "keygen"], level, None
 
 
-def build(target, findings, score, grade, dependencies=(), certificates=(), ignored=None):
+def build(target, findings, score, grade, dependencies=(), certificates=(), ignored=None, share=None, partial=False):
     groups = {}
     for f in findings:
         groups.setdefault(f["rule"], []).append(f)
@@ -99,16 +99,19 @@ def build(target, findings, score, grade, dependencies=(), certificates=(), igno
                                       "externalReferences": [{"type": "vcs", "url": "https://github.com/Gabriel-ESILV/pqc-readiness"}]}]},
             "component": {"type": "application", "bom-ref": "target", "name": str(target)},
             "properties": ([] if score is None else [{"name": "pqc-readiness:score", "value": str(score)}, {"name": "pqc-readiness:grade", "value": grade}])
+                          + ([] if share is None or score is None else [{"name": "pqc-readiness:read-share", "value": str(share)}])
                           # what the project asked to leave out of this inventory, with its reason
                           + [{"name": "pqc-readiness:ignored", "value": f"{label} ({n})" + (f": {reason}" if reason else "")} for label, n, reason in ignored_rows(ignored or {})],
         },
         "components": components + (cbom_components(dependencies) if dependencies else [])
                       + (cert_components(certificates) if certificates else []),
+        # an inventory of less than half of the code says so where the format provides for it
+        **({"compositions": [{"aggregate": "incomplete", "assemblies": ["target"]}]} if partial else {}),
     }
 
 
-def write(path, target, findings, score, grade, dependencies=(), certificates=(), ignored=None):
-    bom = build(target, findings, score, grade, dependencies, certificates, ignored)
+def write(path, target, findings, score, grade, dependencies=(), certificates=(), ignored=None, share=None, partial=False):
+    bom = build(target, findings, score, grade, dependencies, certificates, ignored, share, partial)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=2)
     return bom
