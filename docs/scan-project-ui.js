@@ -120,10 +120,13 @@
     const gitignores = await Promise.all(items.filter((x) => isGitignore(x.rel) && x.file.size <= 1e6).map(async (x) => ({ rel: x.rel, text: PQCProject.decode(await x.file.arrayBuffer().catch(() => new ArrayBuffer(0))) })));
     const known = PQCProject.folders(gitignores);
     // a script without an extension says in its first line what it is written in
-    await Promise.all(items.filter((x) => x.file.size && PQCProject.nameless(x.rel, tests, known)).map(async (x) => {
-      const kind = PQCProject.scriptKind(PQCProject.decode(await x.file.slice(0, PQCProject.HEAD).arrayBuffer().catch(() => new ArrayBuffer(0))));
-      if (kind) known.kinds.set(x.rel, kind);
-    }));
+    const bare = items.filter((x) => x.file.size && PQCProject.nameless(x.rel, tests, known));
+    for (let i = 0; i < bare.length; i += 500) {
+      await Promise.all(bare.slice(i, i + 500).map(async (x) => {
+        const kind = PQCProject.scriptKind(PQCProject.decode(await x.file.slice(0, PQCProject.HEAD).arrayBuffer().catch(() => new ArrayBuffer(0))));
+        if (kind) known.kinds.set(x.rel, kind);
+      }));
+    }
     const picked = items.filter((x) => PQCProject.keep(x.rel, tests, known));
     big = picked.filter((x) => x.file.size > PQCProject.MAX_BYTES).length;
     const byRel = (a, b) => (a.rel < b.rel ? -1 : 1);

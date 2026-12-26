@@ -1,4 +1,5 @@
 """The share of a project's code that was read (pqc/coverage.py): what counts, what the reports say of the rest, and the same answers in the page."""
+import csv
 import json
 import os
 import random
@@ -262,6 +263,17 @@ def test_one_file_is_singular(tmp_path, capsys, lang, said, left):
         assert ("2 files | 0 findings |" if lang == "en" else "2 fichiers | 0 constat |") in capsys.readouterr().out
     finally:
         set_lang("en")
+
+
+def test_the_published_figures():
+    """What the site and the notes say of the 40 projects is what their table holds."""
+    rows = [(float(r["read_share"]), float(r["linguist_share"]), r["grade_before"]) for r in csv.DictReader(open(os.path.join(ROOT, "bench", "real_code", "shares.csv"), encoding="utf-8"))]
+    small, gaps = [r[2] for r in rows if r[0] < C.PARTIAL], sorted(abs(a - b) for a, b, _ in rows)
+    assert len(rows) == 40 and len(small) == 27 and [small.count(g) for g in ("A", "B", "")] == [19, 7, 1]
+    assert sum((a < 0.5) == (b < 0.5) for a, b, _ in rows) == 39 and round((gaps[19] + gaps[20]) / 2, 4) == 0.0135 and sum(g > 0.1 for g in gaps) == 4
+    read = lambda *p: open(os.path.join(ROOT, *p), encoding="utf-8").read()
+    assert "27 were in that case and 26 of them had an A or a B" in read("docs", "index.html") and "39 of the 40 projects are on the right side" in read("docs", "index.html")
+    assert "27 étaient dans ce cas et 26 d'entre eux avaient un A ou un B" in read("docs", "fr", "index.html") and "39 des 40 projets sont classés du bon côté" in read("docs", "fr", "index.html")
 
 
 # ---------------------------------------------------------------- the page

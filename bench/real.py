@@ -80,7 +80,7 @@ def folder(p):
 
 def in_scope(rel):
     """Does `pqc scan` read this file by default?"""
-    return S.file_kind(rel) in S.EXTENSIONS and not S.why_left_out(rel)
+    return (S.file_kind(rel) in S.EXTENSIONS or S.file_kind(rel) in S.NAMELESS) and not S.why_left_out(rel)         # a script without an extension: drawn only if it was read
 
 
 def fetch(judged=False):
@@ -134,7 +134,7 @@ def scan(p, candidates=False):
         if not candidates:
             continue
         lines = S.read_text(path).splitlines()
-        ext, block = S.file_kind(path), False
+        ext, block = S.kind_of(path), False
         page = ext == ".html"                                    # a page: comments included, since // and /* open nothing in its text
         ext = ".ts" if ext in S.markup.KINDS else ext            # every line of a component, text included: what markup.py sets aside must be seen here
         for i, raw in enumerate(lines, 1):
