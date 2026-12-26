@@ -11,6 +11,7 @@ issues it, not by the code.
 import datetime as dt
 import os
 import re
+import warnings
 
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
@@ -173,7 +174,9 @@ def scan_certificates(root, now=None):
                 continue
             path = os.path.join(dirpath, fn)
             try:
-                out += read_file(path, os.path.relpath(path, root).replace(os.sep, "/"), now)
+                with warnings.catch_warnings():              # a certificate out of the ordinary (an old test root) is for the report, not for the terminal
+                    warnings.simplefilter("ignore")
+                    out += read_file(path, os.path.relpath(path, root).replace(os.sep, "/"), now)
             except OSError:
                 continue
     return out

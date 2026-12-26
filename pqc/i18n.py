@@ -32,7 +32,9 @@ def pick(d):
 
 
 def t(key, **kw) -> str:
-    return pick(MSG[key]).format(**kw)
+    """The message in the current language; for one ("1 file") the text of key_1, when there is one. In French, zero is singular too."""
+    one = kw.get("n") == 1 or (kw.get("n") == 0 and _lang == "fr")
+    return pick(MSG[key + "_1" if one and key + "_1" in MSG else key]).format(**kw)
 
 
 def add_lang_arg(p):
@@ -59,20 +61,28 @@ MSG = {
     "scan_sarif": {"en": "also export SARIF 2.1.0 for GitHub code scanning (<out>.sarif)", "fr": "exporter aussi un SARIF 2.1.0 pour GitHub code scanning (<out>.sarif)"},
     "scan_min": {"en": "exit with code 1 if the score is lower (useful in CI)", "fr": "code de sortie 1 si le score est inférieur (utile en CI)"},
     "scan_noscore": {"en": "No score: no file that pqc reads was found in {path}", "fr": "Pas de score : aucun fichier que pqc lit n'a été trouvé dans {path}"},
-    "scan_summary": {"en": "{files} files | {n} findings | PQC score {most}{score}/100 (grade {grade})",
-                     "fr": "{files} fichiers | {n} constats | score PQC {most}{score}/100 (note {grade})"},
+    "scan_files": {"en": "{n} files", "fr": "{n} fichiers"}, "scan_files_1": {"en": "{n} file", "fr": "{n} fichier"},
+    "scan_found": {"en": "{n} findings", "fr": "{n} constats"}, "scan_found_1": {"en": "{n} finding", "fr": "{n} constat"},
+    "scan_score": {"en": "PQC score {most}{score}/100 (grade {grade})", "fr": "score PQC {most}{score}/100 (note {grade})"},
     "scan_nodeps": {"en": "Do not read the dependency manifests (requirements.txt, package.json, go.mod, pom.xml...)", "fr": "Ne pas lire les manifestes de dépendances (requirements.txt, package.json, go.mod, pom.xml...)"},
     "scan_nocerts": {"en": "Do not look for certificates and private keys (.pem, .crt, .cer, .der, .key)", "fr": "Ne pas chercher les certificats et clés privées (.pem, .crt, .cer, .der, .key)"},
     "md_title": {"en": "# Post-quantum readiness report — `{name}`", "fr": "# Rapport de maturité post-quantique — `{name}`"},
-    "md_generated": {"en": "_Generated on {date} — {files} files analysed_\n", "fr": "_Généré le {date} — {files} fichiers analysés_\n"},
+    "md_generated": {"en": "_Generated on {date} — {n} files analysed_\n", "fr": "_Généré le {date} — {n} fichiers analysés_\n"},
+    "md_generated_1": {"en": "_Generated on {date} — {n} file analysed_\n", "fr": "_Généré le {date} — {n} fichier analysé_\n"},
     "md_noscore": {"en": "## PQC readiness score: **none**, no file that pqc reads was found\n", "fr": "## Score de maturité PQC : **aucun**, aucun fichier que pqc lit n'a été trouvé\n"},
     "md_left": {"en": "> Left out: {x}.\n", "fr": "> Laissés de côté : {x}.\n"},
     "md_left_tests": {"en": "{n} test files (`--include-tests` reads them)", "fr": "{n} fichiers de test (`--include-tests` les lit)"},
+    "md_left_tests_1": {"en": "{n} test file (`--include-tests` reads it)", "fr": "{n} fichier de test (`--include-tests` le lit)"},
     "md_left_vendored": {"en": "{n} files of copied third-party code (`--include-vendored` reads them)", "fr": "{n} fichiers de code tiers recopié (`--include-vendored` les lit)"},
+    "md_left_vendored_1": {"en": "{n} file of copied third-party code (`--include-vendored` reads it)", "fr": "{n} fichier de code tiers recopié (`--include-vendored` le lit)"},
     "md_left_translations": {"en": "{n} translation files", "fr": "{n} fichiers de traduction"},
+    "md_left_translations_1": {"en": "{n} translation file", "fr": "{n} fichier de traduction"},
     "md_left_folders": {"en": "{n} folders set aside by `.gitignore` or by their name ({x}; `--all-folders` reads them)", "fr": "{n} dossiers écartés par `.gitignore` ou par leur nom ({x} ; `--all-folders` les lit)"},
+    "md_left_folders_1": {"en": "{n} folder set aside by `.gitignore` or by its name ({x}; `--all-folders` reads it)", "fr": "{n} dossier écarté par `.gitignore` ou par son nom ({x} ; `--all-folders` le lit)"},
     "md_left_packages": {"en": "{n} folders of installed packages, going by their name ({x}; to be scanned on their own if they hold your code)",
                          "fr": "{n} dossiers de paquets installés, d'après leur nom ({x} ; à scanner à part s'ils contiennent votre code)"},
+    "md_left_packages_1": {"en": "{n} folder of installed packages, going by its name ({x}; to be scanned on its own if it holds your code)",
+                           "fr": "{n} dossier de paquets installés, d'après son nom ({x} ; à scanner à part s'il contient votre code)"},
     "md_ignored": {"en": "\n| Ignored by this project, not counted | Findings | Reason |", "fr": "\n| Ignoré par ce projet, non compté | Constats | Raison |"},
     "md_ignored_lines": {"en": "lines marked `pqc: ignore`", "fr": "lignes marquées `pqc: ignore`"},
     "md_ignored_online": {"en": "on each line", "fr": "sur chaque ligne"},

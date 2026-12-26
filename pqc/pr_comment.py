@@ -166,7 +166,7 @@ def render(report, cbom_name=None, run_url=None, max_lines=3, base=None):
     head += _not_counted(report)
     d = diff(base, report) if base is not None else None
     if d:
-        delta = 0 if None in d["score"] or d["ignored"] or d["restored"] else d["score"][1] - d["score"][0]     # no arrow when the list itself changed: said below
+        delta = 0 if None in d["score"] or d["ignored"] or d["restored"] or d["shares"] else d["score"][1] - d["score"][0]     # no arrow when the list itself or the part that was read changed: said below
         if delta:
             head = head.replace("**\n\n", f"** {'▲' if delta > 0 else '▼'} {abs(delta)} vs the base branch\n\n", 1)
         head += "\n".join(_diff_md(d)) + "\n"

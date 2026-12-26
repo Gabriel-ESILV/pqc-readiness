@@ -112,7 +112,7 @@ def test_a_pipe_or_a_broken_link_does_not_block_the_scan(tmp_path):
     os.mkfifo(tmp_path / "p" / "pipe")
     os.symlink("nowhere", tmp_path / "p" / "run")
     os.symlink("nowhere.dart", tmp_path / "p" / "b.dart")
-    assert S.scan(str(tmp_path / "p")) == (1, []) and S.unread_files(str(tmp_path / "p")) == ({"Dart": 1}, 0)
+    assert S.scan(str(tmp_path / "p")) == (1, []) and S.unread_files(str(tmp_path / "p")) == ({"Dart": 1}, 1)
 
 
 def test_other_names_of_the_same_languages(tmp_path):
@@ -135,12 +135,12 @@ def test_what_files_count_for(tmp_path):
     page = "<html><body>RSA and MD5\n<script>abc</script><SCRIPT src='x'>de</SCRIPT></body> <script>never closed"
     assert w(len(page), ".html", page) == 5 and w(9, ".html", "<p>text</p>") == 0 and w(9, ".html", "<script src") == 0
     u = C.unread_weight
-    assert u(500, "Dart") == 500 and u(500, "ERB") == 125 and u(10 ** 9, "SQL") == C.CAP // 4 and u(10 ** 9, "Dart") == C.CAP and u(3, "SQL") == 0
-    assert C.share(10, 0, {}) == (1.0, False) and C.share(1, 1, {}) == (0.5, False) and C.share(499, 501, {}) == (0.499, True) and C.share(0, 7, {}) == (0.0, True)
+    assert u(500, "Dart") == 500 and u(500, "ERB") == 125 and u(10 ** 9, "SQL") == C.CAP // 4 and u(10 ** 9, "Dart") == C.CAP and u(3, "SQL") == u(0, "Dart") == 1
+    assert C.share(10, 0, {}) == (1.0, False) and C.share(1, 1, {}) == (0.5, False) and C.share(4999, 5001, {}) == (0.499, True) and C.share(0, 7, {}) == (0.0, True) and C.share(10 ** 6, 1, {}) == (0.999, False)
     # nothing to weigh: no code at all, or none but in what was left out
     assert C.share(0, 0, {}) == (None, False) == C.share(0, 0, {"translations": 3}) and all(C.share(0, 0, {k: 1}) == (None, True) for k in ("tests", "vendored", "folders", "packages"))
     texts = {0.0: ("less than 1%", "moins de 1\u00a0%"), 0.009: ("less than 1%", "moins de 1\u00a0%"), 0.01: ("1%", "1\u00a0%"), 0.167: ("16%", "16\u00a0%"), 0.499: ("49%", "49\u00a0%"), 0.29: ("29%", "29\u00a0%"),
-             0.999: ("99%", "99\u00a0%"), 1.0: ("more than 99%", "plus de 99\u00a0%")}
+             0.999: ("99%", "99\u00a0%"), 1.0: ("100%", "100\u00a0%")}
     assert {k: tuple(C.share_text(k, l) for l in ("en", "fr")) for k in texts} == texts
 
 
@@ -187,7 +187,7 @@ def test_most_of_the_code_read_or_nearly_all(tmp_path):
     note = lambda part, partial=False, unread={"Dart": 3}, **more: S.read_note(unread, part, partial, **more)
     assert note(0.65) == "> ⚠️ 65% of the code was read. The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"
     assert note(0.9) == "> 90% of the code was read. The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"
-    assert note(1.0).startswith("> More than 99% of the code was read. ") and note(0.001, True).startswith("> ⚠️ **Partial result: less than 1% of the code was read.** ")
+    assert note(0.999).startswith("> 99% of the code was read. ") and note(0.001, True).startswith("> ⚠️ **Partial result: less than 1% of the code was read.** ")
     assert note(1.0, unread={}) == note(None, unread={}) == "" and note(None) == "> ⚠️ The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"       # a report of an older version
     assert note(None, True, {}) == "> ⚠️ **Partial result: no source code was read, only data.**\n" and note(None, True, {}, scored=False) == ""
     assert note(0.0, True, scored=False) == "> ⚠️ The rules do not cover these languages (files): Dart (3).\n"                        # no file read, no score: said already
@@ -232,14 +232,36 @@ def test_two_reports_that_do_not_speak_of_the_same_part(tmp_path):
     d = diff.compare(old, new)
     assert d["shares"] == (1.0, new["read_share"]) and d["partial"] == (False, True)
     md = diff.to_markdown(d)
-    assert "→ at most 100/100 (A)" in md and "⚠️ Share of the code that was read: more than 99% before, less than 1% after. The score says nothing about the rest." in md
+    assert "→ at most 100/100 (A)" in md and "⚠️ Share of the code that was read: 100% before, less than 1% after. The score says nothing about the rest." in md
     page = diff.to_html(d, old, new)
-    assert '"shares": ["more than 99%", "less than 1%"]' in page and "Part du code" in page
-    assert "⚠️ Share of the code that was read: more than 99% on the base branch, less than 1% here." in pr_comment.render(new, base=old)
+    assert '"shares": ["100%", "less than 1%"]' in page and "Part du code" in page
+    c = pr_comment.render(new, base=old)
+    assert "⚠️ Share of the code that was read: 100% on the base branch, less than 1% here." in c and "▲" not in c                       # no progress to show off
     same = diff.compare(old, old)
     assert same["shares"] is None and "Share of the code" not in diff.to_markdown(same) and "Share of the code" not in pr_comment.render(old, base=old)
     older = {k: v for k, v in old.items() if k not in ("read_share", "partial")}                              # a report made before the share existed
     assert diff.compare(older, new)["shares"] is None and "None" not in diff.to_markdown(diff.compare(older, new)) and "100/100" in pr_comment.render(new, base=older)
+
+
+@pytest.mark.parametrize("lang, said, left", [
+    ("en", "1 file | 1 finding | PQC score", "> Left out: 1 test file (`--include-tests` reads it), 1 file of copied third-party code (`--include-vendored` reads it), 1 translation file, "
+           "1 folder set aside by `.gitignore` or by its name (`dist`; `--all-folders` reads it), 1 folder of installed packages, going by its name (`node_modules`; to be scanned on its own if it holds your code)."),
+    ("fr", "1 fichier | 1 constat | score PQC", "> Laissés de côté : 1 fichier de test (`--include-tests` le lit), 1 fichier de code tiers recopié (`--include-vendored` le lit), 1 fichier de traduction, "
+           "1 dossier écarté par `.gitignore` ou par son nom (`dist` ; `--all-folders` le lit), 1 dossier de paquets installés, d'après son nom (`node_modules` ; à scanner à part s'il contient votre code).")])
+def test_one_file_is_singular(tmp_path, capsys, lang, said, left):
+    root = make(tmp_path / "p", {"a.js": "md5(x);\n", "tests/a.js": "md5(x);\n", "vendor/a.js": "md5(x);\n", "locales/fr.json": "{}\n", "dist/a.js": "md5(x);\n", "node_modules/a/i.js": "md5(x);\n"})
+    set_lang(lang)
+    try:
+        S.run(root, str(tmp_path / "r"))
+        out, md, rep = capsys.readouterr().out, open(tmp_path / "r.md", encoding="utf-8").read(), json.load(open(tmp_path / "r.json", encoding="utf-8"))
+        assert said in out and left in md and ("1 file analysed" if lang == "en" else "1 fichier analysé_") in md
+        if NODE:
+            got = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.t))", DOCS], input=json.dumps({"r": dict(rep, target="p"), "l": lang, "t": S.date.today().isoformat()}), capture_output=True, text=True, check=True).stdout
+            assert got == md
+        S.run(make(tmp_path / "none", {"a.js": "x = 1\n", "b.js": "x = 1\n"}), str(tmp_path / "r"))
+        assert ("2 files | 0 findings |" if lang == "en" else "2 fichiers | 0 constat |") in capsys.readouterr().out
+    finally:
+        set_lang("en")
 
 
 # ---------------------------------------------------------------- the page

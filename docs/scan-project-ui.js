@@ -253,7 +253,8 @@
   function renderScore() {
     const g = $("pGrade"), rep = last, ignored = rep.ignored.findings ? rep.ignored.findings.length : 0;
     g.textContent = rep.grade || "–";
-    // a good grade on a small part of the project is not a good grade: no green then
+    // the grade of a small part of the project is drawn as an outline, and never in green
+    g.classList.toggle("part", !!rep.partial && rep.score !== null);
     g.style.color = rep.score === null || (rep.partial && rep.score >= 75) ? "var(--ink-2)" : rep.score >= 75 ? "var(--teal)" : rep.score >= 40 ? "var(--amber)" : "var(--red)";
     $("pScore").textContent = `${rep.score === null ? "–" : PQCProject.most(rep, LG) + rep.score}/100`;
     const crit = rep.findings.filter((f) => f.risk === "CRITICAL").length;

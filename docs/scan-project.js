@@ -146,17 +146,17 @@
     if (kind === ".json" || size > C.maxBytes || E.notCode(text, kind) || ((kind === ".js" || kind === ".ts") && size > C.longLines * text.split(/\r\n?|\n/).length)) return 0;
     return Math.min(kind === ".html" ? scripts(text) : size, C.cap);
   }
-  const unreadWeight = (size, language) => Math.floor(Math.min(size, C.cap) / (MOSTLY_TEXT.has(language) ? 4 : 1));
+  const unreadWeight = (size, language) => Math.max(1, Math.floor(Math.min(size, C.cap) / (MOSTLY_TEXT.has(language) ? 4 : 1)));
   /** share(): how much of the code was read, and whether it is too little for the score to speak for the project. */
   function share(readBytes, unreadBytes, left) {
     const total = readBytes + unreadBytes;
     if (!total) return { read_share: null, partial: ["tests", "vendored", "folders", "packages"].some((k) => k in left) };
-    const part = Math.floor((readBytes * 1000 + Math.floor(total / 2)) / total) / 1000;
+    const part = Math.floor((readBytes * 1000) / total) / 1000;
     return { read_share: part, partial: part < C.partial };
   }
   function shareText(part, lang) {
-    const n = Math.floor(Math.round(part * 1000) / 10), [few, most, sign] = lang === "en" ? ["less than 1", "more than 99", "%"] : ["moins de 1", "plus de 99", "\u00a0%"];
-    return (n < 1 ? few : n > 99 ? most : n) + sign;
+    const n = Math.floor(Math.round(part * 1000) / 10);
+    return (n || (lang === "en" ? "less than 1" : "moins de 1")) + (lang === "en" ? "%" : "\u00a0%");
   }
 
   /** Findings, what the project asks to ignore, score and grade of the files. list: what PQCIgnore.parse() gives, with
@@ -201,7 +201,8 @@
     return [...n].sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
   }
 
-  const T = (k, lang, vars) => R.md[k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
+  /** t() of pqc/i18n.py: "1 file" and not "1 files"; in French, zero is singular too. */
+  const T = (k, lang, vars) => R.md[(vars.n === 1 || (vars.n === 0 && lang === "fr")) && R.md[k + "_1"] ? k + "_1" : k][lang].replace(/\{(\w+)\}/g, (_, v) => vars[v]);
 
   const mdText = (x) => x.split(/\s+/).filter(Boolean).join(" ").replace(/[\\`*_[\]<>|@#!]/g, "\\$&");
   /** ignored_md(): what the project asks not to count, as a table. */
@@ -216,7 +217,7 @@
   function markdown(rep, lang, date) {
     const n = {}; rep.findings.forEach((f) => { n[f.risk] = (n[f.risk] || 0) + 1; });
     const line = note(rep, lang);
-    const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, files: rep.files_scanned }),
+    const out = [T("md_title", lang, { name: rep.target }), T("md_generated", lang, { date, n: rep.files_scanned }),
       rep.score === null ? T("md_noscore", lang, {}) : T("md_score", lang, { score: rep.score, grade: rep.grade, most: most(rep, lang) }), ...(line ? [line] : []),
       ...(Object.keys(rep.left_out || {}).length ? [T("md_left", lang, { x: leftText(rep.left_out, lang) })] : []), T("md_table", lang, {}), "|---|---|"];
     for (const r of ["CRITICAL", "HIGH", "MEDIUM", "INFO"]) out.push(`| ${T("risk_" + r, lang, {})} | ${n[r] || 0} |`);
@@ -258,7 +259,7 @@
     const out = [];
     if (scored && part !== null) {
       const x = shareText(part, lang);
-      out.push(rep.partial ? T("md_partial", lang, { x }) : T("md_share", lang, { x: x[0].toUpperCase() + x.slice(1) }));
+      out.push(rep.partial ? T("md_partial", lang, { x }) : T("md_share", lang, { x }));
     } else if (scored && rep.partial) out.push(T("md_nocode", lang, {}));
     if (some) out.push(T("md_unread", lang, { x: unreadText(unread) }), ...(scored ? [T(rep.partial ? "md_silent_most" : "md_silent", lang, {})] : []));
     return "> " + (scored && part !== null && part >= C.nearlyAll ? "" : "⚠️ ") + out.join(" ") + "\n";

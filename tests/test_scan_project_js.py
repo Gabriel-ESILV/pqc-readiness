@@ -158,8 +158,8 @@ def test_markdown_matches_pqc_scan(lang, project):
                              input=json.dumps({"r": rep, "l": lang, "date": S.date.today().isoformat()}),
                              capture_output=True, text=True, check=True).stdout
         assert got == S.to_markdown(project, n, found, score, unread, S.left_out(project)) and "Dart (2), Scala (1)" in got
-        assert ("8 test files (`--include-tests` reads them), 2 files of copied third-party code (`--include-vendored` reads them), 1 translation files" if lang == "en"
-                else "8 fichiers de test (`--include-tests` les lit), 2 fichiers de code tiers recopié (`--include-vendored` les lit), 1 fichiers de traduction") in got
+        assert ("8 test files (`--include-tests` reads them), 2 files of copied third-party code (`--include-vendored` reads them), 1 translation file" if lang == "en"
+                else "8 fichiers de test (`--include-tests` les lit), 2 fichiers de code tiers recopié (`--include-vendored` les lit), 1 fichier de traduction") in got
     finally:
         set_lang("en")
 

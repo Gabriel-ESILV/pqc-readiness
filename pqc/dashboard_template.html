@@ -95,6 +95,13 @@ td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top
 }
 td.num { font-variant-numeric: tabular-nums; text-align: right; }
 code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+/* Findings: long paths and lines of code are folded, so that the advice keeps its place on the right */
+@media screen {
+  #codeTable, #ignoredList { table-layout: fixed; }
+  #codeTable th:nth-child(1), #ignoredList th:nth-child(1) { width: 104px; } #codeTable th:nth-child(2), #ignoredList th:nth-child(2) { width: 112px; }
+  #codeTable th:nth-child(3) { width: 24%; } #codeTable th:nth-child(5) { width: 28%; }
+  #codeTable code, #ignoredList code { overflow-wrap: anywhere; }
+}
 .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
 .ok { color: var(--good-text); }
@@ -219,11 +226,11 @@ const S = {
     print: "Print or save as PDF", left: { tests: (n) => `${n} test file(s)`, vendored: (n) => `${n} file(s) of copied third-party code`, translations: (n) => `${n} translation file(s)`, folders: (x) => `${x.length} folder(s) set aside by .gitignore or by their name (${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""})`, packages: (x) => `${x.length} folder(s) of installed packages (${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""})` }, leftOut: (x) => `Left out: ${x}`,
     light: "☀︎ Light theme", dark: "☾ Dark theme", gen: (d) => `Report generated on ${d}`,
     avg: "Average TLS score", nDom: (n) => `${n} domain(s) analysed`, ready: "Domains ready for post-quantum", pct: (p) => `${p}% support X25519MLKEM768`,
-    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} files analysed`, noFile: "No file that pqc reads was found", gradePart: (g, x) => `Grade ${g} · ${x} of the code was read`, most: "at most", pc: (n) => (n < 1 ? "less than 1%" : n > 99 ? "more than 99%" : `${n}%`), share: (x) => `${x} of the code was read.`, partial: (x) => `Partial result: ${x} of the code was read.`,
+    codeScore: "Code score", gradeFiles: (g, n) => `Grade ${g} · ${n} file${n === 1 ? "" : "s"} analysed`, noFile: "No file that pqc reads was found", gradePart: (g, x) => `Grade ${g} · ${x} of the code was read`, most: "at most", pc: (n) => (n < 1 ? "less than 1%" : `${n}%`), share: (x) => `${x} of the code was read.`, partial: (x) => `Partial result: ${x} of the code was read.`,
     noCode: "Partial result: no source code was read, only data.", noCodeHint: (g) => `Grade ${g} · no source code was read`, unread: (x) => `The rules do not cover these languages (files): ${x}.`, silent: "The score says nothing about them.", crit: "Critical uses (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA to migrate",
     tlsAria: "TLS score by domain, out of 100", pq: "Post-quantum", yes: "yes", no: "no", Yes: "Yes", No: "No", cert: "Certificate", bitsExp: (b, d) => `${b} bits, expires on ${d}`,
     thead: ["Domain", "Score", "Post-quantum", "TLS", "Cipher suite", "Certificate", "Expiry", "Findings"], none: "Nothing to report",
-    codeSub: (t, n, f, s) => `${t} · ${n} files · ${f} findings` + (s == null ? "" : ` · score ${s}/100`), barAria: "Findings by risk level",
+    codeSub: (t, n, f, s, most) => `${t} · ${n} file${n === 1 ? "" : "s"} · ${f} finding${f === 1 ? "" : "s"}` + (s == null ? "" : ` · score ${most}${s}/100`), barAria: "Findings by risk level",
     nFind: (n, p) => `${n} finding(s) · ${p}%`, algoAria: "Occurrences by algorithm", migration: "Migration:",
     filter: "Filter: file, algorithm…", chead: ["Risk", "Algorithm", "Location", "Code", "Migration"], empty: "No findings for these filters.",
     ignN: (n) => `Ignored at the project's request, not counted: ${n}`, ignH: "Ignored by this project",
@@ -246,11 +253,11 @@ const S = {
     print: "Imprimer ou enregistrer en PDF", left: { tests: (n) => `${n} fichier(s) de test`, vendored: (n) => `${n} fichier(s) de code tiers recopié`, translations: (n) => `${n} fichier(s) de traduction`, folders: (x) => `${x.length} dossier(s) écarté(s) par .gitignore ou par leur nom (${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""})`, packages: (x) => `${x.length} dossier(s) de paquets installés (${x.slice(0, 4).join(", ")}${x.length > 4 ? "…" : ""})` }, leftOut: (x) => `Laissés de côté : ${x}`,
     light: "☀︎ Thème clair", dark: "☾ Thème sombre", gen: (d) => `Rapport généré le ${d}`,
     avg: "Score TLS moyen", nDom: (n) => `${n} domaine(s) analysé(s)`, ready: "Domaines prêts pour le post-quantique", pct: (p) => `${p} % supportent X25519MLKEM768`,
-    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichiers analysés`, noFile: "Aucun fichier que pqc lit n'a été trouvé", gradePart: (g, x) => `Note ${g} · ${x} du code lu`, most: "au mieux", pc: (n) => (n < 1 ? "moins de 1 %" : n > 99 ? "plus de 99 %" : `${n} %`), share: (x) => `${x} du code a été lu.`, partial: (x) => `Résultat partiel : ${x} du code a été lu.`,
+    codeScore: "Score du code", gradeFiles: (g, n) => `Note ${g} · ${n} fichier${n > 1 ? "s" : ""} analysé${n > 1 ? "s" : ""}`, noFile: "Aucun fichier que pqc lit n'a été trouvé", gradePart: (g, x) => `Note ${g} · ${x} du code lu`, most: "au mieux", pc: (n) => (n < 1 ? "moins de 1 %" : `${n} %`), share: (x) => `${x} du code a été lu.`, partial: (x) => `Résultat partiel : ${x} du code a été lu.`,
     noCode: "Résultat partiel : aucun code source n'a été lu, seulement des données.", noCodeHint: (g) => `Note ${g} · aucun code source lu`, unread: (x) => `Les règles ne couvrent pas ces langages (fichiers) : ${x}.`, silent: "Le score ne dit rien d'eux.", crit: "Usages critiques (Shor)", critHint: "RSA, ECDSA, ECDH, DH, DSA à migrer",
     tlsAria: "Score TLS par domaine, sur 100", pq: "Post-quantique", yes: "oui", no: "non", Yes: "Oui", No: "Non", cert: "Certificat", bitsExp: (b, d) => `${b} bits, expire le ${d}`,
     thead: ["Domaine", "Score", "Post-quantique", "TLS", "Suite", "Certificat", "Expiration", "Constats"], none: "RAS",
-    codeSub: (t, n, f, s) => `${t} · ${n} fichiers · ${f} constats` + (s == null ? "" : ` · score ${s}/100`), barAria: "Répartition des constats par niveau de risque",
+    codeSub: (t, n, f, s, most) => `${t} · ${n} fichier${n > 1 ? "s" : ""} · ${f} constat${f > 1 ? "s" : ""}` + (s == null ? "" : ` · score ${most}${s}/100`), barAria: "Répartition des constats par niveau de risque",
     nFind: (n, p) => `${n} constat(s) · ${p} %`, algoAria: "Occurrences par algorithme", migration: "Migration :",
     filter: "Filtrer : fichier, algorithme…", chead: ["Risque", "Algorithme", "Emplacement", "Code", "Migration"], empty: "Aucun constat pour ces filtres.",
     ignN: (n) => `Ignorés à la demande du projet, non comptés : ${n}`, ignH: "Ignoré par ce projet",
@@ -338,7 +345,7 @@ const readShare = () => (code.score == null || code.read_share == null ? null : 
 function readNote() {
   const langs = Object.entries(code.unread || {}), x = readShare(), partial = code.partial && code.score != null;
   if (!langs.length && !partial) return "";
-  const first = x === null ? (partial ? S.noCode : "") : partial ? S.partial(x) : S.share(x[0].toUpperCase() + x.slice(1));
+  const first = x === null ? (partial ? S.noCode : "") : partial ? S.partial(x) : S.share(x);
   return (x !== null && code.read_share >= 0.9 ? "" : "⚠️ ") + [first, langs.length ? S.unread(langs.slice(0, 8).map(([k, v]) => `${k} (${v})`).join(", ") + (langs.length > 8 ? "…" : "")) : "", langs.length && code.score != null ? S.silent : ""].filter(Boolean).join(" ");
 }
 
@@ -421,13 +428,14 @@ function renderTls() {
 const IGN = (code && code.ignored && code.ignored.findings) || [];        // what the project asks not to count
 let activeRisks = new Set(RISKS.map(r => r.key));
 let query = "";
+const where = (f) => `${esc(f.file).replace(/\//g, "/<wbr>")}:${f.line}`;       // a long path is folded after a slash
 
 function renderCode() {
   const card = document.getElementById("codeCard");
   if (!code) { card.style.display = "none"; return; }
   const F = code.findings;
   document.getElementById("codeSub").textContent =
-    S.codeSub(code.target, code.files_scanned, F.length, code.score) +
+    S.codeSub(code.target, code.files_scanned, F.length, code.score, code.partial ? S.most + " " : "") +
     (Object.keys(code.left_out || {}).length ? ". " + S.leftOut(Object.entries(code.left_out).map(([k, v]) => S.left[k](v)).join(", ")) : "") +
     (IGN.length ? ". " + S.ignN(IGN.length) : "");
   document.getElementById("codeRead").textContent = readNote();
@@ -510,7 +518,7 @@ function renderCodeTable() {
     (!q || `${f.file} ${f.algorithm} ${f.snippet}`.toLowerCase().includes(q)));
   document.getElementById("codeTable").innerHTML =
     `<thead><tr>${S.chead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td>` +
+    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td>` +
       `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
       `<tr><td colspan="5" class="empty">${S.empty}</td></tr>`) + "</tbody>";
 }
@@ -527,7 +535,7 @@ function renderIgnored() {
   document.getElementById("ignWrong").innerHTML = (ig.wrong || []).map(([n, x]) => "⚠️ " + esc(S.ignWrong(n, x))).join("<br>");
   document.getElementById("ignMore").hidden = !IGN.length;
   document.getElementById("ignoredList").innerHTML = `<thead><tr>${S.ilhead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    IGN.slice(0, SHOW).map(f => `<tr><td>${badge(norm(f.risk))}</td><td>${esc(f.algorithm)}</td><td><code>${esc(f.file)}:${f.line}</code></td><td><code>${esc(f.snippet)}</code></td><td><code>${esc(f.ignored_by)}</code></td></tr>`).join("") +
+    IGN.slice(0, SHOW).map(f => `<tr><td>${badge(norm(f.risk))}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td><td><code>${esc(f.snippet)}</code></td><td><code>${esc(f.ignored_by)}</code></td></tr>`).join("") +
     (IGN.length > SHOW ? `<tr><td colspan="5" class="empty">${S.ignRest(IGN.length - SHOW)}</td></tr>` : "") + "</tbody>";
 }
 

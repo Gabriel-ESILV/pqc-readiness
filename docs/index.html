@@ -194,6 +194,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .score-line { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
 .score-line .grade { font-family: var(--cond); font-weight: 700; font-size: 64px; line-height: 1; }
 .score-line .score { font-family: var(--cond); font-weight: 600; font-size: 26px; }
+#projOut .score-line > div { flex: 1 1 320px; min-width: 0; }
+.score-line .grade.part { -webkit-text-stroke: 2px currentColor; -webkit-text-fill-color: transparent; }   /* a grade for a part of the project: an outline */
+.score-line .name { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+#pUnread:not(:empty) { margin-top: 6px; }
 .findings { list-style: none; margin: 0; padding: 0; }
 .findings li { border-top: 1px solid var(--rule); padding: 10px 0; }
 .findings li:first-child { border-top: 0; }
@@ -939,7 +943,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <div class="panel" id="projOut" hidden>
         <div class="score-line">
           <span class="grade" id="pGrade">–</span>
-          <div><div class="score"><span id="pScore">–/100</span> <span class="small muted">· <code id="pName"></code></span></div><div class="small muted" id="pSummary"></div><div class="small" id="pUnread"></div></div>
+          <div><div class="score"><span id="pScore">–/100</span> <span class="small muted name">· <code id="pName"></code></span></div><div class="small muted" id="pSummary"></div><div class="small" id="pUnread"></div></div>
         </div>
         <div class="toolbar">
           <button type="button" id="pDash" class="main">Open the full dashboard</button>
@@ -1108,6 +1112,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <p>Three more measures cover what the scanner had just learned, each in 26 other projects likely to hold some. <b>Vue and Svelte components and PowerShell scripts</b> (Hoppscotch, GitLab, Posh-ACME, dbatools…): 7 of the 158 findings read were wrong, so <b>0.96</b> (between 0.91 and 0.99). Components rarely hold cryptography, 86 lines in 12,134 files: they mostly show an algorithm or let people choose one. <b>RC4, MD4 and Blowfish</b>, three old algorithms no rule knew until 24 December (OpenVPN, FreeRDP, FFmpeg, Apache POI…): 23 of 198, so <b>0.88</b> (between 0.79 and 0.95). Blowfish caused ten of them: it is also an emoji, and the engine inside bcrypt. Recall of at most 0.98 both times.</p>
       <p>The third covers <b>HTML pages</b>, which the scanner has opened since 25 December (identity servers, a certificate manager, malware analysis tools, a Bitcoin wallet in a single page…): 18 of 147, so <b>0.88</b>. That figure is fragile, the true one lies between 0.68 and 0.99: 13 of the 18 errors are one name, the tool EasyRSA, in one project, and in 11 of the 15 projects where something was found none of the lines read was wrong. Recall of at most 0.94. In ordinary projects, pages hardly ever use cryptography: in the 156 others, 541 of their lines name an algorithm, all of them in texts, and the scanner reports none.</p>
       <p>That round also exposed a false A. Node-RED keeps its own code in a <code>node_modules</code> folder, which the scanner never opened: 31 files read, 100/100. It now opens such a folder when the project's <code>.gitignore</code> names it to keep it: 786 files read, 62/100, for an RSA key, MD5 and SHA-1.</p>
+      <p>It was not the only one. In a project written mostly in a language the rules do not cover (Dart, Elixir, Solidity…), the scanner read a few files, found nothing in them and gave a good grade: of 27 such projects, 26 had an A or a B. Every report now gives <b>the share of the code that was read</b> and names the languages of the rest. Under half, the result is marked partial: the score is a maximum, and the grade is drawn as an outline. On 40 projects chosen before the code was written, that share is about one point away from what GitHub's own list of languages gives (for the median project), and on the same side of one half for 39 of them. Ordinary projects do not get the warning: in 127 of 130, at least 90% of the code is read.</p>
+      <p>Scripts without an extension are read as well, going by their first line. easy-rsa, a tool whose one script creates RSA keys, had 100/100 because that script was never opened; it now gets 0/100.</p>
       <p>A name that the broader search does not know either stays invisible. So the scanner was also asked about <b>4,919 names, one by one</b>: the functions of 39 cryptographic libraries, the names registered in the standards (web keys, TLS, IPsec, certificates) and the values two clouds take. Each list was measured before the rules were extended with it: 62%, then 77%, then 76% of its names were known, and 94% of the 235 names of RC4, MD4 and Blowfish. OpenSSL's <code>DH_new</code>, NaCl's <code>crypto_box</code> and <code>P-256</code>, the usual curve of web keys, were missing. They are known now, but the next library will bring its own: <b>about one new name in four goes unnoticed</b>. The lists and what is still missing are in <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/api_names/README.md">bench/api_names</a>.</p>
       <p>Before that, <b>14 rounds</b> on code written for the purpose and labelled by hand gave a precision of 0.96 to 1.00 and a recall of 0.77 to 1.00 (the last one: 50 uses out of 50, no false alarm). Those scores were too flattering, hence the real projects. Every verdict and every error is published in <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/bench/ACCURACY.md">bench/ACCURACY.md</a>. The scanner on this page gives exactly the same findings as the command-line tool, checked on the 517,000 files of these 182 projects other than Python.</p>
     </div>
@@ -1156,6 +1162,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <ul>
         <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a word can mean something else in a given project (DSA the European law, <code>sha1</code> for a commit id): on code it has never seen, about one finding in ten is wrong.</li>
         <li>An identifier the rules do not know yet goes unnoticed: at least 2 to 4% of the uses in the real projects of the measure, and about one name in four in a library never looked at before.</li>
+        <li>The rules cover about twenty languages. For the others, the report gives the share of the code that was read and names them; under half, the score is only a maximum, since what was not read can only lower it.</li>
         <li>By default, test code, copies of third-party code (<code>vendor/</code>, <code>third_party/</code>…) and translation files are left out; the report says how many. The folders that <code>.gitignore</code> sets aside (<code>target/</code>, <code>out/</code>…) and <code>dist/</code> are not read either; the report names them.</li>
         <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code. The dependency analysis says which versions <i>can</i> do post-quantum, not whether the code uses it.</li>
         <li>It is a <b>first-pass inventory</b> tool, not a compliance audit.</li>

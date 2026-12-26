@@ -921,8 +921,12 @@ self.PQC_RULES = {
    "fr": "# Rapport de maturité post-quantique — `{name}`"
   },
   "md_generated": {
-   "en": "_Generated on {date} — {files} files analysed_\n",
-   "fr": "_Généré le {date} — {files} fichiers analysés_\n"
+   "en": "_Generated on {date} — {n} files analysed_\n",
+   "fr": "_Généré le {date} — {n} fichiers analysés_\n"
+  },
+  "md_generated_1": {
+   "en": "_Generated on {date} — {n} file analysed_\n",
+   "fr": "_Généré le {date} — {n} fichier analysé_\n"
   },
   "md_noscore": {
    "en": "## PQC readiness score: **none**, no file that pqc reads was found\n",
@@ -936,21 +940,41 @@ self.PQC_RULES = {
    "en": "{n} test files (`--include-tests` reads them)",
    "fr": "{n} fichiers de test (`--include-tests` les lit)"
   },
+  "md_left_tests_1": {
+   "en": "{n} test file (`--include-tests` reads it)",
+   "fr": "{n} fichier de test (`--include-tests` le lit)"
+  },
   "md_left_vendored": {
    "en": "{n} files of copied third-party code (`--include-vendored` reads them)",
    "fr": "{n} fichiers de code tiers recopié (`--include-vendored` les lit)"
+  },
+  "md_left_vendored_1": {
+   "en": "{n} file of copied third-party code (`--include-vendored` reads it)",
+   "fr": "{n} fichier de code tiers recopié (`--include-vendored` le lit)"
   },
   "md_left_translations": {
    "en": "{n} translation files",
    "fr": "{n} fichiers de traduction"
   },
+  "md_left_translations_1": {
+   "en": "{n} translation file",
+   "fr": "{n} fichier de traduction"
+  },
   "md_left_folders": {
    "en": "{n} folders set aside by `.gitignore` or by their name ({x}; `--all-folders` reads them)",
    "fr": "{n} dossiers écartés par `.gitignore` ou par leur nom ({x} ; `--all-folders` les lit)"
   },
+  "md_left_folders_1": {
+   "en": "{n} folder set aside by `.gitignore` or by its name ({x}; `--all-folders` reads it)",
+   "fr": "{n} dossier écarté par `.gitignore` ou par son nom ({x} ; `--all-folders` le lit)"
+  },
   "md_left_packages": {
    "en": "{n} folders of installed packages, going by their name ({x}; to be scanned on their own if they hold your code)",
    "fr": "{n} dossiers de paquets installés, d'après leur nom ({x} ; à scanner à part s'ils contiennent votre code)"
+  },
+  "md_left_packages_1": {
+   "en": "{n} folder of installed packages, going by its name ({x}; to be scanned on its own if it holds your code)",
+   "fr": "{n} dossier de paquets installés, d'après son nom ({x} ; à scanner à part s'il contient votre code)"
   },
   "md_ignored": {
    "en": "\n| Ignored by this project, not counted | Findings | Reason |",

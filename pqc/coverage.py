@@ -92,7 +92,8 @@ def read_weight(size: int, kind: str, text: str) -> int:
 
 
 def unread_weight(size: int, language: str) -> int:
-    return min(size, CAP) // (4 if language in MOSTLY_TEXT else 1)
+    """At least 1: the share is 1.0 only when there is nothing the rules do not cover."""
+    return max(1, min(size, CAP) // (4 if language in MOSTLY_TEXT else 1))
 
 
 def share(read: int, unread: int, left: dict):
@@ -100,7 +101,7 @@ def share(read: int, unread: int, left: dict):
     total = read + unread
     if not total:
         return None, any(k in left for k in ("tests", "vendored", "folders", "packages"))
-    part = (read * 1000 + total // 2) // total / 1000
+    part = read * 1000 // total / 1000               # rounded down, as in the texts: 99.9% is not all
     return part, part < PARTIAL
 
 
@@ -111,7 +112,6 @@ def shares(before: dict, after: dict):
 
 
 def share_text(part: float, lang: str) -> str:
-    """"17%", "less than 1%", "more than 99%". Rounded down: 49.6% is not half."""
+    """"17%", "less than 1%", "100%" when all of it was read."""
     n = round(part * 1000) // 10
-    few, most, sign = ("less than 1", "more than 99", "%") if lang == "en" else ("moins de 1", "plus de 99", "\u00a0%")
-    return (few if n < 1 else most if n > 99 else str(n)) + sign
+    return (str(n) if n else "less than 1" if lang == "en" else "moins de 1") + ("%" if lang == "en" else "\u00a0%")

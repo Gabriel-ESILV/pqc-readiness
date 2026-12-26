@@ -29,7 +29,7 @@ TXT = {
     "fail": {"en": "exit code 1 if the change adds a finding at this level or above, or a private key",
              "fr": "code de sortie 1 si le changement ajoute un constat de ce niveau ou plus, ou une clé privée"},
     "title": {"en": "## What changed between the two reports", "fr": "## Ce qui a changé entre les deux rapports"},
-    "score": {"en": "Score", "fr": "Score"}, "unchanged": {"en": "unchanged", "fr": "inchangé"},
+    "score": {"en": "Score:", "fr": "Score :"}, "unchanged": {"en": "unchanged", "fr": "inchangé"},
     "shares": {"en": "⚠️ Share of the code that was read: {x} before, {y} after. The score says nothing about the rest.", "fr": "⚠️ Part du code qui a été lue : {x} avant, {y} après. Le score ne dit rien du reste."},
     "findings": {"en": "### Findings", "fr": "### Constats"},
     "none": {"en": "No cryptography added or removed.", "fr": "Aucune cryptographie ajoutée ou retirée."},
@@ -153,7 +153,7 @@ def to_markdown(d, max_rows=30):
     known = s0 is not None and s1 is not None           # a report where no file was read has no score
     delta = s1 - s0 if known else 0
     show = lambda s, g, partial: "–" if s is None else (pick(MSG["md_most"]) if partial else "") + f"{s}/100 ({g})"
-    out = [_("title"), "", f"**{_('score')}: {show(s0, g0, d['partial'][0])} → {show(s1, g1, d['partial'][1])}** "
+    out = [_("title"), "", f"**{_('score')} {show(s0, g0, d['partial'][0])} → {show(s1, g1, d['partial'][1])}** "
            + (f"({'+' if delta > 0 else '−'}{abs(delta)})" if delta else f"({_('unchanged')})" if known else ""), ""]
     if d["shares"]:
         out += [_("shares", **dict(zip("xy", (share_text(p, lang()) for p in d["shares"])))), ""]

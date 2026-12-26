@@ -168,7 +168,7 @@ $("lede").textContent = S.lede(DATA.before.target, DATA.after.target);
 
 // ---------- score
 const b = DATA.before.score, a = DATA.after.score, known = b !== null && a !== null, d = known ? a - b : 0;
-const ign = DATA.ignored || { n: 0, restored: 0 }, real = ign.n || ign.restored ? 0 : d;       // the list changed: neither progress nor regression, no colour
+const ign = DATA.ignored || { n: 0, restored: 0 }, real = ign.n || ign.restored || DATA.shares ? 0 : d;       // the list changed, or the part that was read: neither progress nor regression, no colour
 const shown = (r) => (r.score === null ? "–" : `${r.partial ? `<span class="grade">${S.most}</span> ` : ""}${r.score}<span class="grade">${esc(r.grade)}</span>`);       // no file read: no score
 $("scoreLabel").textContent = S.score;
 $("scores").innerHTML = `<span class="from">${shown(DATA.before)}</span><span class="arrow" aria-hidden="true">→</span>` +

@@ -281,7 +281,7 @@ def test_test_code_is_left_out_unless_asked(tmp_path, capsys):
     assert scan(root)[0] == 1 and scan(root, include_tests=True)[0] == 4
     run(root, str(tmp_path / "r"))
     assert json.load(open(tmp_path / "r.json"))["left_out"] == {"tests": 3, "translations": 1}
-    assert "Left out: 3 test files (--include-tests reads them), 1 translation files" in capsys.readouterr().out
+    assert "Left out: 3 test files (--include-tests reads them), 1 translation file" in capsys.readouterr().out
     assert "Left out: 3 test files" in (tmp_path / "r.md").read_text()
 
 

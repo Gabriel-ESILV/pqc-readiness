@@ -107,6 +107,26 @@ No page of Node-RED had been read. Its own code lives in `packages/node_modules`
 100/100 to 786 files and 62/100, for an RSA key (SSH), MD5 and SHA-1. Its copy of the types of Node's `crypto` module alone had given 561 findings: type declarations (`.d.ts`) describe code that is elsewhere and are no longer read
 (350 findings of the 156 other projects, nearly all in Deno's copies; none of them had been drawn).
 
+## The share of the code that is read
+
+Since 26 December 2026 a report gives the share of the project's code that was read, and marks the result as partial under half (`pqc/coverage.py`). The languages the rules do not cover are recognised by their extension, and scripts without
+one by their first line.
+
+The measure was written on 18 projects (Flutter, Elixir, Perl, COBOL, a book in notebooks…) and on the 130 projects cloned whole for the rounds above. The figure to believe comes from **40 other projects**, listed before the first line of
+code was written, cloned once the code was frozen and measured once (`shares.csv`, with the commits). For comparison, each file of a project was also given a language by [linguist-js](https://github.com/Nixinova/Linguist) 3.0.5, which applies
+the list behind GitHub's language bar, and the same share computed from it, on whole sizes and without any estimate (build files, shaders and style sheets apart).
+
+- The two shares fall on the same side of one half for 39 projects of 40. The other one is rstudio/shiny: 0.492 here, 0.632 there.
+- They are 0.014 apart for the median project, and more than 0.1 apart for 4: CoffeeScript, rstudio/shiny and the Salesforce application NPSP hold copies of minified libraries, which count for nothing here, and utPLSQL is written in SQL,
+  which counts for a quarter of its size.
+- 27 of the 40 are read for less than half. Before, 19 of them had an A, 7 a B, and only one no score, since nothing in it could be read. Four of the A did not come with a word on the language that was left out.
+- In the 130 projects of the rounds, all written in languages the scanner reads, no result is partial; 127 are read for 90% or more. The three others: Immich (its mobile application is in Dart), Discourse (Ember components) and Redmine (ERB pages).
+
+Scripts without an extension brought 52 findings in these 130 projects, `.rake` and `.podspec` files 40 more, and no finding was lost. All 92 were read: 9 are wrong, help or log text and `openssl sha1 -sha256`, which computes SHA-256.
+easy-rsa went from 8 files and 100/100 to 62 findings and 0/100, once its only script was read.
+
+Limits: a file whose extension is in no list is not counted at all, and a few extensions that several languages share (`.v`, `.d`) are left out on purpose. MATLAB is still taken for Objective-C (`.m`).
+
 ## Protocol
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,

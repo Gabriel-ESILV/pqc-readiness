@@ -705,7 +705,7 @@ def read_note(unread, part=None, partial=False, scored=True, say=t, language=Non
     if scored:                                      # without a score, that no file was read is already said
         if part is not None:
             x = share_text(part, language or lang())
-            out.append(say("md_partial", x=x) if partial else say("md_share", x=x[:1].upper() + x[1:]))
+            out.append(say("md_partial", x=x) if partial else say("md_share", x=x))
         elif partial:
             out.append(say("md_nocode"))
     if unread:
@@ -754,7 +754,7 @@ def to_markdown(root, n_files, findings, score, unread=None, left=None, ignored=
     note = read_note(unread, part, partial, score is not None)
     out = [
         t("md_title", name=os.path.basename(os.path.abspath(root))),
-        t("md_generated", date=date.today().isoformat(), files=n_files),
+        t("md_generated", date=date.today().isoformat(), n=n_files),
         t("md_score", score=score, grade=grade(score), most=t("md_most") if partial else "") if score is not None else t("md_noscore"),
     ] + ([note] if note else []) + ([t("md_left", x=left_text(left))] if left else []) + [
         t("md_table"), "|---|---|",
@@ -806,7 +806,8 @@ def run(path, out, include_tests=False, cbom=False, sarif=False, deps=True, cert
     if sarif:
         from .sarif import write as write_sarif
         write_sarif(out + ".sarif", path, findings)
-    print(t("scan_summary", files=n_files, n=len(findings), score=score, grade=mark, most=t("md_most") if partial else "") if n_files else t("scan_noscore", path=path))
+    print(" | ".join([t("scan_files", n=n_files), t("scan_found", n=len(findings)), t("scan_score", score=score, grade=mark, most=t("md_most") if partial else "")])
+          if n_files else t("scan_noscore", path=path))
     note = read_note(unread, part, partial, bool(n_files))
     if note:
         print(plain(note))
