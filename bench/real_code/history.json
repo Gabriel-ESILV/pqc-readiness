@@ -99,5 +99,20 @@
   "precision": 0.878,
   "recall_estimated": 0.943,
   "precision_weighted": 0.94
+ },
+ {
+  "round": 8,
+  "date": "2026-12-28",
+  "only": ".dart .scala .groovy .gradle .sbt",
+  "projects": 26,
+  "files": 18730,
+  "findings": 680,
+  "read": 263,
+  "false": 21,
+  "candidates_read": 158,
+  "missed": 22,
+  "precision": 0.92,
+  "recall_estimated": 0.93,
+  "precision_weighted": 0.957
  }
 ]
