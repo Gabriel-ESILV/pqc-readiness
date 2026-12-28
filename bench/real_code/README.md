@@ -119,6 +119,34 @@ the cryptographic libraries of Dart and Scala, and this round measures it on 26 
 Only their `.dart`, `.scala`, `.sc`, `.sbt`, `.groovy`, `.gvy` and `.gradle` files and their `Jenkinsfile` are read, for all the algorithms together. Three points of the rules, decided before the scan: the values of an enumeration
 are constants, so uses, `case object Ed25519 extends Curve` included; `object RsaKeys {` only names a module, like a class; a getter (`String get md5 => …`) is a field.
 
+| Files | Findings read | False alarms | Precision | Candidate lines read | Misses |
+|---|---|---|---|---|---|
+| Dart: Flutter, pub, RustDesk, Mixin Messenger, Cake Wallet, Hiddify, Zulip, FlutterFire, Open Food Facts, Spotube, atPlatform | 95 | 3 | 0.97 | 48 | 11 |
+| Scala: Spark, OpenWhisk, Lichess, GitBucket, eclair, Waves, http4s, sttp | 105 | 2 | 0.98 | 85 | 11 |
+| Groovy: Artifactory's plugins, Rundeck, Clouddriver, SmartThings, SAP's pipeline library, Nebula's packaging plugin, Elasticsearch | 63 | 16 | 0.75 | 25 | 0 |
+| All | 263 | 21 | **0.92** (95 % interval 0.80 to 0.99) | 158 | 22 (recall at most 0.93) |
+
+In 18,730 files the scanner reported 680 lines, in 20 of the 26 projects; in 14 of these 20 no line read was a false alarm. 14 of the 21 errors are one list in the build files of Elasticsearch, the classes of an optional library that may be
+missing (`'com.google.crypto.tink.subtle.Ed25519Sign',`). The 22 misses are four names: `ECPrivate` and `ECPublic`, the keys of a Bitcoin library; `DHFunctions`, Diffie-Hellman in the Noise protocol; `SECP256VERIFY`; and `md5` called inside an
+address that goes on over the next line. Spotube has no Dart file left at the release that was pinned and counts for nothing.
+
+All 680 findings and all 500 candidate lines were then read or sorted: 37 findings are wrong (precision 0.95 over all the lines) and 55 uses are missing.
+
+**The recall of the draw was too kind.** Listing the identifiers that look like a key, a signature or a curve, on the lines where nothing had been found (`python -m bench.real names`), brought up 168 more uses that neither the scanner nor the
+broader pattern knew. 144 of them are in Waves, a blockchain whose nodes sign with BLS (`BlsPublicKey`) and check proofs on the curve BN254. The others: libsignal's class `Curve`, which is Curve25519; ed25519_edwards, a library imported under the
+name `ed` (`ed.PrivateKey`); and in Zulip, where the scan had found nothing at all, a sealed box of libsodium (`sodium.crypto.box.seal`). In all, 223 uses were missing for 643 found, a recall of 0.74 where the draw says 0.93 at most (0.88 without
+Waves). What is only called `PublicKey`, as in eclair, does not count as a miss: nothing on the line says which algorithm it is.
+
+What it changed, for every language:
+
+- **Names:** BLS signatures, the pairing curves BN254 and BLS12 whatever follows, `secp256` alone, `ECPair`, `ECPrivate`, `ECPublic`, `DHFunctions`, libsignal's `Curve`, `ed.sign()`, and libsodium's other spellings (`Sodium.cryptoBoxSeal`, `sodium.box.seal`).
+- **Build files** (Gradle, sbt, `pubspec.yaml`): the libraries, classes and modules they name are not uses.
+- **`sha1`, a commit id:** once a line has said so (`val sha1 = oid.getName`), the variable is one in the whole file, unless that file computes or checks a hash.
+- **Texts:** a kind of key written for people (`'RSA Private Key'`), what Scala returns as an error (`Left("…")`), what Flutter's tools log.
+
+In the 26 projects 30 of the 37 false alarms go and the 223 missing uses are found. Among the seven that stay: `'rc4' => 'weak_cipher'`, where a VPN client marks RC4 as weak, and `'crypto_box'`, the name a messenger gave to a box of its local storage.
+In the 182 projects of the earlier rounds 64 findings go, 56 of them commit ids in Git, Gitea and Discourse, and 18 come, the web keys of Keycloak (`ECPublicJWK`).
+
 ## The share of the code that is read
 
 Since 26 December 2026 a report gives the share of the project's code that was read, and marks the result as partial under half (`pqc/coverage.py`). The languages the rules do not cover are recognised by their extension, and scripts without
@@ -132,7 +160,7 @@ the list behind GitHub's language bar, and the same share computed from it, on w
 - They are 0.014 apart for the median project, and more than 0.1 apart for 4: CoffeeScript, rstudio/shiny and the Salesforce application NPSP hold copies of minified libraries, which count for nothing here, and utPLSQL is written in SQL,
   which counts for a quarter of its size.
 - 27 of the 40 are read for less than half. Before, 19 of them had an A, 7 a B, and only one no score, since nothing in it could be read. Four of the A did not come with a word on the language that was left out.
-- In the 130 projects of the rounds, all written in languages the scanner reads, no result is partial; 127 are read for 90% or more. The three others: Immich (its mobile application is in Dart), Discourse (Ember components) and Redmine (ERB pages).
+- In the 130 projects of the rounds, all written in languages the scanner reads, no result is partial; 127 are read for 90% or more. The three others: Immich (its mobile application is in Dart), Discourse (Ember components) and Redmine (ERB pages). Dart is read since 28 December: Immich is now at 99%.
 
 Scripts without an extension brought 52 findings in these 130 projects, `.rake` and `.podspec` files 40 more, and no finding was lost. All 92 were read: 9 are wrong, help or log text and `openssl sha1 -sha256`, which computes SHA-256.
 easy-rsa went from 8 files and 100/100 to 62 findings and 0/100, once its only script was read.
@@ -143,14 +171,15 @@ Limits: a file whose extension is in no list is not counted at all, and a few ex
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
    mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
-   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5, 6 and 7 have their own choice, explained above.
+   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 to 8 have their own choice, explained above.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
-   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from round 7) but gave no finding. The cap keeps one
+   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from rounds 7 and 8) but gave no finding. The cap keeps one
    project with a table of 300 cipher suites from deciding the result.
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.
 5. **Publish the raw result** (`history.json`), then fix what can be fixed. The published figure is the one measured before those fixes.
+6. **Look again, with another eye** (from round 8 on): `python -m bench.real names` lists what looks like a key, a signature or a curve where nothing was found. The uses it brings up are counted apart from the draw.
 
 How doubtful cases are judged:
 
@@ -165,7 +194,7 @@ The scanner follows the same rule since. In the 26 projects of round 6, none of 
 
 ## Limits
 
-- A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound. `bench/api_names` measures that blind spot from the other end, with the names
+- A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound, and it can be far from the truth: 0.74 instead of 0.93 in round 8, once the names that no pattern knew were looked for. `bench/api_names` measures that blind spot from the other end, with the names
   of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds, and so is what round 7 showed (`algES256`).
 - One reader judged the lines, the same who wrote the rules.
 - Until the end of round 5 a folder called `build/` or `dist/` was skipped without a word: 597 and 573 files of the 130 projects, hand-written code for most of the first and

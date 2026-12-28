@@ -132,7 +132,7 @@ def _real_code():
     return lines + ["", f"Over the {len(h)} rounds, {false} of the {read:,} findings read were wrong: **about one in {round(read / false)}**. These are the honest figures, taken before the errors "
                     "of a round are fixed. \"Weighted\" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.", "",
                     *(what(r) + f"{r['files']:,} files, {r['findings']:,} findings, {r['read']} of them read, {r['false']} wrong, **precision {r['precision']:.2f}**; {r['candidates_read']} candidate lines read, {r['missed']} misses, "
-                      f"recall at most {r['recall_estimated']:.2f}.\n" for r in part),
+                      f"recall at most {r['recall_estimated']:.2f}" + (f", {r['recall_second_look']:.2f} once the names that no pattern knew were looked for" if "recall_second_look" in r else "") + ".\n" for r in part),
                     f"With today's rules the same lines must give at least {floor['precision']:.3f} and {floor['recall']:.2f} (`python -m bench.real --check`, every week in CI). "
                     "That figure flatters the scanner: these lines served to correct it.", ""]
 

@@ -106,3 +106,13 @@ def test_files_that_could_not_be_fetched_are_not_misses(tmp_path, monkeypatch, c
     monkeypatch.setattr(real, "verdicts", lambda: rows + [row("gone.go", i) for i in range(2, 9)])
     with pytest.raises(SystemExit):              # too much is missing to conclude
         real.main(["--check"])
+
+
+def test_a_second_look_lists_the_names_no_pattern_knows(tmp_path):
+    """Round 8: 168 uses the broader pattern could not show, since nobody had thought of these names."""
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "a.dart").write_text("import 'package:keys/public_key.dart';\n/* PrivateKey */\nfinal k = box.PrivateKey(b);\nfinal c = other.PrivateKey(b);\nfinal d = box.PrivateKey(b);\nfinal pair = keyPair(RSAPrivateKey());\n"
+                                             "curve: Curves.easeIn, tween: CurveTween(),\nuse(md5, signature);\n")
+    seen = real.names(str(tmp_path))
+    assert seen["box.PrivateKey"] == (2, "lib/a.dart", 3) and seen["other.PrivateKey"][0] == 1
+    assert not {"RSAPrivateKey", "keyPair", "signature", "Curves.easeIn"} & set(seen)          # a line with a finding is known already

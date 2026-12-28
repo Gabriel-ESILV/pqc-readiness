@@ -83,7 +83,9 @@ RULES = [
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:[AE]ECDH(?![A-Za-z])|X3DH(?![A-Za-z])|ECDHE?(?:PSK|ES|SS)(?![A-Za-z])|ECDH(?=1_|[CU]?[A-Z][a-z])|ECMQV(?![a-z])|XDH(?=U?[A-Z][a-z]))"
        r"|(?<=[a-z])ECIES|(?<![A-Z])Ecies(?![a-z])|(?:Ethereum|(?<![A-Za-z0-9]))IES(?:Engine|Parameters|WithCipher)|KEY_ALGORITHM_XDH|SM2KeyExchange)|(?<![A-Za-z0-9])ecies(?![a-z])"
        # NaCl and libsodium do not name the curve: crypto_box, crypto_kx and PyNaCl's nacl.public are X25519, crypto_sign and nacl.signing (below) are Ed25519
-       r"|(?<![A-Za-z0-9])crypto_(?:box|kx|scalarmult)(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.(?:box|public)(?![a-z]))|curve[-_]?448|ristretto255"),
+       r"|(?<![A-Za-z0-9])crypto_(?:box|kx|scalarmult)(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.(?:box|public)(?![a-z]))|curve[-_]?448|ristretto255"
+       # …Sodium.cryptoBoxSeal(), sodium.crypto.box.seal() in Dart, sodium.box.seal() in Swift; and libsignal's class Curve is Curve25519
+       r"|(?-i:[Ss]odium\.(?:crypto\.?)?(?:[Bb]ox|[Kk]x|keyExchange|[Ss]calar[Mm]ult)(?![a-z])|(?<![A-Za-z0-9_])Curve\.(?:generateKeyPair|calculate(?:Agreement|Signature|Vrf)|verify(?:Signature|Vrf)|decode(?:Private)?Point))"),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
        r"(?<![A-Za-z0-9])Diffie.?Hell?man|(?-i:(?<=[a-z])DiffieHellman|(?<![A-Za-z0-9À-ɏ])(?:[ak]?(?:DHE|EDH)|[ak]DH[dr]?)(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])A?DH[-_](?:anon|RSA|DSS|AES|DES)|(?<![A-Za-z0-9À-ɏ])DH(?:Gen)?(?:Parameter|Public|Private))"
@@ -95,7 +97,7 @@ RULES = [
        # DH in capitals, alone or in a name (DH *dh, DH_new, EVP_PKEY_DH, SSL_OP_SINGLE_DH_USE). "DH" in quotes can be the code of a region: only where Java
        # takes the name of an algorithm. TPMI_DH_: the TPM's data handles
        r"|(?-i:(?<![A-Za-z0-9À-ɏ\"'`])(?<!TPMI_)DHX?(?![A-Za-z0-9À-ɏ\"'`])|(?<![A-Za-z0-9À-ɏ])DH(?=(?:768|1024|1536|2048|3072|4096|8192)(?![0-9]))|(?<=[a-z]{3})DH(?![A-Za-z0-9+/=_-])|(?<=[Kk]ex)DH(?![a-z])|(?<=getInstance\()\"DH\"|(?<=[\"'])DH_(?=[a-z])|(?<![A-Za-z0-9])FFDHE?(?![A-Za-z0-9])"
-       r"|(?<![A-Za-z0-9À-ɏ])DH(?=(?:MQV|U)?(?:Key|Param|Public|Private|Basic|Group|Agreement|Gen|Exchange|Standard|Unified|Validation|Secret|Error)(?![a-z])|Param|Gen|Compute)"
+       r"|(?<![A-Za-z0-9À-ɏ])DH(?=(?:MQV|U)?(?:Key|Param|Public|Private|Basic|Group|Agreement|Gen|Exchange|Standard|Unified|Validation|Secret|Error|Functions?|State)(?![a-z])|Param|Gen|Compute)"
        r"|(?<![A-Z])Dh(?=(?:Key|Param|Pub|Priv|Group|Bits|Prime|Secret|Generat|Exchange|Spki|Agree))|(?<=wc_)Dh(?=[A-Z_])|(?<![A-Za-z0-9])Dh(?=::)"
        # dh in lower case only inside a longer name (SSL_CTX_set_tmp_dh, dh_params): alone it is a directory handle or a height
        r"|(?<=_)dhm?(?![A-Za-z0-9])|(?<![A-Za-z0-9_])dh_(?=param|group|key|gen|comp|pub|priv|secret|shared|prime|nid|bits|check|agree|set_(?:key|pg)|get_group|(?:im|ex)port))|(?<=_)DHM(?=_)"
@@ -109,7 +111,7 @@ RULES = [
         "ML-DSA-65 (FIPS 204), ou SLH-DSA (FIPS 205) pour la signature longue durée."),
        r"(?<![A-Za-z0-9À-ɏ])ECDSA(?![A-Za-z0-9À-ɏ])|(?-i:Ecdsa(?![a-z])|ECDSA(?![a-z])|ECDSAwith|(?<![A-Za-z0-9])ECDsa(?=[A-Z])|(?<=[a-z])ECDsa(?![a-z]))|(?<![A-Za-z0-9])ecdsa(?=p?(?:256|384|521)(?![0-9]))|withECDSA|(?-i:(?<=\d)[Ww]ithEC(?![A-Za-z]))|(?<![A-Za-z0-9À-ɏ])ed(?:25519|448)|(?-i:(?:(?<=[a-z])|(?<=[A-Z]{3}))E[Dd](?:25519|448))|(?<![A-Za-z0-9À-ɏ])EdDSA(?![A-Za-z0-9À-ɏ])|(?-i:E[Dd]DSA(?![a-z])|(?<![A-Za-z])eddsa(?=[A-Z]))|ec_paramgen_curve"
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])ES(?:256K?|384|512)(?![A-Za-z0-9À-ɏ])|[\"']es(?:256k?|384|512)[\"']|[Ee]llipticCurve|elliptic[-_]curve|ELLIPTIC_CURVE|(?<![A-Za-z0-9À-ɏ])(?:ecc|elliptic)\.(?=[A-Z][a-z]))|nist(?:[pkbt]\d{3}(?!\d)|p(?=[\"'{$]|$))"        # "ES256", COSEAlgorithm::ES256, f"nistp{size}"
-       r"|sec(?:p_?\d|t[1245])\d\d[kr]\d(?!MLKEM)|prime(?:192|239|256)v\d|brainpoolp\d{3}[rt]1|(?-i:\bEVP_EC_gen\b|(?<![A-Za-z0-9])EVP_PKEY_EC(?![A-Za-z0-9]))|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
+       r"|sec(?:p_?\d|t[1245])\d\d[kr]\d(?!MLKEM)|(?-i:SECP|[Ss]ec[Pp])\d{3}(?![0-9kr])|prime(?:192|239|256)v\d|brainpoolp\d{3}[rt]1|(?-i:\bEVP_EC_gen\b|(?<![A-Za-z0-9])EVP_PKEY_EC(?![A-Za-z0-9]))|getInstance\(\"EC\"\)|elliptic\.P(?:224|256|384|521)\b|generateKeyPair(?:Sync)?\(\s*[\"']ec[\"']"
        # the curves of FIPS 186 as web keys and Web Cryptography name them ("crv": "P-256"), RustCrypto's crates (p256::SecretKey), and the key type "EC" or "OKP"
        # (not in the name of a hybrid: MLKEM768-P256)
        r"|(?-i:(?<![A-Za-z0-9])(?<!KEM768[-_])(?<!KEM1024[-_])P-?(?:192|224|256K?|384|521)(?![A-Za-z0-9])(?![-_]?(?:ML[-_]?KEM|Kyber))|(?<![A-Za-z0-9_])(?:p(?:192|224)|k256)::|(?<![A-Za-z0-9/\"'-])(?<![A-Za-z0-9]_)_?p(?:256|384|521)(?![A-Za-z0-9-])(?!_?(?:ml|ky)))|(?<!class=)(?<!className=)[\"']p-?(?:256|384|521)[\"']"
@@ -119,7 +121,7 @@ RULES = [
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:X9)?EC(?:KeyPairGenerator|KeyGenerationParameters|(?:Named)?DomainParameters|NamedCurveTable"
        r"|NamedCurve(?:Parameter)?Spec|ParameterSpec|(?:PK)?Parameters|(?:Private|Public)?KeyParameters|Point(?:Base)?|Curve(?:Type|Base)?|Key|Field(?:Fp|F2m)?|FieldElement(?:Base)?|DomainParametersImpl|AsymmetricKey|KeyGenerator(?:Parameters)?|(?:Digital|Adaptor)?Signature|Multiplier|Encryptor|Decryptor|Algorithm|KeyXmlFormat)(?![A-Za-z0-9])"   # Bouncy Castle, Java, .NET
        r"|(?<![A-Za-z0-9])EC(?:PK)?PARAMETERS|(?:Ed|X)EC(?:Key|Point|Private|Public))"
-       r"|(?-i:EC(?:Private|Public)Key|ECGenParameterSpec|ECKeyPair|(?<![A-Za-z0-9])EC(?:Key|Signature)(?=[A-Z][a-z])|(?<![A-Za-z])ec(?:(?:Private|Public)Key|(?:Key|Signature|Algorithm|(?:Domain)?Parameters)(?![a-z])))"          # ecPublicKey: the name inside certificates
+       r"|(?-i:EC(?:Private|Public)Key|(?<![A-Z])EC(?:Pair|(?:Private|Public)(?:Info)?)(?![a-z])|ECGenParameterSpec|ECKeyPair|(?<![A-Za-z0-9])EC(?:Key|Signature)(?=[A-Z][a-z])|(?<![A-Za-z])ec(?:(?:Private|Public)Key|(?:Key|Signature|Algorithm|(?:Domain)?Parameters)(?![a-z])))"          # ecPublicKey: the name inside certificates
        r"|(?-i:BEGIN EC (?:PRIVATE KEY|PARAMETERS)|(?<=[\"'])EC (?:PRIVATE|PUBLIC) KEY(?=[\"'])|(?<![A-Za-z0-9])ec_(?:\w{1,8}_)?(?:public|private)(?=\.(?:pem|der|key|pub)(?![a-z])))|(?-i:(?<![A-Za-z])ecdsa(?=[A-Z][a-z])(?!" + UI_WORD + r")|ECSECPrimeRandom|P(?:256|384|521)\.Signing|Curve25519\.Signing)"   # Apple
        r"|\bEC_SIGN_|(?<![A-Za-z0-9À-ɏ])ECC_(?:NIST|SECG)_|\bEC-HSM\b"
        r"|(?-i:SigningMethodES(?:256|384|512)\b|KEY_ALGORITHM_EC\b)"   # jwt-go, Android KeyProperties
@@ -133,7 +135,11 @@ RULES = [
        r"|(?<![A-Za-z0-9])(?:(?:ALG(?:O|ORITHM)?|KEY|KEY_TYPE|TYPE_IS|SRK)_ECC(?![A-Za-z0-9])|TPM\w{1,2}_ECC_|ECC_(?=FAMILY|CURVE|KEY|POINT|PARAMETER|NIST|SECG|GOST|PUB|PRIV|FULL)|wc_ecc|(?:srk|alg|key)_ecc(?![A-Za-z0-9])|mbedtls_ecp_"
        r"|ecc_(?=curve|p?key|point|pub|priv|sign|make_key|shared_secret|scalar|ecdh|ecdsa|gostdsa|ansi_x|verify_hash|(?:en|de)crypt|(?:im|ex)port)|ltc_ecc_|(?:(?:im|ex)port|get_pk)_ecc(?![A-Za-z0-9])|ECC(?=(?:FULL)?(?:KEY|PUBLIC|PRIVATE)|Key|Public|Private)|ecc(?=Key|Curve|Point|Detail|Public|Private))|(?<![A-Z])Ecc(?=Key|Curve|Point|Public|Private))|(?-i:[\"']ECC[\"'])"
        # Ed25519 behind NaCl's generic name, and the other signatures that rest on elliptic curves or discrete logarithms
-       r"|(?<![A-Za-z0-9])(?<!ERR_)crypto_sign(?![a-z])|(?-i:(?<![A-Za-z0-9])nacl\.sign(?:ing)?(?![a-z]))|(?<![/\w])edwards(?:25519|448)|(?-i:Schnorr|SCHNORR|(?<=[_.:])schnorr|schnorr(?=[_.:(A-Z]))|(?<![A-Za-z0-9])bls12[-_]?3(?:77|81)"
+       r"|(?<![A-Za-z0-9])(?<!ERR_)crypto_sign(?![a-z])|(?-i:[Ss]odium\.(?:crypto\.?)?[Ss]ign(?![a-z])"
+       # …@noble/ed25519 and Dart's ed25519_edwards, imported under the name `ed`
+       r"|(?<![A-Za-z0-9_.$])ed\.(?:(?:P(?:rivate|ublic)Key|KeyPair|newKeyFromSeed|generateKey|getPublicKey(?:Async)?)(?![a-z])|(?:sign|verify)(?:Async)?\())|(?-i:(?<![A-Za-z0-9])nacl\.sign(?:ing)?(?![a-z]))|(?<![/\w])edwards(?:25519|448)|(?-i:Schnorr|SCHNORR|(?<=[_.:])schnorr|schnorr(?=[_.:(A-Z]))|(?<![A-Za-z0-9])(?:bls12(?![0-9]|[-_][0-9])|bls12[-_]?3(?:77|81)|alt_?bn128(?![0-9])|bn254(?![0-9])|bn256(?=_?Groth|\.(?:G1|G2|GT|Pair)))"
+       # the signatures of these curves: BlsPublicKey, blsSignature, bls_secret_key
+       r"|(?-i:(?<![A-Za-z])(?:BLS|[Bb]ls)(?:(?:Public|Private|Secret)?Key(?:Pair)?|(?:Aggregate)?Sig(?:nature|ner)?|P[kK]|S[kK]|K[pP])(?![a-z])|(?<![A-Za-z0-9])bls_(?:(?:pub(?:lic)?|priv(?:ate)?|secret)_?key|sig(?:n(?:ature)?)?|verify|aggregate)(?![a-z]))"
        # the binary curves of ANSI X9.62, as certificates name them, and the Chinese signature with its hash
        r"|(?<![A-Za-z0-9])c2(?:pnb|tnb|onb)\d{3}[vwr]\d|(?-i:SM2[-_](?:SM3|with)|sm2(?=\.(?:do[A-Z]|generate|sign|verify|encrypt|decrypt))|(?<![A-Za-z])eccrypto(?![a-z])|sm2sig|curveSM2(?!MLKEM)|NID_sm2|(?<=[a-z])ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z])eccsi_|(?<![A-Za-z])(?:ecc|ECC)-(?:nist|NIST|sec)(?![a-z]))"
        # "EC" in a file that speaks of elliptic curves (see CURVES below), the other names of X9.62 (Encoding.X962, X962Parameters) and Bouncy Castle's package
@@ -219,12 +225,12 @@ RULES = [
 NEEDLES = {
     "RSA": ("rsa", "pkcs", "s256", "s384", "s512", "pss", "oaep", "iso9796d2", "x931", "naccache", "encrypt", "decrypt", "pki.p"),
     "ECDH": ("ecdh", "x25519", "x448", "curve", "keyagreement", "ecdiffie", "xdh", "x3dh", "ecmqv", "ecies", "iesengine", "iesparam", "ieswith", "sm2", "crypto_", "nacl.",
-             "ristretto255", "ecp"),
+             "ristretto255", "ecp", "sodium."),
     "DH": ("dh", "diffie", "gamal", "mqv", "cramershoup", "srp", "pake", "dl_group", "dl_keys", "dl_private", "dl_public", "modp"),
     "ECDSA": ("ecdsa", "ed25519", "ed448", "eddsa", "ec_", "es256", "es384", "es512", "elliptic", "ecc", "nistp", "nistk", "nistb", "nistt", "secp", "sect1", "sect2", "sect4", "sect5", "prime", "brainpool",
               "getinstance", "generatekeypair", "_keygen", "generate_key", "_new_from_name", "keytype_ec", "pkey_ec", "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecasym", "ecmult", "ecencr", "ecdecr", "ecsig", "ecdigital", "ecadaptor", "ecp", "ecg", "ecfield",
               "ecalgorithm", "begin ec", "ec pr", "ec pu", "ec-hsm", ".signing", "algorithm_ec", "ckk_ec", "keytypeec", "id::ec", "crypto_", "nacl.", "edwards", "schnorr", "bls", "gost", "dstu4145",
-              "bip340", "x962", "math.ec.", "ecdaa", "ecnr", "ecvko", "sakke", "sm2", "sm9", "pk_ec", "gcry_", "ec2n", "x9.6", "ansix9", "ansi_x9", "encoding.x9", "gc256", "gc512", "kcdsa", "ec::create",
+              "bip340", "x962", "math.ec.", "ecdaa", "ecnr", "ecvko", "sakke", "sodium.", "ed.private", "ed.public", "ed.keypair", "ed.newkey", "ed.generatekey", "ed.getpublickey", "ed.sign", "ed.verify", "bn128", "bn254", "bn256", "sm2", "sm9", "pk_ec", "gcry_", "ec2n", "x9.6", "ansix9", "ansi_x9", "encoding.x9", "gc256", "gc512", "kcdsa", "ec::create",
               "ec::load", "ec::convert", "p-192", "p-224", "p-256", "p-384", "p-521", "p192", "p224", "p256", "p384", "p521", "k256::", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec",
               "type::ec", "type_ec", "typeec", "key_ec", "ecjwk", "cka_ec", "ckf_ec", "withec", "c2pnb", "c2tnb", "c2onb"),
     "DSA": ("dsa", "dss"),
@@ -238,7 +244,7 @@ NEEDLES = {
     "PQC": ("kem", "dsa", "kyber", "dilithium", "sphincs", "sntrup"),
 }
 # Those that name no algorithm by themselves: never offered as a word to ignore (docs/scan-engine.js, wordFor)
-VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
+VAGUE = ("encrypt", "decrypt", "curve", "crypto_", "nacl.", "sodium.", "ed.private", "ed.public", "ed.keypair", "ed.newkey", "ed.generatekey", "ed.getpublickey", "ed.sign", "ed.verify", "ec_", "prime", "getinstance", "generatekeypair", "generate_key", "_keygen", "_new_from_name", "keyagreement",
          ".signing", "algorithm_ec", "keytype_ec", "keytypeec", "pkey_ec", "pkey::ec", "begin ec", "ckk_ec", "id::ec", "128", "urandom(16", "name_hash_old", "ecp", "ecg", "pki.p", "pk_ec", "gcry_", "gcry_cipher", "ansix9",
          "ansi_x9", "encoding.x9", "math.ec.", "ec::create", "ec::load", "ec::convert", "'ec'", '"ec"', "'okp'", '"okp"', "kty_", "type.ec", "type::ec", "type_ec", "typeec", "key_ec", "cka_ec", "ckf_ec", "withec", "modp", "bf-", "bf_", "-bf", "::bf")
 
@@ -328,6 +334,8 @@ DEBHELPER = re.compile(r"(?<![A-Za-z0-9])DH_(?:VERBOSE|QUIET|COMPAT|OPTIONS|NO_A
 # The signature of a JAR, which a build leaves out of its package: exclude 'META-INF/*.RSA', 'META-INF/*.DSA'; and a country
 # …and the layout of a file of checksums, whatever their algorithm: ant.checksum(algorithm: 'SHA-256', format: 'MD5SUM')
 PACKAGING = re.compile(r"META-INF/[\w.*{},/-]*\.(?:RSA|DSA|EC)(?![A-Za-z0-9])|\bformat\s*[:=]\s*[\"']MD5SUM[\"']", re.IGNORECASE)
+# The name of a kind of key, written for people: { name: 'RSA Private Key', regex: … }. In the header of a key it is in capitals
+KEY_TITLE = re.compile(r"([\"'`])(?:RSA|DSA|EC|ECC|ECDSA|Ed25519|DH|SSH|OpenSSH) (?:[Pp]rivate|[Pp]ublic|[Hh]ost) [Kk]eys?\1")
 SOUTH_AFRICA = re.compile(r"(?<=south.africa)([^\n]{0,60}?)(?-i:(?<![A-Za-z0-9])RSA(?![A-Za-z0-9]))|(?-i:(?<![A-Za-z0-9])RSA(?![A-Za-z0-9]))(?=[^\n]{0,60}south.africa)", re.IGNORECASE)
 # a version number: 2.5.0-rc4, v5rc4, Updates_2_5_0_rc4
 RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]?\d+(?![0-9])", re.IGNORECASE)
@@ -347,8 +355,8 @@ LISTED = re.compile(FORBIDDEN + r"[^\n;]*(?:[\[({:=][ \t]*" + _REMARK + r"(?:\n[
 
 
 def allowed(line: str) -> str:
-    """Without the version numbers, the tools and the country named like an algorithm, the signature of a JAR and what a list of ciphers rules out."""
-    return RULED_OUT.sub("_", RELEASE.sub("_", SOUTH_AFRICA.sub("_", PACKAGING.sub("_", DEBHELPER.sub("_", EASY_RSA.sub("_", line))))))
+    """Without the version numbers, the tools and the country named like an algorithm, the signature of a JAR, the names of keys written for people and what a list of ciphers rules out."""
+    return RULED_OUT.sub("_", RELEASE.sub("_", SOUTH_AFRICA.sub("_", KEY_TITLE.sub("_", PACKAGING.sub("_", DEBHELPER.sub("_", EASY_RSA.sub("_", line)))))))
 
 
 def without_lists(text: str) -> str:

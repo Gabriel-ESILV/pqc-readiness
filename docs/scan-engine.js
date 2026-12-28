@@ -51,6 +51,7 @@
   const TEST_SOURCES = new RegExp(RE.TEST_SOURCES), GO_IMPORT = new RegExp(RE.GO_IMPORT), DART_IMPORT = new RegExp(RE.DART_IMPORT), TYPED = new RegExp(RE.TYPED, "d"), CONSTRUCTOR = new RegExp(RE.CONSTRUCTOR, "d"), FIRST_PARAM = new RegExp(`^(?:${RE.FIRST_PARAM})`);
   const OPENS = new RegExp(RE.OPENS, "d"), EMPTY = new RegExp(RE.EMPTY, "d"), GOES_ON = new RegExp(RE.GOES_ON), GROOVY_VAR = new RegExp(RE.GROOVY_VAR), SHOWN_TEXT = new RegExp(RE.SHOWN_TEXT), TRANSLATES = new RegExp(`^(?:${RE.TRANSLATES})`), HELP = new RegExp(`^(?:${RE.HELP})`);
   const PACKAGING = new RegExp(RE.PACKAGING, "g"), SOUTH_AFRICA = new RegExp(RE.SOUTH_AFRICA, "g"), TYPED_EXT = new Set(R.typedExt), TEXT_EXT = new Set(R.textExt), REGEX_EXT = new Set(R.regexExt);
+  const LIBRARY = new RegExp(RE.LIBRARY, "g"), BUILD_EXT = new Set(R.buildExt), KEY_TITLE = new RegExp(RE.KEY_TITLE, "g"), HASHED = new RegExp(RE.HASHED), DEP_YAML = new RegExp(RE.DEP_YAML);
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
@@ -255,6 +256,9 @@
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
   const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
+  /** commit_names(): how a file writes the variable that holds a commit id, when nothing in it computes a hash or checks a file. */
+  const commitNames = (text) => (!GIT_LINE.test(text) || HASHED.test(text) ? []
+    : [...new Set(text.split("\n").filter((l) => GIT_LINE.test(l)).flatMap((l) => [...l.matchAll(GIT_ID)].map((m) => m[0])))].sort());
   const maskCommit = (code) => (GIT_COMMAND.test(code) || GIT_LINE.test(code) ? code.replace(GIT_VAR, "_") : code);
   function maskDecl(code, ext, after, before) {
     code = code.replace(GO_RECEIVER, "$1");
@@ -277,8 +281,8 @@
     }
     return out;
   }
-  /** allowed() of pqc/rules.py: without the version numbers, the tools and the country named like an algorithm, the signature of a JAR and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
-  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(PACKAGING, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
+  /** allowed() of pqc/rules.py: without the version numbers, the tools and the country named like an algorithm, the signature of a JAR, the names of keys written for people and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
+  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(PACKAGING, "_").replace(KEY_TITLE, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
   /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
   const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
   /** numbered(): rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3. */
@@ -312,6 +316,7 @@
     if (listed !== text) lines = listed.split("\n");
     const short = needles.some((n) => R.initialsOf.includes(n)) ? initials(text) : [];
     if (["rc4", "md4", "md5"].some((n) => needles.includes(n))) short.push(...numbered(text));
+    if (needles.includes("sha")) short.push(...commitNames(text));
     const cipher = needles.some((n) => FISH.includes(n)), fish = cipher && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
     const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
@@ -334,10 +339,11 @@
         return;
       }
       if (ext === ".dockerfile") code = maskDocker(code);
-      if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
+      if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code)) || ((ext === ".yaml" || ext === ".yml") && DEP_YAML.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       const after = lines[k + 1] ?? "";
       code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_").replace(MARKUP_TEXT, "$1")), ext, after);
+      if (BUILD_EXT.has(ext)) code = code.replace(LIBRARY, '""');
       code = maskGit(maskDecl(maskProse(maskUrl(maskCommit(code)), ext), ext, after, lines[k - 1] ?? ""));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");

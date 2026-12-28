@@ -71,8 +71,9 @@ BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php", ".scala"}
 GO_IMPORT = re.compile(r"^\s*import\s*\(")
 DART_IMPORT = re.compile(r"^(?:import|export)\s+[\"'][^;]*$")               # import 'package:x/x.dart' and, on the next lines, show RSAPrivateKey, …;
 IMPORT_START = re.compile(r"^\s*(?:pub\b|use\b|import\b)")
-# a dependency listed with its version: "spark-md5": "^3.0.1"
+# a dependency listed with its version: "spark-md5": "^3.0.1", and in Dart's pubspec.yaml x25519: ^0.1.1
 DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"\s*,?\s*$")
+DEP_YAML = re.compile(r"^\s*[\w-]+\s*:\s*[\"']?[\^~<>=v ]*\d+\.\d+[\w.+-]*(?:\s*<=?\s*[\w.+-]+)?[\"']?\s*$")
 # an annotation that silences a linter names the weak algorithm, the code below it uses it
 LINT = re.compile(r"^\s*(?:@Suppress\w*\(|\[(?:\w+\s*:\s*)?SuppressMessage\()")
 # a long run of base64 (a font, a WASM module) is data: "RSA" or "md5" in it is chance
@@ -97,10 +98,20 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:"
 
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|debugPrint|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
-                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
-# …and what an error carries is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK." (not "AUTH CRAM-MD5", a name)
-THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*)\b[^\"'`;{}]*$")
+                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`]*$")
+# …and what an error carries is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK.", Scala's Left("Bad RSA key") (not "AUTH CRAM-MD5", a name)
+THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`;{}]*$")
 ORDINARY = re.compile(r"(?<![A-Za-z])[A-Za-z][a-z]{2,}(?![A-Za-z])")
+# A build file names libraries and classes, it does not use them: implementation 'net.i2p.crypto:eddsa:0.3.0', api(libs.jwks.rsa), Dependencies.curve25519, exclude module: 'eddsa' (Gradle),
+# "net.i2p.crypto" % "eddsa" % "0.3.0" (sbt), exclude[MissingClassProblem]("x.Sha1") (its check of compatibility), a class alone on its line, in a list; nor modules:
+# include ':rsa-utils', project in file("rsa-utils")
+BUILD_EXT = {".groovy", ".kt", ".scala"}
+LIBRARY = re.compile(r"([\"'])[A-Za-z][\w-]*(?:\.[\w-]+)+:[\w.-]+(?::[^\"']*)?\1|(?<![\w.])(?:[Ll]ibs|Dependencies|Deps|[Ll]ibraries)(?:\.\w+)+|(?:^\s*(?:lazy\s+)?val\s+[\w`-]+\s*=\s*)?\"[\w.-]+\"\s*%{1,3}\s*\"[\w.-]+\""
+                     r"|\bexclude\[\w+\]\(\s*\"[^\"]*\"|\bgroup\s*[:=]\s*([\"'])[^\"']*\2\s*,\s*name\s*[:=]\s*([\"'])[^\"']*\3|\b(?:module\s*[:=]|requested\.(?:name|module)\s*[!=]=)\s*([\"'])[^\"']*\4"
+                     r"|^\s*([\"'])[a-z]\w*(?:\.[a-z]\w*)+\.[A-Z][\w$]*\5\s*[,)]*\s*$"
+                     r"|\b(?:project|include|evaluationDependsOn)\b\s*\(?\s*(?:path\s*[:=]\s*)?([\"']):[\w:.-]+\6|\bin\s*\(?\s*file\(\s*\"[^\"]*\"\s*\)")
+
+
 # What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
 TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages)\(|message\(\s*code\s*:)\s*$")
 
@@ -139,6 +150,7 @@ DECL_NAME = re.compile(
     # Scala and Kotlin: object Md5Util {. Not `case object` nor `data object`, the values of an enumeration
     r"|(?<!case )(?<!data )\bobject\s+([A-Za-z_]\w*)(?=\s*(?:[{:]|extends\b|with\b|$))"
     r"|\bextension\s+([A-Za-z_]\w*)(?=\s*(?:<[^{}]*>)?\s+on\b)"                # Dart: extension RsaPem on RSAPublicKey {
+    r"|^\s*lazy\s+val\s+`?([A-Za-z_][\w-]*)`?(?=\s*=\s*\(?\s*(?:project|crossProject|Project)\b)"         # sbt: lazy val `rsa-utils` = project
     r"|^\s*(?:(?:export|public|private|internal|pub(?:\([^)]*\))?)\s+)*(?:type|typealias|typedef)\s+([A-Za-z_]\w*)(?=\s*(?:<[^=]*>|\[[^=]*\])?\s*(?:=|struct\b|interface\b))")      # type RsaJwk = {, type rsaKey struct {
 
 
@@ -264,7 +276,7 @@ VALUE = re.compile(r"\s*value\s*:")
 TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])(?:I18N_\w+|(?:R|Res|MR)\.strings?\.\w+|LocaleKeys\.\w+|L10n(?:\.(?!of\b)\w+)+|l10n[!?]?\.\w+|(?:S|L10n|\w*Localizations)\.(?:of\([^()]*\)|current)[!?]?\.\w+)")
 # …and what a widget of Flutter, Jetpack Compose or SwiftUI writes on the screen, or a program in its console: Text('SHA-1 hash'), println("MD5: " + md5)
 TEXT_EXT = {".dart", ".kt", ".swift", ".scala", ".groovy", ".java", ".cs"}
-SHOWN_TEXT = re.compile(r"(?<![A-Za-z0-9_])(?:(?:Selectable|AutoSize)?Text(?:Span)?\(\s*(?:text\s*[:=]\s*)?|(?:debugPrint|print(?:ln)?|WriteLine)(?:\(|\s)\s*)$")
+SHOWN_TEXT = re.compile(r"(?<![A-Za-z0-9_])(?:(?:Selectable|AutoSize)?Text(?:Span)?\(\s*(?:text\s*[:=]\s*)?|(?:debugPrint|print(?:ln|Trace|Status|Warning|Error|Box)?|WriteLine)(?:\(|\s)\s*)$")
 # …and the help of a command: "Usage: hash <md5|sha1> <file>"
 HELP = re.compile(r"[\"'`](?:\\n|\s)*[Uu]sage\s*:")
 TRANSLATES = re.compile(r"\.(?:tr|i18n|plural)\b")            # the function that translates comes after the string: 'keys.rsa'.tr()
@@ -308,7 +320,7 @@ def mask_prose(code: str, ext: str = "") -> str:
 
 # A variable called sha1 on a line about commits holds a commit id (git cherry-pick $sha1, rel.Sha1 = commit.ID): not a use.
 # A call (sha1(…), Sha1::new) or an option (--object-format=sha1) still counts.
-GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b", re.IGNORECASE)
+GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b|(?-i:(?<=[a-z])Commits?(?![a-z])|\bcommit(?=[A-Z])|\boid\.(?:getName|name)\b)", re.IGNORECASE)
 GIT_ID = re.compile(r"(?<![A-Za-z0-9_=-])sha1(?![A-Za-z0-9_(]|::|\.\w+\()", re.IGNORECASE)
 
 
@@ -326,6 +338,17 @@ def mask_git(code: str) -> str:
     return GIT_ID.sub("_", code) if GIT_LINE.search(code) else code
 
 
+# …and in the whole file, once a line has said it (val sha1 = oid.getName) and when nothing there computes a hash or checks a file
+HASHED = re.compile(r"sha-1|sha1\s*\(|sha1(?:sum|::|\.(?!(?:startsWith|substr(?:ing)?|slice|take|trim|isEmpty|nonEmpty|length|equals|toString)\()\w+\()|[\"'`]sha1[\"'`]|\"\s+!?==?\s+sha1(?=\s*(?:\n|$))|sha-?256|md5|digest|hashlib|hmac|checksum|fingerprint", re.IGNORECASE)
+
+
+def commit_names(text: str) -> list:
+    """How the file writes the variable that holds a commit id: sha1, Sha1."""
+    if not GIT_LINE.search(text) or HASHED.search(text):
+        return []
+    return sorted({m.group(0) for line in text.split("\n") if GIT_LINE.search(line) for m in GIT_ID.finditer(line)})
+
+
 # An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s\"'`<>]+", re.IGNORECASE)
 # …except the addresses that identify an algorithm in XML signatures: http://www.w3.org/2001/04/xmldsig-more#rsa-sha256
@@ -334,8 +357,8 @@ XML_ALG = re.compile(r"\bhttps?://www\.w3\.org/\d{4}/(?:\d\d/)?xml(?:dsig|enc)[\
 LOCATION = re.compile(r"^(\s*<?location(?:match)?\s+(?:[=~^*]+\s*)?)(\S+)", re.IGNORECASE)
 
 
-# Interpolations inside a URL or a message are code: "https://…/#{Digest::MD5.hexdigest(e)}", `https://…/${md5(e)}`, "… $md5sum".
-INTERP = re.compile(r"#\{[^}]*\}|\$\{[^}]*\}|\$[A-Za-z_]\w*")
+# Interpolations inside a URL or a message are code: "https://…/#{Digest::MD5.hexdigest(e)}", `https://…/${md5(e)}`, "… $md5sum"; even open at the end of the line.
+INTERP = re.compile(r"[#$]\{[^}]*(?:\}|$)|\$[A-Za-z_]\w*")
 
 
 def _blank_url(url: str) -> str:
@@ -632,6 +655,7 @@ def code_lines(lines, ext):
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
     if "rc4" in needles or "md4" in needles or "md5" in needles:
         names += numbered(text)
+    names += commit_names(text) if "sha" in needles else []
     names = [r"(?<![A-Za-z0-9_])(?:" + "|".join(names) + r")(?![A-Za-z0-9_])"] if names else []
     fish = any(n in NEEDLES["BLOWFISH"] for n in needles)
     if fish and OTHER_FISH.search(text):
@@ -663,11 +687,13 @@ def code_lines(lines, ext):
             continue
         if ext == ".dockerfile":
             code = mask_docker(code)
-        if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
+        if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) or (ext in (".yaml", ".yml") and DEP_YAML.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
         after = lines[lineno] if lineno < len(lines) else ""
         code = mask_label(allowed(MARKUP_TEXT.sub(r"\1", TEXT_NAME.sub("_", BLOB.sub("_", code)))), ext, after)
+        if ext in BUILD_EXT:
+            code = LIBRARY.sub('""', code)
         code = mask_git(mask_decl(mask_prose(mask_url(mask_commit(code)), ext), ext, after, lines[lineno - 2] if lineno > 1 else ""))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)

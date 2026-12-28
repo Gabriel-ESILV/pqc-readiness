@@ -113,6 +113,7 @@
   "missed": 22,
   "precision": 0.92,
   "recall_estimated": 0.93,
-  "precision_weighted": 0.957
+  "precision_weighted": 0.957,
+  "recall_second_look": 0.74
  }
 ]

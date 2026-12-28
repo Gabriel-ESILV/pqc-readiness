@@ -19,6 +19,8 @@ Round 6 read only what the scanner says of RC4, MD4 and Blowfish, which no rule 
 
 Round 7 read only the `.html`, `.htm`, `.xhtml` files of 26 other projects, as soon as the scanner could open them: 14,387 files, 555 findings, 147 of them read, 18 wrong, **precision 0.88**; 144 candidate lines read, 11 misses, recall at most 0.94.
 
+Round 8 read only the `.dart`, `.scala`, `.groovy`, `.gradle`, `.sbt` files of 26 other projects, as soon as the scanner could open them: 18,730 files, 680 findings, 263 of them read, 21 wrong, **precision 0.92**; 158 candidate lines read, 22 misses, recall at most 0.93, 0.74 once the names that no pattern knew were looked for.
+
 With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
 
 ## On code written for the measurement

@@ -7,6 +7,8 @@ writing (git commit ids called `sha`, licence tables, generated files), so they 
                                   fetch --judged takes only the files that hold a verdict, enough for the measure
   python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
                                   and of the lines that name an algorithm but gave none (candidates for misses)
+  python -m bench.real names      list the identifiers of its projects that look like a key, a signature or a curve, on the lines
+                                  that gave nothing: what neither the rules nor the broader pattern know can only show there
   python -m bench.real            compare the scanner with the verdicts and print the measure
   python -m bench.real --check    same, exit code 1 if a project got worse than the recorded floor (weekly CI)
 
@@ -171,6 +173,27 @@ def scan(p, candidates=False):
     return n, found, cand, text
 
 
+# The broader pattern only knows the names somebody thought of. ed.PrivateKey, BlsSignature, Curve.generateKeyPair, sodium.crypto.box.seal do not say their algorithm
+LOOKS_LIKE = re.compile(r"(?i:key_?pair|(?:private|public|secret|generate)_?key|signature|(?<![a-z])curve(?!s?\.ease)|sodium|agreement|ephemeral|cipher)")
+IDENTIFIER = re.compile(r"(?<![\w.$])[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*){0,3}")
+
+
+def names(root):
+    """{identifier: (number of times, file, line)} of those that look like a key, a signature or a curve, on the lines of a project without any finding."""
+    out = {}
+    for path in S.iter_files(root):
+        rel, ext, block = os.path.relpath(path, root).replace(os.sep, "/"), S.kind_of(path), False
+        found = {f["line"] for f in S.scan_file(path, root)}
+        for i, raw in enumerate(S.read_text(path).splitlines(), 1):
+            code, block = S.strip_comment(raw, ext, block)
+            if i not in found and not S.IMPORT_LINE.search(code):
+                for name in IDENTIFIER.findall(code):
+                    if LOOKS_LIKE.search(name):
+                        n, *place = out.get(name, (0, rel, i))
+                        out[name] = (n + 1, *place)
+    return out
+
+
 def draw(items, p, kind):
     items, cap = sorted(items), CAP.get(p["round"], 15)
     return sorted(random.Random(f"{p['repo']}:{kind}").sample(items, cap)) if len(items) > cap else items
@@ -237,6 +260,14 @@ def main(argv=None):
             for kind, items in (("finding", found), ("candidate", cand)):
                 for rel, l, fam in draw(items, p, kind):
                     print(f"{kind[0].upper()} {fam:6s} {rel}:{l}\t{text[(rel, l)][:200]}")
+        return None
+    if args[:1] == ["names"]:
+        for p in projects():
+            if p["round"] == max(p["round"] for p in projects()):
+                seen = names(folder(p))
+                print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {len(seen)} names")
+                for name, (n, rel, l) in sorted(seen.items(), key=lambda x: (-x[1][0], x[0]))[:60]:
+                    print(f"{n:5d} {name:50s} {rel}:{l}")
         return None
     m = measure()
     for repo, c in m.items():
