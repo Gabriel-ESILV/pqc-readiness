@@ -46,11 +46,14 @@ def project(tmp_path):
     shutil.copytree(os.path.join(ROOT, "samples", "legacy_bank_app"), tmp_path / "bank")
     for rel, text in {"tests/test_x.py": "import hashlib\nhashlib.md5(b'x')\n", "node_modules/a/i.js": "crypto.createHash('md5')\n",
                       ".venv/lib/r.py": "from Crypto.PublicKey import RSA\n", "docs/notes.md": "RSA-2048 everywhere\n",
-                      "app/lib/main.dart": "final d = md5.convert(b);\n", "app/lib/b.dart": "void main() {}\n", "jobs/Main.scala": "object Main\n",
+                      "app/lib/main.ex": "digest = :crypto.hash(:md5, b)\n", "app/lib/b.ex": "defmodule B do\nend\n", "jobs/core.clj": "(ns core)\n",
+                      "mobile/lib/main.dart": "import 'src/md5.dart';\nfinal d = md5.convert(b);\n", "mobile/lib/l10n/app_localizations_fr.dart": "String get a => 'MD5';\n", "mobile/integration_test/a.dart": "md5.convert(b);\n",
+                      "jobs/Main.scala": "import java.security.{\n  KeyFactory,\n  MessageDigest\n}\nval d = MessageDigest.getInstance(\"MD5\")\n", "jobs/build.sbt": "exclude(\"META-INF/x.RSA\")\n",
+                      "Jenkinsfile": "sh 'openssl genrsa 2048'\n", "android/build.gradle": "def md5 = file.md5()\nexclude 'META-INF/*.RSA'\n", "android/src/integTest/groovy/A.groovy": "x.md5()\n",
                       "web/Login.vue": "<template>\n  <p>RSA</p>\n  <option value=\"rsa\">RSA</option>\n</template>\n<script>\nconst h = md5(x)\n</script>\n",
                       "web/sign.html": "<h1>RSA</h1>\n<select><option value=\"ES256\">RSA</option></select>\n<script>\n// RSA\nconst h = md5(x)\n</script>\n", "web/sign_test.html": "<script>md5(x)</script>\n",
                       "ops/Rotate-Key.ps1": "<#\n .SYNOPSIS makes an RSA key\n#>\n$k = [RSA]::Create(2048)\n", "ops/Rotate-Key.Tests.ps1": "$k = [RSA]::Create(2048)\n",
-                      "tests/skipped.dart": "", "web/legacy.mjs": 'const h = createHash("md5");\n', "web/Form.tsx": 'const s = createHash("sha1");\n',
+                      "tests/skipped.exs": "", "web/legacy.mjs": 'const h = createHash("md5");\n', "web/Form.tsx": 'const s = createHash("sha1");\n',
                       "deploy/Dockerfile.prod": "RUN openssl genrsa 2048\n", "src/test/Keys.java": 'KeyPairGenerator.getInstance("RSA");\n',
                       "pay/sign_test.go": "key, _ := rsa.GenerateKey(rand.Reader, 2048)\n", "web/Login.spec.ts": 'createHash("md5");\n', "Bank.Tests/Keys.cs": "MD5.Create();\n",
                       "spec/bank_spec.rb": "Digest::MD5.hexdigest(x)\n", "config/locales/fr.yml": "err: La clé RSA est absente.\n",
@@ -75,13 +78,18 @@ def test_what_counts_as_test_code_or_translation():
     yes = ["tests/a.py", "Tests/Http/A.php", "src/test/A.java", "web/__tests__/a.ts", "x/testdata/a.json", "pkg/fixtures/a.yml", "My.Bank.UnitTests/A.cs", "app/src/androidTest/A.kt",
            "a_test.go", "x/a.test.js", "a.spec.tsx", "a.test.mjs", "x/user_spec.rb", "user_test.rb", "spec/support/keys.rb", "test_keys.py", "x/keys_test.py", "conftest.py", "KeysTest.java", "KeysTests.cs",
            "KeysTest.kt", "KeysTest.php", "KeysTests.swift", "BankKitTests/Helper.swift", "src/testFixtures/java/A.java",
-           "Get-Hash.Tests.ps1", "keys.tests.psm1", "web/__tests__/Key.vue", "web/hash_test.html", "tests.html", "web/key.test.htm"]
+           "Get-Hash.Tests.ps1", "keys.tests.psm1", "web/__tests__/Key.vue", "web/hash_test.html", "tests.html", "web/key.test.htm",
+           "lib/keys_test.dart", "integration_test/app.dart", "test_driver/app.dart", "KeysTest.scala", "KeysTests.groovy", "src/it/scala/a/Keys.scala", "a/src/integTest/groovy/K.groovy", "src/commonTest/kotlin/K.kt",
+           "src/sbt-test/sign/build.sbt", "akka-cluster/src/multi-jvm/scala/K.scala"]
     no = ["src/a.py", "latest/a.go", "contest/a.rb", "e2e/Encrypt.kt", "theme/specs/dark.ts", "engine/mock/Mock.kt", "examples/a.py", "attest.go", "testing.go", "Protest.java", "TestKeys.java", "spec/openapi.yaml",
-          "a_testing.py", "greatest.php", "contests/a.py", "Contests/a.py", "Update-Latest.ps1", "TestKey.vue", "latest.html", "speed-test.html", "testing.html"]
+          "a_testing.py", "greatest.php", "contests/a.py", "Contests/a.py", "Update-Latest.ps1", "TestKey.vue", "latest.html", "speed-test.html", "testing.html", "it/keys.scala", "docs/src/it/index.html", "src/speedTest/index.ts",
+          "lib/attest.dart", "KeySpec.scala", "src/main/scala/ParseKeySpec.scala"]
     assert [S.is_test(x) for x in yes + no] == [True] * len(yes) + [False] * len(no)
     text = ["config/locales/server.fr.yml", "locale/fr.json", "src/translations/it.json", "Localization/Core/fr.json", "lang/pt-BR.yaml", "Messages_de.properties", "x/messages.properties", "LocalStrings_ja.properties",
-            "i18n/deep/er/fr.json", "nls/a.json", "l10n/pt_BR.js", "src/lang/it.ts", "Resources/data/languages/kgp.php"]
-    code = ["lang/Object.java", "src/lang/parser.ts", "locales/index.js", "kafka_eu.properties", "application.yml", "language.go", "strings.go", "messages.py", "slang/a.json"]
+            "i18n/deep/er/fr.json", "nls/a.json", "l10n/pt_BR.js", "src/lang/it.ts", "Resources/data/languages/kgp.php",
+            "lib/l10n/app_localizations_fr.dart", "lib/l10n/app_localizations.dart", "lib/gen/strings_pt_BR.g.dart", "lib/i18n/strings.g.dart", "lib/generated/intl/messages_de.dart", "lib/generated/intl/messages_all.dart",
+            "lib/generated/l10n.dart", "lib/generated/locale_keys.g.dart", "lib/l10n/en.dart", "lib/core/en_us_translations.dart", "lib/i18n/messages_cs.i18n.dart"]
+    code = ["lang/Object.java", "src/lang/parser.ts", "locales/index.js", "kafka_eu.properties", "application.yml", "language.go", "strings.go", "messages.py", "slang/a.json", "lib/messages_async.dart", "lib/strings.dart", "lib/l10n/language_switcher.dart", "lib/localization_util.dart", "lib/message_translator.dart"]
     assert [bool(S.TRANSLATION.search(x)) for x in text + code] == [True] * len(text) + [False] * len(code)
     vendored = ["vendor/a/b.go", "js/Vendor/x.js", "src/third_party/ssl/a.c", "ThirdParty/a.h", "Pods/AFNetworking/a.m", "vendor/tests/a_test.go"]
     ours = ["vendors/a.php", "app/vendor.rb", "deps/a.c", "external/a.c"]
@@ -133,9 +141,9 @@ def test_report_matches_pqc_scan_and_feeds_the_dashboard(lang, project):
         assert rep["files_scanned"] == n and rep["target"] == "bank"
         assert list(rep) == list(tool) == ["target", "files_scanned", "score", "grade", "read_share", "partial", "unread", "left_out", "ignored", "findings", "dependencies", "certificates"]
         assert rep["read_share"] == tool["read_share"] and 0.9 < rep["read_share"] < 1 and rep["partial"] is tool["partial"] is False
-        assert rep["left_out"] == S.left_out(project) == {"tests": 8, "vendored": 2, "translations": 1, "packages": ["node_modules"]}
-        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 1, "packages": ["node_modules"]}
-        assert rep["unread"] == S.unread_code(project) == {"Dart": 2, "Scala": 1}
+        assert rep["left_out"] == S.left_out(project) == {"tests": 10, "vendored": 2, "translations": 2, "packages": ["node_modules"]}
+        assert S.left_out(project, include_tests=True) == node("console.log(JSON.stringify(P.leftOut(d, true)))", tree(project)) == {"vendored": 2, "translations": 2, "packages": ["node_modules"]}
+        assert rep["unread"] == S.unread_code(project) == {"Elixir": 2, "Clojure": 1}
         strip = lambda fs: [{**f, "file": f["file"].replace(os.sep, "/")} for f in fs if not f["file"].endswith(".py")]
         assert strip(rep["findings"]) == strip(want) and strip(want)
         assert all(isinstance(f["threat"], str) and isinstance(f["recommendation"], str) for f in rep["findings"])
@@ -157,9 +165,9 @@ def test_markdown_matches_pqc_scan(lang, project):
         got = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.date))"],
                              input=json.dumps({"r": rep, "l": lang, "date": S.date.today().isoformat()}),
                              capture_output=True, text=True, check=True).stdout
-        assert got == S.to_markdown(project, n, found, score, unread, S.left_out(project)) and "Dart (2), Scala (1)" in got
-        assert ("8 test files (`--include-tests` reads them), 2 files of copied third-party code (`--include-vendored` reads them), 1 translation file" if lang == "en"
-                else "8 fichiers de test (`--include-tests` les lit), 2 fichiers de code tiers recopié (`--include-vendored` les lit), 1 fichier de traduction") in got
+        assert got == S.to_markdown(project, n, found, score, unread, S.left_out(project)) and "Elixir (2), Clojure (1)" in got
+        assert ("10 test files (`--include-tests` reads them), 2 files of copied third-party code (`--include-vendored` reads them), 2 translation files" if lang == "en"
+                else "10 fichiers de test (`--include-tests` les lit), 2 fichiers de code tiers recopié (`--include-vendored` les lit), 2 fichiers de traduction") in got
     finally:
         set_lang("en")
 
@@ -167,16 +175,16 @@ def test_markdown_matches_pqc_scan(lang, project):
 @pytest.mark.parametrize("lang", ["en", "fr"])
 def test_no_score_when_no_file_is_read(lang, tmp_path):
     """A project whose language is not covered gets no score and no grade, in the page as in the tool."""
-    (tmp_path / "bank").mkdir(); (tmp_path / "bank" / "main.dart").write_text("final d = md5.convert(b);\n")
+    (tmp_path / "bank").mkdir(); (tmp_path / "bank" / "main.ex").write_text("digest = :crypto.hash(b)\n")
     root = str(tmp_path / "bank")
-    rep = node("console.log(JSON.stringify([P.report('bank', [], d.lang, [], [], P.unreadFiles(d.all, false)), P.unreadFiles(['tests/a.dart', '.sql', 'x/y.SQL'].map((rel) => ({ rel })), true).unread]))",
+    rep = node("console.log(JSON.stringify([P.report('bank', [], d.lang, [], [], P.unreadFiles(d.all, false)), P.unreadFiles(['tests/a.ex', '.sql', 'x/y.SQL'].map((rel) => ({ rel })), true).unread]))",
                {"lang": lang, "all": [{"rel": r, "size": 27} for r in tree(root)]})
-    assert rep[0]["score"] is None and rep[0]["grade"] is None and rep[0]["unread"] == S.unread_code(root) == {"Dart": 1}
-    assert rep[1] == {"Dart": 1, "SQL": 1}
+    assert rep[0]["score"] is None and rep[0]["grade"] is None and rep[0]["unread"] == S.unread_code(root) == {"Elixir": 1}
+    assert rep[1] == {"Elixir": 1, "SQL": 1}
     set_lang(lang)
     try:
         md = subprocess.run([NODE, "-e", LOAD + "process.stdout.write(P.markdown(d.r, d.l, d.date))"],
                             input=json.dumps({"r": rep[0], "l": lang, "date": S.date.today().isoformat()}), capture_output=True, text=True, check=True).stdout
-        assert md == S.to_markdown(root, 0, [], None, {"Dart": 1}) and "/100" not in md
+        assert md == S.to_markdown(root, 0, [], None, {"Elixir": 1}) and "/100" not in md
     finally:
         set_lang("en")

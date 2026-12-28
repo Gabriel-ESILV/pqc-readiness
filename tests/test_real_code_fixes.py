@@ -67,37 +67,37 @@ def test_cargo_commit_file_is_not_read(tmp_path):
 
 # ---------------------------------------------------------------- nothing read: no score
 @pytest.fixture
-def dart(tmp_path):
+def elixir(tmp_path):
     p = tmp_path / "app" / "lib"
     p.mkdir(parents=True)
-    (p / "a.dart").write_text("final d = md5.convert(b);\n"); (p / "b.dart").write_text("")
-    (tmp_path / "app" / "test").mkdir(); (tmp_path / "app" / "test" / "t.dart").write_text("")
+    (p / "a.ex").write_text("digest = :crypto.hash(:md5, b)\n"); (p / "b.ex").write_text("")
+    (tmp_path / "app" / "test").mkdir(); (tmp_path / "app" / "test" / "t.exs").write_text("")
     return str(tmp_path / "app")
 
 
-def test_no_score_when_nothing_was_read(dart, tmp_path, capsys):
+def test_no_score_when_nothing_was_read(elixir, tmp_path, capsys):
     out = str(tmp_path / "r")
-    assert run(dart, out, cbom=True) is None
+    assert run(elixir, out, cbom=True) is None
     said = capsys.readouterr().out
-    assert "No score" in said and "Dart (2)" in said and "100/100" not in said
+    assert "No score" in said and "Elixir (2)" in said and "100/100" not in said
     rep = json.load(open(out + ".json"))
-    assert rep["score"] is None and rep["grade"] is None and rep["unread"] == {"Dart": 2} and rep["files_scanned"] == 0
+    assert rep["score"] is None and rep["grade"] is None and rep["unread"] == {"Elixir": 2} and rep["files_scanned"] == 0
     assert "/100" not in open(out + ".md").read()
     assert json.load(open(out + ".cdx.json"))["metadata"]["properties"] == []
-    assert unread_code(dart, include_tests=True) == {"Dart": 3}
+    assert unread_code(elixir, include_tests=True) == {"Elixir": 3}
 
 
-def test_min_score_fails_when_nothing_was_read(dart, tmp_path):
+def test_min_score_fails_when_nothing_was_read(elixir, tmp_path):
     with pytest.raises(SystemExit) as e:
-        main([dart, "--out", str(tmp_path / "r"), "--min-score", "50"])
+        main([elixir, "--out", str(tmp_path / "r"), "--min-score", "50"])
     assert e.value.code == 1
 
 
 @pytest.mark.parametrize("lang", ["en", "fr"])
-def test_every_page_and_comment_copes_with_no_score(dart, tmp_path, lang):
+def test_every_page_and_comment_copes_with_no_score(elixir, tmp_path, lang):
     set_lang(lang)
     try:
-        run(dart, str(tmp_path / "none"))
+        run(elixir, str(tmp_path / "none"))
         (tmp_path / "py").mkdir(); (tmp_path / "py" / "a.py").write_text("import hashlib\nhashlib.md5(b'')\n")
         run(str(tmp_path / "py"), str(tmp_path / "some"))
         none, some = (json.load(open(tmp_path / f"{n}.json")) for n in ("none", "some"))
@@ -108,18 +108,18 @@ def test_every_page_and_comment_copes_with_no_score(dart, tmp_path, lang):
             assert "None" not in md and "–" in md and "None" not in page.split("<script>")[0]
             c = pr_comment.render(b, base=a)
             assert "None" not in c and ("no score" in c) == (b is none)
-        assert "Dart (2)" in pr_comment.render(none) and "🎉" not in pr_comment.render(none)
+        assert "Elixir (2)" in pr_comment.render(none) and "🎉" not in pr_comment.render(none)
     finally:
         set_lang("en")
 
 
-def test_partly_covered_project_says_what_was_not_read(dart, tmp_path):
+def test_partly_covered_project_says_what_was_not_read(elixir, tmp_path):
     (tmp_path / "app" / "ci.yml").write_text("name: x\n")
-    run(dart, str(tmp_path / "r"))
+    run(elixir, str(tmp_path / "r"))
     rep = json.load(open(tmp_path / "r.json"))
-    assert rep["score"] == 100 and rep["unread"] == {"Dart": 2}
-    assert "Dart (2)" in open(tmp_path / "r.md").read()
-    assert "Dart" not in to_markdown("x", 1, [], 100)
+    assert rep["score"] == 100 and rep["unread"] == {"Elixir": 2}
+    assert "Elixir (2)" in open(tmp_path / "r.md").read()
+    assert "Elixir" not in to_markdown("x", 1, [], 100)
 
 
 # ---------------------------------------------------------------- errors measured on real projects (bench/real_code, round 1)

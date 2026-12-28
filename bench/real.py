@@ -14,6 +14,7 @@ Only the project list and the verdicts (file, line, yes or no, why) are in this 
 See bench/real_code/README.md for the protocol.
 """
 import csv
+import functools
 import json
 import os
 import random
@@ -26,7 +27,7 @@ from pqc.rules import family
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "real_code")
 CACHE = os.environ.get("PQC_REAL_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "pqc-real")
-ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1"), 7: (".html", ".htm", ".xhtml")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
+ONLY = {5: (".vue", ".svelte", ".ps1", ".psm1"), 7: (".html", ".htm", ".xhtml"), 8: (".dart", ".scala", ".sc", ".sbt", ".groovy", ".gvy", ".gradle", "jenkinsfile")}      # a round about the file types the scanner has just learned to open: the rest of its projects is not fetched
 ABOUT = {6: ("RC4", "MD4", "BLOWFISH")}               # a round about the algorithms it has just learned: only their findings and their names are drawn
 CAP = {1: 30, 2: 30}  # lines judged per project and per kind (findings, candidates), 15 from round 3 on: one large project must not decide the result
 FIELDS = ["round", "repo", "kind", "file", "line", "family", "verdict", "why"]
@@ -61,8 +62,10 @@ LONG_RUN = re.compile(r"[A-Za-z0-9+/=_-]{80,}")
 WIDER = {k: re.compile(v + ("|" + FROM_ROUND_5[k] if k in FROM_ROUND_5 else "")) for k, v in WIDE.items()}
 # From round 7 on, all together; without 0xBF, nor the grids of web pages (class="col-md-4")
 FROM_ROUND_7 = {**WIDER, "RC4": re.compile(OLD_CIPHERS["RC4"]), "MD4": re.compile(r"(?i:md_?4(?![0-9])|(?<!-)md-4(?![0-9]))"), "BLOWFISH": re.compile(OLD_CIPHERS["BLOWFISH"].replace("(?<=[a-z:.])BF", "(?<=[a-z:.])(?<!0x)BF"))}
-# …and what round 7 showed it could not see: algES256, "es256"
-FROM_ROUND_8 = {**FROM_ROUND_7, "asym": re.compile(WIDER["asym"].pattern + r"|(?<=[a-z])[RPE]S(?:256|384|512)(?![0-9])|[\"'][rpe]s(?:256|384|512)[\"']")}
+# …and what round 7 showed it could not see, algES256, "es256", with what the libraries of Dart did: passwordSrp, SSHKexDHInit
+# Without Radius.elliptical, 0x448…, species and receptionistProtocol, which fill the draw of an ordinary application
+_QUIET = (("elliptic|", "elliptic(?!al)|"), ("|x448|", "|(?<!0)x448|"), ("|x9[._]", "|(?<!0)x9[._]"), ("|ecies|", "|(?<!sp)ecies|"), ("(?i:nistp|", "(?i:(?<!io)nistp|"))
+FROM_ROUND_8 = {**FROM_ROUND_7, "asym": re.compile(functools.reduce(lambda p, ab: p.replace(*ab), _QUIET, WIDER["asym"].pattern) + r"|(?<=[a-z])[RPE]S(?:256|384|512)(?![0-9])|[\"'][rpe]s(?:256|384|512)[\"']|(?<=[a-z])Srp(?![a-z])|[Kk]ex_?D[Hh]")}
 WIDE, OLD_CIPHERS = ({k: re.compile(v) for k, v in d.items()} for d in (WIDE, OLD_CIPHERS))
 
 
@@ -122,6 +125,22 @@ def fetch(judged=False):
         print("fetched", p["repo"], p["tag"], f"({len(files)} files)" if part else "", flush=True)
 
 
+def imported(lines, ext):
+    """The lines of the imports that go on over several lines: names there are not uses, and would fill the draw."""
+    out, closing, depth = set(), "", 0
+    for i, code in enumerate(lines, 1):
+        if not closing and not depth:
+            if ext == ".dart" and S.DART_IMPORT.match(code):
+                closing = ";"
+            elif ext in S.BRACE_IMPORT_EXT and S.IMPORT_OPEN.match(code):
+                depth = code.count("{") - code.count("}")
+            continue
+        out.add(i)
+        closing = "" if closing and closing in code else closing
+        depth = max(0, depth + code.count("{") - code.count("}")) if depth else 0
+    return out
+
+
 def scan(p, candidates=False):
     """(files read, findings {(file, line, family)}, candidates {(file, line, family)} if asked for, text of a line)."""
     root, about = folder(p), ABOUT.get(p["round"])
@@ -137,9 +156,10 @@ def scan(p, candidates=False):
         ext, block = S.kind_of(path), False
         page = ext == ".html"                                    # a page: comments included, since // and /* open nothing in its text
         ext = ".ts" if ext in S.markup.KINDS else ext            # every line of a component, text included: what markup.py sets aside must be seen here
+        inside = imported(lines, ext) if p["round"] > 7 else ()
         for i, raw in enumerate(lines, 1):
             code, block = (raw, False) if page else S.strip_comment(raw, ext, block)
-            if S.IMPORT_LINE.search(code):
+            if i in inside or S.IMPORT_LINE.search(code):
                 continue
             if about or page:                                    # a picture in base64 names every algorithm sooner or later
                 code = LONG_RUN.sub("_", code)

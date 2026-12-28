@@ -11,7 +11,7 @@
   const L = FR ? {
     old: "Ce navigateur est trop ancien pour le scanner de la page : il faut Chrome 90, Firefox 88 ou Safari 16.4 au minimum. L'outil en ligne de commande fonctionne partout avec Python 3.10 ou plus.",
     reading: (i, n) => `Lecture de ${i} fichier${n > 1 ? "s" : ""} sur ${n}…`, selection: "sélection",
-    none: "Aucun fichier lu par pqc scan dans cette sélection. Il lit le code (Python, Java, JavaScript, Go, C, C#, Rust…) et les fichiers de configuration (Dockerfile, YAML, nginx, sshd_config…), en laissant de côté node_modules, les environnements virtuels, les dossiers de build et les tests, ainsi que les manifestes de dépendances (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
+    none: "Aucun fichier lu par pqc scan dans cette sélection. Il lit le code (Python, Java, JavaScript, Go, C, C#, Rust, Dart…) et les fichiers de configuration (Dockerfile, YAML, nginx, sshd_config…), en laissant de côté node_modules, les environnements virtuels, les dossiers de build et les tests, ainsi que les manifestes de dépendances (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
     summary: (n, f, c) => `${n} fichier${n > 1 ? "s" : ""} analysé${n > 1 ? "s" : ""}, ${f} résultat${f > 1 ? "s" : ""}, dont ${c} critique${c > 1 ? "s" : ""}`,
     depsAct: (n) => ` · ${n} dépendance${n > 1 ? "s" : ""} à traiter`,
     depsH: "Dépendances et post-quantique", depsSub: "Versions déclarées, ou installées d'après le fichier de verrouillage, face à la première version qui prend en charge le post-quantique. Non comptées dans le score.",
@@ -35,7 +35,7 @@
   } : {
     old: "This browser is too old for the in-page scanner: it needs Chrome 90, Firefox 88 or Safari 16.4 or later. The command-line tool works on any system with Python 3.10 or later.",
     reading: (i, n) => `Reading file ${i} of ${n}…`, selection: "selection",
-    none: "No file that pqc scan reads was found in this selection. It reads code (Python, Java, JavaScript, Go, C, C#, Rust…) and configuration files (Dockerfile, YAML, nginx, sshd_config…), leaving out node_modules, virtual environments, build folders and tests, and dependency manifests (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
+    none: "No file that pqc scan reads was found in this selection. It reads code (Python, Java, JavaScript, Go, C, C#, Rust, Dart…) and configuration files (Dockerfile, YAML, nginx, sshd_config…), leaving out node_modules, virtual environments, build folders and tests, and dependency manifests (requirements.txt, package.json, pom.xml, go.mod, Cargo.toml…).",
     summary: (n, f, c) => `${n} file${n > 1 ? "s" : ""} analysed, ${f} finding${f !== 1 ? "s" : ""}, ${c} critical`,
     depsAct: (n) => ` · ${n} dependenc${n > 1 ? "ies" : "y"} to act on`,
     depsH: "Dependencies and post-quantum support", depsSub: "Declared versions, or installed ones when a lock file exists, against the first version with post-quantum support. Not counted in the score.",

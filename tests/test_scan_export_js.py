@@ -37,7 +37,7 @@ def _reports(tmp_path):
                               "const c = createCipheriv('rc4', k); createCipheriv('bf-cbc', k);\nconst d = createHash('md4');\n")
     (bad / "package.json").write_text('{"dependencies": {"<b>node-rsa</b>": "1.0.0", "node-rsa": "^1.1.1", "@noble/post-quantum": "0.2.0"}}\n')
     (tmp_path / "part").mkdir()
-    (tmp_path / "part" / "main.dart").write_text("final d = md5.convert(b);\n" * 20), (tmp_path / "part" / "ci.yml").write_text("hash: md5\n")
+    (tmp_path / "part" / "main.ex").write_text("digest = :crypto.hash(:md5, b)\n" * 20), (tmp_path / "part" / "ci.yml").write_text("hash: md5\n")
     for i, src in enumerate(("samples/legacy_bank_app", "samples/legacy_bank_app_migrated", "samples/dependencies_demo", str(bad), str(tmp_path / "part"))):
         run(os.path.join(ROOT, src), str(tmp_path / f"r{i}"))
         out.append(json.load(open(tmp_path / f"r{i}.json", encoding="utf-8")))

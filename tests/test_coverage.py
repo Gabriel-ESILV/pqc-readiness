@@ -112,8 +112,8 @@ def test_a_pipe_or_a_broken_link_does_not_block_the_scan(tmp_path):
     make(tmp_path / "p", {"a.py": "x = 1\n"})
     os.mkfifo(tmp_path / "p" / "pipe")
     os.symlink("nowhere", tmp_path / "p" / "run")
-    os.symlink("nowhere.dart", tmp_path / "p" / "b.dart")
-    assert S.scan(str(tmp_path / "p")) == (1, []) and S.unread_files(str(tmp_path / "p")) == ({"Dart": 1}, 1)
+    os.symlink("nowhere.ex", tmp_path / "p" / "b.ex")
+    assert S.scan(str(tmp_path / "p")) == (1, []) and S.unread_files(str(tmp_path / "p")) == ({"Elixir": 1}, 1)
 
 
 def test_other_names_of_the_same_languages(tmp_path):
@@ -136,7 +136,7 @@ def test_what_files_count_for(tmp_path):
     page = "<html><body>RSA and MD5\n<script>abc</script><SCRIPT src='x'>de</SCRIPT></body> <script>never closed"
     assert w(len(page), ".html", page) == 5 and w(9, ".html", "<p>text</p>") == 0 and w(9, ".html", "<script src") == 0
     u = C.unread_weight
-    assert u(500, "Dart") == 500 and u(500, "ERB") == 125 and u(10 ** 9, "SQL") == C.CAP // 4 and u(10 ** 9, "Dart") == C.CAP and u(3, "SQL") == u(0, "Dart") == 1
+    assert u(500, "Elixir") == 500 and u(500, "ERB") == 125 and u(10 ** 9, "SQL") == C.CAP // 4 and u(10 ** 9, "Elixir") == C.CAP and u(3, "SQL") == u(0, "Elixir") == 1
     assert C.share(10, 0, {}) == (1.0, False) and C.share(1, 1, {}) == (0.5, False) and C.share(4999, 5001, {}) == (0.499, True) and C.share(0, 7, {}) == (0.0, True) and C.share(10 ** 6, 1, {}) == (0.999, False)
     # nothing to weigh: no code at all, or none but in what was left out
     assert C.share(0, 0, {}) == (None, False) == C.share(0, 0, {"translations": 3}) and all(C.share(0, 0, {k: 1}) == (None, True) for k in ("tests", "vendored", "folders", "packages"))
@@ -145,21 +145,21 @@ def test_what_files_count_for(tmp_path):
     assert {k: tuple(C.share_text(k, l) for l in ("en", "fr")) for k in texts} == texts
 
 
-FLUTTER = {"lib/main.dart": "final d = md5.convert(bytes);\n" * 100, "lib/keys.dart": "class Keys {}\n" * 60, "android/app/build.gradle": "apply plugin: 'x'\n", "pubspec.yaml": "name: bank\n",
-           "android/app/src/main/kotlin/Main.kt": "class Main : FlutterActivity()\n", "assets/data.json": '{"a": 1}\n' * 5000, "test/main_test.dart": "void main() {}\n"}
+PHOENIX = {"lib/bank/hash.ex": "digest = :crypto.hash(:md5, data)\n" * 100, "lib/bank/keys.ex": "defmodule Keys do\n" * 60, "jobs/project.clj": "(defproject x)\n", "config/app.yaml": "name: bank\n",
+           "assets/main.ts": "export const main = () => start();\n", "assets/data.json": '{"a": 1}\n' * 5000, "test/hash_test.exs": "ExUnit.start()\n"}
 
 
 @pytest.mark.parametrize("lang", ["en", "fr"])
 def test_a_small_part_read_is_said_everywhere(tmp_path, capsys, lang):
-    root = make(tmp_path / "bank", FLUTTER)
+    root = make(tmp_path / "bank", PHOENIX)
     set_lang(lang)
     try:
         S.run(root, str(tmp_path / "r"), cbom=True)
         said, md = capsys.readouterr().out, open(tmp_path / "r.md", encoding="utf-8").read()
         rep = json.load(open(tmp_path / "r.json", encoding="utf-8"))
-        assert rep["score"] == 100 and rep["grade"] == "A" and rep["partial"] is True and 0 < rep["read_share"] < 0.02 and rep["unread"] == {"Dart": 2, "Groovy": 1}
-        score, first, rest = (("PQC score at most 100/100 (grade A)", "Partial result: 1% of the code was read.", "The rules do not cover these languages (files): Dart (2), Groovy (1). The score says nothing about them: what was not read can only lower it.")
-                              if lang == "en" else ("score PQC au mieux 100/100 (note A)", "Résultat partiel : 1\u00a0% du code a été lu.", "Les règles ne couvrent pas ces langages (fichiers) : Dart (2), Groovy (1). "
+        assert rep["score"] == 100 and rep["grade"] == "A" and rep["partial"] is True and 0 < rep["read_share"] < 0.02 and rep["unread"] == {"Elixir": 2, "Clojure": 1}
+        score, first, rest = (("PQC score at most 100/100 (grade A)", "Partial result: 1% of the code was read.", "The rules do not cover these languages (files): Elixir (2), Clojure (1). The score says nothing about them: what was not read can only lower it.")
+                              if lang == "en" else ("score PQC au mieux 100/100 (note A)", "Résultat partiel : 1\u00a0% du code a été lu.", "Les règles ne couvrent pas ces langages (fichiers) : Elixir (2), Clojure (1). "
                                                     "Le score ne dit rien d'eux : ce qui n'a pas été lu ne peut que le faire baisser."))
         assert score in said and f"{first} {rest}" in said and "⚠" not in said                                 # a console of Windows may not know the sign
         assert f"**{'at most' if lang == 'en' else 'au mieux'} 100/100 (" in md and f"> ⚠️ **{first}** {rest}\n" in md
@@ -180,22 +180,22 @@ def test_the_incomplete_inventory_follows_the_standard(tmp_path):
     pytest.importorskip("cyclonedx")
     from cyclonedx.schema import SchemaVersion
     from cyclonedx.validation.json import JsonStrictValidator
-    S.run(make(tmp_path / "bank", {**FLUTTER, "a.py": "import hashlib\nhashlib.md5(b'x')\n"}), str(tmp_path / "r"), cbom=True)
+    S.run(make(tmp_path / "bank", {**PHOENIX, "a.py": "import hashlib\nhashlib.md5(b'x')\n"}), str(tmp_path / "r"), cbom=True)
     assert JsonStrictValidator(SchemaVersion.V1_6).validate_str(open(tmp_path / "r.cdx.json", encoding="utf-8").read()) is None
 
 
 def test_most_of_the_code_read_or_nearly_all(tmp_path):
-    note = lambda part, partial=False, unread={"Dart": 3}, **more: S.read_note(unread, part, partial, **more)
-    assert note(0.65) == "> ⚠️ 65% of the code was read. The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"
-    assert note(0.9) == "> 90% of the code was read. The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"
+    note = lambda part, partial=False, unread={"Elixir": 3}, **more: S.read_note(unread, part, partial, **more)
+    assert note(0.65) == "> ⚠️ 65% of the code was read. The rules do not cover these languages (files): Elixir (3). The score says nothing about them.\n"
+    assert note(0.9) == "> 90% of the code was read. The rules do not cover these languages (files): Elixir (3). The score says nothing about them.\n"
     assert note(0.999).startswith("> 99% of the code was read. ") and note(0.001, True).startswith("> ⚠️ **Partial result: less than 1% of the code was read.** ")
-    assert note(1.0, unread={}) == note(None, unread={}) == "" and note(None) == "> ⚠️ The rules do not cover these languages (files): Dart (3). The score says nothing about them.\n"       # a report of an older version
+    assert note(1.0, unread={}) == note(None, unread={}) == "" and note(None) == "> ⚠️ The rules do not cover these languages (files): Elixir (3). The score says nothing about them.\n"       # a report of an older version
     assert note(None, True, {}) == "> ⚠️ **Partial result: no source code was read, only data.**\n" and note(None, True, {}, scored=False) == ""
-    assert note(0.0, True, scored=False) == "> ⚠️ The rules do not cover these languages (files): Dart (3).\n"                        # no file read, no score: said already
+    assert note(0.0, True, scored=False) == "> ⚠️ The rules do not cover these languages (files): Elixir (3).\n"                        # no file read, no score: said already
     many = {f"L{i}": 20 - i for i in range(12)}
     assert S.unread_text(many).endswith("L7 (13)…") and S.unread_text(many).count("(") == 8
     if NODE:
-        cases = [{"score": 1, "read_share": p, "partial": q, "unread": u} for p in (None, 0.0, 0.3, 0.65, 0.9, 0.995, 1.0) for q in (False, True) for u in ({}, {"Dart": 3}, many)]
+        cases = [{"score": 1, "read_share": p, "partial": q, "unread": u} for p in (None, 0.0, 0.3, 0.65, 0.9, 0.995, 1.0) for q in (False, True) for u in ({}, {"Elixir": 3}, many)]
         cases += [dict(c, score=None) for c in cases]
         for lang in ("en", "fr"):
             set_lang(lang)
@@ -277,7 +277,7 @@ def test_the_published_figures():
 
 
 # ---------------------------------------------------------------- the page
-NAMES = ["a.py", "b.js", "c.min.js", "d.ts", "e.d.ts", "run", "go", "LICENSE", "x.cgi", "main.dart", "q.sql", "v.erb", "p.html", "p.vue", "n.ipynb", "k.rake", "m.pp", "u.pas", "g.gradle", "c.json", "c.yml", "z.cshtml", "Dockerfile", ".env", ".x", "big.js", "t_test.go", "u.F90", "é.go"]
+NAMES = ["a.py", "b.js", "c.min.js", "d.ts", "e.d.ts", "run", "go", "LICENSE", "x.cgi", "main.ex", "main.dart", "Main.scala", "Jenkinsfile", "q.sql", "v.erb", "p.html", "p.vue", "n.ipynb", "k.rake", "m.pp", "u.pas", "g.gradle", "c.json", "c.yml", "z.cshtml", "Dockerfile", ".env", ".x", "big.js", "t_test.go", "u.F90", "é.go"]
 FOLDERS = ["", "src", "src/dist", "dist", "build", "node_modules", "lib/node_modules", "lib/node_modules/a/node_modules", "vendor/x", "tests", "venv", ".venv", "l10n", "locales/fr", "deep/er/still"]
 TEXTS = ["", "x = 1\n", "a" * 400, "line\n" * 300, "#!/bin/sh\necho a\n", "#!/usr/bin/env perl\nprint 1;\n", "#!/usr/bin/env python3\r\nx = 1\r\n", "<p>a</p><script>\r\nlet h = '🔑é';\r\n</script>\n", "é" * 90 + "\n", "\ufeff#!/bin/sh\n", "b\n" * 60_000, "c" * 1_100_000]
 
@@ -294,7 +294,7 @@ def test_the_page_measures_the_same_share(tmp_path):
             got, want = node("console.log(JSON.stringify(page(d.r, d.t)))", {"r": root, "t": tests}), tool(root, tests)
             assert got == want, (k, tests)
             seen |= {want["partial"], want["read_share"] is None} | set(want["left"]) | set(want["unread"])
-    assert {True, False, "tests", "vendored", "translations", "folders", "packages", "Dart", "SQL", "ERB", "Razor", "Jupyter", "Perl", "Pascal", "Puppet", "Fortran", "Groovy"} <= seen
+    assert {True, False, "tests", "vendored", "translations", "folders", "packages", "Elixir", "SQL", "ERB", "Razor", "Jupyter", "Perl", "Pascal", "Puppet", "Fortran"} <= seen and not {"Dart", "Scala", "Groovy"} & seen
 
 
 def test_the_page_shows_what_was_not_read():

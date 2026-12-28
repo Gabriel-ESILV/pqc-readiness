@@ -1,6 +1,6 @@
 """What share of a project's code was read, so that a report on a small part of it does not pass for a report on the project.
 
-  - UNREAD names the languages the rules were not written for: a project written in Dart must not get an A because nothing was looked at;
+  - UNREAD names the languages the rules were not written for: a project written in Elixir must not get an A because nothing was looked at;
   - a script without an extension is known by its first line (#!/usr/bin/env bash). It is read when its language is, named among the others when it is not;
   - the share is in bytes: what was read, over the same plus what is written in those languages. Test code, copies of other people's code and the folders set
     aside are not part of it: they are left out on purpose, and the report names them;
@@ -13,7 +13,7 @@ import re
 # Languages and templates the rules do not cover, by extension. Left out: extensions that several languages share (.v, .d, .m), those of parsers, shaders and
 # build files, where nobody writes cryptography, and .bat, which nearly every Java project has for its build (gradlew.bat).
 UNREAD = {"." + ext: language for language, exts in {
-    "Dart": "dart", "Scala": "scala sc sbt", "Groovy": "groovy gvy gradle", "Clojure": "clj cljs cljc", "Elixir": "ex exs", "Erlang": "erl hrl",
+    "Clojure": "clj cljs cljc", "Elixir": "ex exs", "Erlang": "erl hrl",
     "Haskell": "hs lhs hsc", "OCaml": "ml mli", "F#": "fs fsi fsx", "Visual Basic": "vb vbs bas", "Perl": "pl pm perl", "Lua": "lua luau", "R": "r", "Julia": "jl",
     "Pascal": "pas dpr lpr", "COBOL": "cbl cob cpy", "PL/I": "pli pl1", "RPG": "rpgle sqlrpgle", "REXX": "rexx rex", "ABAP": "abap", "Apex": "cls trigger", "SAS": "sas",
     "1C": "bsl", "AL": "al", "ArkTS": "ets", "Fortran": "f f77 f90 f95 f03 f08", "Ada": "adb ads", "Assembly": "s asm nasm", "CUDA": "cu", "OpenCL": "cl",
@@ -40,10 +40,10 @@ HEAD = 1000                      # bytes read to find out
 # The program on the first line, and the extension of what it runs
 RUNS = {program: ext for ext, programs in {
     ".py": "python pypy uv", ".sh": "sh bash dash ash ksh mksh bashio openrc-run", ".zsh": "zsh", ".rb": "ruby jruby", ".js": "node nodejs", ".ts": "deno bun tsx ts-node",
-    ".php": "php", ".ps1": "pwsh", ".swift": "swift",
-    ".pl": "perl", ".tcl": "tclsh wish expect", ".lua": "lua luajit", ".r": "rscript", ".awk": "awk gawk mawk", ".fish": "fish", ".csh": "csh tcsh", ".groovy": "groovy",
-    ".exs": "elixir", ".erl": "escript", ".hs": "runghc runhaskell stack", ".jl": "julia", ".scala": "scala", ".ml": "ocaml", ".scm": "guile", ".rkt": "racket",
-    ".lisp": "sbcl clisp", ".clj": "bb clojure", ".el": "emacs", ".cr": "crystal", ".dart": "dart",
+    ".php": "php", ".ps1": "pwsh", ".swift": "swift", ".dart": "dart", ".scala": "scala scala-cli amm", ".groovy": "groovy",
+    ".pl": "perl", ".tcl": "tclsh wish expect", ".lua": "lua luajit", ".r": "rscript", ".awk": "awk gawk mawk", ".fish": "fish", ".csh": "csh tcsh",
+    ".exs": "elixir", ".erl": "escript", ".hs": "runghc runhaskell stack", ".jl": "julia", ".ml": "ocaml", ".scm": "guile", ".rkt": "racket",
+    ".lisp": "sbcl clisp", ".clj": "bb clojure", ".el": "emacs", ".cr": "crystal",
 }.items() for program in programs.split()}
 # A shell script that hands itself over to another program on one of its first lines is written in that one's language: exec wish "$0" -- "$@"
 HANDS_OVER = re.compile(r"\bexec[\"']?[ \t]+[\"']?(?:[^\s\"']*/)?([\w.-]+)[\"']?(?:[ \t]+-\S+)*[ \t]+[\"']?\$\{?0\b")

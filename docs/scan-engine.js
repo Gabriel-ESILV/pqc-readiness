@@ -30,7 +30,7 @@
   const TEST_DIR = new RegExp(`^(?:${RE.TEST_DIR})$`), TEST_FILE = new RegExp(RE.TEST_FILE), TRANSLATION = new RegExp(RE.TRANSLATION), QT_TS = new RegExp("^" + RE.QT_TS), INVENTORY = new RegExp("^" + RE.INVENTORY);
   const VENDOR_DIR = new RegExp(`^(?:${RE.VENDOR_DIR})$`), NOT_TEXT = new RegExp(RE.NOT_TEXT);
   const TEMPLATE_LIT = new RegExp(RE.TEMPLATE_LIT, "g"), CODE_TEXT = new RegExp(RE.CODE_TEXT), MESSAGE = new RegExp(RE.MESSAGE);
-  const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
+  const GO_RECEIVER = new RegExp(RE.GO_RECEIVER), GIT_LINE = new RegExp(RE.GIT_LINE), GIT_ID = new RegExp(RE.GIT_ID, "g"), GIT_COMMAND = new RegExp(RE.GIT_COMMAND), GIT_VAR = new RegExp(RE.GIT_VAR, "g"), XML_ALG = new RegExp(RE.XML_ALG, "g");
   const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), MEMBER = new RegExp(RE.MEMBER, "d"), HEADER = new RegExp(RE.HEADER, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
@@ -47,6 +47,10 @@
   const THYMELEAF = start("THYMELEAF"), NOT_COMPUTED = new RegExp(MK.NOT_COMPUTED, "g"), COMPUTED = new RegExp(MK.COMPUTED, "g"), SLASH = new RegExp(MK.SLASH, "g");
   const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g"), DEBHELPER = new RegExp(RE.DEBHELPER, "g");
   const ON_PAGE = new RegExp(RE.ON_PAGE), TAG = new RegExp(RE.TAG, "g"), MARKUP_TEXT = new RegExp(RE.MARKUP_TEXT, "g"), REGEX_LIT = new RegExp(RE.REGEX_LIT, "y"), REGEX_AFTER = new RegExp(RE.REGEX_AFTER);
+  // Dart, Scala and Groovy
+  const TEST_SOURCES = new RegExp(RE.TEST_SOURCES), GO_IMPORT = new RegExp(RE.GO_IMPORT), DART_IMPORT = new RegExp(RE.DART_IMPORT), TYPED = new RegExp(RE.TYPED, "d"), CONSTRUCTOR = new RegExp(RE.CONSTRUCTOR, "d"), FIRST_PARAM = new RegExp(`^(?:${RE.FIRST_PARAM})`);
+  const OPENS = new RegExp(RE.OPENS, "d"), EMPTY = new RegExp(RE.EMPTY, "d"), GOES_ON = new RegExp(RE.GOES_ON), GROOVY_VAR = new RegExp(RE.GROOVY_VAR), SHOWN_TEXT = new RegExp(RE.SHOWN_TEXT), TRANSLATES = new RegExp(`^(?:${RE.TRANSLATES})`), HELP = new RegExp(`^(?:${RE.HELP})`);
+  const PACKAGING = new RegExp(RE.PACKAGING, "g"), SOUTH_AFRICA = new RegExp(RE.SOUTH_AFRICA, "g"), TYPED_EXT = new Set(R.typedExt), TEXT_EXT = new Set(R.textExt), REGEX_EXT = new Set(R.regexExt);
   const BRACE_IMPORT = new Set(R.braceImportExt), C_LIKE = new Set(R.cLike), PLAIN_EXT = new Set(R.plainExt), TEMPLATE_EXT = new Set(R.templateExt);
   const RULES = R.rules.map((r) => ({ ...r, rx: new RegExp(r.re) }));
   // matching(), needles_in() and may_match() of pqc/rules.py: a rule is tried only on a line that contains one of its literal
@@ -62,6 +66,7 @@
     if (/^\.env(?:\.[\w.-]+)?$/.test(name)) return ".env";
     if ((name === "dockerfile" || name === "containerfile" || /^(?:(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile))$/.test(name))
         && !/\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$/.test(name)) return ".dockerfile";
+    if (/^(?:jenkinsfile[._-][\w.-]+|[\w.-]+[._-]jenkinsfile)$/.test(name) && !/\.(?:md|txt|rst|adoc|html|orig|bak|ya?ml|json)$/.test(name)) return ".groovy";
     if (/\.d\.[cm]?ts$/.test(name)) return ".d.ts";          // TypeScript's declarations describe code that is elsewhere: not read
     if (R.knownNames[name]) return R.knownNames[name];
     const i = name.lastIndexOf("."), ext = i > 0 ? name.slice(i) : "";
@@ -201,7 +206,7 @@
         if (c === "\\") { out += nxt; i += 2; continue; }
         if (c === quote) quote = null;
       } else if (c === '"' || c === "'" || c === "`") { quote = c; out += c; }
-      else if (c === "/" && (ext === ".js" || ext === ".ts") && nxt && nxt !== "/" && nxt !== "*" && REGEX_AFTER.test(out.slice(-12)) && regexAt(line, i)) {
+      else if (c === "/" && REGEX_EXT.has(ext) && nxt && nxt !== "/" && nxt !== "*" && REGEX_AFTER.test(out.slice(-12)) && regexAt(line, i)) {
         out += line.slice(i, REGEX_LIT.lastIndex); i = REGEX_LIT.lastIndex; continue;
       } else if (SLASHES.has(ext) && c === "/" && nxt === "/") break;
       else if (SLASHES.has(ext) && c === "/" && nxt === "*") { inBlock = true; i += 2; continue; }
@@ -236,9 +241,9 @@
     const e = ROUTE_ENTRY.exec(code);
     if (e && routeLike(e[2])) return "";
     return code.replace(SRC_FILE, '""').replace(TEMPLATE_EXT.has(ext) ? TEMPLATE_LIT : STRING_LIT, (m, at, all) => {
-      const before = all.slice(Math.max(0, at - R.before), at), script = ext === ".js" || ext === ".ts", page = script && ON_PAGE.test(before);
+      const before = all.slice(Math.max(0, at - R.before), at), script = ext === ".js" || ext === ".ts", page = script ? ON_PAGE.test(before) : TEXT_EXT.has(ext) && SHOWN_TEXT.test(before);
       if (script && (SELECTOR.test(m) || (m.includes("/") && REQUEST.test(before)))) return '"' + (m.match(INTERP) || []).join(" ") + '"';
-      if (page || isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before)))
+      if (page || HELP.test(m) || isProse(m, before) || routeLike(m.slice(1, -1)) || TRANSLATED.test(before) || (ext === ".ps1" && SCREEN.test(before)) || (ext === ".dart" && TRANSLATES.test(all.slice(at + m.length, at + m.length + 20))))
         return '"' + [...(m.match(INTERP) || []), ...((page && m.match(TAG)) || [])].join(" ") + '"';                                 // interpolated code stays, as in mask_prose()
       return m.includes("[-") ? m.replace(USAGE, "") : m;
     });
@@ -250,10 +255,15 @@
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
   const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
-  function maskDecl(code, ext, after) {
+  const maskCommit = (code) => (GIT_COMMAND.test(code) || GIT_LINE.test(code) ? code.replace(GIT_VAR, "_") : code);
+  function maskDecl(code, ext, after, before) {
     code = code.replace(GO_RECEIVER, "$1");
-    const m = (ext === ".ps1" ? PS_DECL : DECL_NAME).exec(code)
-      || (C_LIKE.has(ext) ? PROTOTYPE.exec(code) || MEMBER.exec(code) || (after.trimStart().startsWith("{") ? HEADER.exec(code) : null) : null);
+    let m = ext === ".ps1" ? PS_DECL.exec(code) : ext === ".groovy" && GROOVY_VAR.test(code) ? null : DECL_NAME.exec(code);
+    if (!m && TYPED_EXT.has(ext)) {
+      m = TYPED.exec(code) || (ext !== ".cs" ? CONSTRUCTOR.exec(code) : null);
+      if (!m && ext === ".dart") m = (FIRST_PARAM.test(after) ? OPENS.exec(code) : null) || (GOES_ON.test(before) ? null : EMPTY.exec(code));
+    }
+    if (!m && C_LIKE.has(ext)) m = PROTOTYPE.exec(code) || MEMBER.exec(code) || (after.trimStart().startsWith("{") ? HEADER.exec(code) : null);
     if (!m) return ext === ".tf" || ext === ".hcl" ? code.replace(TF_NAME, '$1"_"') : code;
     const [a, b] = m.indices[m.findIndex((x, i) => i > 0 && x)];
     return code.slice(0, a) + "_".repeat(b - a) + code.slice(b);
@@ -267,8 +277,8 @@
     }
     return out;
   }
-  /** allowed() of pqc/rules.py: without the version numbers, a tool named after RSA and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
-  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
+  /** allowed() of pqc/rules.py: without the version numbers, the tools and the country named like an algorithm, the signature of a JAR and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
+  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(PACKAGING, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
   /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
   const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
   /** numbered(): rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3. */
@@ -306,28 +316,29 @@
     const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
     const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
     const curves = EC_NAME.test(text) && CURVES.test(text);
-    const multi = BRACE_IMPORT.has(ext) || ext === ".go", [opens, closes] = ext === ".ps1" ? ["<#", "#>"] : ["/*", "*/"];
+    const start = ext === ".dart" ? DART_IMPORT : BRACE_IMPORT.has(ext) || ext === ".go" ? IMPORT_START : null, [opens, closes] = ext === ".ps1" ? ["<#", "#>"] : ["/*", "*/"];
     const last = text.slice(0, text.lastIndexOf(closes) + 1).split("\n").length;                 // the line where the last comment closes
-    let inBlock = false, goImports = false, braces = 0;
+    let inBlock = false, importing = "", braces = 0;                                             // importing: what closes the imports of a Go or Dart file
     lines.forEach((raw, k) => {
       // nothing to find here, and nothing that changes how the next lines are read
-      if (!inBlock && !braces && !goImports && !raw.includes(opens) && !hasOne(raw.toLowerCase(), needles) && !(multi && IMPORT_START.test(raw))) return;
+      if (!inBlock && !braces && !importing && !raw.includes(opens) && !hasOne(raw.toLowerCase(), needles) && !(start && start.test(raw))) return;
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
       inBlock = inBlock && k + 1 < last;                       // never closed, it was not a comment but a path (static/*) in a text over several lines
       if (BRACE_IMPORT.has(ext)) {
         if (braces > 0) { braces += depth(code); return; }
         if (IMPORT_OPEN.test(code)) { braces = depth(code); return; }
       }
-      if (ext === ".go") {
-        if (/^\s*import\s*\(/.test(code)) { goImports = true; return; }
-        if (goImports) { goImports = !code.includes(")"); return; }
+      if (importing || (ext === ".go" && GO_IMPORT.test(code)) || (ext === ".dart" && DART_IMPORT.test(code))) {
+        const closing = importing || (ext === ".go" ? ")" : ";");
+        importing = code.includes(closing) ? "" : closing;
+        return;
       }
       if (ext === ".dockerfile") code = maskDocker(code);
       if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       const after = lines[k + 1] ?? "";
       code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_").replace(MARKUP_TEXT, "$1")), ext, after);
-      code = maskGit(maskDecl(maskProse(maskUrl(code), ext), ext, after));
+      code = maskGit(maskDecl(maskProse(maskUrl(maskCommit(code)), ext), ext, after, lines[k - 1] ?? ""));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
       if (quoted && FISH_NAME.test(code)) code += CIPHERS_HERE;
@@ -406,7 +417,7 @@
   /** is_test(): test code, from its path in the project. */
   function isTest(rel) {
     const dirs = rel.split("/"), name = dirs.pop();
-    return dirs.some((d) => TEST_DIR.test(d)) || TEST_FILE.test(name) || (dirs.includes("spec") && name.endsWith(".rb"));
+    return dirs.some((d) => TEST_DIR.test(d)) || TEST_FILE.test(name) || TEST_SOURCES.test(rel) || (dirs.includes("spec") && name.endsWith(".rb"));
   }
 
   /** why_left_out(): "vendored", "tests", "translations", or null for a file to read. */

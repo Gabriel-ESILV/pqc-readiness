@@ -30,9 +30,9 @@ from .i18n import t, lang, add_lang_arg, set_lang
 
 EXTENSIONS = {".py", ".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs",
               ".kt", ".rb", ".php", ".rs", ".yaml", ".yml", ".json", ".conf", ".properties",
-              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile", ".ps1", *markup.KINDS}
+              ".cnf", ".tf", ".tfvars", ".hcl", ".sshconf", ".swift", ".env", ".sh", ".bash", ".zsh", ".dockerfile", ".ps1", ".dart", ".scala", ".groovy", *markup.KINDS}
 # files recognised by their name rather than their extension
-KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf",
+KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf": ".cnf", "jenkinsfile": ".groovy",
                ".cargo_vcs_info.json": ".vcs",       # the commit a crate was published from, as {"git": {"sha1": …}}: not read
                # lock files, written by package managers: names of packages, read by the dependency check (pqc/deps.py)
                "package-lock.json": ".lock", "npm-shrinkwrap.json": ".lock", "pnpm-lock.yaml": ".lock", "packages.lock.json": ".lock"}
@@ -40,27 +40,36 @@ KNOWN_NAMES = {"sshd_config": ".sshconf", "ssh_config": ".sshconf", "openssl.cnf
 ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": ".ts", ".cts": ".ts", ".cc": ".cpp", ".cxx": ".cpp",
            ".m": ".cpp", ".mm": ".cpp", ".hpp": ".h", ".hh": ".h", ".hxx": ".h", ".kts": ".kt", ".pyw": ".py", ".psm1": ".ps1", ".htm": ".html", ".xhtml": ".html",
            ".rake": ".rb", ".gemspec": ".rb", ".podspec": ".rb", ".ru": ".rb", ".thor": ".rb", ".jbuilder": ".rb", ".phtml": ".php", ".ksh": ".sh",
-           ".ino": ".cpp", ".inl": ".h", ".ipp": ".h", ".tcc": ".h", ".tpp": ".h"}
+           ".ino": ".cpp", ".inl": ".h", ".ipp": ".h", ".tcc": ".h", ".tpp": ".h",
+           ".sc": ".scala", ".sbt": ".scala", ".gradle": ".groovy", ".gvy": ".groovy", ".gy": ".groovy", ".gsh": ".groovy"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}        # the output of a build is another matter: folders.py
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
 # "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
-TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?)|fixtures?|androidtest", re.IGNORECASE)
+TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?|driver)|fixtures?|androidtest|sbt-test|multi-jvm", re.IGNORECASE)
+# …and the source sets of Gradle, Maven and sbt: src/integTest/groovy, src/commonTest/kotlin, src/it/scala
+TEST_SOURCES = re.compile(r"(?:^|/)src/(?:it|[a-z]\w*Test)/(?:java|kotlin|scala|groovy|resources)/")
 # Copies of other people's code: like node_modules, checked as dependencies. --include-vendored reads them.
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
-TEST_FILE = re.compile(r"_test\.go$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?)$|[._-][Tt]ests?\.psm?1$|(?:^|[._])tests?\.(?:html?|xhtml)$")
+TEST_FILE = re.compile(r"_test\.(?:go|dart)$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?|scala|groovy)$|[._-][Tt]ests?\.psm?1$|(?:^|[._])tests?\.(?:html?|xhtml)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
-TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties|ftl)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php))$"
-                         r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$", re.IGNORECASE)
+TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties|ftl)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php|dart))$"
+                         r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$"
+                         # Flutter's, which a tool writes: app_localizations_fr.dart, strings_pt_BR.g.dart, intl/messages_de.dart, generated/l10n.dart, locale_keys.g.dart
+                         r"|(?:^|/)(?:\w+_)?(?:locali[sz]ations?|l10n|strings|messages|translations?)_(?:[a-z]{2}|all|fil)(?:_[a-z]{2,8}){0,2}(?:\.(?:g|i18n))?\.dart$"
+                         r"|(?:^|/)(?:\w+_locali[sz]ations|[a-z]{2}(?:_[a-z]{2})?_translations?|(?:strings|translations|locale_keys|codegen_loader)\.g|messages\.i18n|generated/l10n)\.dart$", re.IGNORECASE)
 HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", ".sshconf", ".tf", ".tfvars", ".hcl", ".env", ".sh", ".bash", ".zsh", ".dockerfile"}
-SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift"}
+SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift", ".dart", ".scala", ".groovy"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
                          r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"']"
                          r"|export\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^{}]*\})\s*from\s"             # export { md4 } from './md4';
+                         r"|export\s+[\"'][^\"']*\.dart[\"']|(?:part(?:\s+of)?|library)\s+(?:[\"'][^\"']*[\"']|[A-Za-z_][\w.]*)\s*;"             # Dart
                          r"|#\s*(?:ifndef|define)\s+\w*_H(?:H|PP|XX)?_*(?:INCLUDED_*)?\s*$)")              # the guard of a header: #ifndef RC4_NATIVE_HH
 # import { a, md5 } from "x"; use crate::{ crypto::{rsa_private_key}, … }; written over several lines
 IMPORT_OPEN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:use|import)\s[^;]*$")
-BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php"}
+BRACE_IMPORT_EXT = {".rs", ".js", ".ts", ".php", ".scala"}
+GO_IMPORT = re.compile(r"^\s*import\s*\(")
+DART_IMPORT = re.compile(r"^(?:import|export)\s+[\"'][^;]*$")               # import 'package:x/x.dart' and, on the next lines, show RSAPrivateKey, …;
 IMPORT_START = re.compile(r"^\s*(?:pub\b|use\b|import\b)")
 # a dependency listed with its version: "spark-md5": "^3.0.1"
 DEP_ENTRY = re.compile(r"^\s*\"[@\w./-]+\"\s*:\s*\"[\^~<>=v ]*\d+\.\d+[\w.+-]*\"\s*,?\s*$")
@@ -72,7 +81,7 @@ BLOB = re.compile(r"[A-Za-z0-9+/=]{120}[A-Za-z0-9+/=]*|(?<=sha512-)[A-Za-z0-9+/]
                   # a key or an identifier of 32 bytes: no word in it, capitals, small letters and digits
                   r"|(?<![A-Za-z0-9+/])(?=[A-Za-z0-9+/]{40})(?=[A-Za-z0-9+/]{0,118}[0-9])(?=[A-Za-z0-9+/]{0,118}[A-Z])(?=[A-Za-z0-9+/]{0,118}[a-z])(?![A-Za-z0-9+/]{0,111}(?:[a-z]{8}|[A-Z]{8}))[A-Za-z0-9+/]{40,119}={0,2}")
 # the name of a source file: require("./md5.js"), "src/sha1.c"
-SRC_FILE = re.compile(r"([\"'])[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|md|html?)\1")
+SRC_FILE = re.compile(r"([\"'])(?:package:)?[\w./*@+-]*\.(?:c|cc|cpp|h|hpp|go|py|js|mjs|ts|tsx|rs|java|kt|rb|php|cs|swift|dart|scala|sbt|groovy|gradle|md|html?)\1")
 # A string literal written for humans (log line, error message, UI text) names algorithms without using
 # them. Heuristic: at least three all-lowercase words. Algorithm lists ("SSLv3, RC4, DES") are kept.
 STRING_LIT = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'")
@@ -81,17 +90,19 @@ TEMPLATE_EXT = {".js", ".ts", ".go"}
 # A plain word has a space on at least one side: the keys of {"kty":"RSA","n":"abc"} are not words. Articles count: "Created a new RSA key"
 PROSE_WORD = re.compile(r"(?<=\s)[a-z]+(?=[\s\"'`<]|[.,;:!?)]+(?:[\s\"'`<]|$)|$)|(?:(?<=[\"'`(>])|^)[a-z]+(?=[.,;:!?)]*\s)")
 # …unless the string holds code (a script, JSON): "function f(p) { return md5(p); }", '{"alg":"RS256"}'
-CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:")
+CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:"
+                       # …or a query: "select path, md5 from files where …"; not "select the RSA key from the list"
+                       r"|(?i:\bselect\s+(?:distinct\s+)?[\w.*()$:]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.*()$:]+(?:\s+as\s+\w+)?)*\s+from\s|\binsert\s+into\s+\S+\s*\(|\bupdate\s+\S+\s+set\s+\S+\s*=|\bdelete\s+from\s+\S+\s+where\s)")
 
 
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
-MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
+MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|debugPrint|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
                      r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*)\b[^\"'`]*$")
 # …and what an error carries is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK." (not "AUTH CRAM-MD5", a name)
 THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*)\b[^\"'`;{}]*$")
 ORDINARY = re.compile(r"(?<![A-Za-z])[A-Za-z][a-z]{2,}(?![A-Za-z])")
 # What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
-TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString)\(\s*$")
+TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages)\(|message\(\s*code\s*:)\s*$")
 
 
 BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
@@ -117,13 +128,18 @@ DECL_NAME = re.compile(
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
     r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\("                            # Java / C# / TS methods
-    r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
+    r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*(?!(?:return|await|yield|throw|raise|new|delete|else|do|case|assert|puts|p|print(?:ln)?|echo|not|and|or|in|is|if|unless|while|until|when|typeof|sh|bat|error|log)\s)"
+    r"[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
     r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
     r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]"   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
     r"|^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*(?::\s*[\w<>\[\], |]+)?\s*=>|\w+\s*=>)"   # JS: const makeRsaKey = () => {
     r"|^\s*(?:typedef\s[^;{]*?|\}\s*)([A-Za-z_]\w*)\s*;"                         # C: typedef EVP_MD_CTX *my_md5_ctx;  typedef struct { … } MD5_CTX;
-    r"|\b(?:class|interface|enum|trait|protocol|record)\s+([A-Za-z_]\w*)(?=\s*(?:[<({:]|extends\b|implements\b|$))"      # interface PublicRsaJwk {
-    r"|\bstruct\s+([A-Za-z_]\w*)(?=\s*(?:[<{:]|$))")
+    r"|\b(?:class|interface|enum|trait|protocol|record|mixin)\s+([A-Za-z_]\w*)(?=\s*(?:[<({:\[]|extends\b|implements\b|with\b|on\b|private\b|protected\b|@\w|$))"      # interface PublicRsaJwk {
+    r"|\bstruct\s+([A-Za-z_]\w*)(?=\s*(?:[<{:]|$))"
+    # Scala and Kotlin: object Md5Util {. Not `case object` nor `data object`, the values of an enumeration
+    r"|(?<!case )(?<!data )\bobject\s+([A-Za-z_]\w*)(?=\s*(?:[{:]|extends\b|with\b|$))"
+    r"|\bextension\s+([A-Za-z_]\w*)(?=\s*(?:<[^{}]*>)?\s+on\b)"                # Dart: extension RsaPem on RSAPublicKey {
+    r"|^\s*(?:(?:export|public|private|internal|pub(?:\([^)]*\))?)\s+)*(?:type|typealias|typedef)\s+([A-Za-z_]\w*)(?=\s*(?:<[^=]*>|\[[^=]*\])?\s*(?:=|struct\b|interface\b))")      # type RsaJwk = {, type rsaKey struct {
 
 
 GO_RECEIVER = re.compile(r"^(\s*func\s+)\([^)]*\)")      # func (key rsaSigningKey) Sign(…): the type whose method this is
@@ -142,6 +158,19 @@ MEMBER = re.compile(r"^((?:[A-Za-z_]\w*::)+~?[A-Za-z_]\w*)\s*\((?!.*;\s*$)|^\s*(
                     r"|^([A-Za-z_]\w*)\s*\((?=\s*(?:(?:const|struct|unsigned|signed|enum|volatile)\s+)*[A-Za-z_][\w:]*(?:<[^<>;()]*>)?(?:\s*(?:const\b)?\s*[*&]+\s*(?:const\s+)?|\s+(?:const\s+)?)[A-Za-z_]\w*\s*(?:[,)\[=]|$))(?!.*;\s*$)")
 # …or anything that looks like a call and has a brace on the next line: RC4Cipher()
 HEADER = re.compile(r"^\s*(?!(?:if|for|while|switch|catch|foreach|using|lock|synchronized|else|do|return|fixed)\b)([A-Za-z_]\w*)\s*\([^;{}()]*\)\s*(?:(?:const|noexcept|override|final|throws\s+[\w., ]+)\s*)*$")
+# Dart, Groovy, Java and C#, where a method needs no modifier: String md5(String s) {, Future<String> computeMd5(File f) async {. The type before the name tells it
+# from a call; `md5(x)` after println, return or await has none. C++ also writes variables that way: MD5 md5(data);
+TYPED_EXT = {".dart", ".groovy", ".java", ".cs"}
+_TYPE = r"(?:void|int|long|short|byte|char|boolean|bool|float|double|num|dynamic|string|(?:[a-z]\w*\.)?[A-Z_$][\w$]*(?:\.[A-Z]\w*)*)(?:<[^;=]*>)?(?:\[\])*\??"
+TYPED = re.compile(r"^\s*(?:@\w+(?:\([^()]*\))?\s+)*(?:(?:static|external|abstract|covariant|late|final|synchronized|default|native|async|override|new)\s+)*" + _TYPE + r"\s+([A-Za-z_$][\w$]*)\s*(?:<[^()]*>)?\(")
+# …and their constructors: MD5Error(this.message); factory RSAKey.decode(Uint8List data) {, const Sha1();. What they are given has a type, or no value
+_PARAM = r"\s*(?:[\[{]\s*)?(?:(?:this|super)\.|@\w|(?:required|final|covariant)\s|" + _TYPE + r"\s+[a-z_$][\w$]*\s*(?:[,)=}\]]|$))"
+CONSTRUCTOR = re.compile(r"^\s*(?:(?:const|external)\s+)*(?:factory\s+([A-Z_$][\w$]*(?:\.\w+)?)\s*(?:[(<=]|$)|([A-Z_$][\w$]*(?:\.\w+)?)\s*\((?=" + _PARAM + r"|\s*\)\s*(?:[:{]|=>|throws\b)|\{\s*$))")
+FIRST_PARAM = re.compile(_PARAM)                # …on the next line
+OPENS = re.compile(r"^\s*(?:const\s+)?([A-Z_$][\w$]*(?:\.\w+)?)\s*\(\s*$")
+EMPTY = re.compile(r"^\s*(?:const\s+)?([A-Z_$][\w$]*(?:\.\w+)?)\s*\(\s*\)\s*;\s*$")
+GOES_ON = re.compile(r"(?:[=(,\[?:&|+]|=>|\breturn|\bawait|\bthrow)\s*$")           # …after a line that ends like this, it is a value
+GROOVY_VAR = re.compile(r"^\s*(?:(?:final|static|private|public|protected)\s+)*def\s+\w+\s*(?:[=;,)]|in\b|$)")              # def md5 = file.md5()
 # PowerShell: function global:New-RsaKey {, whatever the capitals
 PS_DECL = re.compile(r"^\s*(?:function|filter|class|enum)\s+(?:(?:global|script|local|private):)?([A-Za-z_][\w-]*)", re.IGNORECASE)
 # …and what a script writes on the screen: Write-Host "MD5: $($h.Hash)"
@@ -162,10 +191,14 @@ def _blank(code: str, m, groups: int) -> str:
     return code[:m.start(g)] + "_" * (m.end(g) - m.start(g)) + code[m.end(g):]
 
 
-def mask_decl(code: str, ext: str = "", after: str = "") -> str:
-    """The name of a function or of a type where it is defined. `after`: the next line of the file."""
+def mask_decl(code: str, ext: str = "", after: str = "", before: str = "") -> str:
+    """The name of a function or of a type where it is defined. `after`, `before`: the next and the previous line of the file."""
     code = GO_RECEIVER.sub(r"\1", code)
-    m = PS_DECL.match(code) if ext == ".ps1" else DECL_NAME.search(code)
+    m = PS_DECL.match(code) if ext == ".ps1" else None if ext == ".groovy" and GROOVY_VAR.match(code) else DECL_NAME.search(code)
+    if not m and ext in TYPED_EXT:
+        m = TYPED.match(code) or (CONSTRUCTOR.match(code) if ext != ".cs" else None)                # C#: ComputeMd5(this.path); is a call
+        if not m and ext == ".dart":
+            m = (OPENS.match(code) if FIRST_PARAM.match(after) else None) or (EMPTY.match(code) if not GOES_ON.search(before) else None)
     if m:
         return _blank(code, m, m.re.groups)
     if ext in C_LIKE:
@@ -217,17 +250,24 @@ def plain_prose(code: str) -> bool:
 
 # A text shown to people, however short: displayName: 'MD5 Hash', Usage: "Checksum (default/md5)", "description": "* `hmac-md5` - MD5 HMAC". Not
 # 'description': 'md5:9e107d9d…', a checksum of the text
-LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help(?:Text)?|summary|title|caption|Usage|Help|Short|Long|Description|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*(?::|=>)|(?:description|\.(?:desc|description|help))\s*=(?!=))\s*)"
+LABEL = re.compile(r"^(\s*(?:-\s+)?[\"']?(?:(?:displayName|label|description|placeholder|hint|tooltip|help|(?:help|helper|label|hint|error|counter)Text|summary|title|caption|Usage|Help|Short|Long|Description|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*(?::|=>)|(?:description|\.(?:desc|description|help))\s*=(?!=))\s*)"
                    r"(?![\"'`]?\w+:[0-9a-f]{16})(?=\S)")
 # …and in the middle of a line: { label: 'ECC', value: item.ecc }
-INNER_LABEL = re.compile(r"(?<=[{,])(\s*[\"']?(?:label|placeholder|tooltip|title|caption|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*:\s*)(" + STRING_LIT.pattern + ")")
+INNER_LABEL = re.compile(r"(?<=[{,(])(\s*[\"']?(?:label|placeholder|tooltip|title|caption|(?:help|helper|label|hint|error|counter)Text|[a-z]\w*(?:Label|Placeholder|Tooltip|Hint|Title|Caption))[\"']?\s*:\s*)(" + STRING_LIT.pattern + ")")
 # …and in a tag: <Field label="MD5" value={file.md5}>
 PROP_LABEL = re.compile(r"(?<=\s)((?:label|title|placeholder|tooltip|caption|heading|hint|alt|aria-[a-z]+|[a-z]\w*(?:Label|Title|Placeholder|Tooltip|Caption|Hint|Text))=)(" + STRING_LIT.pattern + ")")
 # { name: 'RSA 2048', value: 'rsa_2048' } over two lines: the name is the label of a choice
 CHOICE = re.compile(r"^(\s*name\s*:\s*)(?=[\"'`])")
 VALUE = re.compile(r"\s*value\s*:")
 # the name of a text of the interface: I18N_FORM_SMTP_AUTHENTICATION_CRAM_MD5
-TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])I18N_\w+")
+# …R.string.md5_checksum (Android), LocaleKeys.md5, L10n.md5, context.l10n.md5, AppLocalizations.of(context)!.md5 (Flutter, iOS)
+TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])(?:I18N_\w+|(?:R|Res|MR)\.strings?\.\w+|LocaleKeys\.\w+|L10n(?:\.(?!of\b)\w+)+|l10n[!?]?\.\w+|(?:S|L10n|\w*Localizations)\.(?:of\([^()]*\)|current)[!?]?\.\w+)")
+# …and what a widget of Flutter, Jetpack Compose or SwiftUI writes on the screen, or a program in its console: Text('SHA-1 hash'), println("MD5: " + md5)
+TEXT_EXT = {".dart", ".kt", ".swift", ".scala", ".groovy", ".java", ".cs"}
+SHOWN_TEXT = re.compile(r"(?<![A-Za-z0-9_])(?:(?:Selectable|AutoSize)?Text(?:Span)?\(\s*(?:text\s*[:=]\s*)?|(?:debugPrint|print(?:ln)?|WriteLine)(?:\(|\s)\s*)$")
+# …and the help of a command: "Usage: hash <md5|sha1> <file>"
+HELP = re.compile(r"[\"'`](?:\\n|\s)*[Uu]sage\s*:")
+TRANSLATES = re.compile(r"\.(?:tr|i18n|plural)\b")            # the function that translates comes after the string: 'keys.rsa'.tr()
 # the text between two tags, in a string that builds a page or in JSX: "<h3>RSA key</h3>". Not <option>RS256</option>, where it is the value
 _TAG = r"(?:h[1-6]|p|div|span|td|th|li|dt|dd|b|strong|i|em|u|small|a|button|label|legend|caption|title|summary|figcaption|code|pre|font|center)"
 MARKUP_TEXT = re.compile(r"(?<![\w$)\]])(<" + _TAG + r"(?:\s[^<>]*)?(?<!=)>)[^<>{}\"'`$]+|(?<=[>}\"'`])[^<>{}\"'`$]+(?=</" + _TAG + r"\s*>)")
@@ -257,10 +297,10 @@ def mask_prose(code: str, ext: str = "") -> str:
         text = m.group(0)
         before = m.string[max(0, m.start() - BEFORE):m.start()]
         script = ext in (".js", ".ts")
-        page = script and ON_PAGE.search(before)
+        page = ON_PAGE.search(before) if script else ext in TEXT_EXT and SHOWN_TEXT.search(before)
         if script and (SELECTOR.fullmatch(text) or ("/" in text and REQUEST.search(before))):
             return '"' + " ".join(INTERP.findall(text)) + '"'
-        if page or is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)):
+        if page or HELP.match(text) or is_prose(text, before) or route_like(text[1:-1]) or TRANSLATED.search(before) or (ext == ".ps1" and SCREEN.search(before)) or (ext == ".dart" and TRANSLATES.match(m.string, m.end())):
             return '"' + " ".join(INTERP.findall(text) + (TAG.findall(text) if page else [])) + '"'     # interpolated code stays: "…/#{Digest::MD5.hexdigest(e)}"
         return USAGE.sub("", text) if "[-" in text else text
     return (TEMPLATE_LIT if ext in TEMPLATE_EXT else STRING_LIT).sub(sub, code)
@@ -270,6 +310,16 @@ def mask_prose(code: str, ext: str = "") -> str:
 # A call (sha1(…), Sha1::new) or an option (--object-format=sha1) still counts.
 GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b", re.IGNORECASE)
 GIT_ID = re.compile(r"(?<![A-Za-z0-9_=-])sha1(?![A-Za-z0-9_(]|::|\.\w+\()", re.IGNORECASE)
+
+
+# …and so does $sha1 in a command of git, next to a branch or in a message about a commit: git push origin "$sha1:refs/heads/x", branches: [[name: '${sha1}']]
+GIT_COMMAND = re.compile(r"\bgit\s+(?:-\S+\s+\S+\s+)?[a-z]+\b|\bGitSCM\b|\bghprb|\brefs/|\bbranch(?:es)?\b", re.IGNORECASE)
+GIT_VAR = re.compile(r"\$(?:sha1(?![A-Za-z0-9_])|\{sha1\})", re.IGNORECASE)
+
+
+def mask_commit(code: str) -> str:
+    """Before mask_prose(), which would leave ${sha1} alone out of "git push origin ${sha1}"."""
+    return GIT_VAR.sub("_", code) if GIT_COMMAND.search(code) or GIT_LINE.search(code) else code
 
 
 def mask_git(code: str) -> str:
@@ -316,7 +366,7 @@ def mask_docker(code: str) -> str:
 def is_test(rel: str) -> bool:
     """Test code, from its path in the project ("/" between folders)."""
     *dirs, name = rel.split("/")
-    return any(TEST_DIR.fullmatch(d) for d in dirs) or bool(TEST_FILE.search(name)) or ("spec" in dirs and name.endswith(".rb"))
+    return any(TEST_DIR.fullmatch(d) for d in dirs) or bool(TEST_FILE.search(name) or TEST_SOURCES.search(rel)) or ("spec" in dirs and name.endswith(".rb"))
 
 
 def _holds_code(folder) -> bool:
@@ -419,6 +469,8 @@ def file_kind(path: str) -> str:
     if (name in ("dockerfile", "containerfile") or re.fullmatch(r"(?:docker|container)file\.[\w.-]+|[\w.-]+\.(?:dockerfile|containerfile)", name)) \
             and not re.search(r"\.(?:md|txt|rst|adoc|html|orig|bak|dockerignore)$", name):
         return ".dockerfile"                                # Dockerfile, Dockerfile.prod, api.Dockerfile, Containerfile
+    if re.fullmatch(r"jenkinsfile[._-][\w.-]+|[\w.-]+[._-]jenkinsfile", name) and not re.search(r"\.(?:md|txt|rst|adoc|html|orig|bak|ya?ml|json)$", name):
+        return ".groovy"                                    # Jenkinsfile.release, ci.Jenkinsfile
     if re.search(r"\.d\.[cm]?ts$", name):                 # TypeScript's declarations describe code that is elsewhere, often Node's or the browser's: not read
         return ".d.ts"
     ext = os.path.splitext(name)[1]
@@ -466,7 +518,8 @@ def strip_powershell(line: str, in_block: bool):
 
 # JavaScript: a regular expression can hold // and /*, as in replace(/^https?:\/\//, ""); what comes before it
 REGEX_LIT = re.compile(r"/(?![/*>])(?:[^\\/\[]|\\.|\[(?:[^\]\\]|\\.)*\])+/")
-REGEX_AFTER = re.compile(r"(?:^|[(,=:\[!&|?;+]|\b(?:return|typeof|case))\s*$")
+REGEX_EXT = {".js", ".ts", ".groovy"}
+REGEX_AFTER = re.compile(r"(?:^|[(,=:\[!&|?;+~]|\b(?:return|typeof|case))\s*$")
 
 
 def strip_comment(line: str, ext: str, in_block: bool):
@@ -492,7 +545,7 @@ def strip_comment(line: str, ext: str, in_block: bool):
                 quote = None
         elif c in "\"'`":
             quote = c; out.append(c)
-        elif c == "/" and ext in (".js", ".ts") and nxt not in "/*" and REGEX_AFTER.search("".join(out[-12:])) and (m := REGEX_LIT.match(line, i)):
+        elif c == "/" and ext in REGEX_EXT and nxt not in "/*" and REGEX_AFTER.search("".join(out[-12:])) and (m := REGEX_LIT.match(line, i)):
             out.append(m.group(0))
             i = m.end()
             continue
@@ -587,12 +640,13 @@ def code_lines(lines, ext):
     fish = fish and bool(FISH_NAME.search(text) and CIPHERS.search(text))
     names = re.compile("|".join(names)) if names else None
     curves = bool(EC_NAME.search(text) and CURVES.search(text))
-    in_block, go_imports, braces, multi = False, False, 0, ext in BRACE_IMPORT_EXT or ext == ".go"
+    in_block, importing, braces = False, "", 0                                    # importing: what closes the imports of a Go or Dart file
+    start = DART_IMPORT if ext == ".dart" else IMPORT_START if ext in BRACE_IMPORT_EXT or ext == ".go" else None
     opens, closes = ("<#", "#>") if ext == ".ps1" else ("/*", "*/")
     last = text.count("\n", 0, text.rfind(closes) + 1) + 1                       # the line where the last comment closes
     for lineno, raw in enumerate(lines, 1):
         # nothing to find here, and nothing that changes how the next lines are read: no comment to open, no import over several lines
-        if not in_block and not braces and not go_imports and opens not in raw and not may_match(raw, needles) and not (multi and IMPORT_START.match(raw)):
+        if not in_block and not braces and not importing and opens not in raw and not may_match(raw, needles) and not (start and start.match(raw)):
             continue
         code, in_block = strip_comment(raw, ext, in_block)
         in_block = in_block and lineno < last      # never closed, it was not a comment but a path (static/*) in a text over several lines
@@ -603,13 +657,10 @@ def code_lines(lines, ext):
             if IMPORT_OPEN.match(code):
                 braces = code.count("{") - code.count("}")
                 continue
-        if ext == ".go":                       # import ( "crypto/rsa" ... ) blocks
-            if re.match(r"^\s*import\s*\(", code):
-                go_imports = True
-                continue
-            if go_imports:
-                go_imports = ")" not in code
-                continue
+        if importing or (ext == ".go" and GO_IMPORT.match(code)) or (ext == ".dart" and DART_IMPORT.match(code)):         # import ( "crypto/rsa" ... ) blocks
+            closing = importing or (")" if ext == ".go" else ";")
+            importing = "" if closing in code else closing
+            continue
         if ext == ".dockerfile":
             code = mask_docker(code)
         if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) \
@@ -617,7 +668,7 @@ def code_lines(lines, ext):
             continue
         after = lines[lineno] if lineno < len(lines) else ""
         code = mask_label(allowed(MARKUP_TEXT.sub(r"\1", TEXT_NAME.sub("_", BLOB.sub("_", code)))), ext, after)
-        code = mask_git(mask_decl(mask_prose(mask_url(code), ext), ext, after))
+        code = mask_git(mask_decl(mask_prose(mask_url(mask_commit(code)), ext), ext, after, lines[lineno - 2] if lineno > 1 else ""))
         if len(raw) > MINIFIED:
             code = SHORT.sub("_", code)
         if names:
