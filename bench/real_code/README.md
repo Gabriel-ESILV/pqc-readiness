@@ -107,6 +107,18 @@ No page of Node-RED had been read. Its own code lives in `packages/node_modules`
 100/100 to 786 files and 62/100, for an RSA key (SSH), MD5 and SHA-1. Its copy of the types of Node's `crypto` module alone had given 561 findings: type declarations (`.d.ts`) describe code that is elsewhere and are no longer read
 (350 findings of the 156 other projects, nearly all in Deno's copies; none of them had been drawn).
 
+### Round 8: Dart, Scala and Groovy files only
+
+These three languages were only named in the report until 28 December 2026. In the 130 projects above that were cloned whole, 2,118 files in these languages give two findings, the names of SSH keys that a build leaves alone. The part that reads them was therefore written on 56 other projects that use them, among them
+the cryptographic libraries of Dart and Scala, and this round measures it on 26 more, chosen from general knowledge and before opening any:
+
+- 11 in Dart: Flutter itself, the package manager of Dart, a remote desktop, a messenger, a wallet, a VPN client, an encrypted storage service, and four ordinary applications;
+- 8 in Scala: Spark, a serverless platform, a chess server, a Git server, a Lightning node and a blockchain node, two HTTP libraries;
+- 7 where Groovy is found: plugins of a package repository, two servers, device drivers, a library of pipelines, and two builds with Gradle.
+
+Only their `.dart`, `.scala`, `.sc`, `.sbt`, `.groovy`, `.gvy` and `.gradle` files and their `Jenkinsfile` are read, for all the algorithms together. Three points of the rules, decided before the scan: the values of an enumeration
+are constants, so uses, `case object Ed25519 extends Curve` included; `object RsaKeys {` only names a module, like a class; a getter (`String get md5 => …`) is a field.
+
 ## The share of the code that is read
 
 Since 26 December 2026 a report gives the share of the project's code that was read, and marks the result as partial under half (`pqc/coverage.py`). The languages the rules do not cover are recognised by their extension, and scripts without
