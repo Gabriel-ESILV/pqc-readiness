@@ -92,3 +92,14 @@ def test_europe_same_rule_for_every_country(tmp_path, monkeypatch):
     assert data["countries"]["de"][1] == [6, "e.de", "protected"]                               # www. fallback, as the world scan
     series = ob._europe_series(str(tmp_path))
     assert series[0]["countries"]["de"]["protected"] == 2 and series[0]["countries"]["fr"]["tls13"] == 1
+
+
+def test_a_code_push_does_not_measure_a_month_again():
+    """It replaced the measurement of 9 December by one of 29 December: January would have been compared with a point three days old."""
+    import os
+    import re
+    text = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", "observatory.yml"), encoding="utf-8").read()
+    steps = re.split(r"\n      - ", text)
+    scans = [s for s in steps if "pqc.observatory scan" in s]
+    assert len(scans) == 3 and all("if: steps.month.outputs.measured != 'yes'" in s for s in scans)
+    assert steps.index(next(s for s in steps if "id: month" in s)) < steps.index(scans[0])
