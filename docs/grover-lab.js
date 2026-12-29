@@ -78,7 +78,7 @@
     const X = (t) => padL + (t / 260) * (cw - padL - 8 * dc), Y = (p) => ch - padB - p * (ch - padB - 10 * dc);
     cctx.font = `${11 * dc}px "IBM Plex Mono", monospace`; cctx.fillStyle = "#8A9AB3"; cctx.textAlign = "right";
     [0, 0.5, 1].forEach((p) => { cctx.fillText(p === 0 ? "0" : p === 1 ? "1" : EN ? "0.5" : "0,5", padL - 6 * dc, Y(p) + 4 * dc); cctx.fillStyle = "rgba(255,255,255,0.06)"; cctx.fillRect(padL, Y(p), cw, 1); cctx.fillStyle = "#8A9AB3"; });
-    cctx.textAlign = "center"; [0, 100, 201, 260].forEach((t) => cctx.fillText(String(t), X(t), ch - 6 * dc));
+    cctx.textAlign = "center"; [0, 100, 201, 260].forEach((t) => { cctx.textAlign = t === 260 ? "right" : "center"; cctx.fillText(String(t), t === 260 ? cw - 2 * dc : X(t), ch - 6 * dc); });
     const th = Math.asin(1 / Math.sqrt(N));
     cctx.strokeStyle = "rgba(255,255,255,0.18)"; cctx.setLineDash([4 * dc, 4 * dc]); cctx.lineWidth = 1.2 * dc; cctx.beginPath();
     for (let t = 0; t <= 260; t++) { const p = Math.sin((2 * t + 1) * th) ** 2; t ? cctx.lineTo(X(t), Y(p)) : cctx.moveTo(X(t), Y(p)); }

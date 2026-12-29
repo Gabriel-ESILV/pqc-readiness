@@ -84,14 +84,14 @@ input.search {
 table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 8px; white-space: nowrap; }
 td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-align: top; }
-/* Dependencies and certificates: one block per row on narrow screens */
+/* One block per row on narrow screens, each value after the name of its column */
 @media (max-width: 640px) {
   table.stack { min-width: 0; }
   table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   table.stack tr { display: block; border-bottom: 1px solid var(--grid); padding: 8px 0; }
-  table.stack td { display: block; position: relative; border: 0; padding: 3px 0 3px 104px; text-align: left; overflow-wrap: anywhere; min-height: 1.4em; }
-  table.stack td::before { content: attr(data-label); position: absolute; left: 0; top: 3px; width: 96px; color: var(--text-secondary); font-weight: 600; }
-  table.stack td.empty { display: block; }
+  table.stack td { display: flow-root; border: 0; padding: 3px 0 3px 104px; text-align: left; overflow-wrap: anywhere; min-height: 1.4em; }
+  table.stack td::before { content: attr(data-label); float: left; width: 96px; margin-left: -104px; color: var(--text-secondary); font-weight: 600; }        /* a long name takes two lines, and makes room for them */
+  table.stack td.empty { padding-left: 0; }
 }
 td.num { font-variant-numeric: tabular-nums; text-align: right; }
 code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
@@ -166,7 +166,7 @@ html.printing .wrap { max-width: 680px; }
     </div>
     <div class="chart" id="tlsChart"></div>
     <details><summary data-i18n="details"></summary>
-      <div class="table-wrap"><table id="tlsTable"></table></div>
+      <div class="table-wrap"><table id="tlsTable" class="stack"></table></div>
     </details>
   </section>
 
@@ -181,14 +181,14 @@ html.printing .wrap { max-width: 680px; }
     <div class="chart" id="algoChart"></div>
     <h2 style="margin-top:18px" data-i18n="findH"></h2>
     <div class="filters" id="riskFilters"></div>
-    <div class="table-wrap"><table id="codeTable"></table></div>
+    <div class="table-wrap"><table id="codeTable" class="stack"></table></div>
     <div id="ignoredBox" hidden>
       <h2 style="margin-top:18px" id="ignH" data-i18n="ignH"></h2>
       <p class="sub" style="margin-bottom:8px" data-i18n="ignSub"></p>
       <div class="table-wrap" data-name="ignH"><table id="ignoredTable" class="stack"></table></div>
       <p class="sub" id="ignWrong" style="margin-top:8px"></p>
       <details id="ignMore" class="noprint"><summary id="ignMoreH" data-i18n="ignMore"></summary>
-        <div class="table-wrap" data-name="ignMoreH"><table id="ignoredList"></table></div>
+        <div class="table-wrap" data-name="ignMoreH"><table id="ignoredList" class="stack"></table></div>
       </details>
     </div>
   </section>
@@ -377,6 +377,9 @@ function renderTiles() {
     `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="hint">${t.hint}</div></div>`).join("");
 }
 
+// each cell of a row with the name of its column, shown on narrow screens
+const labelled = (row, head) => row.replace(/<td(?! colspan)/g, ((i) => () => `<td data-label="${head[i++] || ""}"`)(0));
+
 // ---------------- TLS: horizontal bars
 function renderTls() {
   const card = document.getElementById("tlsCard");
@@ -384,7 +387,7 @@ function renderTls() {
   const box = document.getElementById("tlsChart");
   box.innerHTML = "";
   const rows = [...tls].sort((a, b) => b.score - a.score);
-  const W = box.clientWidth || 700, rowH = 30, barH = 14, left = Math.min(240, W * 0.38), right = 44, top = 4, bottom = 24;
+  const W = box.clientWidth || 700, narrow = W < 480, rowH = narrow ? 46 : 30, barH = 14, left = narrow ? 5 : Math.min(240, W * 0.38), right = 44, top = 4, bottom = 24;      // on a phone, the name goes above its bar
   const H = top + rows.length * rowH + bottom;
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
     "aria-label": S.tlsAria }, box);
@@ -394,12 +397,12 @@ function renderTls() {
     el("text", { x: x(t), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: cssVar("--text-secondary") }, svg).textContent = t;
   }
   rows.forEach((r, i) => {
-    const cy = top + i * rowH + rowH / 2;
+    const cy = top + i * rowH + rowH / 2, bar = narrow ? cy + 11 : cy;
     const g = el("g", {}, svg);
-    const name = el("text", { x: left - 10, y: cy + 4, "text-anchor": "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
+    const name = el("text", { x: narrow ? 0 : left - 10, y: narrow ? cy - 4 : cy + 4, "text-anchor": narrow ? "start" : "end", "font-size": 12, fill: cssVar("--text-primary") }, g);
     name.textContent = `${r.pq_probe.supported ? "✅" : "❌"} ${r.target.replace(/:443$/, "")}${r.grade ? " · " + r.grade : ""}`;
-    el("path", { d: hbarPath(x(0), cy - barH / 2, x(r.score) - x(0), barH), fill: cssVar("--series-1") }, g);
-    el("text", { x: x(r.score) + 6, y: cy + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = r.score;
+    el("path", { d: hbarPath(x(0), bar - barH / 2, x(r.score) - x(0), barH), fill: cssVar("--series-1") }, g);
+    el("text", { x: x(r.score) + 6, y: bar + 4, "font-size": 12, "font-weight": 600, fill: cssVar("--text-primary") }, g).textContent = r.score;
     const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
     const c = r.config || {};
     const html = `<b>${esc(r.target)}</b> — ${r.score}/100<br>` +
@@ -415,12 +418,12 @@ function renderTls() {
     `<thead><tr>${S.thead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
     rows.map(r => {
       const c = r.config || {};
-      return `<tr><td><code>${esc(r.target)}</code></td><td class="num">${r.score}</td>` +
+      return labelled(`<tr><td><code>${esc(r.target)}</code></td><td class="num">${r.score}</td>` +
         `<td>${r.pq_probe.supported ? `<span class='badge ok'>✅ ${S.Yes}</span>` : `<span class='badge'>❌ ${S.No}</span>`}</td>` +
         `<td>${esc(c.tls_version || "?")}</td><td><code>${esc(c.cipher || "")}</code></td>` +
         `<td>${esc(c.cert_key || "?")} ${esc(c.cert_key_bits || "")}</td><td>${esc(c.cert_not_after || "?")}</td>` +
         `<td><ul class="findings" style="margin:0;padding-left:16px">${r.findings.filter(f => f[0] !== "OK" && f[0] !== "INFO")
-          .map(f => `<li>${badge(f[0])} ${esc(f[1])}</li>`).join("") || `<li>${S.none}</li>`}</ul></td></tr>`;
+          .map(f => `<li>${badge(f[0])} ${esc(f[1])}</li>`).join("") || `<li>${S.none}</li>`}</ul></td></tr>`, S.thead);
     }).join("") + "</tbody>";
 }
 
@@ -518,8 +521,8 @@ function renderCodeTable() {
     (!q || `${f.file} ${f.algorithm} ${f.snippet}`.toLowerCase().includes(q)));
   document.getElementById("codeTable").innerHTML =
     `<thead><tr>${S.chead.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    (rows.map(f => `<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td>` +
-      `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`).join("") ||
+    (rows.map(f => labelled(`<tr><td>${badge(f.risk)}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td>` +
+      `<td><code>${esc(f.snippet)}</code></td><td>${esc(f.recommendation)}</td></tr>`, S.chead)).join("") ||
       `<tr><td colspan="5" class="empty">${S.empty}</td></tr>`) + "</tbody>";
 }
 
@@ -535,7 +538,7 @@ function renderIgnored() {
   document.getElementById("ignWrong").innerHTML = (ig.wrong || []).map(([n, x]) => "⚠️ " + esc(S.ignWrong(n, x))).join("<br>");
   document.getElementById("ignMore").hidden = !IGN.length;
   document.getElementById("ignoredList").innerHTML = `<thead><tr>${S.ilhead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    IGN.slice(0, SHOW).map(f => `<tr><td>${badge(norm(f.risk))}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td><td><code>${esc(f.snippet)}</code></td><td><code>${esc(f.ignored_by)}</code></td></tr>`).join("") +
+    IGN.slice(0, SHOW).map(f => labelled(`<tr><td>${badge(norm(f.risk))}</td><td>${esc(f.algorithm)}</td><td><code>${where(f)}</code></td><td><code>${esc(f.snippet)}</code></td><td><code>${esc(f.ignored_by)}</code></td></tr>`, S.ilhead)).join("") +
     (IGN.length > SHOW ? `<tr><td colspan="5" class="empty">${S.ignRest(IGN.length - SHOW)}</td></tr>` : "") + "</tbody>";
 }
 
@@ -580,11 +583,10 @@ function renderCerts() {
   const keyTxt = (c) => esc(c.key) + (c.key_size && /^(RSA|DSA)$/.test(c.key) ? ` ${c.key_size}` : "");
   document.getElementById("certsTable").innerHTML =
     `<thead><tr>${S.khead.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
-    certs.map(c => (c.kind === "private-key"
+    certs.map(c => labelled(c.kind === "private-key"
       ? `<tr><td>${badge("CRITICAL")}</td><td><code>${esc(c.file)}</code></td><td><b>🔑 ${S.pkey}</b></td><td>${keyTxt(c)}</td><td>—</td><td>—</td><td><b>${c.issues.map(esc).join(" · ")}</b></td></tr>`
       : `<tr><td>${badge(c.risk)}</td><td><code>${esc(c.file)}</code></td><td>${esc(c.subject)}${c.ca ? ` <span class="sub">(${S.ca})</span>` : ""}</td>` +
-        `<td>${keyTxt(c)}</td><td>${esc(c.signature)}</td><td class="num">${esc(c.not_after)}</td><td>${c.issues.map(esc).join(" · ")}</td></tr>`)
-      .replace(/<td/g, ((i) => () => `<td data-label="${S.khead[i++] || ""}"`)(0))).join("") + "</tbody>";
+        `<td>${keyTxt(c)}</td><td>${esc(c.signature)}</td><td class="num">${esc(c.not_after)}</td><td>${c.issues.map(esc).join(" · ")}</td></tr>`, S.khead)).join("") + "</tbody>";
 }
 
 // a table wider than its card scrolls sideways: it must be reachable with the keyboard too

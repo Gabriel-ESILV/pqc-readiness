@@ -116,34 +116,39 @@
   function sup(v) { return String(v).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]); }
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
-  const L = 70, R = 740, Tp = 18, B = 330, x0 = Math.log(60), x1 = Math.log(1150), y1 = 950;
-  const X = (n) => L + ((Math.log(n) - x0) / (x1 - x0)) * (R - L), Y = (b) => B - (b / y1) * (B - Tp);
-  [0, 200, 400, 600, 800].forEach((b) => { el("line", { x1: L, x2: R, y1: Y(b), y2: Y(b), stroke: "#E3E8EE" }); el("text", { x: L - 8, y: Y(b) + 4, "text-anchor": "end", "font-size": 12, fill: "#4E5D74" }, b); });
-  [64, 128, 256, 512, 768, 1024].forEach((n) => el("text", { x: X(n), y: B + 18, "text-anchor": "middle", "font-size": 12, fill: "#4E5D74" }, n));
-  el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "#9AA6B6" });
-  el("text", { x: (L + R) / 2, y: B + 40, "text-anchor": "middle", "font-size": 13, fill: "#4E5D74" }, T.xl);
-  el("text", { x: 16, y: (Tp + B) / 2, "text-anchor": "middle", "font-size": 13, fill: "#4E5D74", transform: `rotate(-90 16 ${(Tp + B) / 2})` }, T.yl);
-  // feasible zone of this page
-  el("rect", { x: L, y: Y(24), width: R - L, height: B - Y(24), fill: "#DDF1EC", opacity: 0.7 });
-  el("text", { x: R - 6, y: Y(24) - 6, "text-anchor": "end", "font-size": 12, fill: "#0F7C6C" }, T.here);
-  // estimate curve (η = 2, m = n)
-  const pts = []; for (let n = 64; n <= 1100; n = Math.round(n * 1.04) + 1) pts.push([n, Lattice.predictedBeta(n)]);
-  el("polyline", { points: pts.map(([n, b]) => `${X(n)},${Y(b)}`).join(" "), fill: "none", stroke: "#13233A", "stroke-width": 2 });
-  // measured points (each trial) and means
-  const byN = {};
-  WALL.measured.forEach(([n, b]) => { (byN[n] = byN[n] || []).push(b); el("circle", { cx: X(n) + (Math.random() - 0.5) * 6, cy: Y(b), r: 3.5, fill: "#C9780F", opacity: 0.55 }); });
-  Object.entries(byN).forEach(([n, bs]) => { const m = bs.reduce((a, c) => a + c, 0) / bs.length; el("rect", { x: X(+n) - 7, y: Y(m) - 1.5, width: 14, height: 3, fill: "#C9780F" }); });
-  // real parameter sets
-  WALL.mlkem.forEach(([name, n, b, bits]) => {
-    el("circle", { cx: X(n), cy: Y(b), r: 6, fill: "#B8323A", stroke: "#fff", "stroke-width": 2 });
-    el("text", { x: X(n) - 10, y: Y(b) - 12, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: "#13233A" }, name);
-    el("text", { x: X(n) - 10, y: Y(b) + 4, "text-anchor": "end", "font-size": 12, fill: "#B8323A" }, `β = ${b} · ${T.ops(bits)}`);
-  });
-  // legend
-  const lg = [[`#13233A`, T.est, "line"], ["#C9780F", T.meas, "dot"]];
-  lg.forEach(([c, t, k], i) => {
-    const yy = Tp + 10 + i * 20;
-    if (k === "line") el("line", { x1: L + 14, x2: L + 34, y1: yy, y2: yy, stroke: c, "stroke-width": 2 }); else el("circle", { cx: L + 24, cy: yy, r: 4, fill: c });
-    el("text", { x: L + 42, y: yy + 4, "font-size": 12.5, fill: "#13233A" }, t);
-  });
+  const phone = matchMedia("(max-width: 600px)");
+  function draw() {
+    const small = phone.matches, [W, H, L, R, Tp, B] = small ? [342, 338, 46, 336, 56, 290] : [760, 380, 70, 740, 18, 330], x0 = Math.log(60), x1 = Math.log(1150), y1 = 950;
+    svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const X = (n) => L + ((Math.log(n) - x0) / (x1 - x0)) * (R - L), Y = (b) => B - (b / y1) * (B - Tp);
+    [0, 200, 400, 600, 800].forEach((b) => { el("line", { x1: L, x2: R, y1: Y(b), y2: Y(b), stroke: "#E3E8EE" }); el("text", { x: L - 8, y: Y(b) + 4, "text-anchor": "end", "font-size": 12, fill: "#4E5D74" }, b); });
+    [64, 128, 256, 512, ...(small ? [] : [768]), 1024].forEach((n) => el("text", { x: X(n), y: B + 18, "text-anchor": "middle", "font-size": 12, fill: "#4E5D74" }, n));
+    el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "#9AA6B6" });
+    el("text", { x: (L + R) / 2, y: B + 40, "text-anchor": "middle", "font-size": 13, fill: "#4E5D74" }, T.xl);
+    const xl = small ? 13 : 16; el("text", { x: xl, y: (Tp + B) / 2, "text-anchor": "middle", "font-size": 13, fill: "#4E5D74", transform: `rotate(-90 ${xl} ${(Tp + B) / 2})` }, T.yl);
+    // feasible zone of this page
+    el("rect", { x: L, y: Y(24), width: R - L, height: B - Y(24), fill: "#DDF1EC", opacity: 0.7 });
+    el("text", { x: R - 6, y: Y(24) - 6, "text-anchor": "end", "font-size": 12, fill: "#0F7C6C" }, T.here);
+    // estimate curve (η = 2, m = n)
+    const pts = []; for (let n = 64; n <= 1100; n = Math.round(n * 1.04) + 1) pts.push([n, Lattice.predictedBeta(n)]);
+    el("polyline", { points: pts.map(([n, b]) => `${X(n)},${Y(b)}`).join(" "), fill: "none", stroke: "#13233A", "stroke-width": 2 });
+    // measured points (each trial) and means
+    const byN = {};
+    WALL.measured.forEach(([n, b]) => { (byN[n] = byN[n] || []).push(b); el("circle", { cx: X(n) + (Math.random() - 0.5) * 6, cy: Y(b), r: 3.5, fill: "#C9780F", opacity: 0.55 }); });
+    Object.entries(byN).forEach(([n, bs]) => { const m = bs.reduce((a, c) => a + c, 0) / bs.length; el("rect", { x: X(+n) - 7, y: Y(m) - 1.5, width: 14, height: 3, fill: "#C9780F" }); });
+    // real parameter sets
+    WALL.mlkem.forEach(([name, n, b, bits]) => {
+      el("circle", { cx: X(n), cy: Y(b), r: 6, fill: "#B8323A", stroke: "#fff", "stroke-width": 2 });
+      el("text", { x: X(n) - 10, y: Y(b) - 12, "text-anchor": "end", "font-size": 13, "font-weight": 600, fill: "#13233A" }, name);
+      el("text", { x: X(n) - 10, y: Y(b) + 4, "text-anchor": "end", "font-size": 12, fill: "#B8323A" }, `β = ${b} · ${T.ops(bits)}`);
+    });
+    // legend
+    const lg = [[`#13233A`, T.est, "line"], ["#C9780F", T.meas, "dot"]];
+    lg.forEach(([c, t, k], i) => {
+      const yy = small ? 12 + i * 20 : Tp + 10 + i * 20, L = small ? -14 : 70;                  // above the curve on a phone
+      if (k === "line") el("line", { x1: L + 14, x2: L + 34, y1: yy, y2: yy, stroke: c, "stroke-width": 2 }); else el("circle", { cx: L + 24, cy: yy, r: 4, fill: c });
+      el("text", { x: L + 42, y: yy + 4, "font-size": 12.5, fill: "#13233A" }, t);
+    });
+  }
+  draw(); phone.addEventListener("change", draw);
 })();

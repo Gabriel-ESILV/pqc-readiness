@@ -67,14 +67,19 @@
     document.getElementById("obsLegend").innerHTML = ["protected", "tls13", "tls12"].map((s) => `<span><i style="background:${COL[s]}"></i>${T.st[s]}</span>`).join("");
 
     // trend: protected share over months
-    const svg = document.getElementById("obsTrend"), W = 640, H = 200, L = 44, Rr = 620, Tp = 14, B = 170;
-    const n = d.series.length, X = (i) => (n === 1 ? (L + Rr) / 2 : L + (i / (n - 1)) * (Rr - L)), Y = (p) => B - (p / 100) * (B - Tp);
-    let g = "";
-    [0, 25, 50, 75, 100].forEach((p) => { g += `<line x1="${L}" x2="${Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E3E8EE"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" font-size="11" fill="#4E5D74">${p}${EN ? "%" : " %"}</text>`; });
-    const pts = d.series.map((s, i) => [X(i), Y(pct(s.total.protected, reach(s.total)))]);
-    if (n > 1) g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COL.protected}" stroke-width="2.5"/>`;
-    d.series.forEach((s, i) => { g += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="6" fill="${COL.protected}" stroke="#fff" stroke-width="2"/><text x="${pts[i][0]}" y="${B + 22}" text-anchor="middle" font-size="11" fill="#4E5D74">${esc(s.month)}</text>`; });
-    svg.innerHTML = g;
+    const svg = document.getElementById("obsTrend"), n = d.series.length;
+    const trend = () => {
+      const W = Math.max(300, Math.round(svg.parentElement.clientWidth)), H = 200, L = 44, Rr = W - 20, Tp = 14, B = 170; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const X = (i) => (n === 1 ? (L + Rr) / 2 : L + (i / (n - 1)) * (Rr - L)), Y = (p) => B - (p / 100) * (B - Tp);
+      let g = "";
+      [0, 25, 50, 75, 100].forEach((p) => { g += `<line x1="${L}" x2="${Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E3E8EE"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" font-size="11" fill="#4E5D74">${p}${EN ? "%" : " %"}</text>`; });
+      const pts = d.series.map((s, i) => [X(i), Y(pct(s.total.protected, reach(s.total)))]);
+      if (n > 1) g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COL.protected}" stroke-width="2.5"/>`;
+      const every = Math.ceil((n * 52) / (Rr - L));                      // as many names of months as the width allows, the last one always
+      d.series.forEach((s, i) => { g += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="6" fill="${COL.protected}" stroke="#fff" stroke-width="2"/>` + ((n - 1 - i) % every ? "" : `<text x="${pts[i][0]}" y="${B + 22}" text-anchor="middle" font-size="11" fill="#4E5D74">${esc(s.month)}</text>`); });
+      svg.innerHTML = g;
+    };
+    trend(); new ResizeObserver(trend).observe(svg.parentElement);          // drawn at its real size, so that its text can be read
     document.getElementById("obsTrendNote").textContent = n === 1 ? T.first : "";
 
     // France vs world
@@ -159,5 +164,5 @@
     };
     inp.addEventListener("input", render); render();
     root.classList.add("ready");
-  }).catch(() => { document.getElementById("obsSub").textContent = T.wait; });
+  }).catch((e) => { document.getElementById("obsSub").textContent = T.wait; console.error(e); });
 })();

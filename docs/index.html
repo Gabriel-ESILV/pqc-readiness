@@ -152,8 +152,20 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: now
 th.num { text-align: right; }
 table.fit { min-width: 0; }                       /* few columns: no sideways scrolling on a phone */
 .fit th { white-space: normal; vertical-align: bottom; }
-.table-wrap + .prose { margin-top: 18px; }
-@media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num { white-space: normal; } }
+.table-wrap + .prose, .table-wrap + p { margin-top: 18px; }
+@media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num, .fit .tag { white-space: normal; } }
+@media (max-width: 400px) { .fit th, .fit td { padding: 9px 5px; } .fit th { font-size: 13px; } }
+@media (max-width: 640px) {                       /* five columns of words: on a phone, one block per line of the table, each value next to the name of its column */
+  .stack, .stack tbody, .stack tr, .stack td { display: block; min-width: 0; }
+  .stack thead { display: none; }
+  .stack tr { padding: 11px 14px; border-bottom: 1px solid var(--rule); }
+  .stack tr:last-child { border-bottom: 0; }
+  .stack td { border: 0; padding: 2px 0; }
+  .stack td:first-child { font-weight: 600; font-size: 16px; }
+  .stack td[data-l] { position: relative; padding-left: 132px; text-align: left; }
+  .stack .tag { white-space: normal; }
+  .stack td[data-l]::before { content: attr(data-l); position: absolute; left: 0; width: 122px; color: var(--ink-2); font-size: 13.5px; }
+}
 .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 3px; white-space: nowrap; }
 .tag.vuln { background: var(--amber-wash); color: #7A4706; }
 .tag.safe { background: var(--teal-wash); color: #0A5549; }
@@ -175,8 +187,8 @@ table.fit { min-width: 0; }                       /* few columns: no sideways sc
 .mosca { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 30px; }
 @media (max-width: 860px) { .mosca { grid-template-columns: minmax(0, 1fr); } }
 .field { margin-bottom: 20px; }
-.field label { display: flex; justify-content: space-between; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
-.field label output { font-variant-numeric: tabular-nums; color: var(--ink); }
+.field label { display: flex; justify-content: space-between; gap: 14px; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.field label output { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
 .field .hint { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
 input[type=range] { width: 100%; accent-color: var(--ink); }
 .verdict { border-left: 4px solid var(--ink-2); padding: 4px 0 4px 18px; }
@@ -185,7 +197,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .verdict.ok { border-color: var(--teal); }
 .verdict .big { font-family: var(--cond); font-weight: 700; font-size: 30px; line-height: 1.15; margin-bottom: 8px; }
 .bar-years { display: flex; height: 30px; border-radius: 4px; overflow: hidden; margin: 18px 0 6px; font-size: 13px; font-weight: 600; }
-.bar-years div { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; overflow: hidden; color: #fff; min-width: 0; }
+.bar-years div { display: flex; align-items: center; justify-content: center; padding: 0 3px; white-space: nowrap; overflow: hidden; color: #fff; min-width: 0; }
 .bar-years .x { background: var(--ink); }
 .bar-years .y { background: var(--ink-2); }
 .bar-years .rest { background: transparent; }
@@ -287,6 +299,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 /* Bytes */
 .bytes { display: flex; height: 38px; border-radius: 4px; overflow: hidden; font-size: 13px; font-weight: 600; color: #fff; margin: 8px 0 4px; }
 .bytes div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 6px; }
+@media (max-width: 600px) { .bytes div { white-space: normal; text-align: center; line-height: 1.2; font-size: 12.5px; } }
 .bytes .hd { background: var(--ink-2); }
 .bytes .kem { background: var(--teal); }
 .bytes .x { background: var(--amber); color: #1A1F2B; }   /* white on amber is 3.4:1, dark is 4.85:1 */
@@ -311,7 +324,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .chips button { font: 600 13px var(--sans); color: #E8EDF4; background: transparent; border: 1px solid #3B4D69; border-radius: 99px; padding: 3px 11px; cursor: pointer; }
 .chips button[aria-pressed="true"] { background: #F2B254; border-color: #F2B254; color: var(--ink); }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; margin-bottom: 12px; }
-.kv dt { color: #9FB0C7; } .kv dd { margin: 0; font-family: var(--mono); color: #E8EDF4; }
+.kv dt { color: #9FB0C7; } .kv dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); color: #E8EDF4; }
 .kv dd b { color: #fff; }
 #shorHist { width: 100%; height: 170px; display: block; background: rgba(255,255,255,0.03); border-radius: 6px; }
 .qinfo { min-height: 20px; font-size: 12.5px; color: #9FB0C7; margin: 6px 0 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -345,6 +358,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .gr-grid > div { padding: 22px 24px 24px; min-width: 0; }
 .gr-grid > div + div { border-left: 1px solid #2A3B55; }
 @media (max-width: 920px) { .gr-grid > div + div { border-left: 0; border-top: 1px solid #2A3B55; } }
+#grPlain { font-size: clamp(16px, 4.8vw, 22px); letter-spacing: 0.08em; }
 #grField { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; image-rendering: pixelated; }
 #grCurve { display: block; width: 100%; height: 170px; background: rgba(255,255,255,0.03); border-radius: 6px; }
 .race { display: grid; gap: 10px; margin: 14px 0; }
@@ -378,6 +392,9 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .lat-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; font-size: 13px; color: #9FB0C7; }
 .lat-stats b { display: block; font: 600 18px var(--mono); color: #fff; }
 #latNote { font-size: 13px; color: #9FB0C7; margin: 10px 0 0; min-height: 2.6em; }
+.only-phone { display: none; }
+@media (max-width: 600px) { .only-phone { display: block; } .only-wide { display: none; } }
+@media (max-width: 860px) { .only-phone.early { display: block; max-width: 460px; margin: 0 auto; } .only-wide.early { display: none; } }        /* the widest drawing gives way sooner */
 .wall-fig svg { width: 100%; height: auto; display: block; }
 
 /* ---------- Observatory */
@@ -387,20 +404,18 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .obs-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; margin-top: 26px; }
 @media (max-width: 920px) { .obs-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
 .obs-row { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 3.6em; gap: 10px; align-items: center; font-size: 14px; padding: 5px 0; }
-.obs-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obs-row b { text-align: right; font-variant-numeric: tabular-nums; }
 .obs-row em { font-style: normal; color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .obs-row { grid-template-columns: minmax(0, 8em) minmax(0, 1fr) 3em; } .obs-row em { display: none; } }
 .obs-bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: #EEF1F5; gap: 1px; }
 .obs-bar i { display: block; min-width: 2px; }
 #obsLegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
 #obsLegend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 #obsTrend { width: 100%; height: auto; display: block; }
-#obsSearch { width: 100%; font: 15px var(--sans); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 6px; margin-top: 8px; }
-#obsList { list-style: none; padding: 0; margin: 10px 0 0; max-height: 380px; overflow: auto; border-top: 1px solid var(--line); }
-#obsList li { display: grid; grid-template-columns: 12px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
-#obsList li > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 520px) { #obsList li { grid-template-columns: 12px minmax(0, 1fr) minmax(0, 1fr); } #obsList li > .muted { display: none; } }
+#obsSearch { width: 100%; font: 15px var(--sans); padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 6px; margin-top: 8px; background: var(--surface); color: var(--ink); }
+#obsList { list-style: none; padding: 0; margin: 10px 0 0; max-height: 380px; overflow: auto; border-top: 1px solid var(--rule); }
+#obsList li { display: grid; grid-template-columns: 12px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
+#obsList li > * { overflow-wrap: anywhere; }
+@media (max-width: 600px) { #obsList li { grid-template-columns: 12px minmax(0, 1fr); gap: 1px 10px; } #obsList li > .muted:nth-child(3) { display: none; } #obsList li > :nth-child(4) { grid-column: 2; font-size: 13px; color: var(--ink-2); } }
 #obsList .dot { width: 10px; height: 10px; border-radius: 50%; }
 .split-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 6px; max-width: 760px; }
 .split-bar span { display: block; height: 100%; }
@@ -408,16 +423,23 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .split-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .split-change { font-size: 15px; margin: 8px 0; }
 .split-table { width: 100%; min-width: 0; max-width: 760px; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-.split-table th, .split-table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line, #E3E8EF); vertical-align: top; }
+.split-table th, .split-table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .split-table td:first-child { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .split-table .sec { display: none; } .split-table { table-layout: fixed; font-size: 13.5px; } .split-table th:first-child { width: 38%; } .split-table .tag { white-space: normal; font-size: 12px; } }
 .obs-movers { padding-left: 18px; }
 #obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
+.obs-world .obs-row { grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 3.4em 3.6em; }
+@media (max-width: 600px) {                       /* the name in full above its bar */
+  .obs-row, .obs-world .obs-row, #obsIssuers .obs-row { grid-template-columns: minmax(0, 1fr) 3em; gap: 1px 10px; padding: 6px 0; }
+  .obs-row > span { grid-column: 1 / -1; }
+  .obs-row em { display: none; }
+}
 #obsRoot > .note { margin-top: 28px; }
 .obs-world { max-width: 760px; }
+.cost-grid + p { margin-top: 12px; }
 .cost-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
 @media (max-width: 920px) { .cost-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.cost-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
+.cost-card { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: #fff; }
 .cost-card span { display: block; font-size: 12.5px; color: var(--ink-2); }
 .cost-card b { display: block; font: 700 26px var(--cond); color: var(--ink); margin: 4px 0; font-variant-numeric: tabular-nums; }
 .cost-card em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
@@ -439,6 +461,18 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .rank-filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 10px; }
 .rank-filters button { font: 500 14px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
 .rank-filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+@media (max-width: 640px) {                       /* the site and its verdict on the first line, the details below */
+  #rankTable, #rankTable tbody { display: block; min-width: 0; }
+  #rankTable thead { display: none; }
+  #rankTable tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 11px 14px; border-bottom: 1px solid var(--rule); }
+  #rankTable tr:last-child { border-bottom: 0; }
+  #rankTable td { border: 0; padding: 0; background: none; }
+  #rankTable td:nth-child(1) { grid-column: 1 / 3; overflow-wrap: anywhere; }
+  #rankTable td:nth-child(2) { justify-self: end; }
+  #rankTable td:nth-child(n+3) { font-size: 13.5px; color: var(--ink-2); }
+  #rankTable td[data-l]::before { content: attr(data-l) " "; }
+  #rankTable .group { background: var(--paper); }
+}
 tr.group td { background: var(--paper); font-weight: 600; font-size: 14px; color: var(--ink-2); }
 .findings-list { max-width: 72ch; padding-left: 20px; }
 .findings-list li { margin-bottom: 10px; }
@@ -536,13 +570,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
 
     <div class="table-wrap figure">
-      <table>
+      <table class="stack">
         <thead><tr><th>Family</th><th>Examples</th><th>Quantum attack</th><th>Consequence</th><th>Fix</th></tr></thead>
         <tbody>
-          <tr><td>Key exchange</td><td>RSA, ECDH, X25519, DH</td><td>Shor</td><td><span class="tag crit">Broken</span></td><td>ML-KEM (FIPS 203), hybrid</td></tr>
-          <tr><td>Signature</td><td>RSA, ECDSA, Ed25519, DSA</td><td>Shor</td><td><span class="tag crit">Broken</span></td><td>ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
-          <tr><td>Symmetric encryption</td><td>AES-128</td><td>Grover</td><td><span class="tag vuln">Weakened: 64 effective bits</span></td><td>AES-256</td></tr>
-          <tr><td>Hashing</td><td>SHA-256, SHA3</td><td>Grover</td><td><span class="tag safe">Sufficient</span></td><td>SHA-384 for extra margin</td></tr>
+          <tr><td>Key exchange</td><td data-l="Examples">RSA, ECDH, X25519, DH</td><td data-l="Quantum attack">Shor</td><td data-l="Consequence"><span class="tag crit">Broken</span></td><td data-l="Fix">ML-KEM (FIPS 203), hybrid</td></tr>
+          <tr><td>Signature</td><td data-l="Examples">RSA, ECDSA, Ed25519, DSA</td><td data-l="Quantum attack">Shor</td><td data-l="Consequence"><span class="tag crit">Broken</span></td><td data-l="Fix">ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</td></tr>
+          <tr><td>Symmetric encryption</td><td data-l="Examples">AES-128</td><td data-l="Quantum attack">Grover</td><td data-l="Consequence"><span class="tag vuln">Weakened: 64 effective bits</span></td><td data-l="Fix">AES-256</td></tr>
+          <tr><td>Hashing</td><td data-l="Examples">SHA-256, SHA3</td><td data-l="Quantum attack">Grover</td><td data-l="Consequence"><span class="tag safe">Sufficient</span></td><td data-l="Fix">SHA-384 for extra margin</td></tr>
         </tbody>
       </table>
     </div>
@@ -566,7 +600,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           </div>
           <canvas id="grCurve" role="img" aria-label="Probability of measuring the right key versus Grover iterations, following a sine squared curve that peaks at 201 iterations."></canvas>
           <div class="qinfo"><span>Probability of measuring the right key: <b id="grP" style="color:#fff"></b></span><span>dashed: theory sin²((2t+1)θ)</span></div>
-          <div class="plainbox"><span>Message</span><span class="plain" id="grPlain" style="font-size:22px;letter-spacing:.08em">????????????????</span></div>
+          <div class="plainbox"><span>Message</span><span class="plain" id="grPlain">????????????????</span></div>
           <div style="display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><button type="button" class="dbtn" id="grRun">Start the race</button><span class="verdict-line" id="grVerdict" aria-live="polite" style="margin:0"></span></div>
         </div>
       </div>
@@ -654,12 +688,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
 
     <div class="table-wrap figure">
-      <table>
+      <table class="stack">
         <thead><tr><th>Standard</th><th>Name</th><th>Role</th><th>Replaces</th><th>Based on</th></tr></thead>
         <tbody>
-          <tr><td>FIPS 203</td><td><b>ML-KEM</b> (ex-Kyber)</td><td>Key establishment</td><td>RSA, ECDH, DH</td><td>Lattices (module-LWE)</td></tr>
-          <tr><td>FIPS 204</td><td><b>ML-DSA</b> (ex-Dilithium)</td><td>Signature</td><td>RSA, ECDSA, EdDSA</td><td>Lattices</td></tr>
-          <tr><td>FIPS 205</td><td><b>SLH-DSA</b> (ex-SPHINCS+)</td><td>Signature (conservative)</td><td>Same</td><td>Hash functions only</td></tr>
+          <tr><td>FIPS 203</td><td data-l="Name"><b>ML-KEM</b> (ex-Kyber)</td><td data-l="Role">Key establishment</td><td data-l="Replaces">RSA, ECDH, DH</td><td data-l="Based on">Lattices (module-LWE)</td></tr>
+          <tr><td>FIPS 204</td><td data-l="Name"><b>ML-DSA</b> (ex-Dilithium)</td><td data-l="Role">Signature</td><td data-l="Replaces">RSA, ECDSA, EdDSA</td><td data-l="Based on">Lattices</td></tr>
+          <tr><td>FIPS 205</td><td data-l="Name"><b>SLH-DSA</b> (ex-SPHINCS+)</td><td data-l="Role">Signature (conservative)</td><td data-l="Replaces">Same</td><td data-l="Based on">Hash functions only</td></tr>
         </tbody>
       </table>
     </div>
@@ -684,7 +718,25 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <p>That is exactly what <code>X25519MLKEM768</code> does, the mechanism already enabled by default in Chrome, Edge, Firefox and Safari. The project's <code>pqc hybrid</code> module contains a demonstration implementation.</p>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg viewBox="0 0 500 250" role="img" aria-label="Hybrid exchange diagram: the X25519 secret and the ML-KEM secret go into HKDF-SHA256, which produces the session key.">
+        <svg class="only-phone" viewBox="0 0 342 254" role="img" aria-label="Hybrid exchange diagram: the X25519 secret and the ML-KEM secret go into HKDF-SHA256, which produces the session key.">
+          <defs><marker id="ap1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
+          <rect x="1" y="2" width="160" height="58" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
+          <text x="81" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">X25519</text>
+          <text x="81" y="46" text-anchor="middle" font-size="12" fill="#4E5D74">32 bytes · classical</text>
+          <rect x="181" y="2" width="160" height="58" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
+          <text x="261" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">ML-KEM-768</text>
+          <text x="261" y="46" text-anchor="middle" font-size="12" fill="#4E5D74">32 bytes · post-quantum</text>
+          <path d="M81 60 C 81 92, 138 80, 156 103" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap1)"/>
+          <path d="M261 60 C 261 92, 204 80, 186 103" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap1)"/>
+          <rect x="121" y="106" width="100" height="46" rx="5" fill="#13233A"/>
+          <text x="171" y="126" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">HKDF</text>
+          <text x="171" y="143" text-anchor="middle" font-size="11.5" fill="#B8C5D6">SHA-256</text>
+          <path d="M171 152 L171 175" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap1)"/>
+          <rect x="101" y="178" width="140" height="38" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+          <text x="171" y="202" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">Session key</text>
+          <text x="171" y="243" text-anchor="middle" font-size="13" fill="#4E5D74">Both must be broken to recover the key.</text>
+        </svg>
+        <svg class="only-wide" viewBox="0 0 500 250" role="img" aria-label="Hybrid exchange diagram: the X25519 secret and the ML-KEM secret go into HKDF-SHA256, which produces the session key.">
           <rect x="10" y="22" width="190" height="62" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
           <text x="105" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="#13233A">X25519</text>
           <text x="105" y="69" text-anchor="middle" font-size="13" fill="#4E5D74">32 bytes · classical</text>
@@ -752,11 +804,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <figcaption id="wallCap"><b>The wall.</b> Block size β needed to recover the secret, versus the secret dimension (q = 3329, η = 2, as many samples as secret coordinates). Amber: each measured key (dots) and the mean per size (bars). Dark line: the 2016 estimate. Red: the real parameter sets (ML-KEM-512 uses wider noise, η = 3, which makes it harder and puts it slightly above the η = 2 line). Green band: what BKZ in this page can reach.</figcaption>
     </figure>
     <div class="prose" id="wallText">
-      <div class="table-wrap"><table><thead><tr><th>Secret size n</th><th class="num">β predicted</th><th class="num">β measured (mean of 4 keys)</th><th class="num">Gap</th><th class="num">Time per key</th></tr></thead><tbody>
-        <tr><td>90</td><td class="num">7</td><td class="num">15</td><td class="num">+8</td><td class="num">≈ 9 s</td></tr>
-        <tr><td>100</td><td class="num">14</td><td class="num">21.5</td><td class="num">+7.5</td><td class="num">≈ 22 s</td></tr>
-        <tr><td>110</td><td class="num">22</td><td class="num">28</td><td class="num">+6</td><td class="num">≈ 1 min</td></tr>
-        <tr><td>120</td><td class="num">29</td><td class="num">36.5</td><td class="num">+7.5</td><td class="num">≈ 3 min</td></tr>
+      <div class="table-wrap"><table class="fit"><thead><tr><th>Secret size n</th><th class="num">β predicted</th><th class="num">β measured (mean of 4 keys)</th><th class="num">Gap</th><th class="num">Time per key</th></tr></thead><tbody>
+        <tr><td>90</td><td class="num">7</td><td class="num">15</td><td class="num">+8</td><td class="num">≈&nbsp;9&nbsp;s</td></tr>
+        <tr><td>100</td><td class="num">14</td><td class="num">21.5</td><td class="num">+7.5</td><td class="num">≈&nbsp;22&nbsp;s</td></tr>
+        <tr><td>110</td><td class="num">22</td><td class="num">28</td><td class="num">+6</td><td class="num">≈&nbsp;1&nbsp;min</td></tr>
+        <tr><td>120</td><td class="num">29</td><td class="num">36.5</td><td class="num">+7.5</td><td class="num">≈&nbsp;3&nbsp;min</td></tr>
       </tbody></table></div>
       <p><b>The estimate is conservative.</b> At every size, the attack needed a block size 6 to 8 larger than predicted: the formula assumes a slightly stronger attacker than my real one (progressive BKZ, 4 tours per block size). That is what you want from a formula used to size a security standard: if it errs, it errs on the side of the defender. At n = 80, LLL alone almost worked; my protocol starts BKZ at β = 10, so that size is not counted.</p>
       <p><b>The extrapolation is brutal.</b> Each +15 in β multiplied the time per key by about 8. ML-KEM-768 needs β ≈ 623, i.e. about 2<sup>182</sup> elementary operations. On an exascale supercomputer (10<sup>18</sup> operations per second), that is about 2 × 10<sup>29</sup> years, ten billion billion times the age of the universe. And no quantum algorithm is known to do fundamentally better on these lattices: that is the whole point of ML-KEM.</p>
@@ -774,7 +826,45 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     </div>
 
     <figure class="figure">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard. The scan also inventories dependencies, certificates and private keys, exports CBOM and SARIF, and pqc diff compares two scans.">
+      <svg class="only-phone early" viewBox="0 0 342 382" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard. The scan also inventories dependencies, certificates and private keys, exports CBOM and SARIF, and pqc diff compares two scans.">
+        <defs><marker id="ap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
+        <rect x="1" y="2" width="162" height="74" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+        <text x="82" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">Code repository</text>
+        <text x="82" y="46" text-anchor="middle" font-size="12" fill="#4E5D74">Python, Java, JS, Go,</text>
+        <text x="82" y="62" text-anchor="middle" font-size="12" fill="#4E5D74">Docker, configs…</text>
+        <path d="M82 76 L82 93" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <rect x="1" y="96" width="162" height="90" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
+        <text x="82" y="121" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">pqc scan</text>
+        <text x="82" y="140" text-anchor="middle" font-size="12" fill="#4E5D74">syntax tree, patterns,</text>
+        <text x="82" y="156" text-anchor="middle" font-size="12" fill="#4E5D74">dependencies,</text>
+        <text x="82" y="172" text-anchor="middle" font-size="12" fill="#4E5D74">certificates, keys</text>
+        <path d="M82 186 L82 203" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <rect x="1" y="206" width="162" height="74" rx="5" fill="#FBF0DF" stroke="#C9780F" stroke-width="1.5"/>
+        <text x="82" y="231" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">Inventory</text>
+        <text x="82" y="250" text-anchor="middle" font-size="12" fill="#4E5D74">algorithm, risk, line</text>
+        <text x="82" y="266" text-anchor="middle" font-size="12" fill="#4E5D74">A–F grade, CBOM, SARIF</text>
+        <rect x="179" y="2" width="162" height="74" rx="5" fill="#fff" stroke="#13233A" stroke-width="1.5"/>
+        <text x="260" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">Domain name</text>
+        <text x="260" y="46" text-anchor="middle" font-size="12" fill="#4E5D74">bank.com:443</text>
+        <path d="M260 76 L260 93" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <rect x="179" y="96" width="162" height="90" rx="5" fill="#fff" stroke="#D3DAE3" stroke-width="1.5"/>
+        <text x="260" y="121" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">pqc tls</text>
+        <text x="260" y="140" text-anchor="middle" font-size="12" fill="#4E5D74">TLS 1.3 ClientHello,</text>
+        <text x="260" y="156" text-anchor="middle" font-size="12" fill="#4E5D74">real ML-KEM key,</text>
+        <text x="260" y="172" text-anchor="middle" font-size="12" fill="#4E5D74">certificate, version</text>
+        <path d="M260 186 L260 203" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <rect x="179" y="206" width="162" height="74" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
+        <text x="260" y="231" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">TLS score /100</text>
+        <text x="260" y="250" text-anchor="middle" font-size="12" fill="#4E5D74">post-quantum: yes / no</text>
+        <text x="260" y="266" text-anchor="middle" font-size="12" fill="#4E5D74">findings by severity</text>
+        <path d="M82 280 C 82 296, 128 290, 140 305" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <path d="M260 280 C 260 296, 214 290, 202 305" fill="none" stroke="#4E5D74" stroke-width="1.6" marker-end="url(#ap2)"/>
+        <rect x="66" y="308" width="210" height="72" rx="5" fill="#13233A" stroke="#13233A" stroke-width="1.5"/>
+        <text x="171" y="333" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">pqc dashboard</text>
+        <text x="171" y="352" text-anchor="middle" font-size="12" fill="#B8C5D6">1 HTML file, offline</text>
+        <text x="171" y="368" text-anchor="middle" font-size="12" fill="#B8C5D6">pqc diff: before/after</text>
+      </svg>
+      <svg class="only-wide early" viewBox="0 0 1000 300" role="img" aria-label="Architecture: a code repository goes through Python AST analysis or multi-language patterns, then 10 rules, producing an inventory with an A to F grade; a domain name goes through a handcrafted TLS 1.3 ClientHello whose response is analyzed, producing a TLS score; both JSON reports feed the HTML dashboard. The scan also inventories dependencies, certificates and private keys, exports CBOM and SARIF, and pqc diff compares two scans.">
         <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4E5D74"/></marker></defs>
         <g font-size="14">
           <text x="10" y="20" font-weight="600" fill="#4E5D74" font-size="13">Input</text>
@@ -805,7 +895,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <text x="357" y="241" text-anchor="middle" font-size="12.5" fill="#4E5D74">by byte + real ML-KEM key</text>
           <text x="357" y="258" text-anchor="middle" font-size="12.5" fill="#4E5D74">+ certificate, version, suite</text>
           <rect x="532" y="176" width="230" height="96" rx="5" fill="#DDF1EC" stroke="#0F7C6C" stroke-width="1.5"/>
-          <text x="647" y="208" text-anchor="middle" font-weight="600" fill="#13233A">Score TLS /100</text>
+          <text x="647" y="208" text-anchor="middle" font-weight="600" fill="#13233A">TLS score /100</text>
           <text x="647" y="230" text-anchor="middle" font-size="12.5" fill="#4E5D74">post-quantum: yes / no</text>
           <text x="647" y="247" text-anchor="middle" font-size="12.5" fill="#4E5D74">findings by severity</text>
           <!-- dashboard -->
@@ -848,7 +938,26 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         </ul>
       </div>
       <figure class="figure" style="margin-top:0">
-        <svg viewBox="0 0 500 330" role="img" aria-label="Sequence diagram: the client sends a ClientHello with a 1216-byte X25519MLKEM768 key_share; the server answers with a ServerHello choosing 0x11EC (protected), a HelloRetryRequest for X25519 (not protected), or a protocol_version alert.">
+        <svg class="only-phone" viewBox="0 0 342 306" role="img" aria-label="Sequence diagram: the client sends a ClientHello with a 1216-byte X25519MLKEM768 key_share; the server answers with a ServerHello choosing 0x11EC (protected), a HelloRetryRequest for X25519 (not protected), or a protocol_version alert.">
+          <defs><marker id="ap3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13233A"/></marker></defs>
+          <text x="30" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">pqc tls</text>
+          <text x="311" y="16" text-anchor="middle" font-size="14" font-weight="600" fill="#13233A">Server</text>
+          <path d="M30 26 V300 M312 26 V300" stroke="#D3DAE3" stroke-width="2"/>
+          <path d="M32 60 L309 60" fill="none" stroke="#13233A" stroke-width="1.6" marker-end="url(#ap3)"/>
+          <text x="171" y="49" text-anchor="middle" font-size="13.5" font-weight="600" fill="#13233A">ClientHello · TLS 1.3</text>
+          <text x="171" y="79" text-anchor="middle" font-size="12" fill="#4E5D74">offered groups: 0x11EC, X25519, P-256</text>
+          <text x="171" y="95" text-anchor="middle" font-size="12" fill="#4E5D74">key_share 0x11EC: 1,216 bytes</text>
+          <path d="M310 138 L33 138" fill="none" stroke="#0F7C6C" stroke-width="1.6" marker-end="url(#ap3)"/>
+          <text x="171" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="#0F7C6C">ServerHello · group 0x11EC</text>
+          <text x="171" y="156" text-anchor="middle" font-size="12" fill="#4E5D74">1,120 bytes (ML-KEM + X25519): protected</text>
+          <path d="M310 204 L33 204" fill="none" stroke="#C9780F" stroke-width="1.6" marker-end="url(#ap3)" stroke-dasharray="5 4"/>
+          <text x="171" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#9A5A06">HelloRetryRequest · X25519</text>
+          <text x="171" y="222" text-anchor="middle" font-size="12" fill="#4E5D74">TLS 1.3 without post-quantum</text>
+          <path d="M310 270 L33 270" fill="none" stroke="#B8323A" stroke-width="1.6" marker-end="url(#ap3)" stroke-dasharray="2 4"/>
+          <text x="171" y="261" text-anchor="middle" font-size="13" font-weight="600" fill="#B8323A">protocol_version alert</text>
+          <text x="171" y="288" text-anchor="middle" font-size="12" fill="#4E5D74">no TLS 1.3: outdated configuration</text>
+        </svg>
+        <svg class="only-wide" viewBox="0 0 500 330" role="img" aria-label="Sequence diagram: the client sends a ClientHello with a 1216-byte X25519MLKEM768 key_share; the server answers with a ServerHello choosing 0x11EC (protected), a HelloRetryRequest for X25519 (not protected), or a protocol_version alert.">
           <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#13233A"/></marker></defs>
           <text x="60" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">pqc tls</text>
           <text x="440" y="20" text-anchor="middle" font-weight="600" font-size="14" fill="#13233A">Server</text>
@@ -1018,7 +1127,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <h3>Site by site</h3>
     <div class="rank-filters" id="rankFilters" role="group" aria-label="Filter by category"></div>
     <div class="table-wrap">
-      <table>
+      <table id="rankTable">
         <thead><tr><th>Site</th><th>Traffic protected</th><th>Negotiated key exchange</th><th>Version</th><th class="num">Score</th></tr></thead>
         <tbody id="rankBody"></tbody>
       </table>
@@ -1090,7 +1199,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
     <h3 style="margin-top:8px">On the browser side, it's done</h3>
     <div class="table-wrap figure">
-      <table>
+      <table class="fit">
         <thead><tr><th>Browser</th><th>X25519MLKEM768 exchange by default</th><th>Post-quantum signatures</th></tr></thead>
         <tbody>
           <tr><td>Chrome, Edge, Opera, Brave</td><td><span class="tag safe">Since version 131 (late 2024)</span></td><td><span class="tag vuln">Not yet</span></td></tr>
@@ -1106,12 +1215,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
     <h3>Validating the tool</h3>
     <div class="table-wrap figure">
-      <table>
+      <table class="stack">
         <thead><tr><th>Test server</th><th>Observed answer</th><th>Verdict</th><th class="num">Score</th></tr></thead>
         <tbody>
-          <tr><td>OpenSSL 3.5, TLS 1.3</td><td>ServerHello, group 0x11EC</td><td><span class="tag safe">Protected</span></td><td class="num">90 / A</td></tr>
-          <tr><td>OpenSSL 3.0, TLS 1.3</td><td>HelloRetryRequest for X25519</td><td><span class="tag vuln">Not protected</span></td><td class="num">50 / D</td></tr>
-          <tr><td>TLS 1.2-only server</td><td>protocol_version alert</td><td><span class="tag crit">Outdated configuration</span></td><td class="num">30 / E</td></tr>
+          <tr><td>OpenSSL 3.5, TLS 1.3</td><td data-l="Observed answer">ServerHello, group 0x11EC</td><td data-l="Verdict"><span class="tag safe">Protected</span></td><td class="num" data-l="Score">90 / A</td></tr>
+          <tr><td>OpenSSL 3.0, TLS 1.3</td><td data-l="Observed answer">HelloRetryRequest for X25519</td><td data-l="Verdict"><span class="tag vuln">Not protected</span></td><td class="num" data-l="Score">50 / D</td></tr>
+          <tr><td>TLS 1.2-only server</td><td data-l="Observed answer">protocol_version alert</td><td data-l="Verdict"><span class="tag crit">Outdated configuration</span></td><td class="num" data-l="Score">30 / E</td></tr>
         </tbody>
       </table>
     </div>
@@ -1183,7 +1292,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <div class="prose">
         <h3 style="margin-top:0">TLS score</h3>
         <div class="table-wrap">
-          <table>
+          <table class="fit">
             <tbody>
               <tr><td>No post-quantum exchange</td><td class="num">−40</td></tr>
               <tr><td>Version below TLS 1.3</td><td class="num">−20</td></tr>
@@ -1202,7 +1311,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <div class="prose">
       <ul>
         <li>Outside Python, detection relies on patterns. Sentences, URLs, imports and declared names are set aside, but a word can mean something else in a given project (DSA the European law, <code>sha1</code> for a commit id): on code it has never seen, about one finding in ten is wrong.</li>
-        <li>An identifier the rules do not know yet goes unnoticed: at least 2 to 4% of the uses in the real projects of the measure, and about one name in four in a library never looked at before.</li>
+        <li>An identifier the rules do not know yet goes unnoticed: one line in six in the first four rounds of the measure (one in three for RSA, Diffie-Hellman and elliptic curves), and about one name in four in a library never looked at before.</li>
         <li>The rules cover about twenty languages. For the others, the report gives the share of the code that was read and names them; under half, the score is only a maximum, since what was not read can only lower it.</li>
         <li>By default, test code, copies of third-party code (<code>vendor/</code>, <code>third_party/</code>…) and translation files are left out; the report says how many. The folders that <code>.gitignore</code> sets aside (<code>target/</code>, <code>out/</code>…) and <code>dist/</code> are not read either; the report names them.</li>
         <li>Cryptography hidden in a compiled library, an HSM or a third-party service is not visible in the code. The dependency analysis says which versions <i>can</i> do post-quantum, not whether the code uses it.</li>
@@ -1316,12 +1425,16 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
     if (parent) parent.appendChild(e);
     return e;
   };
+  // a figure is drawn again for the width of a phone, where its text would otherwise be too small to read
+  const phone = matchMedia("(max-width: 600px)");
+  const figure = (id, wide, narrow, draw) => {
+    const svg = document.getElementById(id), go = () => { const g = phone.matches ? narrow : wide; svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${g.W} ${g.H}`); draw(svg, g); };
+    go(); phone.addEventListener("change", go);
+  };
   const C = { ink: "#13233A", ink2: "#4E5D74", rule: "#D3DAE3", amber: "#C9780F", teal: "#0F7C6C", grid: "#E4E9EF" };
 
   /* ---------------------------------------------------------- Qubits (log) */
-  (function qubitChart() {
-    const svg = document.getElementById("qubitChart");
-    const L = 70, R = 500, T = 44, B = 296;
+  figure("qubitChart", { W: 520, H: 330, L: 70, R: 500, T: 44, B: 296 }, { W: 342, H: 292, L: 72, R: 326, T: 44, B: 264 }, (svg, { L, R, T, B }) => {
     const ymin = 2, ymax = 9.3;                         // log10
     const y = (v) => B - ((Math.log10(v) - ymin) / (ymax - ymin)) * (B - T);
     const x = (yr) => L + ((yr - 2010) / (2028 - 2010)) * (R - L);
@@ -1335,23 +1448,22 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
     el("polyline", { points: est.map((d) => `${x(d[0])},${y(d[1])}`).join(" "), fill: "none", stroke: C.amber, "stroke-width": 2.5 }, svg);
     est.forEach((d, i) => {
       el("circle", { cx: x(d[0]), cy: y(d[1]), r: 6, fill: C.amber, stroke: "#fff", "stroke-width": 2 }, svg);
-      el("text", { x: x(d[0]) + (i === 2 ? -10 : 12), y: y(d[1]) + (i === 0 ? 4 : -10), "text-anchor": i === 2 ? "end" : "start", "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, d[2]);
+      el("text", { x: x(d[0]) + (i === 2 ? -10 : 8), y: y(d[1]) + (i === 2 ? 18 : -10), "text-anchor": i === 2 ? "end" : "start", "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, d[2]);
     });
     el("circle", { cx: x(2026), cy: y(156), r: 6, fill: C.teal, stroke: "#fff", "stroke-width": 2 }, svg);
     el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston: 156 qubits");
     el("line", { x1: x(2026), x2: x(2026), y1: y(9e5) + 10, y2: y(156) - 22, stroke: C.ink2, "stroke-dasharray": "3 4" }, svg);
-    el("text", { x: x(2026) + 8, y: (y(9e5) + y(156)) / 2, "font-size": 12, fill: C.ink2 }, svg, "× 6,400");
+    el("text", { x: x(2026) - 8, y: (y(9e5) + y(156)) / 2 + 12, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, svg, "× 6,400");
     el("text", { x: 0, y: 14, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "Physical qubits needed to break RSA-2048");
-  })();
+  });
 
   /* ---------------------------------------------------------- Tailles */
-  (function sizeChart() {
-    const svg = document.getElementById("sizeChart");
+  figure("sizeChart", { W: 520, H: 262, L: 112, R: 452 }, { W: 342, H: 262, L: 96, R: 284 }, (svg, { L, R }) => {
     const rows = [
       ["Key exchange", null], ["X25519", 32, 0], ["RSA-3072", 384, 0], ["ML-KEM-768", 1088, 1],
       ["Signature", null], ["ECDSA P-256", 70, 0], ["ML-DSA-65", 3309, 1],
     ];
-    const L = 112, R = 452, max = 3309;
+    const max = 3309;
     let yy = 14;
     rows.forEach(([name, v, pq]) => {
       if (v == null) { el("text", { x: 0, y: yy + 14, "font-size": 12.5, "font-weight": 600, fill: C.ink2 }, svg, name); yy += 26; return; }
@@ -1361,7 +1473,7 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
       el("text", { x: L + w + 8, y: yy + 16, "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, `${v.toLocaleString("en-US")} B`);
       yy += 34;
     });
-  })();
+  });
 
   /* ---------------------------------------------------------- Mosca */
   const mx = document.getElementById("mx"), my = document.getElementById("my");
@@ -1371,7 +1483,7 @@ pqc scan . --min-score 60                         # in CI: fails below 60</pre>
     document.getElementById("myo").textContent = `${y} year${y !== 1 ? "s" : ""}`;
     const bx = document.getElementById("bx"), by = document.getElementById("by");
     bx.style.flex = `0 0 ${(x / 45) * 100}%`; by.style.flex = `0 0 ${(y / 45) * 100}%`;
-    bx.textContent = x >= 3 ? `x = ${x}` : ""; by.textContent = y >= 3 ? `y = ${y}` : "";
+    [[bx, "x", x], [by, "y", y]].forEach(([e, name, v]) => { for (const t of [`${name} = ${v}`, v, ""]) { e.textContent = t; if (e.scrollWidth <= e.clientWidth) break; } });     // the longest label that fits
     const end = 2026 + s;
     let cls, big, txt;
     if (s <= 5) {
@@ -1514,7 +1626,7 @@ key = AESGCM.generate_key(bit_length=256)
       html += `<tr class="group"><td colspan="5">${c}</td></tr>`;
       RANK.filter((r) => r[0] === c).sort((a, b) => b[6] - a[6] || a[2].localeCompare(b[2], "en")).forEach((r) => {
         const tag = r[3] ? `<span class="tag safe">Yes</span>` : (r[4] === "TLS 1.2" ? `<span class="tag crit">No, TLS 1.2</span>` : `<span class="tag vuln">No</span>`);
-        html += `<tr><td><b>${r[2]}</b><br><span class="small muted">${r[1]}</span></td><td>${tag}</td><td>${r[5]}</td><td>${r[4]}</td><td class="num">${r[6]} / ${r[7]}</td></tr>`;
+        html += `<tr><td><b>${r[2]}</b><br><span class="small muted">${r[1]}</span></td><td>${tag}</td><td>${r[5]}</td><td>${r[4]}</td><td class="num" data-l="Score">${r[6]} / ${r[7]}</td></tr>`;
       });
     });
     body.innerHTML = html;
