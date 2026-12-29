@@ -6,7 +6,19 @@
   const open = (yes) => { nav.classList.toggle("open", yes); button.setAttribute("aria-expanded", yes); };
   nav.classList.add("folds");
   button.addEventListener("click", () => open(!nav.classList.contains("open")));
-  links.forEach((a) => a.addEventListener("click", () => open(false)));
+  // what is drawn after the page has loaded, or as it comes into view, can push the chapter down: once there, line it up again, unless the reader has moved since
+  let moved = true;
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((k) => addEventListener(k, () => { moved = true; }, { passive: true }));
+  const settle = (id) => {
+    const chapter = document.getElementById(id), place = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const again = () => { if (!moved && Math.abs(chapter.getBoundingClientRect().top - place()) > 3) chapter.scrollIntoView({ behavior: "instant" }); };
+    if (!chapter) return;
+    moved = false;
+    if ("onscrollend" in window) addEventListener("scrollend", again, { once: true });
+    [2500, 4500].forEach((ms) => setTimeout(again, ms));
+  };
+  if (location.hash) addEventListener("load", () => settle(decodeURIComponent(location.hash.slice(1))));
+  links.forEach((a) => a.addEventListener("click", () => { open(false); settle(a.hash.slice(1)); }));
   document.addEventListener("pointerdown", (e) => { if (!nav.contains(e.target)) open(false); });
   nav.addEventListener("focusout", (e) => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) open(false); });
   nav.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { open(false); button.focus(); } });

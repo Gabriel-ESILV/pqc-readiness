@@ -15,9 +15,9 @@
     calls: (n) => n.toLocaleString(LOC), pct: (p) => `${(p * 100).toLocaleString(LOC, { maximumFractionDigits: 1 })}%`,
     prob: "Probability of measuring the right key", iter: "Grover iterations",
   } : {
-    run: "Lancer la course", again: "Nouvelle clé, nouvelle course", found: (k) => `Clé mesurée : …${k}. Elle déchiffre le message : la clé est trouvée.`,
-    miss: "La mesure a raté (cela arrive environ 0,004 % du temps). Relancez.",
-    calls: (n) => n.toLocaleString(LOC), pct: (p) => `${(p * 100).toLocaleString(LOC, { maximumFractionDigits: 1 })} %`,
+    run: "Lancer la course", again: "Nouvelle clé, nouvelle course", found: (k) => `Clé mesurée\u00a0: …${k}. Elle déchiffre le message\u00a0: la clé est trouvée.`,
+    miss: "La mesure a raté (cela arrive environ 0,004\u00a0% du temps). Relancez.",
+    calls: (n) => n.toLocaleString(LOC), pct: (p) => `${(p * 100).toLocaleString(LOC, { maximumFractionDigits: 1 })}\u00a0%`,
     prob: "Probabilité de mesurer la bonne clé", iter: "Itérations de Grover",
   };
   const N = 65536, OPT = Math.floor((Math.PI / 4) * Math.sqrt(N));      // 201

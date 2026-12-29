@@ -16,8 +16,8 @@
     dim: (d) => `${d}`, idle: "Prêt", run: "Attaquer", stop: "Arrêter", again: "Attaquer encore",
     ok: (b, ms) => `Secret retrouvé avec ${b === 2 ? "LLL seul" : `BKZ-${b}`} en ${(ms / 1000).toLocaleString(LOC, { maximumFractionDigits: 1 })} s. Cette clé est cassée.`,
     fail: "Échec jusqu'à BKZ-24 dans le navigateur. Le réseau gagne.",
-    slow: "Au-delà de n ≈ 70, LLL seul ne suffit plus : BKZ prend le relais et l'attaque peut durer une minute.",
-    ops: (n) => `${n.toLocaleString(LOC)} opérations`, real: "Le vrai ML-KEM-768 : n = 768, réseau de dimension ≈ 1 537 — voir le mur plus bas.",
+    slow: "Au-delà de n ≈ 70, LLL seul ne suffit plus\u00a0: BKZ prend le relais et l'attaque peut durer une minute.",
+    ops: (n) => `${n.toLocaleString(LOC)} opérations`, real: "Le vrai ML-KEM-768\u00a0: n = 768, réseau de dimension ≈ 1\u00a0537 — voir le mur plus bas.",
     target: "longueur du vecteur secret",
   };
   const nIn = $("latN"), btn = $("latRun"), prof = $("latProfile"), pctx = prof.getContext("2d"), keyCv = $("latKey"), kctx = keyCv.getContext("2d");
@@ -112,7 +112,7 @@
   if (!svg || !window.Lattice || !window.WALL) return;
   const EN = document.documentElement.lang === "en", LOC = EN ? "en-US" : "fr-FR";
   const T = EN ? { xl: "Secret dimension n (log scale)", yl: "Block size β needed", meas: "measured (fpylll, 4 keys per size)", est: "2016 estimate", here: "this page: β ≤ 24", ops: (b) => `2${sup(b)} operations` }
-               : { xl: "Dimension du secret n (échelle log)", yl: "Taille de bloc β nécessaire", meas: "mesuré (fpylll, 4 clés par taille)", est: "estimation de 2016", here: "cette page : β ≤ 24", ops: (b) => `2${sup(b)} opérations` };
+               : { xl: "Dimension du secret n (échelle log)", yl: "Taille de bloc β nécessaire", meas: "mesuré (fpylll, 4 clés par taille)", est: "estimation de 2016", here: "cette page\u00a0: β ≤ 24", ops: (b) => `2${sup(b)} opérations` };
   function sup(v) { return String(v).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]); }
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };

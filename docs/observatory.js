@@ -8,6 +8,7 @@
     head: (p) => `${p}%`, sub: (n, r, m) => `of reachable French domains protect their traffic with X25519MLKEM768 · ${n} of ${r} · ${m}`,
     st: { protected: "Post-quantum", tls13: "TLS 1.3, classical only", tls12: "TLS 1.2 only", unreachable: "Unreachable" },
     first: "First data point. A new point is added on the 1st of every month: the curve grows from here.",
+    since: (d, m) => (d ? `${d > 0 ? "+" : "−"}${Math.abs(d)} ${Math.abs(d) > 1 ? "points" : "point"} since ${m}.` : `Same share as in ${m}.`), sites: (n) => `${n}\u00a0${n > 1 ? "sites" : "site"}`,
     nomove: "No domain changed state since last month.", firstMove: "Movers appear from the second month on.",
     moved: (f, t) => `${f} → ${t}`, search: "Search a domain…", more: (n) => `+ ${n} more`,
     wait: "The first measurement is running in GitHub Actions. Come back in a few minutes.", issuer: (n) => `${n} domains`,
@@ -24,32 +25,34 @@
           head: (top, bottom) => `Most protected: ${top}. Least protected: ${bottom}. With about 470 reachable sites per extension, a gap smaller than about 6 points can be chance.` },
     differ: "the two names of this site differ", noWorld: "The world reference is added with the next measurement.",
     cost: { ch: "ClientHello (sent by the browser)", sh: "ServerHello (server's answer)", lat: "Extra waiting time", hrr: "If you offer post-quantum only", bytes: "bytes", ms: "ms",
-            vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (m, p) => `median +${m} ms · 90th percentile +${p} ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer with a HelloRetryRequest (one extra round trip). Browsers avoid it by sending both key shares, post-quantum and X25519.`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone, from a GitHub runner close to the CDNs: the extra waiting time is what the server spends, not network distance.` },
+            vs: (a, b) => `${a} vs ${b} with X25519 alone`, latd: (p) => `in the median; for one server in ten, more than ${p}\u00a0ms`, hrrd: (h, t) => `${h} of ${t} classical TLS 1.3 servers answer with a HelloRetryRequest (one extra round trip). Browsers avoid it by sending both key shares, post-quantum and X25519.`, none: "Cost figures appear with the next measurement.", on: (n) => `Measured on the same ${n} protected servers, three times each, X25519MLKEM768 then X25519 alone, from a GitHub runner close to the CDNs: the extra waiting time is what the server spends, not network distance.` },
   } : {
-    head: (p) => `${p} %`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
+    head: (p) => `${p}\u00a0%`, sub: (n, r, m) => `des domaines français joignables protègent leur trafic avec X25519MLKEM768 · ${n} sur ${r} · ${m}`,
     st: { protected: "Post-quantique", tls13: "TLS 1.3, classique seulement", tls12: "TLS 1.2 seulement", unreachable: "Injoignable" },
-    first: "Premier point de mesure. Un nouveau point s'ajoute le 1er de chaque mois : la courbe part d'ici.",
+    first: "Premier point de mesure. Un nouveau point s'ajoute le 1er de chaque mois\u00a0: la courbe part d'ici.",
+    since: (d, m) => (d ? `${d > 0 ? "+" : "−"}${Math.abs(d)}\u00a0${Math.abs(d) > 1 ? "points" : "point"} depuis ${m}.` : `Même part qu'en ${m}.`), sites: (n) => `${n}\u00a0${n > 1 ? "sites" : "site"}`,
     nomove: "Aucun domaine n'a changé d'état depuis le mois dernier.", firstMove: "Les changements apparaîtront à partir du deuxième mois.",
     moved: (f, t) => `${f} → ${t}`, search: "Chercher un domaine…", more: (n) => `+ ${n} de plus`,
     wait: "La première mesure tourne dans GitHub Actions. Revenez dans quelques minutes.", issuer: (n) => `${n} domaines`,
-    world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1 000 mondial", all: "Top 10 000 mondial", frw: "Domaines .fr du top 10 000 mondial" },
+    world: { fr: "Liste française (cet observatoire)", top100: "Top 100 mondial", top1000: "Top 1\u00a0000 mondial", all: "Top 10\u00a0000 mondial", frw: "Domaines .fr du top 10\u00a0000 mondial" },
     split: {
-      head: (n, w, a, x) => `${n} sites répondent différemment sous leurs deux noms : ${w} ne sont post-quantiques qu'avec www, ${a} seulement sans www${x ? `, et ${x} diffèrent sans être protégés sous aucun des deux noms` : ""}.`,
+      head: (n, w, a, x) => `${n} sites répondent différemment sous leurs deux noms\u00a0: ${w} ne sont post-quantiques qu'avec www, ${a} seulement sans www${x ? `, et ${x} diffèrent sans être protégés sous aucun des deux noms` : ""}.`,
       www: "Protégé avec www seulement", apex: "Protégé sans www seulement", neither: "Aucun des deux noms protégé",
       first: "Le suivi commence ce mois-ci. À partir de la prochaine mesure, on verra ici quels sites ont corrigé leur second nom.",
-      since: (m) => `Depuis ${m} :`, fixed: (n) => `${n} ${n > 1 ? "corrigés" : "corrigé"} (les deux noms sont protégés)`, regressed: (n) => `${n} ${n > 1 ? "alignés" : "aligné"} sans protection`,
+      since: (m) => `Depuis ${m}\u00a0:`, fixed: (n) => `${n} ${n > 1 ? "corrigés" : "corrigé"} (les deux noms sont protégés)`, regressed: (n) => `${n} ${n > 1 ? "alignés" : "aligné"} sans protection`,
       fresh: (n) => `${n} ${n > 1 ? "nouveaux" : "nouveau"}`, still: (n, k) => `${n} toujours ${n > 1 ? "divisés" : "divisé"}${k ? `, dont ${k} depuis 3 mois ou plus` : ""}`, none: "aucun changement",
-      see: (n) => `Voir les ${n} sites`, site: "Site", w: "avec www", a: "sans www", sec: "Secteur", fixedList: "Corrigés ce mois-ci :" },
+      see: (n) => `Voir les ${n} sites`, site: "Site", w: "avec www", a: "sans www", sec: "Secteur", fixedList: "Corrigés ce mois-ci\u00a0:" },
     eu: { fr: "France (.fr)", de: "Allemagne (.de)", es: "Espagne (.es)", it: "Italie (.it)", nl: "Pays-Bas (.nl)", be: "Belgique (.be)",
           none: "La comparaison européenne s'ajoute avec la prochaine mesure.",
-          head: (top, bottom) => `Le plus protégé : ${top}. Le moins protégé : ${bottom}. Avec environ 470 sites joignables par extension, un écart de moins de 6 points environ peut être dû au hasard.` },
+          head: (top, bottom) => `Le plus protégé\u00a0: ${top}. Le moins protégé\u00a0: ${bottom}. Avec environ 470 sites joignables par extension, un écart de moins de 6 points environ peut être dû au hasard.` },
     differ: "les deux noms de ce site diffèrent", noWorld: "La référence mondiale s'ajoute avec la prochaine mesure.",
     cost: { ch: "ClientHello (envoyé par le navigateur)", sh: "ServerHello (réponse du serveur)", lat: "Attente supplémentaire", hrr: "Si l'on ne propose que le post-quantique", bytes: "octets", ms: "ms",
-            vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (m, p) => `médiane +${m} ms · 90e centile +${p} ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent par un HelloRetryRequest (un aller-retour de plus). Les navigateurs l'évitent en envoyant les deux clés, post-quantique et X25519.`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul, depuis une machine GitHub proche des CDN : l'attente supplémentaire est le temps de calcul du serveur, pas la distance réseau.` },
+            vs: (a, b) => `${a} contre ${b} avec X25519 seul`, latd: (p) => `en médiane\u00a0; pour un serveur sur dix, plus de ${p}\u00a0ms`, hrrd: (h, t) => `${h} des ${t} serveurs TLS 1.3 classiques répondent par un HelloRetryRequest (un aller-retour de plus). Les navigateurs l'évitent en envoyant les deux clés, post-quantique et X25519.`, none: "Les chiffres de coût apparaissent avec la prochaine mesure.", on: (n) => `Mesuré sur les mêmes ${n} serveurs protégés, trois fois chacun, X25519MLKEM768 puis X25519 seul, depuis une machine GitHub proche des CDN\u00a0: l'attente supplémentaire est le temps de calcul du serveur, pas la distance réseau.` },
   };
   const COL = { protected: "#0F7C6C", tls13: "#C9780F", tls12: "#B8323A", unreachable: "#B8C5D6" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const monthName = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(LOC, { month: "long", year: "numeric", timeZone: "UTC" });
+  const shortMonth = (m) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(LOC, { month: "short", year: "numeric", timeZone: "UTC" });
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
   const reach = (v) => v.protected + v.tls13 + v.tls12;
 
@@ -69,18 +72,19 @@
     // trend: protected share over months
     const svg = document.getElementById("obsTrend"), n = d.series.length;
     const trend = () => {
-      const W = Math.max(300, Math.round(svg.parentElement.clientWidth)), H = 200, L = 44, Rr = W - 20, Tp = 14, B = 170; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const W = Math.max(300, Math.round(svg.parentElement.clientWidth)), H = 200, L = 44, Rr = W - 34, Tp = 14, B = 170; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const X = (i) => (n === 1 ? (L + Rr) / 2 : L + (i / (n - 1)) * (Rr - L)), Y = (p) => B - (p / 100) * (B - Tp);
       let g = "";
       [0, 25, 50, 75, 100].forEach((p) => { g += `<line x1="${L}" x2="${Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E3E8EE"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" font-size="11" fill="#4E5D74">${p}${EN ? "%" : " %"}</text>`; });
       const pts = d.series.map((s, i) => [X(i), Y(pct(s.total.protected, reach(s.total)))]);
       if (n > 1) g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COL.protected}" stroke-width="2.5"/>`;
-      const every = Math.ceil((n * 52) / (Rr - L));                      // as many names of months as the width allows, the last one always
-      d.series.forEach((s, i) => { g += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="6" fill="${COL.protected}" stroke="#fff" stroke-width="2"/>` + ((n - 1 - i) % every ? "" : `<text x="${pts[i][0]}" y="${B + 22}" text-anchor="middle" font-size="11" fill="#4E5D74">${esc(s.month)}</text>`); });
+      const every = Math.ceil((n * 66) / (Rr - L));                      // as many names of months as the width allows, the last one always
+      d.series.forEach((s, i) => { g += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="6" fill="${COL.protected}" stroke="#fff" stroke-width="2"/>` + ((n - 1 - i) % every ? "" : `<text x="${pts[i][0]}" y="${B + 22}" text-anchor="middle" font-size="11" fill="#4E5D74">${shortMonth(s.month)}</text>`); });
       svg.innerHTML = g;
     };
     trend(); new ResizeObserver(trend).observe(svg.parentElement);          // drawn at its real size, so that its text can be read
-    document.getElementById("obsTrendNote").textContent = n === 1 ? T.first : "";
+    const before = n > 1 && d.series[n - 2], share = (t) => pct(t.protected, reach(t));
+    document.getElementById("obsTrendNote").textContent = before ? T.since(share(tot) - share(before.total), monthName(before.month)) : T.first;
 
     // France vs world
     const wbox = document.getElementById("obsWorld"), w = (d.world || []).slice(-1)[0];
@@ -88,7 +92,7 @@
       if (!w) wbox.innerHTML = `<p class="small muted">${T.noWorld}</p>`;
       else {
         const rows = [["fr", tot], ["top100", w.tiers.top100], ["top1000", w.tiers.top1000], ["all", w.tiers.all], ["frw", w.tiers.fr]];
-        wbox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${T.world[k]}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("");
+        wbox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${T.world[k]}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r.toLocaleString(LOC)}</em></div>`; }).join("");
       }
     }
 
@@ -99,7 +103,7 @@
       else {
         const share = (v) => v.protected / Math.max(1, reach(v));
         const rows = Object.entries(e.countries).sort((a, b) => share(b[1]) - share(a[1]));
-        ebox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${esc(T.eu[k] || "." + k)}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r}</em></div>`; }).join("") +
+        ebox.innerHTML = rows.map(([k, v]) => { const r = reach(v); return `<div class="obs-row${k === "fr" ? " me" : ""}"><span>${esc(T.eu[k] || "." + k)}</span><div class="obs-bar"><i style="flex:${v.protected};background:${COL.protected}"></i><i style="flex:${v.tls13};background:${COL.tls13}"></i><i style="flex:${v.tls12};background:${COL.tls12}"></i></div><b>${pct(v.protected, r)}${EN ? "%" : " %"}</b><em>${r.toLocaleString(LOC)}</em></div>`; }).join("") +
           `<p class="small muted" style="margin-top:8px">${T.eu.head(esc(T.eu[rows[0][0]] || rows[0][0]), esc(T.eu[rows[rows.length - 1][0]] || rows[rows.length - 1][0]))}</p>`;
       }
     }
@@ -111,7 +115,7 @@
       if (!c) cbox.innerHTML = `<p class="small muted">${T.cost.none}</p>`;
       else {
         const card = (title, big, sub) => `<div class="cost-card"><span>${title}</span><b>${big}</b><em>${sub}</em></div>`;
-        cbox.innerHTML = `<div class="cost-grid">${card(T.cost.ch, `${n(c.pq_ch)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_ch), n(c.classic_ch)))}${card(T.cost.sh, `${n(c.pq_sh)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_sh), n(c.classic_sh)))}${card(T.cost.lat, `+${n(c.delta_ms_median)} ${T.cost.ms}`, T.cost.latd(n(c.delta_ms_median), n(c.delta_ms_p90)))}${card(T.cost.hrr, `${c.hrr}`, T.cost.hrrd(c.hrr, c.tls13_classic))}</div><p class="small muted">${T.cost.on(c.servers)}</p>`;
+        cbox.innerHTML = `<div class="cost-grid">${card(T.cost.ch, `${n(c.pq_ch)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_ch), n(c.classic_ch)))}${card(T.cost.sh, `${n(c.pq_sh)} ${T.cost.bytes}`, T.cost.vs(n(c.pq_sh), n(c.classic_sh)))}${card(T.cost.lat, `${c.delta_ms_median < 0.1 ? `&lt; ${n(0.1)}` : `+${n(c.delta_ms_median)}`}\u00a0${T.cost.ms}`, T.cost.latd(n(c.delta_ms_p90)))}${card(T.cost.hrr, `${c.hrr}`, T.cost.hrrd(c.hrr, c.tls13_classic))}</div><p class="small muted">${T.cost.on(c.servers)}</p>`;
       }
     }
 
@@ -143,9 +147,12 @@
     }
 
     // movers
-    const mv = document.getElementById("obsMovers");
+    const mv = document.getElementById("obsMovers"), moves = {};
+    d.movers.forEach((m) => { const k = `${m.from} ${m.to}`; (moves[k] = moves[k] || []).push(m.domain); });          // one line per kind of change, the arrivals first, then the losses
+    const rank = (k) => (k.endsWith(" protected") ? 0 : k.startsWith("protected ") ? 1 : 2);
     mv.innerHTML = n === 1 ? `<p class="small muted">${T.firstMove}</p>` : d.movers.length
-      ? `<ul class="obs-movers">${[...d.movers].sort((a, b) => (b.to === "protected") - (a.to === "protected")).slice(0, 12).map((m) => `<li><b>${esc(m.domain)}</b> <span class="tag ${m.to === "protected" ? "safe" : "vuln"}">${T.moved(T.st[m.from], T.st[m.to])}</span></li>`).join("")}${d.movers.length > 12 ? `<li class="muted">${T.more(d.movers.length - 12)}</li>` : ""}</ul>`
+      ? `<ul class="obs-movers">${Object.keys(moves).sort((a, b) => rank(a) - rank(b)).map((k) => { const [from, to] = k.split(" "), names = moves[k].sort();
+          return `<li><span class="tag ${to === "protected" ? "safe" : "vuln"}">${T.moved(T.st[from], T.st[to])}</span><p><b>${T.sites(names.length)}${EN ? ":" : "\u00a0:"}</b> ${names.slice(0, 60).map((x, i, all) => `<span>${esc(x)}${i < all.length - 1 ? "," : ""}</span>`).join(" ")}${names.length > 60 ? ` ${T.more(names.length - 60)}` : ""}</p></li>`; }).join("")}</ul>`
       : `<p class="small muted">${T.nomove}</p>`;
 
     // certificate issuers: the hosting effect
@@ -159,8 +166,9 @@
     const render = () => {
       const q = inp.value.trim().toLowerCase();
       const rows = d.domains.filter(([dom, sec]) => !q || dom.includes(q) || (d.sectors[sec] && d.sectors[sec][EN ? "en" : "fr"].toLowerCase().includes(q)));
-      list.innerHTML = rows.slice(0, 40).map(([dom, sec, st, grp, hosts]) => `<li${hosts ? ` title="${esc(Object.entries(hosts).map(([h, x]) => `${h}: ${T.st[x]}`).join(" · "))}"` : ""}><span class="dot" style="background:${COL[st]}"></span><b>${esc(dom)}${hosts ? ` <span class="differ" aria-label="${T.differ}">≠</span>` : ""}</b><span class="muted">${esc(d.sectors[sec] ? d.sectors[sec][EN ? "en" : "fr"] : sec)}</span><span>${T.st[st]}${grp && st !== "protected" && st !== "unreachable" ? ` · ${esc(grp)}` : ""}</span></li>`).join("")
-        + (rows.length > 40 ? `<li class="muted">${T.more(rows.length - 40)}</li>` : "");
+      const most = !q && matchMedia("(max-width: 600px)").matches ? 8 : 40;          // on a phone the list does not scroll by itself: a finger would get stuck in it
+      list.innerHTML = rows.slice(0, most).map(([dom, sec, st, grp, hosts]) => `<li${hosts ? ` title="${esc(Object.entries(hosts).map(([h, x]) => `${h}: ${T.st[x]}`).join(" · "))}"` : ""}><span class="dot" style="background:${COL[st]}"></span><b>${esc(dom)}${hosts ? ` <span class="differ" aria-label="${T.differ}">≠</span>` : ""}</b><span class="muted">${esc(d.sectors[sec] ? d.sectors[sec][EN ? "en" : "fr"] : sec)}</span><span>${T.st[st]}${grp && st !== "protected" && st !== "unreachable" ? ` · ${esc(grp)}` : ""}</span></li>`).join("")
+        + (rows.length > most ? `<li class="muted">${T.more(rows.length - most)}</li>` : "");
     };
     inp.addEventListener("input", render); render();
     root.classList.add("ready");

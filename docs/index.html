@@ -63,6 +63,8 @@ h1, h2, h3 { font-family: var(--cond); font-weight: 600; line-height: 1.08; lett
 h2 { font-size: clamp(30px, 4.2vw, 46px); margin-bottom: 18px; }
 h3 { font-size: 22px; margin: 36px 0 10px; }
 p { margin: 0 0 16px; }
+sup, sub { line-height: 0; }          /* a power does not push the lines apart */
+code sup { font-size: .8em; }
 code, kbd { font-family: var(--mono); font-size: 0.88em; }
 .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
 .prose { max-width: var(--measure); }
@@ -100,6 +102,7 @@ nav.top .lang:hover { background: var(--ink); color: #fff; }
   nav.top.folds li a:hover, nav.top.folds li a[aria-current="true"] { box-shadow: none; text-decoration: underline; text-decoration-color: var(--teal); }
 }
 @media (max-width: 600px) { nav.top.folds .wrap { gap: 12px; } nav.top.folds .lang { margin-left: 0; } nav.top.folds ul { grid-template-rows: repeat(5, auto); } }
+@media (max-width: 359px) { .wrap { padding: 0 16px; } nav.top.folds .wrap { gap: 8px; } nav.top .brand { font-size: 17px; } }          /* the smallest phones, or a phone set to large display: the margins shrink, not the text */
 
 /* ---------- Hero */
 .hero { padding: 72px 0 56px; }
@@ -154,6 +157,7 @@ table.fit { min-width: 0; }                       /* few columns: no sideways sc
 .fit th { white-space: normal; vertical-align: bottom; }
 .table-wrap + .prose, .table-wrap + p { margin-top: 18px; }
 @media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num, .fit .tag { white-space: normal; } }
+@media (max-width: 359px) { .fit th, .fit td { padding: 9px 5px; } }
 @media (max-width: 400px) { .fit th, .fit td { padding: 9px 5px; } .fit th { font-size: 13px; } }
 @media (max-width: 640px) {                       /* five columns of words: on a phone, one block per line of the table, each value next to the name of its column */
   .stack, .stack tbody, .stack tr, .stack td { display: block; min-width: 0; }
@@ -415,7 +419,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 #obsList { list-style: none; padding: 0; margin: 10px 0 0; max-height: 380px; overflow: auto; border-top: 1px solid var(--rule); }
 #obsList li { display: grid; grid-template-columns: 12px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
 #obsList li > * { overflow-wrap: anywhere; }
-@media (max-width: 600px) { #obsList li { grid-template-columns: 12px minmax(0, 1fr); gap: 1px 10px; } #obsList li > .muted:nth-child(3) { display: none; } #obsList li > :nth-child(4) { grid-column: 2; font-size: 13px; color: var(--ink-2); } }
+#obsList li.muted { display: block; }
+@media (max-width: 600px) { #obsList { max-height: none; overflow: visible; } #obsList li { grid-template-columns: 12px minmax(0, 1fr); gap: 1px 10px; } #obsList li > .muted:nth-child(3) { display: none; } #obsList li > :nth-child(4) { grid-column: 2; font-size: 13px; color: var(--ink-2); } }
 #obsList .dot { width: 10px; height: 10px; border-radius: 50%; }
 .split-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 6px; max-width: 760px; }
 .split-bar span { display: block; height: 100%; }
@@ -426,7 +431,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .split-table th, .split-table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .split-table td:first-child { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .split-table .sec { display: none; } .split-table { table-layout: fixed; font-size: 13.5px; } .split-table th:first-child { width: 38%; } .split-table .tag { white-space: normal; font-size: 12px; } }
-.obs-movers { padding-left: 18px; }
+.obs-movers { list-style: none; padding: 0; }
+.obs-movers li { margin: 0 0 14px; }
+.obs-movers p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.obs-movers p span { white-space: nowrap; }
 #obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
 .obs-world .obs-row { grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 3.4em 3.6em; }
 @media (max-width: 600px) {                       /* the name in full above its bar */
@@ -442,7 +450,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .cost-card { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: #fff; }
 .cost-card span { display: block; font-size: 12.5px; color: var(--ink-2); }
 .cost-card b { display: block; font: 700 26px var(--cond); color: var(--ink); margin: 4px 0; font-variant-numeric: tabular-nums; }
-.cost-card em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+.cost-card em { display: block; font-style: normal; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 600px) { .cost-card:nth-child(n+3) { grid-column: 1 / -1; } }          /* the two sizes side by side, then the two sentences */
 
 .obs-row.me span, .obs-row.me b { color: #0F7C6C; font-weight: 700; }
 .differ { color: #C9780F; font-weight: 700; }
@@ -811,7 +820,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <tr><td>120</td><td class="num">29</td><td class="num">36.5</td><td class="num">+7.5</td><td class="num">≈&nbsp;3&nbsp;min</td></tr>
       </tbody></table></div>
       <p><b>The estimate is conservative.</b> At every size, the attack needed a block size 6 to 8 larger than predicted: the formula assumes a slightly stronger attacker than my real one (progressive BKZ, 4 tours per block size). That is what you want from a formula used to size a security standard: if it errs, it errs on the side of the defender. At n = 80, LLL alone almost worked; my protocol starts BKZ at β = 10, so that size is not counted.</p>
-      <p><b>The extrapolation is brutal.</b> Each +15 in β multiplied the time per key by about 8. ML-KEM-768 needs β ≈ 623, i.e. about 2<sup>182</sup> elementary operations. On an exascale supercomputer (10<sup>18</sup> operations per second), that is about 2 × 10<sup>29</sup> years, ten billion billion times the age of the universe. And no quantum algorithm is known to do fundamentally better on these lattices: that is the whole point of ML-KEM.</p>
+      <p><b>The extrapolation is brutal.</b> Each +15 in β multiplied the time per key by about 8. ML-KEM-768 needs β ≈ 623, i.e. about 2<sup>182</sup> elementary operations. On an exascale supercomputer (10<sup>18</sup> operations per second), that is about 2&nbsp;×&nbsp;10<sup>29</sup> years, ten billion billion times the age of the universe. And no quantum algorithm is known to do fundamentally better on these lattices: that is the whole point of ML-KEM.</p>
       <p class="small muted">Method: <code>python -m pqc.lattice study</code> (fpylll 0.6, LLL then BKZ-10, 12, 14… with 4 tours each, success when ±(e, −s, 1) appears among the first basis vectors). One key at n = 120 hit a numerical abort in fplll (“infinite loop in Babai”), unrelated to its hardness, and was replaced by a fresh random key. Raw data: <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/results/lattice_thresholds.csv">lattice_thresholds.csv</a>.</p>
     </div>
   </div>

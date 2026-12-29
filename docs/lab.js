@@ -25,15 +25,15 @@
     qubits: (t) => `${t} qubits pour le registre de mesure`,
     sup: (Q, a, N) => `Superposition des ${Q} valeurs de x, calcul de <code>${a}<sup>x</sup> mod ${N}</code> en une seule passe.`,
     qft: "Transformée de Fourier quantique, puis mesure du registre.",
-    meas: (i, y, Q, a, b) => `Mesure n°${i} : y = ${y} → ${y} / ${Q} ≈ <b>${a} / ${b}</b> (fractions continues)`,
-    period: (pre, r, a, N) => `Période ${pre}<b>${r}</b>, vérifiée : ${a}<sup>${r}</sup> ≡ 1 (mod ${N}).`,
-    measBad: (i, y, note) => `Mesure n°${i} : y = ${y}. ${note}`,
-    none: "Aucune mesure exploitable cette fois : on relance avec une autre base.",
-    gcd: (a, h, N, p, q) => `pgcd(${a}<sup>${h}</sup> − 1, ${N}) = <b>${p}</b> et pgcd(${a}<sup>${h}</sup> + 1, ${N}) = <b>${q}</b> : N = ${p} × ${q}.`,
-    priv: (d) => `Clé privée reconstruite : d = <b>${d}</b>.`,
+    meas: (i, y, Q, a, b) => `Mesure n°${i}\u00a0: y = ${y} → ${y} / ${Q} ≈ <b>${a} / ${b}</b> (fractions continues)`,
+    period: (pre, r, a, N) => `Période ${pre}<b>${r}</b>, vérifiée\u00a0: ${a}<sup>${r}</sup> ≡ 1 (mod ${N}).`,
+    measBad: (i, y, note) => `Mesure n°${i}\u00a0: y = ${y}. ${note}`,
+    none: "Aucune mesure exploitable cette fois\u00a0: on relance avec une autre base.",
+    gcd: (a, h, N, p, q) => `pgcd(${a}<sup>${h}</sup> − 1, ${N}) = <b>${p}</b> et pgcd(${a}<sup>${h}</sup> + 1, ${N}) = <b>${q}</b>\u00a0: N = ${p} × ${q}.`,
+    priv: (d) => `Clé privée reconstruite\u00a0: d = <b>${d}</b>.`,
     done: "Message déchiffré. La clé RSA est cassée.",
-    same: "Les deux secrets sont identiques. Aucune période à chercher : Shor n'a aucune prise.",
-    diff: "Erreur : secrets différents.",
+    same: "Les deux secrets sont identiques. Aucune période à chercher\u00a0: Shor n'a aucune prise.",
+    diff: "Erreur\u00a0: secrets différents.",
   };
   const hex = (b, n) => Array.from(b.slice(0, n), (x) => x.toString(16).padStart(2, "0")).join(" ");
   const KEYS = { 91: [7, 13], 143: [11, 13], 187: [11, 17], 221: [13, 17], 247: [13, 19] };

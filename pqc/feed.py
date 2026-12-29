@@ -35,7 +35,7 @@ T = {
         "first": "Première mesure de cette série.", "new": "Passés au post-quantique :", "lost": "Ont perdu la protection post-quantique :",
         "more": lambda n: f"et {n} autre{'s' if n > 1 else ''}", "world": lambda w: f"Top 10 000 mondial : {w} % protégés.",
         "europe": lambda s: f"500 premiers sites de chaque extension nationale : {s}.",
-        "split": lambda n, f: f"Sites à moitié protégés (un nom protégé, pas l'autre) : {n}" + (f", dont {f} corrigés depuis le mois dernier." if f else "."),
+        "split": lambda n, f: f"Sites à moitié protégés (un nom protégé, pas l'autre) : {n}" + (f", dont {f} corrigé{'s' if f > 1 else ''} depuis le mois dernier." if f else "."),
         "see": "Voir l'observatoire", "lang": "fr"},
 }
 

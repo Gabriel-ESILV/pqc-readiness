@@ -56,7 +56,7 @@
 
   /* Interprétation classique d'une mesure y : candidats de période, vérifiés par a^r ≡ 1 (mod N). */
   function tryMeasurement(y, Q, N, a) {
-    if (y === 0) return { y, note: EN ? "y = 0: no information, trying again." : "y = 0 : aucune information, on recommence." };
+    if (y === 0) return { y, note: EN ? "y = 0: no information, trying again." : "y = 0\u00a0: aucune information, on recommence." };
     /* On ne teste que les vraies réduites (dénominateur > 1) et au plus 4 petits multiples :
      * essayer tous les multiples reviendrait à chercher la période par force brute. */
     for (const [num, den] of convergents(y, Q, N)) {
@@ -66,15 +66,15 @@
         if (powmod(a, r, N) === 1) return { y, frac: [num, den], mult, r };
       }
     }
-    return { y, note: EN ? "Unusable fraction: new measurement." : "Fraction non exploitable : nouvelle mesure." };
+    return { y, note: EN ? "Unusable fraction: new measurement." : "Fraction non exploitable\u00a0: nouvelle mesure." };
   }
 
   function factorFromPeriod(a, r, N) {
-    if (r % 2) return { ok: false, why: EN ? `The period ${r} is odd: another a must be chosen.` : `La période ${r} est impaire : il faut choisir un autre a.` };
+    if (r % 2) return { ok: false, why: EN ? `The period ${r} is odd: another a must be chosen.` : `La période ${r} est impaire\u00a0: il faut choisir un autre a.` };
     const h = powmod(a, r / 2, N);
-    if (h === N - 1) return { ok: false, why: EN ? "a^(r/2) ≡ −1 (mod N): another a must be chosen." : `a^(r/2) ≡ −1 (mod N) : il faut choisir un autre a.` };
+    if (h === N - 1) return { ok: false, why: EN ? "a^(r/2) ≡ −1 (mod N): another a must be chosen." : `a^(r/2) ≡ −1 (mod N)\u00a0: il faut choisir un autre a.` };
     const p = gcd(h - 1, N), q = gcd(h + 1, N);
-    if (p === 1 || q === 1 || p * q !== N) return { ok: false, why: EN ? "Trivial factors: new attempt." : "Facteurs triviaux : nouvel essai." };
+    if (p === 1 || q === 1 || p * q !== N) return { ok: false, why: EN ? "Trivial factors: new attempt." : "Facteurs triviaux\u00a0: nouvel essai." };
     return { ok: true, h, p: Math.min(p, q), q: Math.max(p, q) };
   }
 

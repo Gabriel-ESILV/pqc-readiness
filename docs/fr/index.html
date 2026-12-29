@@ -63,6 +63,8 @@ h1, h2, h3 { font-family: var(--cond); font-weight: 600; line-height: 1.08; lett
 h2 { font-size: clamp(30px, 4.2vw, 46px); margin-bottom: 18px; }
 h3 { font-size: 22px; margin: 36px 0 10px; }
 p { margin: 0 0 16px; }
+sup, sub { line-height: 0; }          /* a power does not push the lines apart */
+code sup { font-size: .8em; }
 code, kbd { font-family: var(--mono); font-size: 0.88em; }
 .wrap { max-width: var(--wide); margin: 0 auto; padding: 0 24px; }
 .prose { max-width: var(--measure); }
@@ -100,6 +102,7 @@ nav.top .lang:hover { background: var(--ink); color: #fff; }
   nav.top.folds li a:hover, nav.top.folds li a[aria-current="true"] { box-shadow: none; text-decoration: underline; text-decoration-color: var(--teal); }
 }
 @media (max-width: 600px) { nav.top.folds .wrap { gap: 12px; } nav.top.folds .lang { margin-left: 0; } nav.top.folds ul { grid-template-rows: repeat(5, auto); } }
+@media (max-width: 359px) { .wrap { padding: 0 16px; } nav.top.folds .wrap { gap: 8px; } nav.top .brand { font-size: 17px; } }          /* the smallest phones, or a phone set to large display: the margins shrink, not the text */
 
 /* ---------- Hero */
 .hero { padding: 72px 0 56px; }
@@ -154,6 +157,7 @@ table.fit { min-width: 0; }                       /* few columns: no sideways sc
 .fit th { white-space: normal; vertical-align: bottom; }
 .table-wrap + .prose, .table-wrap + p { margin-top: 18px; }
 @media (max-width: 600px) { .fit th, .fit td { padding: 9px 8px; } .fit td.num, .fit .tag { white-space: normal; } }
+@media (max-width: 359px) { .fit th, .fit td { padding: 9px 5px; } }
 @media (max-width: 400px) { .fit th, .fit td { padding: 9px 5px; } .fit th { font-size: 13px; } }
 @media (max-width: 640px) {                       /* five columns of words: on a phone, one block per line of the table, each value next to the name of its column */
   .stack, .stack tbody, .stack tr, .stack td { display: block; min-width: 0; }
@@ -415,7 +419,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 #obsList { list-style: none; padding: 0; margin: 10px 0 0; max-height: 380px; overflow: auto; border-top: 1px solid var(--rule); }
 #obsList li { display: grid; grid-template-columns: 12px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 13.5px; }
 #obsList li > * { overflow-wrap: anywhere; }
-@media (max-width: 600px) { #obsList li { grid-template-columns: 12px minmax(0, 1fr); gap: 1px 10px; } #obsList li > .muted:nth-child(3) { display: none; } #obsList li > :nth-child(4) { grid-column: 2; font-size: 13px; color: var(--ink-2); } }
+#obsList li.muted { display: block; }
+@media (max-width: 600px) { #obsList { max-height: none; overflow: visible; } #obsList li { grid-template-columns: 12px minmax(0, 1fr); gap: 1px 10px; } #obsList li > .muted:nth-child(3) { display: none; } #obsList li > :nth-child(4) { grid-column: 2; font-size: 13px; color: var(--ink-2); } }
 #obsList .dot { width: 10px; height: 10px; border-radius: 50%; }
 .split-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 6px; max-width: 760px; }
 .split-bar span { display: block; height: 100%; }
@@ -426,7 +431,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .split-table th, .split-table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .split-table td:first-child { overflow-wrap: anywhere; }
 @media (max-width: 560px) { .split-table .sec { display: none; } .split-table { table-layout: fixed; font-size: 13.5px; } .split-table th:first-child { width: 38%; } .split-table .tag { white-space: normal; font-size: 12px; } }
-.obs-movers { padding-left: 18px; }
+.obs-movers { list-style: none; padding: 0; }
+.obs-movers li { margin: 0 0 14px; }
+.obs-movers p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.obs-movers p span { white-space: nowrap; }
 #obsIssuers .obs-row { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em 5.6em; }
 .obs-world .obs-row { grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 3.4em 3.6em; }
 @media (max-width: 600px) {                       /* the name in full above its bar */
@@ -442,7 +450,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); }
 .cost-card { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: #fff; }
 .cost-card span { display: block; font-size: 12.5px; color: var(--ink-2); }
 .cost-card b { display: block; font: 700 26px var(--cond); color: var(--ink); margin: 4px 0; font-variant-numeric: tabular-nums; }
-.cost-card em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+.cost-card em { display: block; font-style: normal; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 600px) { .cost-card:nth-child(n+3) { grid-column: 1 / -1; } }          /* the two sizes side by side, then the two sentences */
 
 .obs-row.me span, .obs-row.me b { color: #0F7C6C; font-weight: 700; }
 .differ { color: #C9780F; font-weight: 700; }
@@ -811,7 +820,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <tr><td>120</td><td class="num">29</td><td class="num">36,5</td><td class="num">+7,5</td><td class="num">≈&nbsp;3&nbsp;min</td></tr>
       </tbody></table></div>
       <p><b>L'estimation est prudente.</b> À chaque taille, l'attaque a eu besoin d'une taille de bloc supérieure de 6 à 8 à la prédiction&nbsp;: la formule suppose un attaquant un peu plus fort que le mien (BKZ progressif, 4 tours par taille de bloc). C'est ce qu'on attend d'une formule qui sert à dimensionner un standard de sécurité&nbsp;: si elle se trompe, c'est en faveur du défenseur. À n = 80, LLL seul suffisait presque&nbsp;; mon protocole démarre BKZ à β = 10, cette taille n'est donc pas comptée.</p>
-      <p><b>L'extrapolation est brutale.</b> Chaque +15 sur β a multiplié le temps par clé par environ 8. ML-KEM-768 demande β ≈ 623, soit environ 2<sup>182</sup> opérations élémentaires. Sur un supercalculateur exascale (10<sup>18</sup> opérations par seconde), cela fait environ 2 × 10<sup>29</sup> ans, dix milliards de milliards de fois l'âge de l'univers. Et aucun algorithme quantique connu ne fait fondamentalement mieux sur ces réseaux&nbsp;: c'est tout l'intérêt de ML-KEM.</p>
+      <p><b>L'extrapolation est brutale.</b> Chaque +15 sur β a multiplié le temps par clé par environ 8. ML-KEM-768 demande β ≈ 623, soit environ 2<sup>182</sup> opérations élémentaires. Sur un supercalculateur exascale (10<sup>18</sup> opérations par seconde), cela fait environ 2&nbsp;×&nbsp;10<sup>29</sup> ans, dix milliards de milliards de fois l'âge de l'univers. Et aucun algorithme quantique connu ne fait fondamentalement mieux sur ces réseaux&nbsp;: c'est tout l'intérêt de ML-KEM.</p>
       <p class="small muted">Méthode&nbsp;: <code>python -m pqc.lattice study</code> (fpylll 0.6, LLL puis BKZ-10, 12, 14… avec 4 tours chacun, succès quand ±(e, −s, 1) apparaît parmi les premiers vecteurs de la base). Une clé à n = 120 a provoqué un arrêt numérique de fplll («&nbsp;infinite loop in Babai&nbsp;»), sans rapport avec sa difficulté&nbsp;: elle a été remplacée par une nouvelle clé aléatoire. Données brutes&nbsp;: <a href="https://github.com/Gabriel-ESILV/pqc-readiness/blob/main/results/lattice_thresholds.csv">lattice_thresholds.csv</a>.</p>
     </div>
   </div>
@@ -1372,7 +1381,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------------------------------------------------- Hero : interception */
-  const PLAIN = "VIREMENT 48 250,00 EUR · IBAN FR76 3000 4000 0312 3456 7890 143 · MOTIF : ACQUISITION CONFIDENTIELLE";
+  const PLAIN = "VIREMENT 48\u00a0250,00 EUR · IBAN FR76 3000 4000 0312 3456 7890\u00a0143 · MOTIF\u00a0: ACQUISITION CONFIDENTIELLE";
   const HEX = "0123456789abcdef";
   const payload = document.getElementById("payload");
   const yearEl = document.getElementById("year");
@@ -1381,7 +1390,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
   const cipher = Array.from(PLAIN, (c) => (c === " " ? " " : HEX[(Math.random() * 16) | 0]));
   const CAPTIONS = [
     [2026, "L'attaquant n'a pas besoin de casser le chiffrement aujourd'hui. Il enregistre le trafic et attend."],
-    [2030, "Les années passent, les données restent stockées. RSA et ECDH deviennent « dépréciés » pour le NIST."],
+    [2030, "Les années passent, les données restent stockées. RSA et ECDH deviennent «\u00a0dépréciés\u00a0» pour le NIST."],
     [2034, "Un ordinateur quantique suffisant apparaît. L'échange de clés enregistré est cassé avec l'algorithme de Shor."],
     [2035, "Le message de 2026 est lu en clair. Un échange hybride ML-KEM l'aurait protégé dès le premier jour."],
   ];
@@ -1440,20 +1449,20 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
     const x = (yr) => L + ((yr - 2010) / (2028 - 2010)) * (R - L);
     for (let p = 2; p <= 9; p++) {
       el("line", { x1: L, x2: R, y1: y(10 ** p), y2: y(10 ** p), stroke: p === 2 ? C.rule : C.grid }, svg);
-      const lab = { 2: "100", 3: "1 000", 4: "10 000", 5: "100 000", 6: "1 million", 7: "10 millions", 8: "100 millions", 9: "1 milliard" }[p];
+      const lab = { 2: "100", 3: "1\u00a0000", 4: "10\u00a0000", 5: "100\u00a0000", 6: "1 million", 7: "10 millions", 8: "100 millions", 9: "1 milliard" }[p];
       el("text", { x: L - 8, y: y(10 ** p) + 4, "text-anchor": "end", "font-size": 11, fill: C.ink2 }, svg, lab);
     }
     [2012, 2016, 2020, 2024, 2028].forEach((yr) => el("text", { x: x(yr), y: B + 18, "text-anchor": "middle", "font-size": 11, fill: C.ink2 }, svg, yr));
-    const est = [[2012, 1e9, "2012 : ~1 milliard"], [2019, 2e7, "2019 : 20 millions"], [2025, 9e5, "2025 : < 1 million"]];
+    const est = [[2012, 1e9, "2012\u00a0: ~1 milliard"], [2019, 2e7, "2019\u00a0: 20 millions"], [2025, 9e5, "2025\u00a0: < 1 million"]];
     el("polyline", { points: est.map((d) => `${x(d[0])},${y(d[1])}`).join(" "), fill: "none", stroke: C.amber, "stroke-width": 2.5 }, svg);
     est.forEach((d, i) => {
       el("circle", { cx: x(d[0]), cy: y(d[1]), r: 6, fill: C.amber, stroke: "#fff", "stroke-width": 2 }, svg);
       el("text", { x: x(d[0]) + (i === 2 ? -10 : 8), y: y(d[1]) + (i === 2 ? 18 : -10), "text-anchor": i === 2 ? "end" : "start", "font-size": 12.5, "font-weight": 600, fill: C.ink }, svg, d[2]);
     });
     el("circle", { cx: x(2026), cy: y(156), r: 6, fill: C.teal, stroke: "#fff", "stroke-width": 2 }, svg);
-    el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston : 156 qubits");
+    el("text", { x: x(2026) - 10, y: y(156) - 12, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: C.teal }, svg, "ibm_kingston\u00a0: 156 qubits");
     el("line", { x1: x(2026), x2: x(2026), y1: y(9e5) + 10, y2: y(156) - 22, stroke: C.ink2, "stroke-dasharray": "3 4" }, svg);
-    el("text", { x: x(2026) - 8, y: (y(9e5) + y(156)) / 2 + 12, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, svg, "× 6 400");
+    el("text", { x: x(2026) - 8, y: (y(9e5) + y(156)) / 2 + 12, "text-anchor": "end", "font-size": 12, fill: C.ink2 }, svg, "× 6\u00a0400");
     el("text", { x: 0, y: 14, "font-size": 12, "font-weight": 600, fill: C.ink2 }, svg, "Qubits physiques nécessaires pour casser RSA-2048");
   });
 
@@ -1488,20 +1497,20 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
     let cls, big, txt;
     if (s <= 5) {
       cls = "ok"; big = `Exposition jusqu'en ${end}`;
-      txt = "Horizon court. Les experts interrogés par le Global Risk Institute estimaient en 2024 à environ 14 % la probabilité d'une telle machine sous 5 ans : risque faible, mais pas nul.";
+      txt = "Horizon court. Les experts interrogés par le Global Risk Institute estimaient en 2024 à environ 14\u00a0% la probabilité d'une telle machine sous 5 ans\u00a0: risque faible, mais pas nul.";
     } else if (s <= 10) {
       cls = "warn"; big = `Exposition jusqu'en ${end}`;
-      txt = "Selon le Global Risk Institute (2025), la probabilité qu'un ordinateur quantique casse RSA-2048 d'ici 10 ans se situe entre 28 % et 49 %. Une chance sur trois à une sur deux : commencez l'inventaire maintenant.";
+      txt = "Selon le Global Risk Institute (2025), la probabilité qu'un ordinateur quantique casse RSA-2048 d'ici 10 ans se situe entre 28\u00a0% et 49\u00a0%. Une chance sur trois à une sur deux\u00a0: commencez l'inventaire maintenant.";
     } else if (s <= 15) {
       cls = "bad"; big = `Exposition jusqu'en ${end}`;
-      txt = "Les experts jugent une telle machine probable (51 à 70 %) d'ici 15 ans. Si vos données doivent rester secrètes aussi longtemps, une partie de ce que vous chiffrez aujourd'hui est déjà en danger.";
+      txt = "Les experts jugent une telle machine probable (51 à 70\u00a0%) d'ici 15 ans. Si vos données doivent rester secrètes aussi longtemps, une partie de ce que vous chiffrez aujourd'hui est déjà en danger.";
     } else {
-      cls = "bad"; big = `Exposition jusqu'en ${end} : vous êtes déjà en retard`;
-      txt = "Au-delà de 15 ans, vous dépassez l'horizon où la menace est jugée probable par une majorité d'experts. Pour vous, x + y > z est très probablement déjà vrai : ce qui est chiffré avec RSA ou ECDH aujourd'hui doit être considéré comme exposé.";
+      cls = "bad"; big = `Exposition jusqu'en ${end}\u00a0: vous êtes déjà en retard`;
+      txt = "Au-delà de 15 ans, vous dépassez l'horizon où la menace est jugée probable par une majorité d'experts. Pour vous, x + y > z est très probablement déjà vrai\u00a0: ce qui est chiffré avec RSA ou ECDH aujourd'hui doit être considéré comme exposé.";
     }
     const v = document.getElementById("verdict");
     v.className = `verdict ${cls}`;
-    v.innerHTML = `<div class="big">${big}</div><p>${txt}</p><p class="small muted">x + y = ${s} ans. Probabilités : Global Risk Institute, Quantum Threat Timeline Report 2024 et 2025.</p>`;
+    v.innerHTML = `<div class="big">${big}</div><p>${txt}</p><p class="small muted">x + y = ${s} ans. Probabilités\u00a0: Global Risk Institute, Quantum Threat Timeline Report 2024 et 2025.</p>`;
   }
   mx.addEventListener("input", mosca); my.addEventListener("input", mosca); mosca();
 
@@ -1533,7 +1542,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
     if (!window.PQCScan || PQCScan.supported === false) {   // old browser: say so rather than stay silent
       document.getElementById("grade").textContent = "–"; document.getElementById("score").textContent = "–/100";
       document.getElementById("summary").textContent = "";
-      document.getElementById("findings").innerHTML = `<li class="empty">Ce navigateur est trop ancien pour le scanner de la page : il faut Chrome 90, Firefox 88 ou Safari 16.4 au minimum. L'outil en ligne de commande fonctionne partout où Python 3.10 ou plus est installé.</li>`;
+      document.getElementById("findings").innerHTML = `<li class="empty">Ce navigateur est trop ancien pour le scanner de la page\u00a0: il faut Chrome 90, Firefox 88 ou Safari 16.4 au minimum. L'outil en ligne de commande fonctionne partout où Python 3.10 ou plus est installé.</li>`;
       return;
     }
     const { hits, score, grade } = scan(codeEl.value, langEl.value);
@@ -1547,7 +1556,7 @@ pqc scan . --min-score 60                          # en CI : échoue sous 60</pr
     const ul = document.getElementById("findings");
     if (!codeEl.value.trim()) { ul.innerHTML = `<li class="empty">Collez du code ou choisissez un exemple pour lancer l'analyse.</li>`; return; }
     if (!hits.length) { ul.innerHTML = `<li class="empty">Aucun usage cryptographique vulnérable détecté dans cet extrait.</li>`; return; }
-    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${RISK_TXT[h.risk]}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers : " + h.fix)}</div><code class="snip" tabindex="0">${esc(h.snip)}</code></li>`).join("");
+    ul.innerHTML = hits.map((h) => `<li><div class="head"><span class="tag ${TAG[h.risk]}">${RISK_TXT[h.risk]}</span><b>${esc(h.algo)}</b><span class="line">ligne ${h.line}</span></div><div class="fix">${esc(h.risk === "INFO" ? h.fix : "Migrer vers\u00a0: " + h.fix)}</div><code class="snip" tabindex="0">${esc(h.snip)}</code></li>`).join("");
   }
 
   const SAMPLES = {
@@ -1587,7 +1596,7 @@ public class Payment {
     Signature s = Signature.getInstance("SHA1withRSA");
     KeyAgreement ka = KeyAgreement.getInstance("ECDH");
     MessageDigest md = MessageDigest.getInstance("SHA-256");
-    /* TODO : migrer vers AES-256 et ML-KEM */
+    /* TODO\u00a0: migrer vers AES-256 et ML-KEM */
 }
 `],
     clean: ["py", `from kyber_py.ml_kem import ML_KEM_768
