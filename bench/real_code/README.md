@@ -219,30 +219,43 @@ The precision is measured as before, on at most 15 findings per project. The sca
 
 In 67,276 files the scanner reported 3,906 lines, in 25 of the 26 projects (nothing in Zellij, where nothing is missing either). In 12 of these 25 no line read was a false alarm.
 
-**The recall, this time over everything.** The 1,867 candidate lines and the 3,191 names were all read or sorted: 154 uses are missing for 3,111 found, a recall of **0.95**. In 15 of the 25 projects nothing is missing, and 448 of the 457 files concerned have a finding.
+**The recall, this time over everything.** The 1,867 candidate lines and the 3,191 names were all read or sorted: 168 uses are missing for 3,109 found, a recall of **0.95**. In 15 of the 25 projects nothing is missing, and 448 of the 457 files concerned have a finding.
 For RSA, Diffie-Hellman and elliptic curves it is **0.93**, where the first four rounds had 0.67: that is what the second look was for. It remains a maximum, since one reader looked for the names, and a copy of SHA-1 in libgit2 counts for 743 of the lines found; without libgit2 the recall is 0.94.
 
 | | Found | Missing | Recall |
 |---|---|---|---|
-| RSA, Diffie-Hellman, elliptic curves | 1,256 | 89 | 0.93 |
-| SHA-1 | 1,289 | 33 | 0.98 |
+| RSA, Diffie-Hellman, elliptic curves | 1,254 | 89 | 0.93 |
+| SHA-1 | 1,289 | 34 | 0.97 |
 | MD5 | 350 | 2 | 0.99 |
-| DES | 86 | 28 | 0.75 |
+| DES | 86 | 41 | 0.68 |
 | AES-128 | 82 | 2 | 0.98 |
 | RC4, MD4, Blowfish, ML-KEM, ML-DSA | 48 | 0 | 1.00 |
 
-What was missing, by cause: SRP, a password-based key exchange built on Diffie-Hellman, in Apache's names (44 lines: `HAVE_SRP`, `srp_vfile`, `SRP_VBASE_new`); the library that computes SHA-1, in a build option (30: `GIT_SHA1_OPENSSL`); calibre's own copy of DES (19: `msdes.deskey`, `D3des`);
-a curve reached through a structure (13: `params.ec.curve`); a DES key made from a password (9); `HAVE_ECC` (9), Diffie-Hellman in a build option of Qt (8), WireGuard's keys (8), and ten other names, one to three lines each.
+What was missing, by cause: SRP, a password-based key exchange built on Diffie-Hellman, in Apache's names (44 lines: `HAVE_SRP`, `srp_vfile`, `SRP_VBASE_new`); the library that computes SHA-1, in a build option (30: `GIT_SHA1_OPENSSL`); calibre's own copy of DES (32: `msdes.deskey`, `des2key`, `D3des`);
+a curve reached through a structure (13: `params.ec.curve`); a DES key made from a password (9); `HAVE_ECC` (9), Diffie-Hellman in a build option of Qt (8), WireGuard's keys (8), and ten other names, one to four lines each.
 
-**The precision, over everything.** All 3,906 findings were sorted too: 795 are wrong, 0.80 where the draw says 0.86. The gap has one cause: 426 of them are a single list, the cipher suites that HTTP/2 forbids and that Apache therefore refuses. Without Apache's httpd it is 0.88. By cause:
+**The precision, over everything.** All 3,906 findings were sorted too: 797 are wrong, 0.80 where the draw says 0.86. The gap has one cause: 426 of them are a single list, the cipher suites that HTTP/2 forbids and that Apache therefore refuses. Without Apache's httpd it is 0.88. By cause:
 
 - a list that rules the algorithm out (453: Apache's, and AdGuard Home's suites judged less safe);
 - `MUMBLE_EC_…`, where EC is an error code (100);
 - interface text and its translations (81), nearly all in files such as `__locales/de.json` and `Messages_de.properties`;
 - a commit or object id called `sha1` (49), in libgit2;
-- documentation (42), messages and help (19), the functions of a dialect of SQL (16), the size of an AES block, the same for any key (11), and 24 others, among them letters of the Elbasan and Avestan alphabets called DHE.
+- documentation (42), messages and help (19), the functions of a dialect of SQL (16), the size of an AES block, the same for any key (11), and 26 others, among them letters of the Elbasan and Avestan alphabets called DHE.
 
-Seven lines of the draw were first judged as uses, in the two lists that rule algorithms out, and corrected before anything was published. Every error is in `round9_errors.csv`: 795 false alarms and 154 misses, with their reason.
+Seven lines of the draw were first judged as uses, in the two lists that rule algorithms out, and corrected before anything was published. Every error is in `round9_errors.csv`: 797 false alarms and 168 misses, with their reason.
+The first version of that file, published before any fix, had 795 and 154: correcting the scanner showed that two `#include` lines had been sorted as uses, and brought up 14 more uses in calibre's copy of DES.
+
+What it changed, for every language:
+
+- **Names:** SRP the way OpenSSL and Apache write it, `HAVE_ECC` and `params.ec.curve` in a file about elliptic curves, the option that picks a library for SHA-1 (`GIT_SHA1_OPENSSL`), Outerbridge's DES, which many programs copy (`des3key`, `D3des`), `A128_HS256`,
+  `AES_KEY_SIZE_BITS 128`, `cv25519`, the keys of WireGuard (`wg genkey`, `WIREGUARD_PRIVATE_KEY`), and in Kotlin the type that a function is added to (`fun RsaJwk.toPem()`). In Python the bytes are read like text (`b"ssh-rsa"`).
+- **Lists that rule algorithms out:** also when only the comment above says so (`/* Black Listed Ciphers from RFC 7540 */`), and those of key types and curves. Not a `switch` whose cases do nothing, as in AdGuard Home.
+- **Texts:** a short sentence (`"MD5 algorithm."`), the help of an option, `"MD5_Init() failed"`, the key of a translation, Java's translated files whatever their prefix (`MySQLUIMessages_ko.properties`, `index_ja.properties`), MD5 among the functions of SQL.
+- **Other meanings:** an error code (`X_EC_INVALID_…`), an object of Git going by its type (`git_oid sha1`), the size of an AES block, letters of Unicode, the names of sites.
+- **Speed:** on a very long line, minified, the rules are only tried around their literal parts; a file of more than 20 MB is not read, and the report says so (in 234 projects, three security reports of Argo CD). The 234 projects take 621 seconds instead of 890.
+
+In the 26 projects 695 of the 797 false alarms go and 163 of the 168 missing uses are found. What stays is documentation for the most part (41), since a folder called `docs/` can hold a project's own code, and AdGuard Home's list (27). In the 208 projects of the earlier rounds 50 findings go and
+5 come, all of them rightly: the names learned this time bring no new error there.
 
 ## The share of the code that is read
 
@@ -271,23 +284,24 @@ Limits: a file whose extension is in no list is not counted at all, and a few ex
    list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 to 8 have their own choice, explained above, and the projects of round 9 were drawn at random.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
-   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from rounds 7 and 8) but gave no finding. The cap keeps one
+   algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from rounds 7, 8 and 9) but gave no finding. The cap keeps one
    project with a table of 300 cipher suites from deciding the result.
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.
 5. **Publish the raw result** (`history.json`), then fix what can be fixed. The published figure is the one measured before those fixes.
-6. **Look again, with another eye** (from round 8 on; the seven others on 29 December 2026): `python -m bench.real names` lists what looks like a key, a signature or a curve, and every name one word of which is an algorithm, where nothing
+6. **Look again, with another eye** (from round 8 on; the seven others on 29 December 2026; before anything is fixed from round 9 on): `python -m bench.real names` lists what looks like a key, a signature or a curve, and every name one word of which is an algorithm, where nothing
    was found. The uses it brings up are counted apart from the draw. `python -m bench.real since` then runs again the scanner that each round measured, and counts what it had found of what today's finds in the same files.
 
 How doubtful cases are judged:
 
 - **Not a use:** commit ids, documentation and examples, imports and dependency names, the name of a function or type where it is defined, log and help text,
-  interface text, addresses, random base64 or hexadecimal, a bare `PKCS1` format name, an algorithm that a list rules out (`HIGH:!MD5`, `disabledAlgorithms=…`, `DISALLOWED_CIPHERS`).
+  interface text, addresses, the functions of a language in the list of all of them, random base64 or hexadecimal, a bare `PKCS1` format name, an algorithm that a list rules out (`HIGH:!MD5`, `disabledAlgorithms=…`, `DISALLOWED_CIPHERS`).
 - **A use:** a variable, field, parameter, type or constant named after the primitive; a cipher-suite list; the file name of a key;
   the address that identifies an algorithm in XML signatures; an algorithm in a schema or an API description.
 
 One of these rules changed after five rounds. Until 24 December 2026 a list that forbids an algorithm counted as a use, as any check of it does. For the owner of the project it is a false alarm:
 `!MD5` says that MD5 is refused. The published figures and `verdicts.csv` stay as they were; the 19 lines that the new rule decides otherwise are in `rejudged.csv`, which the measure of today applies.
+Round 9 added one: `MD5` among all the functions of a language, in a list, is a word of that language. It decides one earlier line otherwise, in phpMyAdmin.
 The scanner follows the same rule since. In the 26 projects of round 6, none of which served to write it, it takes out 14 findings (OpenVPN's `!kRSA`, a map of insecure signatures in Mattermost), all rightly.
 
 ## Limits

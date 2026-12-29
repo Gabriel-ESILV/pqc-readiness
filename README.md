@@ -136,7 +136,7 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 
 ## Code scanner
 
-**Measured accuracy.** The test that counts is code the scanner has never seen: 208 open-source projects, in eight rounds of 26. The list of a round is committed before any scan, lines are drawn at random and read one by one, and the errors of a round are fixed only once it is measured.
+**Measured accuracy.** The test that counts is code the scanner has never seen: 234 open-source projects, in nine rounds of 26. The list of a round is committed before any scan, lines are drawn at random and read one by one, and the errors of a round are fixed only once it is measured.
 
 | Round | Precision | Recall (at most) |
 |---|---|---|
@@ -145,9 +145,10 @@ Messages, Markdown reports and dashboards are in English by default; add `--lang
 | 6: RC4, MD4 and Blowfish only | **0.88** | 0.98 |
 | 7: HTML pages only | **0.88** | 0.77 |
 | 8: Dart, Scala and Groovy files only | **0.92** | 0.66 |
+| 9: ordinary projects again, drawn at random, from Argo CD and Apache to Magento and calibre | **0.86** | **0.95** |
 
-- **On a new project, about one finding in ten is wrong**, going by round 4 (with 311 lines read, the true precision lies between 0.83 and 0.95). False alarms come in clusters, where a word means something else: DSA is a European law in Discourse and a shared memory area in PostgreSQL, `sha1` a commit id in Git, and 13 of the 18 of round 7 are one tool, EasyRSA. In 12 of the 24 projects of round 4 with findings, none of the lines read was one.
-- **Some lines are missed, nearly always in files where others are found.** In rounds 1 to 4 the scanner had found 83% of the lines known today: 98 to 99% for MD5 and SHA-1, but two out of three for RSA, Diffie-Hellman and elliptic curves, which go by many more names. 95% of the files concerned already had a finding. The recalls first published, 0.96 to 0.98, only counted the misses that a search could see.
+- **On a new project, about one finding in seven is wrong**: 41 of 295 in round 9 (the true precision lies between 0.78 and 0.93), 282 of 1,979 over the five rounds of ordinary projects. It has hardly moved, since every project brings its own words, and the errors come in clusters: DSA is a European law in Discourse, `sha1` a commit id in Git, `EC` an error code in Mumble, and Apache lists 276 cipher suites in order to refuse them. In 12 of the 25 projects of round 9 with findings, none of the lines read was one.
+- **It now misses one use in twenty**, nearly always in files where others are found. In rounds 1 to 4 it had found 83% of them, and two out of three for RSA, Diffie-Hellman and elliptic curves, which go by many more names than a hash function. In round 9, where every name close to cryptography was read before anything was fixed, it finds 95% (3,109 of 3,277), and 93% for these. The recalls first published with rounds 1 to 4, 0.96 to 0.98, only counted the misses that a search could see.
 - **Today's rules** give 0.98 and over 0.99 on the lines that were read, which flatters the scanner since they served to correct it. The next project will bring its own names.
 - **It was also asked about 4,919 names, one by one** (39 cryptographic libraries, the registries of the standards, the values two clouds take). It knows them now; in a library never looked at before, about one name in four goes unnoticed ([bench/api_names](bench/api_names/README.md)).
 - Before that, 14 rounds on code written for the purpose had given 0.96 to 1.00 (precision) and 0.77 to 1.00 (recall): too flattering, hence the real projects.
@@ -161,11 +162,11 @@ Protocol, projects and every verdict: [bench/real_code](bench/real_code/README.m
 - **Other languages (Java, JS/TS, Go, C/C++, C#…): regex**, applied after stripping comments (`//`, `/* */`, `#`) and import lines.
 - **One finding per line and family.** `createECDH('prime256v1')` counts once, as ECDH. `SHA1withRSA` counts twice (RSA and SHA-1), since those are two separate problems.
 - **Prose is not a use.** A string written for humans (a log line, an error message) is ignored, so `log("rotated the RSA key")` raises no alert.
-- **What a list rules out is not a use.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")`: the algorithms named there are the ones the project refuses, so they raise no alert.
+- **What a list rules out is not a use.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")`: the algorithms named there are the ones the project refuses, so they raise no alert. The same goes for a list that the comment above announces: `/* Black Listed Ciphers from RFC 7540 */`.
 - **The rest of the file explains a short name.** `EC`, `dh`, `pss` or `desKey` only count in a file that speaks of elliptic curves, Diffie-Hellman, RSA or DES. Elsewhere they are Ecuador, a directory, a share of memory or a destination.
 - **Explicit suppression.** Adding `# pqc: ignore` (or `// pqc: ignore`) at the end of a line dismisses an accepted use, e.g. an MD5 used only as a file checksum. For a whole project, see [below](#names-that-mean-something-else-in-your-project).
 - **Your code first.** Test code (`tests/` folders, `src/integTest/`, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), copies of third-party code (`vendor/`, `third_party/`, `Pods/`…) and translation files are left out by default, and the report says how many. `--include-tests` and `--include-vendored` bring the first two back. Lock files are read by the dependency check only.
-- **Not what the last build left behind.** The folders that `.gitignore` sets aside (`target/`, `out/`, `coverage/`, a virtual environment…) are not read, nor is `dist/`; `build/` is, when `.gitignore` leaves it in, since it often holds scripts. The report names the folders it did not read, `--all-folders` reads them. A single file named in `.gitignore`, such as `.env`, is still read, and the certificate inventory looks everywhere.
+- **Not what the last build left behind.** The folders that `.gitignore` sets aside (`target/`, `out/`, `coverage/`, a virtual environment…) are not read, nor is `dist/`; `build/` is, when `.gitignore` leaves it in, since it often holds scripts. The report names the folders it did not read, `--all-folders` reads them. A single file named in `.gitignore`, such as `.env`, is still read, and the certificate inventory looks everywhere. A file of more than 20 MB is not read either (1 MB on the page): it is data, or what a tool wrote.
 
 ### What was not read
 
@@ -310,7 +311,7 @@ RSA or ECDSA certificates are reported but **not penalized**: ML-DSA certificate
 - [x] v0.5: HTML dashboard
 - [x] v0.6: Python AST analysis, deduplication, `pqc: ignore`, recalibrated scores, `pqc` CLI, GitHub CI
 - [x] v0.7 to v0.9: CycloneDX 1.6 CBOM, GitHub Action, dependencies and X.509 certificates, `pqc diff`, commit hook, observatory, scan in the browser, Mosca's theorem on the site
-- [x] Accuracy measured on 208 real projects and on 4,919 names of libraries and standards; names to ignore in a project (`pqc-ignore.txt`)
+- [x] Accuracy measured on 234 real projects and on 4,919 names of libraries and standards; names to ignore in a project (`pqc-ignore.txt`)
 - [ ] Benchmark with `liboqs` (C) for realistic timings
 
 The full history is in [ROADMAP.md](ROADMAP.md).

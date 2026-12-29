@@ -43,6 +43,8 @@ ALIASES = {".mjs": ".js", ".cjs": ".js", ".jsx": ".js", ".tsx": ".ts", ".mts": "
            ".ino": ".cpp", ".inl": ".h", ".ipp": ".h", ".tcc": ".h", ".tpp": ".h",
            ".sc": ".scala", ".sbt": ".scala", ".gradle": ".groovy", ".gvy": ".groovy", ".gy": ".groovy", ".gsh": ".groovy"}
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__"}        # the output of a build is another matter: folders.py
+# Larger files are not read: data, or what a tool wrote. In 234 projects 3 files are, the security reports of Argo CD (26 to 57 MB); a data set would fill the memory
+MAX_READ = 20 << 20
 # Test code is left out unless --include-tests is given: by folder, and by file name in the usual style of each language.
 # "e2e" (often end-to-end encryption), "specs", "mocks" and "examples" can hold real code: they are read.
 TEST_DIR = re.compile(r"(?:.*\.)?(?:unit|integration|functional|acceptance)?[-_]?tests?|(?-i:\w*[A-Za-z0-9]Tests)|__tests__|test[-_]?(?:data|fixtures?|driver)|fixtures?|androidtest|sbt-test|multi-jvm", re.IGNORECASE)
@@ -52,8 +54,11 @@ TEST_SOURCES = re.compile(r"(?:^|/)src/(?:it|[a-z]\w*Test)/(?:java|kotlin|scala|
 VENDOR_DIR = re.compile(r"vendor|third[-_]?party|3rd[-_]?party|bower_components|pods|carthage", re.IGNORECASE)
 TEST_FILE = re.compile(r"_test\.(?:go|dart)$|[._](?:[\w-]+-)?(?:test|spec)\.[cm]?[jt]sx?$|_(?:spec|test)\.rb$|^test_.*\.py$|_test\.py$|^(?:conftest|tests)\.py$|(?:^|_)tests?\.rs$|[a-z0-9]Tests?\.(?:java|kt|cs|php|swift|mm?|scala|groovy)$|[._-][Tt]ests?\.psm?1$|(?:^|[._])tests?\.(?:html?|xhtml)$")
 # Files of translated interface text name algorithms for people to read ("the SHA-1 hash is not valid"): left out too
-TRANSLATION = re.compile(r"(?:^|/)(?:_?locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties|ftl)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php|dart))$"
+TRANSLATION = re.compile(r"(?:^|/)(?:_{0,2}locales?|i18n|l10n|translations?|lang(?:uages?)?|nls|locali[sz]ations?)/(?:(?:.*/)?[^/]+\.(?:json|ya?ml|properties|ftl)|[a-z]{2,3}(?:[_-][a-z0-9]{2,8})?\.(?:js|ts|php|dart))$"
                          r"|(?:^|/)(?:messages?|localstrings|strings|labels|translations?|locale)(?:[._-][a-z]{2,3}(?:[_-][a-z0-9]{2,4})?)?\.(?:properties|json|ya?ml)$"
+                         # Java's: Messages_ko.properties, UIConnectionMessages.properties; index_ja.properties, config_pt_BR.properties. Not kafka_eu.properties: many codes of
+                         # languages are those of countries too
+                         r"|_(?:cs|da|el|en|fa|he|hi|iw|ja|ko|nb|nn|sq|sr|sv|vi|zh|[a-z]{2}_(?-i:[A-Z]{2}))\.properties$|(?:^|/)\w*(?:messages?|\wresources|strings|labels|bundle)(?:_[a-z]{2}(?:_[a-z]{2,4})?)?\.properties$"
                          # Flutter's, which a tool writes: app_localizations_fr.dart, strings_pt_BR.g.dart, intl/messages_de.dart, generated/l10n.dart, locale_keys.g.dart
                          r"|(?:^|/)(?:\w+_)?(?:locali[sz]ations?|l10n|strings|messages|translations?)_(?:[a-z]{2}|all|fil)(?:_[a-z]{2,8}){0,2}(?:\.(?:g|i18n))?\.dart$"
                          r"|(?:^|/)(?:\w+_locali[sz]ations|[a-z]{2}(?:_[a-z]{2})?_translations?|(?:strings|translations|locale_keys|codegen_loader)\.g|messages\.i18n|generated/l10n)\.dart$", re.IGNORECASE)
@@ -61,7 +66,7 @@ HASH_COMMENT = {".py", ".rb", ".yaml", ".yml", ".conf", ".properties", ".cnf", "
 SLASH_COMMENT = {".java", ".js", ".ts", ".go", ".c", ".cpp", ".h", ".cs", ".kt", ".rs", ".php", ".tf", ".tfvars", ".hcl", ".swift", ".dart", ".scala", ".groovy"}
 # `using X.Y;` / `using static X;` / `using A = B;` are imports in C#; `using var x = ...;` is not.
 IMPORT_LINE = re.compile(r"^\s*(import\s|from\s+\S+\s+import\s|using\s+(static\s+)?[\w.]+\s*(=\s*[\w.<>]+\s*)?;"
-                         r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"']"
+                         r"|package\s|(?:using\s+)?namespace\s|Import-Module\s|#\s*(?:include|import)\s|(?:pub(?:\([^)]*\))?\s+)?use\s|require(?:_relative)?\s+[\"']"
                          r"|export\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^{}]*\})\s*from\s"             # export { md4 } from './md4';
                          r"|export\s+[\"'][^\"']*\.dart[\"']|(?:part(?:\s+of)?|library)\s+(?:[\"'][^\"']*[\"']|[A-Za-z_][\w.]*)\s*;"             # Dart
                          r"|#\s*(?:ifndef|define)\s+\w*_H(?:H|PP|XX)?_*(?:INCLUDED_*)?\s*$)")              # the guard of a header: #ifndef RC4_NATIVE_HH
@@ -91,17 +96,19 @@ TEMPLATE_EXT = {".js", ".ts", ".go"}
 # A plain word has a space on at least one side: the keys of {"kty":"RSA","n":"abc"} are not words. Articles count: "Created a new RSA key"
 PROSE_WORD = re.compile(r"(?<=\s)[a-z]+(?=[\s\"'`<]|[.,;:!?)]+(?:[\s\"'`<]|$)|$)|(?:(?<=[\"'`(>])|^)[a-z]+(?=[.,;:!?)]*\s)")
 # …unless the string holds code (a script, JSON): "function f(p) { return md5(p); }", '{"alg":"RS256"}'
-CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:"
+CODE_TEXT = re.compile(r"\)\s*[;{]|(?<!=)=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:"
+                       # …or a substitution: sed -e 's/(host all all .*)(trust)/\1md5/'
+                       r"|^[\"'`]s([/|#,@])(?:[^\\]|\\.)*?\1(?:[^\\]|\\.)*?\1[a-zA-Z0-9]{0,3}(?:;|[\"'`]$)"
                        # …or a query: "select path, md5 from files where …"; not "select the RSA key from the list"
                        r"|(?i:\bselect\s+(?:distinct\s+)?[\w.*()$:]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.*()$:]+(?:\s+as\s+\w+)?)*\s+from\s|\binsert\s+into\s+\S+\s*\(|\bupdate\s+\S+\s+set\s+\S+\s*=|\bdelete\s+from\s+\S+\s+where\s)")
 
 
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|debugPrint|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
-                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`]*$")
+                     r"|\w*(?:[Ee]rror|[Ee]xception|ERROR|[Ee]rr_?[Mm]sg)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`]*$")
 # …and what an error carries, or a journal, is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK.", Scala's Left("Bad RSA key"),
 # logger.info("ssh_rsa_verify: signature " + ok) (not "AUTH CRAM-MD5", a name)
-THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\()|(?:logg?(?:er|ing)?|LOG(?:GER)?)(?=\.\w+\(|\(|::)|\w*(?:_log|[Ll]og)(?=\())\b[^\"'`;{}]*$")
+THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception|[Ee]rr_?[Mm]sg)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\()|(?:logg?(?:er|ing)?|LOG(?:GER)?)(?=\.\w+\(|\(|::)|\w*(?:_log|[Ll]og)(?=\())\b[^\"'`;{}]*$")
 ORDINARY = re.compile(r"(?<![A-Za-z])[A-Za-z][a-z]{2,}(?![A-Za-z])")
 # A build file names libraries and classes, it does not use them: implementation 'net.i2p.crypto:eddsa:0.3.0', api(libs.jwks.rsa), Dependencies.curve25519, exclude module: 'eddsa' (Gradle),
 # "net.i2p.crypto" % "eddsa" % "0.3.0" (sbt), exclude[MissingClassProblem]("x.Sha1") (its check of compatibility), a class alone on its line, in a list; nor modules:
@@ -114,7 +121,7 @@ LIBRARY = re.compile(r"([\"'])[A-Za-z][\w-]*(?:\.[\w-]+)+:[\w.-]+(?::[^\"']*)?\1
 
 
 # What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
-TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages|sm\.getString)\(|message\(\s*code\s*:)\s*$")
+TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages|sm\.getString|getMessage|formatMessage)\(|message\(\s*code\s*:)\s*$")
 
 
 BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
@@ -135,7 +142,9 @@ def is_prose(text: str, before: str = "") -> bool:
 # The name of a function where it is declared is the author's choice of words, not a use
 # (`function md5Hex(text)`, `fn ecdsa_keypair(...)`); its parameters and return type still count.
 DECL_NAME = re.compile(
-    r"\b(?:function\*?|fn|fun|def)\s+(?:self\.)?([A-Za-z_]\w*)"              # JS/TS, Rust, Kotlin, Python, Ruby
+    r"\bfun\s+(?:<[^()]*>\s*)?(?:[A-Za-z_][\w.]*(?:<[^()]*>)?\??\.)([A-Za-z_]\w*)\s*\("        # Kotlin: fun RsaJwk.toPem(), where RsaJwk is a type
+    r"|\b(?:function\*?|fn|fun|def)\s+(?:self\.)?([A-Za-z_]\w*)"             # JS/TS, Rust, Kotlin, Python, Ruby
+    r"|^\s*@(?:interface|implementation)\s+\w+\s*\(\s*(\w+)\s*\)|^\s*@implementation\s+([A-Za-z_]\w*)"           # Objective-C: @interface NSString (MD5)
     r"|\bfunc\s+(?=[A-Za-z_]\w*\s*[(<])([A-Za-z_]\w*)"                        # Swift
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
     r"|^\s*([A-Za-z_$][\w$]*)\s*:\s*(?:async\s*)?function\b"                   # JS: md5Hex: function (text) {. In quotes it is the entry of a table: "secp256k1": function () {
@@ -145,8 +154,10 @@ DECL_NAME = re.compile(
     r"[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
     r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
     r"|^([A-Za-z_]\w*)\((?:const\s+|struct\s+)*\w+(?:\s+|\s*\*+\s*)\w+[,)]"   # C, return type on the line above: ngx_ssl_dhparam(ngx_conf_t *cf, …
+    r"|^\s*extern\s+(?:\"C\"\s+)?(?:[A-Za-z_]\w*(?:\s+|\s*\*+\s*))+([A-Za-z_]\w*)\s*\("                    # …and announced without the names of what it takes: extern void des2key(unsigned char *, short);
     r"|^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*(?::\s*[\w<>\[\], |]+)?\s*=>|\w+\s*=>)"   # JS: const makeRsaKey = () => {
-    r"|^\s*(?:typedef\s[^;{]*?|\}\s*)([A-Za-z_]\w*)\s*;"                         # C: typedef EVP_MD_CTX *my_md5_ctx;  typedef struct { … } MD5_CTX;
+    r"|^\s*(?:typedef\s[^;{]*?|\}\s*)([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*;"          # C: typedef EVP_MD_CTX *my_md5_ctx;  typedef struct { … } MD5_CTX;  typedef unsigned char DES_cblock[8];
+    r"|^\s*public\s+static\s+String\s+(\w+)\s*;"                                # Java: the name of a text of the interface, public static String error_md5_title;
     r"|\b(?:class|interface|enum|trait|protocol|record|mixin)\s+([A-Za-z_]\w*)(?=\s*(?:[<({:\[]|extends\b|implements\b|with\b|on\b|private\b|protected\b|@\w|$))"      # interface PublicRsaJwk {
     r"|\bstruct\s+([A-Za-z_]\w*)(?=\s*(?:[<{:]|$))"
     # Scala and Kotlin: object Md5Util {. Not `case object` nor `data object`, the values of an enumeration
@@ -222,9 +233,9 @@ def mask_decl(code: str, ext: str = "", after: str = "", before: str = "") -> st
 
 
 # A variable named after the initials of its type (DisplayServerAndroid *dsa, des: DiskEncryptionSet) has nothing to do with the algorithm
-# In a minified file (lines of thousands of characters) a two-letter name is chance: DH=1,FH=2
+# In a minified file (lines of thousands of characters) a two-letter name is chance: DH=1,FH=2; or a register of SHA-512: this._ch,this._dh,this._eh
 MINIFIED = 1000
-SHORT = re.compile(r"(?<![A-Za-z0-9_])DH(?![A-Za-z0-9_])")
+SHORT = re.compile(r"(?<![A-Za-z0-9_])DH(?![A-Za-z0-9_])|(?<=\._)dh(?![A-Za-z0-9_])")
 INITIALS_OF = ("rsa", "dsa", "dss", "des", "ecc")
 INITIALS = re.compile(r"\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*){1,3})(?:<[^<>\n]*>)?\s*[*&]?\s*\b(rsa|dsa|dss|des|ecc)\b|\b(rsa|dsa|dss|des|ecc)\s*(?::=?|=)\s*[*&]?(?:new\s+)?(?:\w+\.)?([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*){1,3})\b")
 
@@ -275,12 +286,12 @@ CHOICE = re.compile(r"^(\s*name\s*:\s*)(?=[\"'`])")
 VALUE = re.compile(r"\s*value\s*:")
 # the name of a text of the interface: I18N_FORM_SMTP_AUTHENTICATION_CRAM_MD5
 # …R.string.md5_checksum (Android), LocaleKeys.md5, L10n.md5, context.l10n.md5, AppLocalizations.of(context)!.md5 (Flutter, iOS)
-TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])(?:I18N_\w+|(?:R|Res|MR)\.strings?\.\w+|LocaleKeys\.\w+|L10n(?:\.(?!of\b)\w+)+|l10n[!?]?\.\w+|(?:S|L10n|\w*Localizations)\.(?:of\([^()]*\)|current)[!?]?\.\w+)")
+TEXT_NAME = re.compile(r"(?<![A-Za-z0-9_])(?:I18N_\w+|(?:R|Res|MR)\.strings?\.\w+|LocaleKeys\.\w+|\w*Messages\.[a-z]\w*|L10n(?:\.(?!of\b)\w+)+|l10n[!?]?\.\w+|(?:S|L10n|\w*Localizations)\.(?:of\([^()]*\)|current)[!?]?\.\w+)")
 # …and what a widget of Flutter, Jetpack Compose or SwiftUI writes on the screen, or a program in its console: Text('SHA-1 hash'), println("MD5: " + md5)
 TEXT_EXT = {".dart", ".kt", ".swift", ".scala", ".groovy", ".java", ".cs"}
 SHOWN_TEXT = re.compile(r"(?<![A-Za-z0-9_])(?:(?:Selectable|AutoSize)?Text(?:Span)?\(\s*(?:text\s*[:=]\s*)?|(?:debugPrint|print(?:ln|Trace|Status|Warning|Error|Box)?|WriteLine)(?:\(|\s)\s*)$")
-# …and the help of a command: "Usage: hash <md5|sha1> <file>"
-HELP = re.compile(r"[\"'`](?:\\n|\s)*[Uu]sage\s*:")
+# …and the help of a command: "Usage: hash <md5|sha1> <file>", "  --alg <name>   Algorithm: RS256, RS384", what a function says of another one: "MD5_Init() failed", and a sentence, however short: "MD5 algorithm."
+HELP = re.compile(r"[\"'`](?:\\n|\s)*(?:[Uu]sage\s*:|--?[A-Za-z][\w-]*(?:[ =]?[<\[][^<>\[\]]*[>\]])?(?:\s{2,}|\\t)[\s\\t]*[A-Z(]|\w+\(\)\s*(?:->|[:=]\s*%|failed|error|returned)|[A-Z][^\"'`{}]*\s[a-z/-]+\.(?:\\n)*[\"'`]$)")
 TRANSLATES = re.compile(r"\.(?:tr|i18n|plural)\b")            # the function that translates comes after the string: 'keys.rsa'.tr()
 # the text between two tags, in a string that builds a page or in JSX: "<h3>RSA key</h3>". Not <option>RS256</option>, where it is the value
 _TAG = r"(?:h[1-6]|p|div|span|td|th|li|dt|dd|b|strong|i|em|u|small|a|button|label|legend|caption|title|summary|figcaption|code|pre|font|center)"
@@ -322,7 +333,7 @@ def mask_prose(code: str, ext: str = "") -> str:
 
 # A variable called sha1 on a line about commits holds a commit id (git cherry-pick $sha1, rel.Sha1 = commit.ID): not a use.
 # A call (sha1(…), Sha1::new) or an option (--object-format=sha1) still counts.
-GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b|(?-i:(?<=[a-z])Commits?(?![a-z])|\bcommit(?=[A-Z])|\boid\.(?:getName|name)\b)", re.IGNORECASE)
+GIT_LINE = re.compile(r"\bcommit(?:s|_?(?:id|sha|hash|oid))?\b|\brev-parse\b|\bcherry-pick\b|\bcommit_sha1\b|(?-i:(?<=[a-z])Commits?(?![a-z])|\bcommit(?=[A-Z])|\boid\.(?:getName|name)\b|\bgit_oid_\w+\()", re.IGNORECASE)
 GIT_ID = re.compile(r"(?<![A-Za-z0-9_=-])sha1(?![A-Za-z0-9_(]|::|\.\w+\()", re.IGNORECASE)
 
 
@@ -344,8 +355,15 @@ def mask_git(code: str) -> str:
 HASHED = re.compile(r"sha-1|sha1\s*\(|sha1(?:sum|::|\.(?!(?:startsWith|substr(?:ing)?|slice|take|trim|isEmpty|nonEmpty|length|equals|toString)\()\w+\()|[\"'`]sha1[\"'`]|\"\s+!?==?\s+sha1(?=\s*(?:\n|$))|sha-?256|md5|digest|hashlib|hmac|checksum|fingerprint", re.IGNORECASE)
 
 
+# …or when its type says it: git_oid sha1; or a second one next to it: hashcmp(const unsigned char *sha1, const unsigned char *sha2)
+OBJECT_ID = re.compile(r"\b(?:git_oid|(?:struct\s+)?object_id)\s*\*?\s*(?:\w+\s*,\s*)*sha1\b|\*\s*sha1\s*,[^;{}()]{0,40}\*\s*sha2\b")
+SHA1_NAME = r"(?<![\"'`])sha1(?!\()"
+
+
 def commit_names(text: str) -> list:
     """How the file writes the variable that holds a commit id: sha1, Sha1."""
+    if "sha1" in text and OBJECT_ID.search(text):
+        return [SHA1_NAME]
     if "sha1" not in text.lower() or not GIT_LINE.search(text) or HASHED.search(text):
         return []
     return sorted({m.group(0) for line in text.split("\n") if "sha1" in line.lower() and GIT_LINE.search(line) for m in GIT_ID.finditer(line)})
@@ -447,14 +465,19 @@ def iter_files(root, include_tests=False, include_vendored=False, all_folders=Fa
         kind = file_kind(rel)
         if (kind in EXTENSIONS or kind in NAMELESS) and not why_left_out(rel, include_tests, include_vendored):
             path = os.path.join(root, rel)
-            if kind in EXTENSIONS or kind_of(path) in EXTENSIONS:
+            if (kind in EXTENSIONS or kind_of(path) in EXTENSIONS) and _size(path) <= MAX_READ:
                 yield path
 
 
 def left_out(root, include_tests=False, include_vendored=False, all_folders=False):
-    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number, "folders": [names], "packages": [names]}."""
-    aside = {"folders": set(), "packages": set()}
-    n = Counter(why_left_out(rel, include_tests, include_vendored) for rel in _walk(root, all_folders, aside) if file_kind(rel) in EXTENSIONS)
+    """Files of a type the scanner reads that it left out on purpose: {"tests": number, "vendored": number, "translations": number, "folders": [names], "packages": [names], "large": [names]}."""
+    aside, n = {"folders": set(), "packages": set(), "large": set()}, Counter()
+    for rel in _walk(root, all_folders, aside):
+        if file_kind(rel) in EXTENSIONS:
+            why = why_left_out(rel, include_tests, include_vendored)
+            n[why] += 1
+            if not why and _size(os.path.join(root, rel)) > MAX_READ:
+                aside["large"].add(rel)
     return {**{k: n[k] for k in ("tests", "vendored", "translations") if n[k]}, **{k: sorted(v - {None}) for k, v in aside.items() if v - {None}}}
 
 
@@ -594,6 +617,7 @@ def _finding(rule_id, rel, lineno, raw_line):
             "snippet": raw_line.strip()[:160]}
 
 
+HALT = "__HALT_COMPILER"
 QT_TS = re.compile(r"\ufeff?\s*<(?:\?xml|!DOCTYPE TS)")
 # An inventory of cryptography is not a use of it: the JSON reports of an earlier `pqc scan`, `pqc tls` or `pqc diff` left in
 # the folder, a CycloneDX bill of materials
@@ -631,6 +655,9 @@ def _read(path, root, ignore):
     entries = ignore.at(rel)
     weight = read_weight(_size(path), ext, text)
 
+    if ext == ".php" and "\0" in text and HALT in text:          # what follows is data, the archive that a .phar carries
+        text = text[:text.index(HALT)]
+        lines = text.splitlines()
     if (ext == ".ts" and QT_TS.match(text)) or (ext == ".json" and INVENTORY.match(text)):          # a Qt translation file, in XML: not TypeScript
         return [], [], 0
     hits = python_hits(text, entries) if ext == ".py" else None
@@ -704,8 +731,8 @@ def code_lines(lines, ext):
             code = SHORT.sub("_", code)
         if names:
             code = names.sub("_", code)
-        if fish and FISH_NAME.search(code):
-            code += CIPHERS_HERE
+        if fish:
+            code = FISH_NAME.sub(r"\g<0>" + CIPHERS_HERE, code)
         yield lineno, in_context(code, about) if named else code
 
 

@@ -709,6 +709,7 @@ false alarm,kovidgoyal/calibre,src/unicode_names/names.h,13574,asym,"the name of
 false alarm,kovidgoyal/calibre,src/unicode_names/names.h,17537,asym,"the name of a letter, in the list of the characters of Unicode"
 false alarm,kovidgoyal/calibre,src/unicode_names/names.h,18535,asym,"the name of a letter, in the list of the characters of Unicode"
 false alarm,kovidgoyal/calibre,src/unicode_names/names.h,29520,BLOWFISH,"the name of a letter, in the list of the characters of Unicode"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/mssha1.py,307,SHA1,a variant of SHA-1 under another name (mssha1)
 missing,kovidgoyal/calibre,src/calibre/ebooks/lit/mssha1.py,313,SHA1,a variant of SHA-1 under another name (mssha1)
 missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,719,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,720,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
@@ -722,16 +723,29 @@ missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,651,DES,"calls to a 
 missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,682,SHA1,a variant of SHA-1 under another name (mssha1)
 missing,kovidgoyal/calibre,src/calibre/srv/auth.py,389,MD5,"the algorithm of a header written in a format string (algorithm=""MD5"")"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/d3des.h,68,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,394,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,396,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,448,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,472,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,481,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,531,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,533,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,535,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,611,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,620,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,14,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,25,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,30,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,34,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,50,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,63,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,64,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,70,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,71,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,72,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,83,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,84,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,85,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
 false alarm,libgit2/libgit2,deps/ntlmclient/crypt_mbedtls.c,79,DES,a log message or a help text
 false alarm,libgit2/libgit2,deps/ntlmclient/crypt_openssl.c,17,MD4,an import or a dependency name
 false alarm,libgit2/libgit2,deps/ntlmclient/crypt_openssl.h,23,DES,the name of a function or of a type where it is defined
@@ -936,6 +950,8 @@ false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1603,asym,EC is an err
 false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1640,asym,EC is an error code here
 false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1646,asym,EC is an error code here
 false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1671,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/murmur/Meta.cpp,28,asym,an import or a dependency name
+false alarm,mumble-voip/mumble,src/murmur/Server.h,45,asym,an import or a dependency name
 missing,mumble-voip/mumble,scripts/generate-ffdhe.py,459,asym,the header of a file of Diffie-Hellman parameters (BEGIN DH PARAMETERS)
 missing,mumble-voip/mumble,src/crypto/CryptStateOCB2.h,14,AES128,the size of an AES key given in bits (AES_KEY_SIZE_BITS 128)
 missing,mumble-voip/mumble,src/murmur/Cert.cpp,77,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)

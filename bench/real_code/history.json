@@ -153,8 +153,8 @@
   "recall_estimated": 0.963,
   "precision_weighted": 0.865,
   "scanner": "ff49b3e",
-  "recall_second_look": 0.953,
-  "second_look": {"date": "2026-12-29", "lines": 3265, "found": 3111, "files": 457, "files_found": 448},
-  "all_findings": {"right": 3111, "wrong": 795}
+  "recall_second_look": 0.949,
+  "second_look": {"date": "2026-12-29", "lines": 3277, "found": 3109, "files": 457, "files_found": 448},
+  "all_findings": {"right": 3109, "wrong": 797}
  }
 ]

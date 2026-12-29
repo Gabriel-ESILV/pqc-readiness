@@ -38,7 +38,7 @@ The rules of commit `2a618f5`, before any change, recognised **62 %** of them.
 | AWS KMS | 26 | 81 % |
 | OpenSSH 10.6 | 33 | 100 % |
 
-The rules were then extended with this list in hand: they know all of it but one name (`ERR_load_EC_strings`). That second figure measures nothing, the tests only
+The rules were then extended with this list in hand: they know all of it but two names, `ERR_load_EC_strings` and, since round 9 on real projects, `kCCBlockSizeAES128`, the size of a block of AES, the same for any key. That second figure measures nothing, the tests only
 keep it from falling (`floor.json`).
 
 On the 104 projects of `bench/real_code` the new names add about 2,000 findings to 23,000. They were read by sampling every project; the handful that were wrong

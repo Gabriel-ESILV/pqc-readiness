@@ -6,7 +6,7 @@
  "PKCS#11": 1.0,
  "TPM 2.0 TSS": 1.0,
  "Windows CNG and CryptoAPI": 1.0,
- "Apple CommonCrypto": 1.0,
+ "Apple CommonCrypto": 0.95,
  "Apple Security": 1.0,
  "Java": 1.0,
  "Bouncy Castle": 1.0,

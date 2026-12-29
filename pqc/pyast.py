@@ -54,7 +54,10 @@ XML_ALG = re.compile(r"https?://www\.w3\.org/\d{4}/(?:\d\d/)?xml(?:dsig|enc)[\w-
 COMMAND = re.compile(r"\b(?:openssl|gpg2?|ssh-keygen|keytool|certtool|certutil|md5sum|sha1sum)\s+-?-?\w")
 FORBIDDEN = re.compile(FORBIDDEN)
 WORD = re.compile(r"(?:(?<=\s)|^)[a-z]+(?=\s|$|[.,;:!?])")          # five plain words: a sentence about the command, not the command
-PEM_KEY = re.compile(r"-----BEGIN (?:RSA|EC|DSA) PRIVATE KEY-----")
+PEM_KEY = re.compile(r"-----BEGIN (?:(?:RSA|EC|DSA) PRIVATE KEY|(?:X9\.42 )?DH PARAMETERS)-----")
+PEM_KIND = re.compile(r"(?:RSA|EC|DSA) (?:PRIVATE|PUBLIC) KEY|(?:EC|DSA|(?:X9\.42 )?DH) PARAMETERS")          # what a header names: pem(der, kind='DH PARAMETERS')
+# the algorithm of a header, among other words: 'Digest realm="…", algorithm="MD5"'
+HEADER_ALG = re.compile(r"(?<![\w-])alg(?:orithm)?=[\"']?[A-Za-z][\w-]*")
 
 
 def _dotted(node):
@@ -128,6 +131,8 @@ def python_hits(source: str, entries=()):
         elif isinstance(node, ast.ImportFrom) and node.module:
             for a in node.names:
                 aliases[a.asname or a.name] = f"{node.module}.{a.name}"
+        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Call) and (_dotted(node.value.func) or "").split(".")[-1] in ("NewType", "TypeVar"):
+            docs.update(map(id, [*node.targets, *node.value.args[:1]]))          # DHParams = NewType("DHParams", bytes): the name of a type where it is defined
 
     ruled_out = _ruled_out(tree) if FORBIDDEN.search(source) else ()
 
@@ -173,7 +178,7 @@ def python_hits(source: str, entries=()):
                     for kw in node.keywords:
                         if kw.arg == "bit_length" and isinstance(kw.value, ast.Constant) and kw.value.value == 128:
                             tell(full, node.lineno, lambda s: ["AES128"] if _matches(s, "AESGCM.generate_key") else [])
-        elif isinstance(node, (ast.Attribute, ast.Name)):
+        elif isinstance(node, (ast.Attribute, ast.Name)) and id(node) not in docs:
             # names as written in the code (paramiko.RSAKey, ossl.TYPE_RSA, a variable called md5),
             # not their resolved import path; imports never reach this point
             name = _dotted(node)
@@ -185,7 +190,9 @@ def python_hits(source: str, entries=()):
             tell_name(node.arg, node.lineno)
         elif isinstance(node, ast.keyword) and node.arg:
             tell_name(node.arg, node.lineno)              # Attachment(md5=tag): the field of a call is a name chosen for the algorithm too
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
+        elif isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)) and id(node) not in docs:
+            if isinstance(node.value, bytes):        # b"ssh-rsa", b"""-----BEGIN RSA PRIVATE KEY-----…"""
+                node.value = node.value.decode("latin-1")
             m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
             if m:
                 tell(m.group(0), node.lineno + node.value.count("\n", 0, m.start()))
@@ -200,7 +207,9 @@ def python_hits(source: str, entries=()):
             elif node.value and not any(c.isspace() for c in node.value) and len(node.value) <= 300 and not SOURCE_NAME.fullmatch(node.value) \
                     and (not route_like(node.value) or XML_ALG.match(node.value)):
                 tell(allowed(node.value), node.lineno)
-            elif len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5:
+            elif PEM_KIND.fullmatch(node.value) or (len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5):
                 tell(node.value, node.lineno)
+            elif m := HEADER_ALG.search(node.value):
+                tell(m.group(0), node.lineno)
     said = {(family(rule_id), lineno) for rule_id, lineno, _ in hits}
     return hits + [h for h in waiting if (family(h[0]), h[1]) not in said]

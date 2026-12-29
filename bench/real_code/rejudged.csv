@@ -18,3 +18,4 @@ round,repo,file,line,family,verdict,why
 5,1Panel-dev/1Panel,frontend/src/views/website/website/batch-op/https.vue,42,DES,no,"a cipher list that rules it out (!DES, !MD5)"
 5,1Panel-dev/1Panel,frontend/src/views/website/website/batch-op/https.vue,42,MD5,no,"a cipher list that rules it out (!DES, !MD5)"
 5,1Panel-dev/1Panel,frontend/src/views/website/website/config/basic/https/index.vue,88,MD5,no,"a cipher list that rules it out (!DES, !MD5)"
+2,phpmyadmin/phpmyadmin,libraries/classes/Types.php,554,MD5,no,"a word of a language, in the list of its keywords or functions"

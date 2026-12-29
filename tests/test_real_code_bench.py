@@ -79,10 +79,10 @@ def test_every_verdict_is_complete():
 
 
 def test_a_line_judged_again_was_judged_otherwise():
-    """The rule of 24 December 2026: what a list rules out is not a use. The verdicts published before stay as they were."""
+    """The rule of 24 December 2026: what a list rules out is not a use; and that of round 9: nor is md5 among all the functions of SQL. The verdicts published before stay as they were."""
     before = {(r["repo"], r["file"], r["line"], r["family"]): (r["round"], r["verdict"]) for r in real.verdicts()}
     rows = real._table("rejudged.csv")
-    assert len(rows) == len(real.rejudged()) == 19
+    assert len(rows) == len(real.rejudged()) == 20
     for r in rows:
         assert before[r["repo"], r["file"], r["line"], r["family"]] == (r["round"], "use") and r["verdict"] == "no" and r["why"], r
 

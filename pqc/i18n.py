@@ -77,6 +77,8 @@ MSG = {
     "md_left_vendored_1": {"en": "{n} file of copied third-party code (`--include-vendored` reads it)", "fr": "{n} fichier de code tiers recopié (`--include-vendored` le lit)"},
     "md_left_translations": {"en": "{n} translation files", "fr": "{n} fichiers de traduction"},
     "md_left_translations_1": {"en": "{n} translation file", "fr": "{n} fichier de traduction"},
+    "md_left_large": {"en": "{n} files of more than 20 MB, data or generated ({x})", "fr": "{n} fichiers de plus de 20 Mo, des données ou du code généré ({x})"},
+    "md_left_large_1": {"en": "{n} file of more than 20 MB, data or generated ({x})", "fr": "{n} fichier de plus de 20 Mo, des données ou du code généré ({x})"},
     "md_left_folders": {"en": "{n} folders set aside by `.gitignore` or by their name ({x}; `--all-folders` reads them)", "fr": "{n} dossiers écartés par `.gitignore` ou par leur nom ({x} ; `--all-folders` les lit)"},
     "md_left_folders_1": {"en": "{n} folder set aside by `.gitignore` or by its name ({x}; `--all-folders` reads it)", "fr": "{n} dossier écarté par `.gitignore` ou par son nom ({x} ; `--all-folders` le lit)"},
     "md_left_packages": {"en": "{n} folders of installed packages, going by their name ({x}; to be scanned on their own if they hold your code)",

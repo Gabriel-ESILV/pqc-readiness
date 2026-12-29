@@ -36,8 +36,8 @@
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
   const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), PROP_LABEL = new RegExp(RE.PROP_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), COUNTRY = new RegExp(RE.COUNTRY), SYMMETRIC_BOX = new RegExp(RE.SYMMETRIC_BOX);
   const SUBJECTS = R.subjects.map((s) => ({ ...s, name: new RegExp(s.name), about: new RegExp(s.about), unless: s.unless ? new RegExp(s.unless) : null }));
-  const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g");
-  const FISH_NAME = new RegExp(RE.FISH_NAME), CIPHERS = new RegExp(RE.CIPHERS), CIPHERS_HERE = "␞";
+  const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g"), HASH_NAME = new RegExp(RE.HASH_NAME, "y"), BEFORE = R.functionsBefore.map((x) => new RegExp(x)), AFTER = R.functionsAfter.map((x) => new RegExp(x, "y")), OBJECT_ID = new RegExp(RE.OBJECT_ID);
+  const FISH_NAME = new RegExp(RE.FISH_NAME, "g"), CIPHERS = new RegExp(RE.CIPHERS), CIPHERS_HERE = "␞";
   const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
   const start = (k) => new RegExp(`^(?:${MK[k]})`), full = (k) => new RegExp(`^(?:${MK[k]})$`);
   const BOUND = start("BOUND"), SHOWN = full("SHOWN"), FOR_THE_PAGE = full("FOR_THE_PAGE"), LABEL_IS_VALUE = full("LABEL_IS_VALUE");
@@ -258,8 +258,8 @@
   const depth = (code) => code.split("{").length - code.split("}").length;
   const hasSha1 = (code) => code.toLowerCase().includes("sha1");
   const maskGit = (code) => (hasSha1(code) && GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
-  /** commit_names(): how a file writes the variable that holds a commit id, when nothing in it computes a hash or checks a file. */
-  const commitNames = (text) => (!hasSha1(text) || !GIT_LINE.test(text) || HASHED.test(text) ? []
+  /** commit_names(): how a file writes the variable that holds a commit id, when its type says it or when nothing in the file computes a hash or checks another. */
+  const commitNames = (text) => (text.includes("sha1") && OBJECT_ID.test(text) ? [R.sha1Name] : !hasSha1(text) || !GIT_LINE.test(text) || HASHED.test(text) ? []
     : [...new Set(text.split("\n").filter((l) => hasSha1(l) && GIT_LINE.test(l)).flatMap((l) => [...l.matchAll(GIT_ID)].map((m) => m[0])))].sort());
   const maskCommit = (code) => (hasSha1(code) && (GIT_COMMAND.test(code) || GIT_LINE.test(code)) ? code.replace(GIT_VAR, "_") : code);
   function maskDecl(code, ext, after, before) {
@@ -285,8 +285,32 @@
   }
   /** allowed() of pqc/rules.py: without the version numbers, the tools and the country named like an algorithm, the signature of a JAR, the names of keys written for people and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
   const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(REGISTERS, "_").replace(PACKAGING, "_").replace(KEY_TITLE, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
-  /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
-  const withoutLists = (text) => (hasOne(text.toLowerCase(), R.listWords) ? text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); }) : text);
+  /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows), and without md5 or sha1 among the functions of SQL. */
+  const withoutLists = (text) => {
+    const low = text.toLowerCase();
+    if (hasOne(low, R.listWords) && text.length <= R.dense * text.split("\n").length) text = text.replace(LISTED, (m, a, b) => { const head = a || b; return head + "\n".repeat(m.slice(head.length).split("\n").length - 1); });
+    return low.includes("md5") || low.includes("sha") ? withoutFunctions(text) : text;
+  };
+  /** Where each of these words is, and where it ends. */
+  const places = (low, words) => {
+    const out = [];
+    for (const w of words) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) out.push([i, i + w.length]);
+    return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  };
+  /** without_functions(): the same text without md5 nor sha1 among the functions of a language, three others next to them at least. */
+  function withoutFunctions(text) {
+    const low = text.toLowerCase();
+    let out = "", last = 0;
+    if (low.length !== text.length || !hasOne(low, R.functionWords)) return text;
+    for (const [i] of places(low, ["md5", "sha"])) {
+      HASH_NAME.lastIndex = i;
+      const m = HASH_NAME.exec(text);
+      if (!m || i < last) continue;
+      const end = i + m[0].length, before = text.slice(Math.max(0, i - 150), i), most = (list, test) => list.reduce((n, rx, k) => (test(rx) ? k + 1 : n), 0);
+      if (most(BEFORE, (rx) => rx.test(before)) + most(AFTER, (rx) => { rx.lastIndex = end; return rx.test(text); }) > 2) { out += text.slice(last, i) + "_"; last = end; }
+    }
+    return out + text.slice(last);
+  }
   /** subjects() and in_context(): what a file is about, and the line with the marks of the subjects that give their meaning to its names ("EC", dh, DSS, pss, desKey). */
   const subjects = (text, low) => {
     const about = {};
@@ -317,7 +341,19 @@
   const splitLines = (t) => { const L = t.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/); if (L.length && L[L.length - 1] === "") L.pop(); return L; };
 
   /** The rules a piece of code sets off: matching() of pqc/rules.py. */
-  const rulesOf = (code) => { const low = code.toLowerCase(); return RULES.filter((r) => hasOne(low, r.least) && r.rx.test(code)); };
+  const rulesOf = (code) => { const low = code.toLowerCase(), found = code.length > R.long[0] && low.length === code.length ? (r) => near(code, low, r) : (r) => r.rx.test(code); return RULES.filter((r) => hasOne(low, r.least) && found(r)); };
+  /** _near(): on a very long line, a rule is only tried around its literal parts. */
+  function near(code, low, r) {
+    const [, around] = R.long;
+    let start = 0, stop = -1;
+    // 60 more characters before, for what the rule wants to see there
+    const hit = () => { const from = Math.max(0, start - 60), rx = new RegExp(r.rx.source, "g"); rx.lastIndex = start - from; return rx.test(code.slice(from, stop)); };
+    for (const [a, b] of places(low, r.least)) {
+      if (a - around > stop) { if (stop >= 0 && hit()) return true; start = Math.max(0, a - around); }
+      stop = Math.max(stop, b + around);
+    }
+    return stop >= 0 && hit();
+  }
 
   /** The lines of a file that set off a rule, before what the project ignores: [{ line, raw, code, rules }]. */
   function readLines(lines, ext) {
@@ -332,7 +368,7 @@
     if (["rc4", "md4", "md5"].some((n) => needles.includes(n))) short.push(...numbered(text));
     if (needles.includes("sha")) short.push(...commitNames(text));
     const cipher = needles.some((n) => FISH.includes(n)), fish = cipher && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
-    const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
+    const quoted = cipher && !fish && text.search(FISH_NAME) >= 0 && CIPHERS.test(text);
     const initial = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`).source : "";
     const hidden = [initial, fish, SYMMETRIC_BOX.test(text) ? RE.SEALED_BOX : ""].filter(Boolean), names = hidden.length ? new RegExp(hidden.join("|"), "g") : null;
     const start = ext === ".dart" ? DART_IMPORT : BRACE_IMPORT.has(ext) || ext === ".go" ? IMPORT_START : null, [opens, closes] = ext === ".ps1" ? ["<#", "#>"] : ["/*", "*/"];
@@ -362,7 +398,7 @@
       code = maskGit(maskDecl(maskProse(maskUrl(maskCommit(code)), ext), ext, after, lines[k - 1] ?? ""));
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
-      if (quoted && FISH_NAME.test(code)) code += CIPHERS_HERE;
+      if (quoted) code = code.replace(FISH_NAME, "$&" + CIPHERS_HERE);
       if (named) code = inContext(code, about);
       const rules = rulesOf(code);
       if (rules.length) found.push({ line: k + 1, raw: shown[k], code, rules });
@@ -392,6 +428,7 @@
   /** The lines of one file's text that set off a rule; `name` picks the comment syntax ("app.js", "Dockerfile", "sshd_config"). */
   function readText(text, name, ext = fileKind(name)) {
     if (text.startsWith("\ufeff")) text = text.slice(1);
+    if (ext === ".php" && text.includes("\0") && text.includes(R.halt)) text = text.slice(0, text.indexOf(R.halt));        // what follows is data, the archive that a .phar carries
     if (notCode(text, ext)) return [];
     return readLines(splitLines(text), ext);
   }

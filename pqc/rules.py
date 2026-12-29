@@ -54,11 +54,11 @@ CURVES_HERE, DH_HERE, DSS_HERE, PSS_HERE, DES_HERE, BF_HERE = "␟", "␝", "␜
 ELSEWHERE = r"(?![^\n]*(?:ML[-_]?KEM|Kyber))(?!(?:\s*:|[\[{(]|\s*:?[:=](?!\s*range\s)[\s&*\w.\[\]]*[\[{(])\s*[␙-␟]*$)"
 EC_NAMES = (r"\"(?:EC|ec|crv|OKP)\"|'(?:EC|ec|crv|OKP)'|(?<![A-Za-z0-9_])(?:crv|OKP|SM2|ecc)(?![A-Za-z0-9])|(?<![A-Za-z0-9_\"'])CRV(?![A-Za-z0-9\"'])|\"sm2\"|'sm2'|[gs]etCrv(?![a-z])|OKP(?=Public|Private)|Okp(?=[A-Z])|(?<![A-Za-z0-9_])okp(?![a-z0-9_])"     # a key type, the members of a web key
             r"|(?<=[A-Za-z]\.)EC(?![A-Za-z0-9_])|(?<=::)E[Cc](?![A-Za-z0-9])|(?<![A-Za-z0-9_$\"'./-])EC(?=\s*(?:=(?!=)|:(?!:)))"      # KeyAlgorithm.EC, AsymmetricPublicKey::Ec, EC = 2
-            r"|(?<=[A-Z]_)EC(?![A-Za-z0-9])|(?<![A-Za-z0-9])EC_(?!NOT|EXIST|INVALID|MISSING|UNKNOWN|ERR|FAIL)(?=[A-Z])"            # ENGINE_METHOD_EC, EC_OID
-            r"|(?<=[a-z]_)ecc?(?![A-Za-z0-9])|(?<![A-Za-z0-9])ec_(?=[A-Za-z])|(?<![A-Za-z0-9])ec(?=Jw[ak]|Param|Coordinate|Point|Sign|Verif|Spec|Pub|Priv|Curve|Key|Gen(?![a-z])|Generat|Recover|MinBits|In(?:Nist|Sec)|Adaptor|Partial|Pkcs8|Spki)|(?<=\.)ec(?=\()"
+            r"|(?<=[A-Z]_)EC(?![A-Za-z0-9]|_(?:OK|SUCCESS)|_[A-Z_]{0,40}(?:ERR|FAIL|INVALID|UNKNOWN|MISSING|TIMEOUT|UNSUPPORTED|DENIED|NOT_|NO_|TOO_|WRONG))|(?<=[A-Z]_)ECC(?![A-Za-z0-9])|(?<![A-Za-z0-9])EC_(?!NOT|EXIST|INVALID|MISSING|UNKNOWN|ERR|FAIL)(?=[A-Z])"            # ENGINE_METHOD_EC, HAVE_ECC, EC_OID; not MUMBLE_EC_INVALID_SAMPLE, an error code
+            r"|(?<=[a-z]_)ecc?(?![A-Za-z0-9])|(?<![A-Za-z0-9])ec_(?=[A-Za-z])|(?<![A-Za-z0-9])ec(?=Jw[ak]|Param|Coordinate|Point|Sign|Verif|Spec|Pub|Priv|Curve|Key|Gen(?![a-z])|Generat|Recover|MinBits|In(?:Nist|Sec)|Adaptor|Partial|Pkcs8|Spki)|(?<=\.)ec(?=\()|(?<=[.>])ec(?=(?:\.|->)(?:curve|group|key|nid|pub|priv|point))"
             r"|(?<![A-Za-z0-9_])Ec(?=\s*[{(])|(?<=[a-z])ECC(?![A-Za-z0-9])|(?<=[a-z])Ec(?=Der(?![a-z])|Pem)|(?<=[\"'])EC(?=%d)|(?:[Cc]urrent|Bits|Public|Private|Jwk|JWK|Key|Type|Curve|Alg|Algorithm|Size|Exchange|Sig|[Gg]enerate|[Ss]ign|[Vv]erify|[Ii]s)E[Cc](?![A-Za-z0-9+/])"      # _sign_ec, ec_attributes, ecSpec, minBitsEC, JwkPublicEc
             r"|(?<![A-Za-z])curve_(?:name|id|nid|oid|type|size|bits|param)s?(?![a-z])|(?<![A-Za-z])[Cc]urve(?:Name|I[Dd]|N[Ii][Dd]|O[Ii][Dd]|Type|Size|Bits|Param)s?(?![a-z])" + ELSEWHERE + r"|[Gg]etCurves(?![a-z])|get_curves(?![a-z])"
-            r"|(?:[Uu]nc|[Cc])ompressed(?:_p|P)oint(?![a-z])")
+            r"|(?:[Uu]nc|[Cc])ompressed(?:_p|P)oint(?![a-z])|(?<=\.)curve\.name(?![A-Za-z0-9_])")          # pyca's key.curve.name
 # …the variable that holds a key, unless the file has another `ec`: the context of a computation in Scala, an error or exit code
 EC_ALONE = r"(?<![A-Za-z0-9_$.'\"/-])(?<![0-9a-f] )ec(?![A-Za-z0-9_'\"/-])"
 DH_NAMES = (r"(?<![A-Za-z0-9_%])[ae]?dh(?![A-Za-z0-9_])|(?<![A-Za-z0-9%])a?dh_(?!_)|(?<![A-Za-z0-9])dh(?=[A-Z][a-z])|(?<=[a-z])DH(?=Nonce)|(?<![A-Za-z0-9])ADH(?![A-Za-z0-9])|(?<![A-Za-z0-9])Dh(?![a-z0-9À-ɏ])|\"(?:DH|DHE|EDH)\"|'(?:DH|DHE|EDH)'|(?<![A-Za-z0-9+/])DH[dr](?![A-Za-z0-9+/])|(?<![A-Za-z0-9_])SRP(?![A-Za-z0-9_])")
@@ -87,7 +87,7 @@ RULES = [
        # OAEP, PSS with a verb or a salt, and the names of certificates: rsaesOaep, rsassaPss, id-rsassa-pkcs1-v1_5-with-sha3-256
        r"|(?<![A-Za-z])(?:OAEP|[Oo]aep)(?![a-z])|(?<=[a-z])O(?:AEP|aep)(?![a-z])|(?:sign|verify)_pss(?![a-z])|(?<![A-Za-z0-9])pss_salt|(?<![A-Za-z0-9])Pss(?=::)|(?<![A-Za-z])rsa(?:(?:es|ssa)(?![a-z])|(?=OAEP|PSS))|(?<=[a-z])[RP]S(?:256|384|512)(?![A-Za-z0-9])"
        # JSEncrypt, a browser library that does RSA only; PKCS in the settings of Windows' TLS
-       r"|JSEncrypt|KeyExchangeAlgorithms[\\/]+PKCS(?![A-Za-z0-9])"
+       r"|JSEncrypt|KeyExchangeAlgorithms[\\/]+PKCS(?![A-Za-z0-9])|(?-i:(?<![A-Za-z0-9])PKCS1(?=_?(?:PRIVATE|PUBLIC|Private|Public)_?(?:KEY|Key)))"          # PKCS1_PRIVATE_KEY_HEADER
        # the keys of node-forge's pki are RSA keys: forge.pki.privateKeyFromPem()
        r"|(?<![A-Za-z0-9_])pki\.(?:private|public)Key(?=From|To|Info))|(?<![A-Za-z0-9])(?:public|private)_(?:en|de)crypt(?![A-Za-z0-9])"
        # the names of pointycastle (Dart) and Bouncy Castle: Signer('SHA-256/PSS')
@@ -114,12 +114,13 @@ RULES = [
        r"|(?<![A-Za-z0-9])p256_?dh(?![a-z])|(?-i:(?<!GCM\.)(?<!Poly\.)(?<![A-Za-z])(?:[Ss]ealed[-_]?[Bb]ox|SEALED_?BOX)(?![a-z])|(?<![A-Za-z])(?:ge_|sc_)?scalarmult(?![a-z])|Scalar(?:Base)?Mult(?:Base)?(?![a-z]))"
        r"|(?:montgomery|edwards)_?point(?![a-z])|edwards_to_montgomery"
        # sodium_compat, the PHP version of libsodium, and the keys of WireGuard, always on Curve25519
-       r"|(?-i:Sodium_Crypto(?:32)?::(?:box|kx)(?![a-z])|(?<=::)box_(?:seal|open|keypair|seed_keypair|publickey|secretkey|beforenm|afternm)|WG(?:PEER|DEVICE)_A_P(?:UBLIC|RIVATE)_KEY|(?i:p(?:ublic|rivate)_key)[^\n]{0,40}WG_KEY_LEN|wireguard_(?:private|public)_key|wgtypes\.)"
+       r"|(?-i:Sodium_Crypto(?:32)?::(?:box|kx)(?![a-z])|(?<=::)box_(?:seal|open|keypair|seed_keypair|publickey|secretkey|beforenm|afternm)|WG(?:PEER|DEVICE)_A_P(?:UBLIC|RIVATE)_KEY|(?i:p(?:ublic|rivate)_key)[^\n]{0,40}WG_KEY_LEN|wgtypes\.|(?<![A-Za-z0-9])(?:wg|Wg|WG)_?(?:[Pp]rivate|[Pp]ublic|PRIVATE|PUBLIC)_?(?:[Kk]ey|KEY)(?![a-z])|(?<![\w-])wg (?:gen|pub)key(?![a-z]))"
+       r"|(?<![a-z])wireguard[-_.]?(?:(?:private|public)[-_]?key|(?:gen|pub)key)(?![a-z])|(?<![A-Za-z0-9])cv25519(?![0-9])"          # GnuPG's name of the curve
        # the curves that a TLS server offers. Not a list that opens there, whose values are on the next lines, nor the name of a hybrid: ecdhCurve: 'X25519MLKEM768'
        r"|(?:(?<![a-z])ecdhcurve|(?-i:ECDHCurve)|curve_?preferences?|tls\.curveids?|(?<![a-z])(?:ssl|tls)_(?:[a-z0-9]{1,8}_){0,3}curves|curves_list)(?![a-z])" + ELSEWHERE),
     _r("DH", "Diffie-Hellman", CRITICAL, SHOR,
        ("Replace with ML-KEM-768 in hybrid mode.", "Remplacer par ML-KEM-768 en mode hybride."),
-       r"(?<![A-Za-z0-9])Diffie.?Hell?man|(?-i:(?<=[a-z])DiffieHellman|(?<![A-Za-z0-9À-ɏ])(?!(?<=[\"'])(?:DHE|EDH)[\"'])(?:[ak]?(?:DHE|EDH)|[ak]DH[dr]?)(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])A?DH[-_](?:anon|RSA|DSS|AES|DES)|(?<![A-Za-z0-9À-ɏ])DH(?:Gen)?(?:Parameter|Public|Private))"
+       r"(?<![A-Za-z0-9])Diffie.?Hell?man|(?-i:(?<=[a-z])DiffieHellman|(?<=[A-Z])DIFFIEHELLMAN|(?<![A-Za-z0-9À-ɏ])(?!(?<=[\"'])(?:DHE|EDH)[\"'])(?:[ak]?(?:DHE|EDH)|[ak]DH[dr]?)(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])A?DH[-_](?:anon|RSA|DSS|AES|DES)|(?<![A-Za-z0-9À-ɏ])DH(?:Gen)?(?:Parameter|Public|Private))"
        r"|(?<![A-Za-z0-9À-ɏ])(?:dhe|edh)[-_](?:rsa|dss)|(?<![A-Za-z0-9])DHKEM|(?<![A-Za-z0-9])ffdhe(?:2048|3072|4096|6144|8192)(?![0-9])|createDiffieHellman|KeyAgreement\.getInstance\(\"DH"
        r"|(?<![A-Za-z0-9À-ɏ])dh(?:[-_]?param|xparam|\.(?:generate_parameters|generateKeys|computeSecret|getPublicKey|getPrime))|generateKeyPair(?:Sync)?\(\s*[\"']dh[\"']"
        r"|(?-i:PKey::DH\b)|generate_(?:key|parameters)\(\s*[\"']DH[\"']"   # Ruby: OpenSSL::PKey::DH.new, OpenSSL::PKey.generate_parameters("DH")
@@ -135,9 +136,11 @@ RULES = [
        # ElGamal, MQV, Cramer-Shoup and the keys agreed from a password (SRP, J-PAKE, SPAKE2): the same discrete logarithm
        r"|(?-i:El_?[Gg]amal|ELGAMAL|(?<=[_.:])elgamal|elgamal(?=[_.:(A-Z])|(?<![A-Za-z0-9])MQV(?=[A-Z][a-z]|[_<])|(?<=[_:])MQV(?![A-Za-z])|(?<![A-Za-z0-9])(?:EC)?F?HMQV(?![a-z])|CramerShoup"
        r"|(?<![A-Za-z0-9])DL_(?:Group|Keys|PrivateKey|PublicKey)(?![a-z])|(?<![A-Za-z0-9])(?:EC)?J-?PAKE|SPAKE2(?![a-z])|(?<![A-Za-z])SPAKE(?![A-Za-z])|(?<![A-Za-z])spake(?=[_2\"'])|(?<=pa_)spake|Spake(?=[MN][A-Z])|mqvSinglePass"
-       r"|TLS(?:AUTH)?[-_]SRP(?![A-Za-z0-9])|(?<![A-Za-z0-9])SRP[-_](?:SHA|RSA|DSS|6a?)(?![A-Za-z0-9])|(?<![A-Za-z0-9])[ak]SRP(?![A-Za-z0-9])|(?:KeyExchange|Authentication)\.SRP|(?:USER|DEVICE|PASSWORD|AUTH_WITH)_SRP(?![A-Za-z0-9])|(?:[Ww]ith|[Pp]assword|[Uu]ser|[Dd]evice)Srp(?![a-z])|(?<![A-Za-z0-9])SRP6a?(?=[A-Z][a-z])|(?<![A-Za-z0-9])SRP_[AB](?![A-Za-z0-9])|(?<![A-Za-z0-9])srp_(?=user|pass|client|server|verif|init|helper|error|device|util|salt|group|proof|session|auth|key)"
+       r"|TLS(?:AUTH)?[-_]SRP(?![A-Za-z0-9])|(?<![A-Za-z0-9])SRP[-_](?:SHA|RSA|DSS|6a?)(?![A-Za-z0-9])|(?<![A-Za-z0-9])[ak]SRP(?![A-Za-z0-9])|(?:KeyExchange|Authentication)\.SRP|(?:USER|DEVICE|PASSWORD|AUTH_WITH)_SRP(?![A-Za-z0-9])|(?:[Ww]ith|[Pp]assword|[Uu]ser|[Dd]evice)Srp(?![a-z])|(?<![A-Za-z0-9])SRP6a?(?=[A-Z][a-z])|(?<![A-Za-z0-9])SRP_[AB](?![A-Za-z0-9])|(?<![A-Za-z0-9])srp_(?=user|pass|client|server|verif|init|helper|error|device|util|salt|group|proof|session|auth|key|v(?:base|file)|unknown|cb(?![a-z])|ctx|method)"
        # SrpClient, newSRPClient, srpInitResponse, user_id_for_srp (SRP_POLICY is Windows', srpms are packages, Srp a month in Croatian)
        r"|(?<![A-Za-z0-9])(?:S(?:rp|RP6?)|srp)(?=[A-Z][a-z]{2})|(?<![A-Za-z0-9])srp(?=[NG](?![a-z])|_[abAB](?![A-Za-z0-9_]))|(?<=[a-z])Srp(?=Auth)|(?<=[a-z]{2})S(?:rp|RP)(?=[A-Z][a-z]{2}|[AB](?![A-Za-z])|(?![A-Za-z0-9+/=]))|(?<=for_)srp(?![a-z])|(?<=(?:FOR|OUT)_)SRP(?![A-Z])|(?<=NO_)SRP(?=_AUTH)|(?<=SSL_)SRP_"
+       # SRP in the interface of OpenSSL and in the options of a build: SRP_VBASE_new, SSL_CTRL_SET_TLS_EXT_SRP_USERNAME_CB, HAVE_SRP, OPENSSL_NO_SRP. Not USE_SRP: Unity's Scriptable Render Pipeline
+       r"|(?<![A-Za-z0-9])SRP_(?=VBASE|user_pwd|NO_ERROR|USER(?:NAME|INFO)?(?![A-Za-z])|gN|Calc|Verify|create_verifier|get_default)|(?:(?<=HAVE_)|(?<=SSL_NO_))SRP(?![A-Za-z0-9])"
        # ElGamal in OpenPGP, dhpkey, dh2048_p, a server's minDHSize, SSH's KeyExchangeDhReply, and `dh` in a file that speaks of Diffie-Hellman
        r"|(?<=PUB_)ELG(?![A-Za-z])|(?<=(?:pub|sec)\.)elg(?![a-z])|(?<![A-Za-z0-9])dh(?:pkey|file|gex|pubkey|privkey)(?![a-z])|(?<![A-Za-z0-9])dh(?:768|1024|1536|2048|3072|4096|8192)(?![0-9])"
        r"|(?<![A-Z0-9])DHEPSK|KEX_?DH(?![A-Za-z])|(?<=PARAM_)FFC_|(?<=[a-z])DH(?=Size|Key|Param|Group|Prime|Exchange|Public|Private|Secret)|(?<=[a-z]{2})Dh(?=[A-Z][a-z]{2})|(?:" + DH_NAMES + r")(?=[^\n]*␝))"
@@ -215,9 +218,9 @@ RULES = [
     # --- Weak hashes / symmetric
     _r("MD5", "MD5", HIGH, CLASSIC, ("SHA-256 at least, SHA3-256 / SHA-384 advised.", "SHA-256 minimum, SHA3-256 / SHA-384 conseillés."),
        r"(?<![A-Za-z0-9À-ɏ])md5(?![0-9])|(?<=hmac|cram)md5(?![0-9])|(?-i:(?<=[a-z])MD5|(?<=[A-Z])MD5(?![0-9])|(?<=[a-z]{3})md5(?![A-Za-z0-9+/=])|(?<![A-Za-z0-9+/=])[a-z]?[abd-z]md5(?![A-Za-z0-9+/=])|(?<=[a-z0-9])Md5s?(?![a-z0-9])|X509_(?:issuer|subject)_name_hash_old|\bmd51(?:_array)?\()"
-       r"|(?<![A-Za-z0-9])apr1(?![0-9a-z])"),        # HmacMD5, HMACMD5, createMd5()
+       r"|(?<![A-Za-z0-9])apr1(?![0-9a-z])|(?<=\\\d)md5(?![0-9a-z])"),        # HmacMD5, HMACMD5, createMd5(); sed "s/(host .*) trust/\1md5/"
     _r("SHA1", "SHA-1", HIGH, CLASSIC, ("SHA-256 at least, SHA-384 for a quantum margin.", "SHA-256 minimum, SHA-384 pour la marge quantique."),
-       r"(?<![A-Za-z0-9À-ɏ])(?<!CIRCLE_)(?<!git[-_])(?<!commit[-_])(?<!extended[-_])S?SHA-?1(?![0-9])|(?<=hmac)sha1(?![0-9])|(?<=prf)sha1(?![0-9])"           # CIRCLE_SHA1, commit_sha1, extended_sha1: a commit id
+       r"(?<![A-Za-z0-9À-ɏ])(?<!CIRCLE_)(?<!git[-_])(?<!commit[-_])(?<!extended[-_])(?<!tip[-_])(?<!reachable[-_])S?SHA-?1(?![0-9])|(?<=hmac)sha1(?![0-9])|(?<=prf)sha1(?![0-9])|(?<![a-z])mssha1(?![0-9])"           # CIRCLE_SHA1, commit_sha1, extended_sha1: a commit id; Git's allow-tip-sha1-in-want too
        r"|(?-i:(?<=[a-z])(?<![Gg]it)(?<!ommit)SHA1(?![0-9])|(?<=[A-Z5])SHA1(?![0-9])|(?<=wc_)(?:Init)?Sha(?![a-z0-9])|(?<=[a-z0-9])(?<![Gg]it)(?<!ommit)Sha1s?(?![a-z0-9])|(?<=[0-9])sha1(?=[A-Z][a-z]))"  # x509sha1Thumbprint, withSHA1, RSASHA1, createSha1()
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])SHA_1(?![A-Za-z0-9À-ɏ])|(?<![A-Za-z0-9À-ɏ])SHA_(?:CTX|DIGEST_LENGTH|Init|Update|Final|CBLOCK)(?![A-Za-z0-9À-ɏ])|(?<=[Ww]ith)SHA-?1(?![0-9])|getInstance\(\s*\"SHA\"\s*[,)]"
        r"|(?<![A-Za-z0-9])CALG_SHA(?![A-Za-z0-9_])|SCHANNEL[\\/]+Hashes[\\/]+SHA(?![A-Za-z0-9])|GNUTLS_(?:DIG|MAC|SIGN_(?:RSA|DSA))_SHA(?![A-Za-z0-9_]))"                                         # OAEPWithSHA-1AndMGF1Padding; "SHA" is SHA-1 in Java, Windows and GnuTLS
@@ -226,14 +229,15 @@ RULES = [
        r"|(?<![A-Za-z0-9À-ɏ])(?:(?:CBC3?(?:[-_]40)?|RC4|SEED|3?DES(?:[-_]EDE)?|(?:AES|CAMELLIA|ARIA|RC4)[-_]?(?:40|56|128|256)|(?:WITH|ECDSA|ECNRA)_NULL|NULL_WITH|SRP)[-_]|NULL-)"
        r"SHA(?![A-Za-z0-9-]|_\d)"
        # the passwords of LDAP and of an htpasswd file: "{SHA}…", "{SSHA}…". Not "${SHA}", nor f"{SHA}", which insert a commit id
-       r"|(?-i:(?<![$#%A-Za-z0-9/._-])(?<!f[\"'])(?<!\$\")\{S?SHA\}|(?<![A-Za-z0-9])(?:ssha|SSHA)(?![A-Za-z0-9])|(?<=GIT_)SHA1(?=_(?:RAWSZ|HEXSZ|BLKSZ|FORMAT)))"),
+       r"|(?-i:(?<![$#%A-Za-z0-9/._ -])(?<!f[\"'])(?<!\$\")\{S?SHA\}|(?<![A-Za-z0-9])(?:ssha|SSHA)(?![A-Za-z0-9])|(?<=GIT_)SHA1(?=_(?:RAWSZ|HEXSZ|BLKSZ|FORMAT|BUILTIN|OPENSSL|MBEDTLS|WIN32|CNG|COMMON_?CRYPTO|COLLISIONDETECT|HTTPS|CERTIFICATE|GENERIC)(?![A-Za-z])))"),
     _r("DES", "DES / 3DES", HIGH, CLASSIC, ("AES-256-GCM.", "AES-256-GCM."),
        # "des" in lower case is a French, German and Catalan word and a common variable name: only capitals, a mode
        # (des-cbc, des_ede3) or a cipher call count, and not "LISTE DES TÂCHES"
        r"(?-i:(?<![A-Za-z0-9À-ɏ])(?<![A-ZÀ-Ý] )(?:3|Triple)?DES(?:40|X|2)?(?![A-Za-z0-9À-ɏ])(?! [A-ZÀ-Ý]{2})|(?<=[a-z])3?DES(?![A-Za-z0-9])|(?<=[a-z]{4})3des(?![A-Za-z0-9+/=]))"
        r"|(?-i:(?<![A-Za-z0-9À-ɏ])(?:3?DES(?:ede|3(?![0-9])|(?=[A-Z][a-z]))|T?Des(?=::)|Tdes(?:Ede|Eee)[23](?![A-Za-z0-9À-ɏ])|t?des(?=::))|TripleD(?:ES|es)|KEY_ALGORITHM_3DES\b|(?<![A-Za-z])DesEde|(?<=wc_)Des3?(?=_|[A-Z]))"
        r"|(?<![A-Za-z0-9À-ɏ])(?:3des|t(?:riple[-_]?)?des|des3|desede|des[-_](?:cbc|ecb|cfb|ofb|ctr|ede)3?)(?![A-Za-z0-9À-ɏ])|\bEVP_desx?_|(?<=mbedtls_)des3?_|(?<=\s)-des(?:3|-ede3)?\b"
-       r"|(?<![A-Za-z0-9])des3?_(?:init|encrypt|decrypt|set_?key|setup|keysize|(?:check|fix)_(?:key_)?parity|cipher|crypt|c?block|encdec|round(?:s|_key)?|ks_struct|key_(?:sched(?:ule)?|from_\d)|make_(?:key_)?sched|string_to_key|initiali[sz]ed)(?![a-z])"
+       r"|(?<![A-Za-z0-9])des3?_(?:init|encrypt|decrypt|set_?key|setup|keysize|(?:check|fix)_(?:key_)?parity|cipher|crypt|c?block|encdec|round(?:s|_key)?|ks_struct|keys?_(?:sched(?:ule)?|from_\w+)|make_(?:key_)?sched|string_to_key|initiali[sz]ed)(?![a-z])"
+       r"|(?-i:(?<![A-Za-z0-9_])(?:des[23]D?key|desDkey|D[23]des|deskey(?=\s*\())|(?<![A-Za-z0-9/])msdes[._](?=des)|(?<![A-Za-z0-9])MsDes(?=[A-Z]))"
        r"|(?<=mit_)des_|(?<=int_)des_|(?<![A-Za-z0-9])(?:av|do)_des(?![a-z])|crypt_des(?![a-z])|weak_des_key|(?-i:(?<=[a-z])DES(?=Key|Layer|Cipher|Encrypt|Decrypt|Engine)|(?<=KRB5)DES(?=_)|(?:en|de)cryptDes(?![a-z])"
        # the names of object identifiers, desCBC; and desKey in a file that names the cipher
        r"|(?<![A-Za-z0-9])des(?:EDE[23]?)?(?:ECB|CBC|OFB|CFB|MAC|CDMF|Cbc|Ecb)|(?<![A-Za-z0-9])des3(?=ECB|CBC|OFB|CFB|cbc)|(?:" + DES_NAMES + r")(?=[^\n]*␚))|(?<![A-Za-z0-9])forge\.des(?![A-Za-z])"
@@ -266,10 +270,10 @@ RULES = [
        r"|Cipher::BF(?![A-Za-z0-9])|symmetric\.blowfish|(?<![a-z])(?:proposals?|ike|esp|ah|phase2(?:alg)?)\s*=[^\n]{0,80}(?<![a-z])blowfish(?![a-z])"),
     _r("AES128", "AES-128", MEDIUM, GROVER,
        ("AES-256 (about 128-bit security against Grover).", "AES-256 (sécurité ~128 bits face à Grover)."),
-       r"AES[-_]?128|AES[-_]?(?:XPN|GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB|CMAC|GMAC|KEY(?:_?(?:SIZE|LEN(?:GTH)?))?)[-_]?128(?![0-9])|AES\w{0,8}\.with128bits|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
+       r"(?<!kCCBlockSize)AES[-_]?128|AES[-_]?(?:XPN|GCM|CCM|CBC|CTR|XTS|SIV|OCB|CFB|OFB|ECB|CMAC|GMAC|KEY(?:_?(?:SIZE|LEN(?:GTH)?))?)[-_]?128(?![0-9])|AES\w{0,8}\.with128bits|(?-i:(?<![A-Za-z0-9À-ɏ])AES,\s?128(?![0-9]))|key_?size\s*=\s*128|AES/.*/.*128|algorithms\.AES\(os\.urandom\(16\)"
        r"|AES-(?:GCM|CBC|CTR|KW)[\"']?\s*,\s*length\s*:\s*128"
        # aesKeyLength: 128, .keyBits.aes = 128 (TPM); AES_set_encrypt_key(key, 128, …); JOSE's A128GCM, A128KW and A128CBC-HS256
-       r"|(?<![A-Za-z0-9])aes\w{0,12}\s*[=:]\s*128(?![0-9])|AES_set_(?:en|de)crypt_key\([^,()]+,\s*128(?![0-9])|(?-i:(?:(?<![A-Za-z0-9])|(?<=Algorithm))A128(?:GCM(?:KW)?|KW(?:PAD)?|CTR|OCB|CBC(?:PAD|[-_]?HS256)?)(?![A-Za-z0-9])"
+       r"|(?<![A-Za-z0-9])aes\w{0,12}\s*[=:]\s*128(?![0-9])|AES_set_(?:en|de)crypt_key\([^,()]+,\s*128(?![0-9])|(?-i:(?:(?<![A-Za-z0-9])|(?<=Algorithm))A128(?:GCM(?:KW)?|KW(?:PAD)?|CTR|OCB|CBC(?:PAD|[-_]?HS256)?|_HS256)(?![A-Za-z0-9])|(?<![A-Za-z0-9])AES_?KEY_?(?:SIZE|LEN(?:GTH)?|BITS)(?:_?(?:IN_?)?BITS)?[ \t=:(]{1,4}128(?![0-9])"          # A128_HS256, #define AES_KEY_SIZE_BITS 128; kCCBlockSizeAES128 is the size of a block
        # Libgcrypt's GCRY_CIPHER_AES has a 128-bit key. MCRYPT_RIJNDAEL_128 speaks of the block, not of the key
        r"|GCRY_CIPHER_(?:AES|RIJNDAEL)(?![A-Za-z0-9_])|(?:GCRY|GNUTLS)_CIPHER_RIJNDAEL_?128(?![0-9]))"),
     # --- Already post-quantum (detected for the inventory)
@@ -286,7 +290,7 @@ RULES = [
 NEEDLES = {
     "RSA": ("rsa", "pkcs", "s256", "s384", "s512", "pss", "oaep", "iso9796d2", "x931", "naccache", "encrypt", "decrypt", "pki.p", "mgf1"),
     "ECDH": ("ecdh", "x25519", "x448", "curve", "keyagreement", "ecdiffie", "xdh", "x3dh", "ecmqv", "ecies", "iesengine", "iesparam", "ieswith", "sm2", "crypto_", "nacl.",
-             "ristretto255", "ecp", "sodium.", "p256dh", "p256_dh", "sealedbox", "sealed_box", "sealed-box", "scalarmult", "scalarbasemult", "montgomery", "edwardspoint", "edwards_", "sodium_crypto", "::box_", "wgpeer_a", "wgdevice_a", "wg_key_len", "wireguard_p", "wgtypes."),
+             "ristretto255", "ecp", "sodium.", "p256dh", "p256_dh", "sealedbox", "sealed_box", "sealed-box", "scalarmult", "scalarbasemult", "montgomery", "edwardspoint", "edwards_", "sodium_crypto", "::box_", "wgpeer_a", "wgdevice_a", "wg_key_len", "wireguard", "wgtypes.", "wg_p", "wgp", "wg gen", "wg pub", "cv25519"),
     "DH": ("dh", "diffie", "gamal", "mqv", "cramershoup", "srp", "pake", "dl_group", "dl_keys", "dl_private", "dl_public", "modp", "elg", "rfc2409", "rfc3526", "ffc_"),
     "ECDSA": ("ecdsa", "ed25519", "ed448", "eddsa", "ec_", "es256", "es384", "es512", "elliptic", "ecc", "nistp", "nistk", "nistb", "nistt", "secp", "sect1", "sect2", "sect4", "sect5", "prime", "brainpool",
               "getinstance", "generatekeypair", "_keygen", "generate_key", "_new_from_name", "keytype_ec", "pkey_ec", "pkey::ec", "eckey", "ecdomain", "ecnamed", "ecasym", "ecmult", "ecencr", "ecdecr", "ecsig", "ecdigital", "ecadaptor", "ecp", "ecg", "ecfield",
@@ -328,13 +332,29 @@ def needles_in(text: str) -> tuple:
     return tuple(n for n in EVERY_NEEDLE if n in low)
 
 
+# A minified file can hold a megabyte on one line. There a rule is only tried around its literal parts: the longest name it knows is far shorter than AROUND
+LONG, AROUND = 5000, 300
+
+
+def _near(text: str, low: str, search, needles) -> bool:
+    """search() on a very long line, around the literal parts that it holds."""
+    start, stop = 0, -1
+    for a, b in places(low, needles):
+        if a - AROUND > stop:
+            if stop >= 0 and search(text, start, stop):
+                return True
+            start = max(0, a - AROUND)
+        stop = max(stop, b + AROUND)
+    return stop >= 0 and bool(search(text, start, stop))
+
+
 def matching(text: str) -> list:
     """Ids of the rules that match a piece of code, in RULES order."""
     low, out = text.lower(), []
     for rule_id, search, needles in _PLAN:
         for n in needles:
             if n in low:
-                if search(text):
+                if _near(text, low, search, needles) if len(text) > LONG and len(low) == len(text) else search(text):
                     out.append(rule_id)
                 break
     return out
@@ -364,7 +384,7 @@ def family(rule_id: str) -> str:
 
 # A URL or a route path in a string ("/admin/audit/md5-usage", "https://x.example/rsa/keys", "github.com/x448/float16") names a page, not a use
 # of the algorithm. Paths to key and certificate files ("/etc/ssh/ssh_host_rsa_key", "certs/rsa.pem") stay readable.
-ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|(?:[A-Za-z0-9-]+\.)+[a-z]{2,}/[\w.~/@+-]+|/[\w.~%{}:*?()\[\]|-]+(?:/[\w.~%{}:*?()\[\]|-]*)+/?)")
+ROUTE = re.compile(r"(?:https?://[^\s\"'`]*|(?:[A-Za-z0-9-]+\.)+(?:[a-z]{2,}/[\w.~/@+-]+|com|net|org|edu|gov)|(?:[A-Za-z0-9-]+\\{1,2}\.)+[a-z]{2,}\\{0,2}/\S*|/[\w.~%{}:*?()\[\]|-]+(?:/[\w.~%{}:*?()\[\]|-]*)+/?)")
 KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|dsa|ecdsa|ed25519)|host_\w+_key|_key\b|MachineKeys", re.IGNORECASE)
 
 # The subject that gives their meaning to the names above (EC_NAMES to DSS_NAMES). "EC" is the name of elliptic-curve keys in Java, in web keys and in Bouncy
@@ -372,7 +392,7 @@ KEY_FILE = re.compile(r"\.(?:pem|key|crt|cer|der|p12|pfx|jks|pub)\b|id_(?:rsa|ds
 # padding of RSA, or a share of memory. The rest of the file settles it: when it speaks of the subject, the scanner adds the mark at the end of the lines that hold the name,
 # unless they are about a country.
 CURVES = re.compile(r"(?<![A-Za-z0-9])(?:EdDSA|KeyPairGenerator|KeyFactory)(?![a-z0-9])|(?:(?<![A-Za-z0-9])(?:kty|[Jj]wk)|(?<![\"'])JWK)(?![a-z0-9])(?=[^\S\n]*\S)|[Ee][Cc][Dd][Ss][Aa]|(?<![a-z])ecdh|(?<![A-Z])ECDH|(?:ED|[Ee]d)25519"
-                    r"|(?:SECP|[Ss]ec[Pp])\d{3}|[Pp]rime256|[Ee]lliptic(?!al)|(?<![A-Za-z0-9])ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z0-9])[Pp]-(?:256|384|521)(?![0-9])|(?<![A-Za-z])RSA(?:SSA|Private|Public|Key)|(?<![A-Za-z])EC(?:Key|Point|Private|Public|Curve|Domain|_(?:KEY|GROUP|POINT))"
+                    r"|(?:SECP|[Ss]ec[Pp])\d{3}|[Pp]rime256|[Ee]lliptic(?!al)|(?<![A-Za-z0-9])ES(?:256K?|384|512)(?![A-Za-z0-9])|(?<![A-Za-z0-9])[Pp]-(?:256|384|521)(?![0-9])|(?<![A-Za-z])RSA(?:SSA|Private|Public|Key)|(?<![A-Za-z])EC(?:Key|Point|Private|Public|Curve|Domain|_(?:KEY|GROUP|POINT)S?(?![A-Za-z]|_(?:NOT|EXIST|INVALID|MISSING|UNKNOWN|ERR|FAIL)))"
                     r"|(?:\"RSA\"|'RSA')(?!, ?[\"']RSA)")
 HELLMAN = re.compile(r"[Dd]iffie|DIFFIE|(?<![A-Za-z])(?:DHE|EDH|FFDHE|DHKEM)(?=[-_])|(?<![A-Za-z\"'])(?:DHE|EDH|FFDHE|DHKEM)(?![A-Za-z\"'])|(?<![A-Za-z0-9])DH(?:::|_?(?:[Pp]ublic|[Pp]rivate|[Pp]aram|PARAM|[Kk]ey|new|free))"
                      r"|(?<![A-Za-z])dh_?param|_tmp_dh|PKEY_DH|[Kk]ex_?D[Hh]|KEX_?DH|dhpublicnumber|DHNonce|(?<![A-Za-z0-9_\"'])DH,(?!\w|\s*BH)")
@@ -382,7 +402,7 @@ DES_CIPHER = re.compile(r"(?<![a-z0-9])(?:3des|triple[-_ ]?des|desede|avdes|des[
 # Another `ec` in the file: Scala's ExecutionContext, an error code, the exit code of a command
 OTHER_EC = re.compile(r"ExecutionContext|(?i:err(?:or)?_?code|exit[-_ ]?(?:code|status)|return_?code|retcode)|(?<![A-Za-z])ec=\$|\berrno\b")
 # …another fish: an emoji among its fellows, or bcrypt, which is built on the cipher
-OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|[Oo]ctopus|[Tt]ropical[ _]?[Ff]ish|(?<![Ll]i)[Bb][Cc]rypt|(?<!LI)BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
+OTHER_FISH = re.compile("🐡|(?<![0-9A-Za-z])1[Ff]421(?![0-9A-Za-z])|(?i:octopus|tropical[ _]?fish)|(?<![Ll]i)[Bb][Cc]rypt|(?<!LI)BCRYPT|gensalt|[\"'$]2[aby][\"'$]")
 COUNTRY = re.compile(r"countr(?:y|ies)|(?<![a-z])(?:nation|region|territor|locale)|ecuador", re.IGNORECASE)
 
 
@@ -447,8 +467,8 @@ DEBHELPER = re.compile(r"(?<![A-Za-z0-9])DH_(?:VERBOSE|QUIET|COMPAT|OPTIONS|NO_A
 # …and DH among AH, BH and CH is a register of the processor, or the letter of a coefficient
 REGISTERS = re.compile(r"(?<![a-z0-9])(?:bh(?![a-z0-9])[^\n]{1,24}?(?<![a-z0-9])ch(?![a-z0-9])[^\n]{1,24}?(?<![a-z0-9])dh(?![a-z0-9])|ch(?![a-z0-9])[^\n]{1,24}?(?<![a-z0-9])dh(?=[^a-z0-9\n][^\n]{0,24}?(?<![a-z0-9])bh(?![a-z0-9])))", re.IGNORECASE)
 # The signature of a JAR, which a build leaves out of its package: exclude 'META-INF/*.RSA', 'META-INF/*.DSA'; and a country
-# …and the layout of a file of checksums, whatever their algorithm: ant.checksum(algorithm: 'SHA-256', format: 'MD5SUM')
-PACKAGING = re.compile(r"META-INF/services/[\w.$-]+|META-INF/[\w.*{},/-]*\.(?:RSA|DSA|EC)(?![A-Za-z0-9])|\bformat\s*[:=]\s*[\"']MD5SUM[\"']", re.IGNORECASE)
+# …the layout of a file of checksums, whatever their algorithm: ant.checksum(algorithm: 'SHA-256', format: 'MD5SUM'); and a letter in the names of Unicode, AVESTAN LETTER DHE
+PACKAGING = re.compile(r"META-INF/services/[\w.$-]+|META-INF/[\w.*{},/-]*\.(?:RSA|DSA|EC)(?![A-Za-z0-9])|\bformat\s*[:=]\s*[\"']MD5SUM[\"']|\b(?:letter|syllable) (?:[a-z]+ )?DHE(?![a-z])", re.IGNORECASE)
 # The name of a kind of key, written for people: { name: 'RSA Private Key', regex: … }. In the header of a key it is in capitals
 KEY_TITLE = re.compile(r"([\"'`])(?:RSA|DSA|EC|ECC|ECDSA|Ed25519|DH|SSH|OpenSSH) (?:[Pp]rivate|[Pp]ublic|[Hh]ost) [Kk]eys?\1")
 SOUTH_AFRICA = re.compile(r"(?<=south.africa)([^\n]{0,60}?)(?-i:(?<![A-Za-z0-9])RSA(?![A-Za-z0-9]))|(?-i:(?<![A-Za-z0-9])RSA(?![A-Za-z0-9]))(?=[^\n]{0,60}south.africa)", re.IGNORECASE)
@@ -459,18 +479,22 @@ RELEASE = re.compile(r"(?<![A-Za-z0-9])(?:v?\d+(?:[._]\d+)+|v\d+)[-._+ ]?rc[-._]
 # FORBIDDEN is the name of such a list: BLACKLISTED_CIPHERS, weak_hashes, unsupportedAlgorithms, cipherDenylist (allowWeakCiphers says the opposite)
 FORBIDDEN = (r"(?i:(?<!allow)(?<!enable)(?<!allow[-_])(?<!enable[-_])(?:disabled?|exclud(?:ed?|ing)|black[-_]?list(?:ed)?|den(?:y|ied)|forbidden|banned|blocked|bad|weak|insecure|unsafe|unsupported|disallowed"
              r"|rejected|prohibited)[-_. ]?(?:(?:tls|ssl|ssh|hash(?:ing)?|sign(?:ing|ature)?|crypto(?:graphic)?|encryption|key|kex|mac|jwt)[-_. ]?){0,2}(?:algorithms|algos|algs|ciphers|(?:cipher[-_. ]?)?suites"
-             r"|hashes|digests|macs)|(?:ciphers?|suites?|algorithms?|algos?|hash(?:es)?)[-_]?(?:black|deny|block)[-_]?list(?:ed)?)")
+             r"|hashes|digests|macs|key[-_ ]?types|curves)|(?:ciphers?|suites?|algorithms?|algos?|hash(?:es)?)[-_]?(?:black|deny|block)[-_]?list(?:ed)?)")
 RULED_OUT = re.compile(r"(?:^|(?<=[\s\"'`:,=]))!(?:[ake][A-Z]|[A-Z0-9])[A-Za-z0-9.+-]*(?=[\s\"'`:,;@]|$)|(?<=:)-[A-Z0-9][A-Za-z0-9.+-]*(?=[\s\"'`:,;]|$)"
                        r"|(?:Ciphers|MACs|KexAlgorithms|HostKeyAlgorithms|(?:Pubkey|Hostbased)Accepted\w+|CASignatureAlgorithms)[ =]+-[^\s\"']+"
                        r"|" + FORBIDDEN + r"[\"'\]>]*\s*(?:\[\]\s*)?(?:[=:,({]|(?<=\s)[\"']|\.(?:add|push|append|contains|includes|has)\w*\().*|[Dd]isable-TlsCipherSuite\s.*")
 # …and such a list over several lines: BLACKLISTED_CIPHERS = listOf( then one name or a few on each line; or lines that end with a backslash
 _ITEM = (r"(?:[ubL]?(?:\"[^\"\n]*\"|'[^'\n]*'|`[^`\n]*`)(?:_s|\.(?:into|to_string|to_owned)\(\))?|[\w.$][\w.$/+-]*(?:::?[\w.$/+-]+)*)(?:[ \t]*(?::|=>)[ \t]*(?:[Tt]rue|1|\{\}|struct\{\}\{\}|\(\)))?")
 _REMARK = r"(?:(?://|#|/\*)[^\n]*)?"
-LISTED = re.compile(FORBIDDEN + r"[^\n;]*(?:[\[({:=][ \t]*" + _REMARK + r"(?:\n[ \t]*(?:(?:-[ \t]+)?" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r")*[ \t]*,?[ \t]*)?" + _REMARK + r"(?=\n|$))+|\\(?:\n[^\n]*\\)*\n[^\n]*)")
+_ITEMS = r"(?:\n[ \t]*(?:(?:-[ \t]+)?" + _ITEM + r"(?:[ \t]*,[ \t]*" + _ITEM + r")*[ \t]*,?[ \t]*)?" + _REMARK + r"(?=\n|$))+"
+# …or that a comment announces: /* Black Listed Ciphers from RFC 7540 Appendix A */ static const char *names[] = {. Not "// None of the forbidden ciphers"
+_ANNOUNCED = (r"(?i:(?:(?://|#|\*)[ \t]?(?![^\n]{0,120}\b(?:not|no|none|non|never|without|except|excluding|unless|other|avoids?|removed?|but)\b)[^\n]{0,80}(?:black[- ]?listed|forbidden|prohibited|banned)[ -](?:(?:tls|ssl|ssh|weak|cipher)[ -]){0,2}(?:ciphers|suites|algorithms)\b[^\n]{0,120}\n)"
+              r"(?:[ \t]*(?:(?://|#|/?\*)[^\n]{0,200})?\n){0,6}[^\n;]{0,160}[\[({][ \t]*" + _REMARK + ")")
+LISTED = re.compile("(" + FORBIDDEN + r"[^\n;]*[\[({:=][ \t]*" + _REMARK + "|" + _ANNOUNCED + ")" + _ITEMS + "|(" + FORBIDDEN + r"[^\n;]*\\)(?:\n[^\n]*\\)*\n[^\n]*")
 
 
 # One of these words is in every such list. Looked for first: tried on every file, the pattern alone took a quarter of the time of a scan
-LIST_WORDS = ("algorithms", "algos", "algs", "ciphers", "suites", "hashes", "digests", "macs", "blacklist", "black-list", "black_list", "denylist", "deny-list", "deny_list", "blocklist", "block-list", "block_list")
+LIST_WORDS = ("algorithms", "algos", "algs", "ciphers", "suites", "hashes", "digests", "macs", "keytypes", "key_types", "key-types", "key types", "curves", "blacklist", "black-list", "black_list", "denylist", "deny-list", "deny_list", "blocklist", "block-list", "block_list")
 
 
 def allowed(line: str) -> str:
@@ -479,9 +503,49 @@ def allowed(line: str) -> str:
 
 
 def without_lists(text: str) -> str:
-    """The same lines, those of a list of forbidden algorithms emptied; the first one, which names the list, is for allowed()."""
+    """The same lines, those of a list of forbidden algorithms emptied; the first one, which names the list, is for allowed(). And a list of the functions of a language without the hashes."""
     low = text.lower()
-    return LISTED.sub(lambda m: m.group(0).split("\n", 1)[0] + "\n" * m.group(0).count("\n"), text) if any(w in low for w in LIST_WORDS) else text
+    if any(w in low for w in LIST_WORDS) and len(text) <= DENSE * (text.count("\n") + 1):          # minified, it holds no list over several lines
+        text = LISTED.sub(lambda m: (head := m.group(1) or m.group(2)) + "\n" * m.group(0).count("\n", len(head)), text)
+    return without_functions(text) if "md5" in low or "sha" in low else text
+
+
+DENSE = 300
+FUNCTION_WORDS = ("ltrim", "lcase", "lpad", "sqrt", "median")          # one of them is in every list of functions
+# The functions of SQL, of a template or of an editor that colours them, in a list: "MAX", "MD5", "MEDIAN"; md5|mid|min. Their names are sorted, more or less, and md5 falls among the same ones everywhere
+_FUNCTION = (r"(?:abs|ascii|avg|ceil(?:ing)?|coalesce|concat(?:_ws)?|cos|degrees|extractvalue|floor|greatest|ifnull|initcap|instr|last_?day|lcase|least|ln|locate|log(?:10|2)|lower|lpad|ltrim|make_?(?:date|time|set)|max|mean|median"
+             r"|microsecond|mid|min(?:ute)?|mod|monthname|nullif|octet_length|pi|power|radians|rand|reverse|rpad|rtrim|sec_to_time|session_user|sign|sin|sleep|sqrt|std(?:dev)?|substr(?:ing)?|sysdate|tan|translate|trunc(?:ate)?|ucase|unhex|upper|variance)")
+_NEXT = r"[\"'`]?(?:[ \t]*[,|][ \t]*\n?[ \t]*|[ \t]+)[\"'`]?"
+_NEXT = _NEXT + "(?:sha[12]?" + _NEXT + ")*"
+HASH_NAME = re.compile(r"(?<![\w.$])(?:md5|sha-?1?)(?![\w(])", re.IGNORECASE)
+BEFORE = [re.compile(r"(?<![\w.$])" + (_FUNCTION + _NEXT) * n + "$", re.IGNORECASE) for n in (1, 2, 3)]
+AFTER = [re.compile((_NEXT + _FUNCTION) * n + r"(?!\w)", re.IGNORECASE) for n in (1, 2, 3)]
+
+
+def places(low: str, words) -> list:
+    """Where each of these words is, and where it ends."""
+    out = []
+    for w in words:
+        i = low.find(w)
+        while i >= 0:
+            out.append((i, i + len(w)))
+            i = low.find(w, i + 1)
+    return sorted(out)
+
+
+def without_functions(text: str) -> str:
+    """The same text without md5 nor sha1 among the functions of a language: three others next to them at least, since (length, md5, sha1) are columns."""
+    low, out, last = text.lower(), [], 0
+    if len(low) != len(text) or not any(w in low for w in FUNCTION_WORDS):
+        return text
+    for i, _ in places(low, ("md5", "sha")):
+        m = HASH_NAME.match(text, i)
+        if m and i >= last:
+            around = sum(max((n for n, rx in enumerate(side, 1) if find(rx)), default=0) for side, find in ((BEFORE, lambda rx: rx.search(text, max(0, i - 150), i)), (AFTER, lambda rx: rx.match(text, m.end()))))
+            if around > 2:
+                out += [text[last:i], "_"]
+                last = m.end()
+    return "".join(out) + text[last:] if out else text
 
 
 def numbered(text: str) -> list:

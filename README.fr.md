@@ -136,7 +136,7 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 
 ## Scanner de code
 
-**Fiabilité mesurée.** Le test qui compte, c'est du code que le scanner n'a jamais vu : 208 projets open source, en huit manches de 26. La liste d'une manche est enregistrée avant le moindre scan, des lignes sont tirées au hasard et lues une par une, et les erreurs d'une manche ne sont corrigées qu'une fois la mesure faite.
+**Fiabilité mesurée.** Le test qui compte, c'est du code que le scanner n'a jamais vu : 234 projets open source, en neuf manches de 26. La liste d'une manche est enregistrée avant le moindre scan, des lignes sont tirées au hasard et lues une par une, et les erreurs d'une manche ne sont corrigées qu'une fois la mesure faite.
 
 | Manche | Précision | Rappel (au plus) |
 |---|---|---|
@@ -145,9 +145,10 @@ Les messages, rapports Markdown et dashboards sont en anglais par défaut ; ajou
 | 6 : RC4, MD4 et Blowfish seulement | **0,88** | 0,98 |
 | 7 : pages HTML seulement | **0,88** | 0,77 |
 | 8 : fichiers Dart, Scala et Groovy seulement | **0,92** | 0,66 |
+| 9 : de nouveau des projets ordinaires, tirés au hasard, d'Argo CD et Apache à Magento et calibre | **0,86** | **0,95** |
 
-- **Sur un nouveau projet, environ un constat sur dix est faux**, d'après la manche 4 (avec 311 lignes lues, la vraie précision se situe entre 0,83 et 0,95). Les fausses alertes viennent par paquets, là où un mot veut dire autre chose : DSA est une loi européenne dans Discourse et une zone de mémoire partagée dans PostgreSQL, `sha1` un identifiant de commit dans Git, et 13 des 18 de la manche 7 viennent d'un seul outil, EasyRSA. Dans 12 des 24 projets de la manche 4 où quelque chose a été trouvé, aucune des lignes lues n'en était une.
-- **Des lignes lui échappent, presque toujours dans des fichiers où il en trouve d'autres.** Dans les manches 1 à 4, le scanner avait trouvé 83 % des lignes connues aujourd'hui : 98 à 99 % pour MD5 et SHA-1, mais deux sur trois pour RSA, Diffie-Hellman et les courbes elliptiques, qui portent bien plus de noms. 95 % des fichiers concernés avaient déjà un constat. Les premiers rappels publiés, 0,96 à 0,98, ne comptaient que les manques qu'une recherche pouvait voir.
+- **Sur un nouveau projet, environ un constat sur sept est faux** : 41 sur 295 à la manche 9 (la vraie précision se situe entre 0,78 et 0,93), 282 sur 1 979 sur les cinq manches de projets ordinaires. Cela n'a guère bougé, car chaque projet apporte ses propres mots, et les erreurs viennent par paquets : DSA est une loi européenne dans Discourse, `sha1` un identifiant de commit dans Git, `EC` un code d'erreur dans Mumble, et Apache énumère 276 suites de chiffrement pour les refuser. Dans 12 des 25 projets de la manche 9 où quelque chose a été trouvé, aucune des lignes lues n'en était une.
+- **Un usage sur vingt lui échappe maintenant**, presque toujours dans des fichiers où il en trouve d'autres. Dans les manches 1 à 4, il en avait trouvé 83 %, et deux sur trois pour RSA, Diffie-Hellman et les courbes elliptiques, qui portent bien plus de noms qu'une fonction de hachage. À la manche 9, où chaque nom proche de la cryptographie a été lu avant la moindre correction, il en trouve 95 % (3 109 sur 3 277), et 93 % pour ceux-là. Les premiers rappels publiés avec les manches 1 à 4, 0,96 à 0,98, ne comptaient que les manques qu'une recherche pouvait voir.
 - **Les règles d'aujourd'hui** donnent 0,98 et plus de 0,99 sur les lignes qui ont été lues, ce qui flatte le scanner puisqu'elles ont servi à le corriger. Le prochain projet apportera ses propres noms.
 - **Il a aussi été interrogé sur 4 919 noms, un par un** (39 bibliothèques de cryptographie, les registres des standards, les valeurs que prennent deux clouds). Il les connaît maintenant ; dans une bibliothèque jamais regardée auparavant, environ un nom sur quatre passe inaperçu ([bench/api_names](bench/api_names/README.md)).
 - Avant cela, 14 manches sur du code écrit pour l'occasion avaient donné de 0,96 à 1,00 (précision) et de 0,77 à 1,00 (rappel) : trop flatteur, d'où les vrais projets.
@@ -161,11 +162,11 @@ Protocole, projets et chaque verdict : [bench/real_code](bench/real_code/README.
 - **Autres langages (Java, JS/TS, Go, C/C++, C#…), regex.** Elles s'appliquent après retrait des commentaires (`//`, `/* */`, `#`) et des lignes d'import.
 - **Un seul constat par ligne et par famille.** `createECDH('prime256v1')` compte une seule fois, en ECDH. `SHA1withRSA` compte deux fois (RSA et SHA-1), car ce sont deux problèmes distincts.
 - **La prose n'est pas un usage.** Une chaîne écrite pour des humains (ligne de log, message d'erreur) est ignorée : `log("rotated the RSA key")` ne déclenche pas d'alerte.
-- **Ce qu'une liste interdit n'est pas un usage.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")` : les algorithmes nommés là sont ceux que le projet refuse, ils ne déclenchent donc pas d'alerte.
+- **Ce qu'une liste interdit n'est pas un usage.** `ssl_ciphers HIGH:!aNULL:!MD5`, `jdk.tls.disabledAlgorithms=RC4, DES`, `DISALLOWED_CIPHERS = arrayOf("…")` : les algorithmes nommés là sont ceux que le projet refuse, ils ne déclenchent donc pas d'alerte. Il en va de même d'une liste que le commentaire du dessus annonce : `/* Black Listed Ciphers from RFC 7540 */`.
 - **Le reste du fichier explique un nom court.** `EC`, `dh`, `pss` ou `desKey` ne comptent que dans un fichier qui parle de courbes elliptiques, de Diffie-Hellman, de RSA ou de DES. Ailleurs, ce sont l'Équateur, un dossier, une part de mémoire ou une destination.
 - **Suppression explicite.** Ajouter `# pqc: ignore` (ou `// pqc: ignore`) en fin de ligne écarte un usage assumé, par exemple un MD5 qui ne sert qu'au checksum d'un fichier. Pour tout un projet, voir [plus bas](#les-noms-qui-veulent-dire-autre-chose-dans-votre-projet).
 - **Votre code d'abord.** Le code de test (dossiers `tests/`, `src/integTest/`, `foo_test.go`, `foo.spec.ts`, `FooTest.java`…), les copies de code tiers (`vendor/`, `third_party/`, `Pods/`…) et les fichiers de traduction sont laissés de côté par défaut, et le rapport dit combien. `--include-tests` et `--include-vendored` réintègrent les deux premiers. Les fichiers de verrouillage ne sont lus que par le contrôle des dépendances.
-- **Pas ce que la dernière compilation a laissé.** Les dossiers écartés par `.gitignore` (`target/`, `out/`, `coverage/`, un environnement virtuel…) ne sont pas lus, `dist/` non plus ; `build/` l'est quand `.gitignore` le garde, car il contient souvent des scripts. Le rapport nomme les dossiers non lus, `--all-folders` les lit. Un fichier nommé seul dans `.gitignore`, comme `.env`, est toujours lu, et l'inventaire des certificats regarde partout.
+- **Pas ce que la dernière compilation a laissé.** Les dossiers écartés par `.gitignore` (`target/`, `out/`, `coverage/`, un environnement virtuel…) ne sont pas lus, `dist/` non plus ; `build/` l'est quand `.gitignore` le garde, car il contient souvent des scripts. Le rapport nomme les dossiers non lus, `--all-folders` les lit. Un fichier nommé seul dans `.gitignore`, comme `.env`, est toujours lu, et l'inventaire des certificats regarde partout. Un fichier de plus de 20 Mo n'est pas lu non plus (1 Mo sur la page) : ce sont des données, ou ce qu'un outil a écrit.
 
 ### Ce qui n'a pas été lu
 
@@ -310,7 +311,7 @@ Le certificat RSA ou ECDSA est signalé mais **non pénalisé** : les certificat
 - [x] v0.5 : dashboard HTML
 - [x] v0.6 : analyse AST Python, déduplication, `pqc: ignore`, scores recalibrés, CLI `pqc`, CI GitHub
 - [x] v0.7 à v0.9 : CBOM CycloneDX 1.6, Action GitHub, dépendances et certificats X.509, `pqc diff`, hook de commit, observatoire, scan dans le navigateur, théorème de Mosca sur le site
-- [x] Fiabilité mesurée sur 208 vrais projets et sur 4 919 noms de bibliothèques et de standards ; noms à ignorer dans un projet (`pqc-ignore.txt`)
+- [x] Fiabilité mesurée sur 234 vrais projets et sur 4 919 noms de bibliothèques et de standards ; noms à ignorer dans un projet (`pqc-ignore.txt`)
 - [ ] Benchmark avec `liboqs` (C) pour des temps réalistes
 
 Tout l'historique est dans [ROADMAP.md](ROADMAP.md) (en anglais).
