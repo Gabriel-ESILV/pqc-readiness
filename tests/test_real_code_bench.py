@@ -13,9 +13,27 @@ FAMILIES = set(real.WIDE) | set(real.OLD_CIPHERS)
 
 def test_projects_are_pinned_and_used_once():
     P = real.projects()
-    assert len({p["repo"] for p in P}) == len(P) == 208
-    assert Counter(p["round"] for p in P) == {n: 26 for n in range(1, 9)}
+    assert len({p["repo"] for p in P}) == len(P) == 234
+    assert Counter(p["round"] for p in P) == {n: 26 for n in range(1, 10)}
     assert all(re.fullmatch(r"[0-9a-f]{40}", p["commit"]) and p["tag"] and p["language"] for p in P)
+
+
+def test_the_projects_of_round_9_were_drawn():
+    """From a list of 104 written before, with the round and the language as the seed: nobody picked them one by one."""
+    pool = json.load(open(os.path.join(real.HERE, "pool.json"), encoding="utf-8"))
+    listed = [r for x in pool["places"] for r in x["from"]]
+    assert len(set(listed)) == len(listed) == 104 and all(len(x["from"]) == 4 * x["take"] for x in pool["places"])
+    assert real.drawn() == [(p["language"], p["repo"]) for p in real.projects() if p["round"] == 9]
+    # none had been opened before, and there is one place per language as in the first four rounds
+    assert not set(listed) & {p["repo"] for p in real.projects() if p["round"] < 9}
+    same = lambda n: Counter(re.sub(r".*(?:/Java|Java/).*", "Kotlin/Java", p["language"]).replace("Objective-C/Swift", "Objective-C") for p in real.projects() if p["round"] == n)
+    assert same(9) == same(1) == same(2) == same(3) == same(4)
+
+
+def test_the_broad_pattern_of_round_9_knows_what_the_second_look_brought():
+    for x in ("vapidPublicKey", "sub.p256dh", '"crv"', "ecSpec", "crypto.scalarMult(", "named_curve", "curveName", "modp2048", "dhParams"):
+        assert real.wide(9)["asym"].search(x), x
+    assert real.wide(9)["DES"].search("cipher = DES;") and real.wide(9)["DES"].search("desKey") and real.wide(8) is real.FROM_ROUND_8
 
 
 def test_the_broad_pattern_knows_the_names_the_first_rounds_missed():

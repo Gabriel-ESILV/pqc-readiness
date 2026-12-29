@@ -72,15 +72,26 @@ FROM_ROUND_7 = {**WIDER, "RC4": re.compile(OLD_CIPHERS["RC4"]), "MD4": re.compil
 # Without Radius.elliptical, 0x448…, species and receptionistProtocol, which fill the draw of an ordinary application
 _QUIET = (("elliptic|", "elliptic(?!al)|"), ("|x448|", "|(?<!0)x448|"), ("|x9[._]", "|(?<!0)x9[._]"), ("|ecies|", "|(?<!sp)ecies|"), ("(?i:nistp|", "(?i:(?<!io)nistp|"))
 FROM_ROUND_8 = {**FROM_ROUND_7, "asym": re.compile(functools.reduce(lambda p, ab: p.replace(*ab), _QUIET, WIDER["asym"].pattern) + r"|(?<=[a-z])[RPE]S(?:256|384|512)(?![0-9])|[\"'][rpe]s(?:256|384|512)[\"']|(?<=[a-z])Srp(?![a-z])|[Kk]ex_?D[Hh]")}
+# …and, for round 9, the names that the second look at the eight others brought up, wherever they stand: vapidKey, p256dh, "crv", ecSpec, scalarmult, named_curve, modp2048, DES alone
+FROM_ROUND_9 = {**FROM_ROUND_8, "DES": re.compile(FROM_ROUND_8["DES"].pattern + r"|(?<![A-Za-z0-9])DES(?![A-Za-z0-9])|(?<![A-Za-z0-9])des(?=[A-Z])"), "asym": re.compile(FROM_ROUND_8["asym"].pattern
+                + r"|(?i:vapid|web_?push|p256|p384|p521|25519|edwards|montgomery_?(?:point|curve)|ristretto|wireguard|scalar_?(?:base_?)?mult|sealed_?box|named_?curve|curve_?(?:names?|ids?|nid|oid|type|pref)(?![a-z])"
+                  r"|(?<![a-z])(?:crv|okp|ffdhe|modp)(?![a-z])|mgf1|sec1(?![0-9])|(?:un)?compressed_?point)|(?<![A-Za-z0-9])(?:ec|dh)(?=[A-Z][a-z])")}
 WIDE, OLD_CIPHERS = ({k: re.compile(v) for k, v in d.items()} for d in (WIDE, OLD_CIPHERS))
 
 
 def wide(round_):
-    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER if round_ < 7 else FROM_ROUND_7 if round_ < 8 else FROM_ROUND_8
+    return OLD_CIPHERS if round_ in ABOUT else WIDE if round_ < 5 else WIDER if round_ < 7 else FROM_ROUND_7 if round_ < 8 else FROM_ROUND_8 if round_ < 9 else FROM_ROUND_9
 
 
 def projects():
     return json.load(open(os.path.join(HERE, "projects.json"), encoding="utf-8"))
+
+
+def drawn(pool=None):
+    """[(language, repo)] of the round whose projects were drawn (from round 9 on) in a list of well-known ones, four for each place: the name of the round and the language are the seed."""
+    pool = pool or json.load(open(os.path.join(HERE, "pool.json"), encoding="utf-8"))
+    order = lambda x: random.Random(f"round {pool['round']}:{x['language']}").sample(x["from"], len(x["from"]))
+    return [(x["language"], repo) for x in pool["places"] for repo in [r for r in order(x) if r not in pool["without_recent_release"]][:x["take"]]]
 
 
 def folder(p):
@@ -313,7 +324,7 @@ def main(argv=None):
             if p["round"] in rounds:
                 seen = names(folder(p))
                 print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {len(seen)} names")
-                for name, (n, rel, l) in sorted(seen.items(), key=lambda x: (-x[1][0], x[0]))[:120]:
+                for name, (n, rel, l) in sorted(seen.items(), key=lambda x: (-x[1][0], x[0])):
                     print(f"{n:5d} {name:50s} {rel}:{l}")
         return None
     if args[:1] == ["since"]:

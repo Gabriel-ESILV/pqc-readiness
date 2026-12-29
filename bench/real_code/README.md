@@ -193,6 +193,19 @@ What it changed, for every language:
 
 In the 208 projects 2,992 lines come and 82 go. All of these projects have now served to correct the scanner: only a new round will tell what it is worth on the next one.
 
+### Round 9: ordinary projects again, drawn at random, with the second look from the start
+
+*Written on 29 December 2026 before the scan; the results come next.*
+
+The projects of rounds 1 to 8 have all served to correct the scanner. Round 9 goes back to ordinary ones, with the same places per language as rounds 1 to 4, and two differences:
+
+- **Nobody picked them one by one.** `pool.json` lists 104 well-known projects that had never been opened, four for each place; the seed of the draw is the name of the round and the language (`bench.real.drawn`, checked by a test). One was
+  replaced by the next in the draw, OsmAnd, whose only release tag dates from 2019.
+- **The recall counts everything that is found missing, not only the lines drawn.** All the lines that match the broader pattern without a finding are read or sorted, then all the identifiers one word of which is an algorithm. The pattern itself is
+  wider than in round 8, by the names that the second look had brought up.
+
+The precision is measured as before, on at most 15 findings per project.
+
 ## The share of the code that is read
 
 Since 26 December 2026 a report gives the share of the project's code that was read, and marks the result as partial under half (`pqc/coverage.py`). The languages the rules do not cover are recognised by their extension, and scripts without
@@ -217,7 +230,7 @@ Limits: a file whose extension is in no list is not counted at all, and a few ex
 
 1. **Choose, then freeze.** `projects.json` lists well-known projects by language and use (web frameworks, servers, desktop,
    mobile, CI, infrastructure), each at a release, pinned to the exact commit. None is a cryptography library. The
-   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 to 8 have their own choice, explained above.
+   list of a round is committed before any of its projects is scanned, and no project serves twice. Rounds 5 to 8 have their own choice, explained above, and the projects of round 9 were drawn at random.
 2. **Scan once** with the scanner as it is (the commit that freezes the list names it).
 3. **Draw the lines to judge**, with a fixed seed: for each project at most 30 findings (15 from round 3 on), and as many lines that name an
    algorithm according to a separate, broader pattern (`WIDE` in `bench/real.py`, wider from round 5 on, wider again from rounds 7 and 8) but gave no finding. The cap keeps one

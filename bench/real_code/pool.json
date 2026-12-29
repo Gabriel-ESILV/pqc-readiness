@@ -1,0 +1,18 @@
+{"round": 9, "without_recent_release": ["osmandapp/OsmAnd"], "places": [
+ {"language": "Go", "take": 3, "from": ["grafana/grafana", "minio/minio", "hashicorp/consul", "coredns/coredns", "hashicorp/nomad", "argoproj/argo-cd", "fatedier/frp", "AdguardTeam/AdGuardHome", "nats-io/nats-server", "cli/cli", "influxdata/telegraf", "portainer/portainer"]},
+ {"language": "PHP", "take": 2, "from": ["drupal/drupal", "moodle/moodle", "wikimedia/mediawiki", "roundcube/roundcubemail", "BookStackApp/BookStack", "snipe/snipe-it", "magento/magento2", "librenms/librenms"]},
+ {"language": "Ruby", "take": 2, "from": ["opf/openproject", "zammad/zammad", "hashicorp/vagrant", "puppetlabs/puppet", "CocoaPods/CocoaPods", "huginn/huginn", "diaspora/diaspora", "instructure/canvas-lms"]},
+ {"language": "C#", "take": 2, "from": ["dotnet/aspnetcore", "microsoft/PowerToys", "ppy/osu", "btcpayserver/btcpayserver", "dnnsoftware/Dnn.Platform", "QuantConnect/Lean", "Jackett/Jackett", "abpframework/abp"]},
+ {"language": "Kotlin", "take": 1, "from": ["mihonapp/mihon", "tuskyapp/Tusky", "duckduckgo/Android", "apollographql/apollo-kotlin"]},
+ {"language": "Kotlin/Java", "take": 1, "from": ["ankidroid/Anki-Android", "wikimedia/apps-android-wikipedia", "osmandapp/OsmAnd", "bitwarden/android"]},
+ {"language": "Java", "take": 1, "from": ["apache/cassandra", "netty/netty", "dbeaver/dbeaver", "Graylog2/graylog2-server"]},
+ {"language": "Objective-C", "take": 1, "from": ["gnachman/iTerm2", "sparkle-project/Sparkle", "Sequel-Ace/Sequel-Ace", "parse-community/Parse-SDK-iOS-OSX"]},
+ {"language": "Swift", "take": 1, "from": ["mozilla-mobile/firefox-ios", "home-assistant/iOS", "swiftlang/swift-package-manager", "wordpress-mobile/WordPress-iOS"]},
+ {"language": "C", "take": 2, "from": ["apache/httpd", "memcached/memcached", "videolan/vlc", "libgit2/libgit2", "neovim/neovim", "micropython/micropython", "netdata/netdata", "asterisk/asterisk"]},
+ {"language": "C++", "take": 1, "from": ["xbmc/xbmc", "telegramdesktop/tdesktop", "mumble-voip/mumble", "MariaDB/server"]},
+ {"language": "TypeScript", "take": 2, "from": ["laurent22/joplin", "calcom/cal.com", "Budibase/budibase", "medusajs/medusa", "Chocobozzz/PeerTube", "payloadcms/payload", "actualbudget/actual", "jitsi/jitsi-meet"]},
+ {"language": "JavaScript", "take": 1, "from": ["parse-community/parse-server", "ether/etherpad-lite", "requarks/wiki", "wekan/wekan"]},
+ {"language": "Python", "take": 3, "from": ["apache/airflow", "apache/superset", "home-assistant/core", "frappe/frappe", "saleor/saleor", "element-hq/synapse", "mitmproxy/mitmproxy", "getredash/redash", "OctoPrint/OctoPrint", "kovidgoyal/calibre", "mlflow/mlflow", "jupyterhub/jupyterhub"]},
+ {"language": "Rust", "take": 2, "from": ["LemmyNet/lemmy", "nushell/nushell", "vectordotdev/vector", "qdrant/qdrant", "zellij-org/zellij", "atuinsh/atuin", "tauri-apps/tauri", "mozilla/sccache"]},
+ {"language": "Terraform", "take": 1, "from": ["terraform-aws-modules/terraform-aws-rds", "terraform-aws-modules/terraform-aws-s3-bucket", "terraform-aws-modules/terraform-aws-alb", "terraform-google-modules/terraform-google-project-factory"]}
+]}
