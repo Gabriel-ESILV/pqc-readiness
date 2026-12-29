@@ -20,13 +20,14 @@ first. Those 20 packages served to write the fixes, so they are not used below.
 | 2 | 26: Prometheus, Traefik, Gitea, Symfony, phpMyAdmin, Discourse, fastlane, PowerShell, Umbraco, Ktor, NewPipe, Tomcat, AFNetworking, Vapor, curl, Git, qBittorrent, Strapi, Mermaid, Fastify, Salt, yt-dlp, Black, Meilisearch, Starship, terraform-aws-vpc | 553 | 86 | 0.84 | 0.96 | **0.89** |
 | 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 | **0.75** |
 | 4 | 26: Helm, Rclone, Moby, PrestaShop, Matomo, Redmine, Chatwoot, nopCommerce, Duplicati, Home Assistant (Android), WordPress (Android), Spring Boot, Nextcloud (iOS), Firebase iOS SDK, systemd, Mosquitto, Godot, n8n, Immich, Uptime Kuma, Zulip, aiohttp, NetBox, Deno, Alacritty, terraform-azurerm-aks | 311 | 32 | 0.90 | 0.96 | **0.78** |
+| 9 | 26, drawn at random: Argo CD, frp, AdGuard Home, Magento, BookStack, diaspora\*, Huginn, Jackett, ABP, DuckDuckGo (Android), Wikipedia (Android), DBeaver, Sequel Ace, WordPress (iOS), Apache httpd, libgit2, Mumble, Payload, PeerTube, Etherpad, calibre, JupyterHub, mitmproxy, Atuin, Zellij, terraform-aws-s3-bucket | 295 | 41 | 0.86 | 0.96 | **0.95** |
 
-All were measured on 23 December 2026. The precision rose slowly, although every error of a round was fixed before the next: a new project brings its own
-words. The rise is not proven either, the 95 % intervals overlap: 0.72 to 0.93, 0.75 to 0.93, 0.79 to 0.95 and 0.83 to 0.95. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
+Rounds 1 to 4 were measured on 23 December 2026, round 9 on the 29th, after everything the eight others had taught. The precision has not moved much, although every error of a round was fixed before the next: a new project brings its own
+words. The 95 % intervals overlap: 0.72 to 0.93, 0.75 to 0.93, 0.79 to 0.95, 0.83 to 0.95 and, for round 9, 0.78 to 0.93. The recall has: [round 9](#round-9-ordinary-projects-again-drawn-at-random-with-the-second-look-from-the-start) finds 95 % of the uses instead of 75 to 89 %. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
 `.ts` files are Qt translations in qBittorrent; `des` is a word in French and German; `rSA` is a security association in an IPsec implementation. That is also why
 false alarms come in clusters: in 14 of the 23 projects of round 3 with findings and in 12 of the 24 of round 4, none of the lines read was one.
 
-Both recalls are maxima. The first one, published with each round, was too kind: [the second look](#the-second-look-at-every-round-29-december-2026) says why, and by how much.
+Both recalls are maxima. The first one, published with each round, was too kind: [the second look](#the-second-look-at-every-round-29-december-2026) says why, and by how much. Round 9 had this second look from the start.
 
 What the rounds changed beyond single rules: test code is recognised by file name too (a fifth of the files read were tests), copies of third-party code,
 translation files and lock files are left out, and the report counts what was left out.
@@ -195,8 +196,6 @@ In the 208 projects 2,992 lines come and 82 go. All of these projects have now s
 
 ### Round 9: ordinary projects again, drawn at random, with the second look from the start
 
-*Written on 29 December 2026 before the scan; the results come next.*
-
 The projects of rounds 1 to 8 have all served to correct the scanner. Round 9 goes back to ordinary ones, with the same places per language as rounds 1 to 4, and two differences:
 
 - **Nobody picked them one by one.** `pool.json` lists 104 well-known projects that had never been opened, four for each place; the seed of the draw is the name of the round and the language (`bench.real.drawn`, checked by a test). One was
@@ -204,7 +203,46 @@ The projects of rounds 1 to 8 have all served to correct the scanner. Round 9 go
 - **The recall counts everything that is found missing, not only the lines drawn.** All the lines that match the broader pattern without a finding are read or sorted, then all the identifiers one word of which is an algorithm. The pattern itself is
   wider than in round 8, by the names that the second look had brought up.
 
-The precision is measured as before, on at most 15 findings per project.
+The precision is measured as before, on at most 15 findings per project. The scanner is the one of the commit that froze the list (`ff49b3e`).
+
+| Projects | Findings read | False alarms | Precision | Candidate lines read | Misses |
+|---|---|---|---|---|---|
+| Go: Argo CD, frp, AdGuard Home | 40 | 10 | 0.75 | 39 | 0 |
+| PHP, Ruby: Magento, BookStack, diaspora\*, Huginn | 50 | 1 | 0.98 | 40 | 0 |
+| C#, Java, Kotlin: Jackett, ABP, DBeaver, DuckDuckGo, Wikipedia | 54 | 9 | 0.83 | 57 | 0 |
+| C, C++: Apache httpd, libgit2, Mumble | 45 | 10 | 0.78 | 45 | 11 |
+| Objective-C, Swift: Sequel Ace, WordPress | 21 | 4 | 0.81 | 21 | 0 |
+| TypeScript, JavaScript: Payload, PeerTube, Etherpad | 30 | 1 | 0.97 | 29 | 1 |
+| Python: calibre, JupyterHub, mitmproxy | 37 | 5 | 0.86 | 34 | 1 |
+| Rust, Terraform: Atuin, Zellij, terraform-aws-s3-bucket | 18 | 1 | 0.94 | 14 | 0 |
+| All | 295 | 41 | **0.86** (95 % interval 0.78 to 0.93) | 279 | 13 (recall at most 0.96) |
+
+In 67,276 files the scanner reported 3,906 lines, in 25 of the 26 projects (nothing in Zellij, where nothing is missing either). In 12 of these 25 no line read was a false alarm.
+
+**The recall, this time over everything.** The 1,867 candidate lines and the 3,191 names were all read or sorted: 154 uses are missing for 3,111 found, a recall of **0.95**. In 15 of the 25 projects nothing is missing, and 448 of the 457 files concerned have a finding.
+For RSA, Diffie-Hellman and elliptic curves it is **0.93**, where the first four rounds had 0.67: that is what the second look was for. It remains a maximum, since one reader looked for the names, and a copy of SHA-1 in libgit2 counts for 743 of the lines found; without libgit2 the recall is 0.94.
+
+| | Found | Missing | Recall |
+|---|---|---|---|
+| RSA, Diffie-Hellman, elliptic curves | 1,256 | 89 | 0.93 |
+| SHA-1 | 1,289 | 33 | 0.98 |
+| MD5 | 350 | 2 | 0.99 |
+| DES | 86 | 28 | 0.75 |
+| AES-128 | 82 | 2 | 0.98 |
+| RC4, MD4, Blowfish, ML-KEM, ML-DSA | 48 | 0 | 1.00 |
+
+What was missing, by cause: SRP, a password-based key exchange built on Diffie-Hellman, in Apache's names (44 lines: `HAVE_SRP`, `srp_vfile`, `SRP_VBASE_new`); the library that computes SHA-1, in a build option (30: `GIT_SHA1_OPENSSL`); calibre's own copy of DES (19: `msdes.deskey`, `D3des`);
+a curve reached through a structure (13: `params.ec.curve`); a DES key made from a password (9); `HAVE_ECC` (9), Diffie-Hellman in a build option of Qt (8), WireGuard's keys (8), and ten other names, one to three lines each.
+
+**The precision, over everything.** All 3,906 findings were sorted too: 795 are wrong, 0.80 where the draw says 0.86. The gap has one cause: 426 of them are a single list, the cipher suites that HTTP/2 forbids and that Apache therefore refuses. Without Apache's httpd it is 0.88. By cause:
+
+- a list that rules the algorithm out (453: Apache's, and AdGuard Home's suites judged less safe);
+- `MUMBLE_EC_…`, where EC is an error code (100);
+- interface text and its translations (81), nearly all in files such as `__locales/de.json` and `Messages_de.properties`;
+- a commit or object id called `sha1` (49), in libgit2;
+- documentation (42), messages and help (19), the functions of a dialect of SQL (16), the size of an AES block, the same for any key (11), and 24 others, among them letters of the Elbasan and Avestan alphabets called DHE.
+
+Seven lines of the draw were first judged as uses, in the two lists that rule algorithms out, and corrected before anything was published. Every error is in `round9_errors.csv`: 795 false alarms and 154 misses, with their reason.
 
 ## The share of the code that is read
 

@@ -2,7 +2,7 @@
 
 ## On real projects
 
-104 open-source projects the scanner had never seen, in 4 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
+130 open-source projects the scanner had never seen, in 5 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
 
 | Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall, lines drawn | Recall, second look |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -10,8 +10,9 @@
 | 2 | 26 | 89,203 | 13,712 | 553 | 86 | 0.84 | 0.85 | 433 | 96 | 0.96 | **0.89** |
 | 3 | 26 | 56,472 | 8,240 | 299 | 38 | 0.87 | 0.78 | 225 | 14 | 0.98 | **0.75** |
 | 4 | 26 | 71,954 | 6,987 | 311 | 32 | 0.90 | 0.93 | 191 | 33 | 0.96 | **0.78** |
+| 9 | 26 | 67,276 | 3,906 | 295 | 41 | 0.86 | 0.86 | 279 | 13 | 0.96 | **0.95** |
 
-Over the 4 rounds, 241 of the 1,684 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, on 29 December 2026, by all that is known since: the scanners of these rounds had found 21,638 of the 26,129 lines that today's finds there, **83 %** ([how it was done](real_code/README.md#the-second-look-at-every-round-29-december-2026)).
+Over the 5 rounds, 282 of the 1,979 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, by all that turns up when every name close to cryptography is read as well. It came on 29 December 2026 for rounds 1 to 4 and was part of the round from round 9 on: the scanners of these rounds had found 24,749 of the 29,394 lines, **84 %** ([how it was done](real_code/README.md#the-second-look-at-every-round-29-december-2026)).
 
 Round 5 read only the `.vue`, `.svelte`, `.ps1`, `.psm1` files of 26 other projects, as soon as the scanner could open them: 14,741 files, 423 findings, 158 of them read, 7 wrong, **precision 0.96**; 81 candidate lines read, 6 misses, recall at most 0.98 going by them, 0.88 with the names known since.
 

@@ -138,5 +138,23 @@
   "recall_second_look": 0.661,
   "scanner": "9612652",
   "second_look": {"date": "2026-12-29", "lines": 983, "found": 650, "files": 282, "files_found": 216}
+ },
+ {
+  "round": 9,
+  "date": "2026-12-29",
+  "projects": 26,
+  "files": 67276,
+  "findings": 3906,
+  "read": 295,
+  "false": 41,
+  "candidates_read": 279,
+  "missed": 13,
+  "precision": 0.861,
+  "recall_estimated": 0.963,
+  "precision_weighted": 0.865,
+  "scanner": "ff49b3e",
+  "recall_second_look": 0.953,
+  "second_look": {"date": "2026-12-29", "lines": 3265, "found": 3111, "files": 457, "files_found": 448},
+  "all_findings": {"right": 3111, "wrong": 795}
  }
 ]

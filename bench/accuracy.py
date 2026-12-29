@@ -132,8 +132,8 @@ def _real_code():
               f"{r['candidates_read']} | {r['missed']} | {r['recall_estimated']:.2f} | **{again(r):.2f}** |" for r in h]
     look = [sum(r["second_look"][k] for r in h) for k in ("found", "lines")]
     return lines + ["", f"Over the {len(h)} rounds, {false} of the {read:,} findings read were wrong: **about one in {round(read / false)}**. These are the honest figures, taken before the errors "
-                    "of a round are fixed. \"Weighted\" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, on 29 December 2026, "
-                    f"by all that is known since: the scanners of these rounds had found {look[0]:,} of the {look[1]:,} lines that today's finds there, **{100 * look[0] / look[1]:.0f} %** "
+                    "of a round are fixed. \"Weighted\" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, by all that turns up when every "
+                    f"name close to cryptography is read as well. It came on 29 December 2026 for rounds 1 to 4 and was part of the round from round 9 on: the scanners of these rounds had found {look[0]:,} of the {look[1]:,} lines, **{100 * look[0] / look[1]:.0f} %** "
                     "([how it was done](real_code/README.md#the-second-look-at-every-round-29-december-2026)).", "",
                     *(what(r) + f"{r['files']:,} files, {r['findings']:,} findings, {r['read']} of them read, {r['false']} wrong, **precision {r['precision']:.2f}**; {r['candidates_read']} candidate lines read, {r['missed']} misses, "
                       f"recall at most {r['recall_estimated']:.2f} going by them, {again(r):.2f} with the names known since.\n" for r in part),

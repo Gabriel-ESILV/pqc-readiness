@@ -1,0 +1,950 @@
+kind,repo,file,line,family,why
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/ar.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/be.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/bg.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/cs.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/da.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/de.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/en.json,780,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/en.json,781,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/es.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/fa.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/fi.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/fr.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/hr.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/hu.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/id.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/it.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/ja.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/ko.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/nl.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/no.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/pl.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/pt-br.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/pt-pt.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/ro.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/ru.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/si-lk.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/sk.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/sl.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/sr-cs.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/sv.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/th.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/tr.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/uk.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/vi.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/zh-cn.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/__locales/zh-tw.json,786,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/components/Encryption/blocks/SetupWizard/mapStepResult.ts,126,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/components/Encryption/blocks/SetupWizard/mapStepResult.ts,129,asym,interface text or its translation
+false alarm,AdguardTeam/AdGuardHome,client_v2/src/helpers/trackers/trackers.json,23912,asym,the address of a site in a list
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,59,DES,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,59,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,59,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,60,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,60,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,60,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,61,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,61,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,62,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,62,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,63,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,63,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,63,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,64,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,64,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,65,DES,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,65,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,65,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,66,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,66,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,66,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,67,SHA1,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,67,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,68,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,68,asym,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,69,AES128,a member of a list that rules it out
+false alarm,AdguardTeam/AdGuardHome,internal/aghtls/aghtls.go,69,asym,a member of a list that rules it out
+false alarm,BookStackApp/BookStack,bookstack-system-cli,9362,asym,random bytes in a PHP archive
+false alarm,Jackett/Jackett,src/Jackett.Common/Indexers/Definitions/AnimeBytes.cs,56,MD5,a file extension in a list of downloads
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,83,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,128,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,136,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,137,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,142,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,144,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,193,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,198,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,201,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,202,AES128,"the size of a block of AES, the same for any key"
+false alarm,Sequel-Ace/Sequel-Ace,Source/Other/CategoryAdditions/SPDataAdditions.m,215,AES128,"the size of a block of AES, the same for any key"
+false alarm,abpframework/abp,framework/src/Volo.Abp.Cli.Core/Volo/Abp/Cli/Commands/GenerateJwksCommand.cs,147,asym,a log message or a help text
+false alarm,abpframework/abp,framework/src/Volo.Abp.Cli.Core/Volo/Abp/Cli/Commands/GenerateJwksCommand.cs,154,asym,a log message or a help text
+false alarm,abpframework/abp,npm/packs/tui-editor/src/toastui-editor-plugin-code-syntax-highlight-all.min.js,7,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,abpframework/abp,npm/packs/tui-editor/src/toastui-editor-plugin-code-syntax-highlight-all.min.js,7,asym,"a word of a language, in the list of its keywords or functions"
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,63,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,70,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,76,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,77,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,80,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,82,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,86,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,91,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,99,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,100,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,103,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,105,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,109,SHA1,documentation text or an example in a documentation file
+false alarm,apache/httpd,docs/manual/developer/mod_example_2.c,115,MD5,documentation text or an example in a documentation file
+false alarm,apache/httpd,modules/http2/h2_protocol.c,96,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,98,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,100,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,101,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,101,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,102,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,102,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,105,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,106,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,107,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,108,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,109,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,109,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,110,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,110,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,111,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,111,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,112,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,112,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,113,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,113,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,114,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,114,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,115,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,116,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,119,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,119,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,120,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,120,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,120,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,121,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,121,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,121,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,122,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,122,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,122,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,123,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,123,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,123,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,124,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,124,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,124,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,125,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,125,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,125,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,126,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,126,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,126,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,127,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,127,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,127,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,128,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,128,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,128,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,129,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,129,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,129,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,130,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,130,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,130,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,131,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,131,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,132,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,132,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,133,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,133,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,133,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,134,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,134,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,134,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,135,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,135,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,135,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,136,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,136,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,136,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,137,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,137,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,137,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,138,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,138,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,138,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,139,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,139,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,139,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,140,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,140,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,140,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,141,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,141,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,141,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,142,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,142,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,142,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,143,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,143,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,143,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,146,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,146,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,147,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,148,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,148,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,149,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,149,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,149,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,150,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,150,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,150,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,151,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,151,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,151,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,152,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,152,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,152,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,155,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,155,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,156,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,156,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,157,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,157,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,157,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,158,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,158,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,159,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,159,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,160,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,160,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,161,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,161,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,162,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,162,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,163,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,163,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,163,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,164,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,164,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,164,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,165,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,165,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,165,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,166,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,166,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,166,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,167,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,167,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,167,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,168,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,168,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,168,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,169,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,169,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,169,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,170,RC4,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,170,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,170,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,173,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,174,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,174,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,174,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,175,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,175,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,175,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,176,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,176,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,176,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,177,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,177,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,177,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,178,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,178,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,178,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,179,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,180,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,180,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,181,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,181,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,182,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,182,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,183,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,183,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,184,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,184,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,184,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,185,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,185,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,185,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,186,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,186,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,186,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,187,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,187,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,187,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,188,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,188,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,188,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,189,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,189,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,190,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,190,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,191,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,191,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,192,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,192,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,193,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,193,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,194,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,194,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,195,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,195,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,195,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,196,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,196,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,196,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,197,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,198,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,198,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,199,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,199,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,200,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,200,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,200,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,201,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,201,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,202,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,203,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,204,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,205,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,206,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,207,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,207,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,208,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,208,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,209,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,209,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,210,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,211,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,211,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,212,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,212,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,213,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,213,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,214,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,214,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,214,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,215,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,215,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,215,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,216,AES128,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,216,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,216,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,219,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,220,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,220,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,221,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,221,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,222,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,222,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,223,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,223,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,224,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,224,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,226,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,227,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,228,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,229,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,230,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,231,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,231,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,232,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,232,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,233,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,233,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,234,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,234,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,235,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,235,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,236,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,237,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,238,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,239,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,240,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,241,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,241,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,242,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,242,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,244,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,245,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,246,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,246,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,247,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,248,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,248,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,249,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,249,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,250,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,250,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,256,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,257,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,258,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,260,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,261,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,262,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,265,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,266,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,266,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,267,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,267,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,268,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,268,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,269,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,269,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,270,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,270,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,271,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,272,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,273,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,274,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,276,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,277,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,278,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,280,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,281,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,282,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,283,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,284,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,286,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,288,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,289,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,290,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,291,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,292,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,295,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,296,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,296,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,297,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,297,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,298,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,298,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,299,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,299,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,300,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,300,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,301,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,302,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,303,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,304,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,306,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,307,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,308,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,310,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,311,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,312,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,313,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,314,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,316,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,317,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,318,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,319,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,320,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,322,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,327,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,328,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,329,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,330,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,331,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,332,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,333,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,334,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,335,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,336,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,337,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,338,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,339,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,340,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,341,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,342,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,343,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,344,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,347,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,348,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,349,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,350,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,351,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,352,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,353,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,354,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,355,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,356,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,359,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,360,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,361,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,362,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,365,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,366,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,367,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,368,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,371,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,372,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,372,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,373,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,373,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,374,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,374,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,375,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,375,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,376,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,376,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,379,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,379,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,380,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,380,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,381,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,382,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,382,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,383,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,383,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,384,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,385,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,385,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,386,DES,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,386,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,387,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,388,MD5,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,391,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,391,asym,a member of a list that rules it out
+false alarm,apache/httpd,modules/http2/h2_protocol.c,392,SHA1,a member of a list that rules it out
+false alarm,apache/httpd,server/util_ebcdic.c,52,MD5,a log message or a help text
+false alarm,apache/httpd,server/util_ebcdic.c,66,SHA1,a log message or a help text
+false alarm,apache/httpd,support/ab.c,726,asym,a log message or a help text
+false alarm,apache/httpd,support/htdbm.c,128,SHA1,a log message or a help text
+false alarm,apache/httpd,support/htdbm.c,133,MD5,a log message or a help text
+false alarm,apache/httpd,support/htdbm.c,306,MD5,a log message or a help text
+false alarm,apache/httpd,support/htpasswd.c,127,MD5,a log message or a help text
+false alarm,apache/httpd,support/htpasswd.c,319,SHA1,a log message or a help text
+false alarm,apache/httpd,support/htpasswd.c,324,MD5,a log message or a help text
+false alarm,apache/httpd,support/passwd_common.c,360,MD5,a log message or a help text
+missing,apache/httpd,modules/md/md_crypt.c,377,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,388,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,402,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,403,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,426,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,427,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,484,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,487,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,532,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,535,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,538,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,576,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/md/md_crypt.c,590,asym,the curve of a key reached through a structure (params.ec.curve)
+missing,apache/httpd,modules/ssl/mod_ssl.c,169,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,180,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,181,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,182,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,183,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,322,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,323,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,324,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,2141,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,2152,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_config.c,2161,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,68,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,251,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,252,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,683,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,687,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,692,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,696,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,701,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,702,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,711,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,934,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,1489,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,1699,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,2034,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,2035,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,2036,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_init.c,2037,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,467,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,1473,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2797,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2803,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2807,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2809,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2817,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_kernel.c,2825,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_pphrase.c,51,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_engine_vars.c,430,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_vars.c,431,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_engine_vars.c,436,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,216,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_private.h,251,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,254,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,255,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,427,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_private.h,844,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,845,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,846,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,847,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,1006,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,1101,asym,"SRP, a key exchange built on Diffie-Hellman, in the names of Apache (srp_vfile, HAVE_SRP)"
+missing,apache/httpd,modules/ssl/ssl_private.h,1157,asym,elliptic curves in a build option (HAVE_ECC)
+missing,apache/httpd,modules/ssl/ssl_util_ssl.c,504,asym,elliptic curves in a build option (HAVE_ECC)
+false alarm,argoproj/argo-cd,cmd/argocd/commands/admin/repo.go,49,asym,a log message or a help text
+false alarm,argoproj/argo-cd,cmd/argocd/commands/repo.go,63,asym,a log message or a help text
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cm.yaml,71,AES128,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cm.yaml,74,PQC,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cm.yaml,75,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cmd-params-cm.yaml,233,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cmd-params-cm.yaml,235,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cmd-params-cm.yaml,292,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-cmd-params-cm.yaml,294,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,11,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,12,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,13,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,14,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,15,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,16,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,17,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,18,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,19,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,20,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,21,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,22,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,23,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,24,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,25,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,26,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,27,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,28,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,29,asym,documentation text or an example in a documentation file
+false alarm,argoproj/argo-cd,docs/operator-manual/argocd-ssh-known-hosts-cm.yaml,30,asym,documentation text or an example in a documentation file
+false alarm,atuinsh/atuin,crates/atuin-common/build.rs,108,asym,a log message or a help text
+false alarm,atuinsh/atuin,crates/atuin-common/build.rs,109,asym,a log message or a help text
+false alarm,atuinsh/atuin,crates/atuin/src/command/client/info.rs,28,SHA1,a git commit or object id
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksSQLDialect.java,125,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.databricks/src/org/jkiss/dbeaver/ext/databricks/DatabricksSQLDialect.java,132,SHA1,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.exasol/src/org/jkiss/dbeaver/ext/exasol/ExasolSQLDialect.java,59,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.exasol/src/org/jkiss/dbeaver/ext/exasol/ExasolSQLDialect.java,62,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.firebird/src/org/jkiss/dbeaver/ext/firebird/model/FireBirdSQLDialect.java,251,asym,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.firebird/src/org/jkiss/dbeaver/ext/firebird/model/FireBirdSQLDialect.java,252,asym,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.firebird/src/org/jkiss/dbeaver/ext/firebird/model/FireBirdSQLDialect.java,253,asym,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.firebird/src/org/jkiss/dbeaver/ext/firebird/model/FireBirdSQLDialect.java,254,asym,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_ar.properties,54,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_ja.properties,54,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_ko.properties,54,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_ru.properties,49,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_tw.properties,55,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_uk.properties,53,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.mysql.ui/src/org/jkiss/dbeaver/ext/mysql/ui/internal/MySQLUIMessages_zh.properties,117,asym,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_ar.properties,50,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_de.properties,30,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_ja.properties,50,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_ko.properties,50,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_pl.properties,50,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_ru.properties,171,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_tw.properties,50,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_uk.properties,53,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql.ui/src/org/jkiss/dbeaver/ext/postgresql/PostgresResources_zh.properties,228,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql/src/org/jkiss/dbeaver/ext/postgresql/model/PostgreDialect.java,458,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql/src/org/jkiss/dbeaver/ext/postgresql/model/impls/redshift/PostgreServerRedshift.java,94,AES128,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.postgresql/src/org/jkiss/dbeaver/ext/postgresql/model/impls/redshift/PostgreServerRedshift.java,131,DES,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.yashandb/src/org/jkiss/dbeaver/ext/yashandb/model/YashanDBSQLDialect.java,105,AES128,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.yashandb/src/org/jkiss/dbeaver/ext/yashandb/model/YashanDBSQLDialect.java,106,AES128,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ext.yashandb/src/org/jkiss/dbeaver/ext/yashandb/model/YashanDBSQLDialect.java,112,MD5,"a word of a language, in the list of its keywords or functions"
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/dialogs/connection/EditConnectionWizard.java,358,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages.java,394,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages.java,395,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages.properties,342,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ar.properties,301,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ar.properties,302,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_de.properties,394,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_de.properties,395,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_es.properties,77,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_fr.properties,289,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_it.properties,398,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ja.properties,342,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ja.properties,343,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ko.properties,305,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ko.properties,306,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_pl.properties,337,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_pl.properties,338,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_pt_BR.properties,525,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ro.properties,309,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ru.properties,284,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_ru.properties,285,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_tw.properties,497,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_tw.properties,498,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_uk.properties,458,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_uk.properties,459,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_zh.properties,518,MD5,interface text or its translation
+false alarm,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.ui.editors.connection/src/org/jkiss/dbeaver/ui/internal/UIConnectionMessages_zh.properties,519,MD5,interface text or its translation
+missing,dbeaver/dbeaver,plugins/org.jkiss.dbeaver.model/src/org/jkiss/dbeaver/model/impl/net/SSLHandlerTrustStoreImpl.java,246,asym,"a PKCS#1 private key, in the name of a constant (PKCS1_PRIVATE_KEY_HEADER)"
+false alarm,duckduckgo/Android,app/src/internal/assets/mockenvironment/tds.json,17469,asym,the address of a site in a list
+false alarm,duckduckgo/Android,tracker-detection/tracker-detection-impl/src/main/res/raw/tds.json,17455,asym,the address of a site in a list
+missing,duckduckgo/Android,network-protection/network-protection-impl/src/main/java/com/duckduckgo/networkprotection/impl/configuration/WgTunnel.kt,326,asym,"a key of WireGuard, always on Curve25519"
+missing,duckduckgo/Android,network-protection/network-protection-impl/src/main/java/com/duckduckgo/networkprotection/impl/configuration/WgTunnel.kt,328,asym,"a key of WireGuard, always on Curve25519"
+missing,duckduckgo/Android,network-protection/network-protection-impl/src/main/java/com/duckduckgo/networkprotection/impl/configuration/WgTunnel.kt,355,asym,"a key of WireGuard, always on Curve25519"
+missing,duckduckgo/Android,sync/sync-impl/src/main/java/com/duckduckgo/sync/impl/AccountInfoKeyManager.kt,245,asym,the type a Kotlin function is added to (RsaJwk.toStoredKey())
+false alarm,ether/etherpad-lite,packaging/apt/generate-signing-key.sh,39,asym,a log message or a help text
+missing,ether/etherpad-lite,packaging/apt/generate-signing-key.sh,54,asym,Curve25519 written cv25519
+missing,jupyterhub/jupyterhub,examples/postgres/db/initdb.sh,25,MD5,"the way PostgreSQL checks a password, after a backslash (\1md5)"
+false alarm,kovidgoyal/calibre,src/calibre/utils/bibtex.py,134,asym,"a letter of the alphabet, in LaTeX"
+false alarm,kovidgoyal/calibre,src/calibre/utils/certgen.c,101,asym,a log message or a help text
+false alarm,kovidgoyal/calibre,src/calibre/utils/certgen.c,598,asym,the name of a function or of a type where it is defined
+false alarm,kovidgoyal/calibre,src/calibre/utils/certgen.c,603,asym,the name of a function or of a type where it is defined
+false alarm,kovidgoyal/calibre,src/calibre/utils/certgen.c,610,asym,the name of a function or of a type where it is defined
+false alarm,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,12,DES,documentation text or an example in a documentation file
+false alarm,kovidgoyal/calibre,src/qt/core_name_map.py,521,asym,the name of a class in the list of all those of a library
+false alarm,kovidgoyal/calibre,src/qt/core_name_map.py,522,asym,the name of a class in the list of all those of a library
+false alarm,kovidgoyal/calibre,src/unicode_names/names.h,13574,asym,"the name of a letter, in the list of the characters of Unicode"
+false alarm,kovidgoyal/calibre,src/unicode_names/names.h,17537,asym,"the name of a letter, in the list of the characters of Unicode"
+false alarm,kovidgoyal/calibre,src/unicode_names/names.h,18535,asym,"the name of a letter, in the list of the characters of Unicode"
+false alarm,kovidgoyal/calibre,src/unicode_names/names.h,29520,BLOWFISH,"the name of a letter, in the list of the characters of Unicode"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/mssha1.py,313,SHA1,a variant of SHA-1 under another name (mssha1)
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,719,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,720,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,732,SHA1,a variant of SHA-1 under another name (mssha1)
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,794,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/reader.py,795,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,612,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,613,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,647,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,651,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/ebooks/lit/writer.py,682,SHA1,a variant of SHA-1 under another name (mssha1)
+missing,kovidgoyal/calibre,src/calibre/srv/auth.py,389,MD5,"the algorithm of a header written in a format string (algorithm=""MD5"")"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/d3des.h,68,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,611,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/des.c,620,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,14,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,25,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,30,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,50,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,64,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,70,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,71,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+missing,kovidgoyal/calibre,src/calibre/utils/msdes/msdesmodule.c,72,DES,"calls to a copy of DES under other names (msdes.deskey, des3key, D3des)"
+false alarm,libgit2/libgit2,deps/ntlmclient/crypt_mbedtls.c,79,DES,a log message or a help text
+false alarm,libgit2/libgit2,deps/ntlmclient/crypt_openssl.c,17,MD4,an import or a dependency name
+false alarm,libgit2/libgit2,deps/ntlmclient/crypt_openssl.h,23,DES,the name of a function or of a type where it is defined
+false alarm,libgit2/libgit2,deps/ntlmclient/crypt_openssl.h,24,DES,the name of a function or of a type where it is defined
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,53,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,609,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,766,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,952,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,1192,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.c,1200,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/commit_graph.h,120,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,32,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,58,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,72,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,77,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,101,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,107,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,121,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,208,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,227,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,247,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/describe.c,331,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.c,463,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.c,627,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.c,639,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.c,798,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.c,806,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/midx.h,76,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/odb_pack.c,285,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/odb_pack.c,333,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,142,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,150,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,152,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,158,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,165,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/oid.h,169,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/pack.c,1612,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/pack.c,1613,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/pack.c,1614,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/pack.c,1615,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.c,255,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.c,258,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.h,36,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.h,37,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.h,148,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart.h,149,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,218,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,219,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,220,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,224,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,225,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/libgit2/transports/smart_protocol.c,226,SHA1,a git commit or object id
+false alarm,libgit2/libgit2,src/util/hash/mbedtls.h,14,SHA1,an import or a dependency name
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1029,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1030,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1047,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1048,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1049,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1062,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1108,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1109,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,deps/ntlmclient/ntlm.c,1110,DES,"a function that makes a DES key (des_key_from_password, des_keys_from_lm_hash)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,246,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,248,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,250,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,252,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,254,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,256,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/libgit2/libgit2.c,258,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/common_crypto.c,12,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/common_crypto.h,15,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/mbedtls.c,10,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/mbedtls.h,13,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.c,10,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.c,50,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.c,70,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.c,77,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.c,127,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.h,13,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.h,17,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.h,21,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.h,39,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/openssl.h,45,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,16,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,20,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,24,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,25,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,26,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,33,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/sha.h,37,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/win32.c,471,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+missing,libgit2/libgit2,src/util/hash/win32.h,48,SHA1,"the library that computes SHA-1, in a build option (GIT_SHA1_OPENSSL)"
+false alarm,magento/magento2,app/code/Magento/Swagger/view/frontend/web/swagger-ui/js/swagger-ui-bundle.min.js,2,asym,a variable of the arithmetic of SHA-512
+false alarm,magento/magento2,app/code/Magento/Swagger/view/frontend/web/swagger-ui/js/swagger-ui-standalone-preset.min.js,2,asym,a variable of the arithmetic of SHA-512
+missing,magento/magento2,app/code/Magento/JwtUserToken/Model/Config/JweAlgorithmSource.php,23,AES128,"AES-128 with HMAC, in the name of a constant (A128_HS256)"
+false alarm,mitmproxy/mitmproxy,mitmproxy/certs.py,533,asym,the name of a function or of a type where it is defined
+missing,mitmproxy/mitmproxy,mitmproxy/certs.py,48,asym,the header of a file of Diffie-Hellman parameters (BEGIN DH PARAMETERS)
+missing,mitmproxy/mitmproxy,mitmproxy/certs.py,60,asym,the header of a file of Diffie-Hellman parameters (BEGIN DH PARAMETERS)
+missing,mitmproxy/mitmproxy,mitmproxy/certs.py,258,asym,"the kind of a key, EC, at the start of a text (f""EC ({name})"")"
+missing,mitmproxy/mitmproxy,mitmproxy/proxy/mode_servers.py,357,asym,"a key of WireGuard, always on Curve25519"
+missing,mitmproxy/mitmproxy,mitmproxy/proxy/mode_servers.py,358,asym,"a key of WireGuard, always on Curve25519"
+missing,mitmproxy/mitmproxy,mitmproxy/proxy/mode_servers.py,372,asym,"a key of WireGuard, always on Curve25519"
+missing,mitmproxy/mitmproxy,mitmproxy/proxy/mode_servers.py,373,asym,"a key of WireGuard, always on Curve25519"
+missing,mitmproxy/mitmproxy,mitmproxy/proxy/mode_servers.py,410,asym,"a key of WireGuard, always on Curve25519"
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,213,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,214,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,215,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,216,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,217,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,218,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,219,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,220,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,221,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,222,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,223,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,224,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,225,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,226,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,227,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,228,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,229,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,230,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,231,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,232,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,233,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,234,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,235,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,543,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,575,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,577,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,579,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,581,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,583,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,585,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,587,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,589,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,591,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,593,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,595,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,597,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,599,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,601,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,603,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,605,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,607,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,609,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,611,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,613,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,615,asym,EC is an error code here
+false alarm,mumble-voip/mumble,plugins/MumblePlugin.h,617,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,47,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,53,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,61,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,195,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,222,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,317,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,361,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,486,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,494,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,524,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,578,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,607,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,686,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,782,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,789,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,819,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,827,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,871,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,879,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,923,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,929,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,992,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,998,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1025,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1052,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1084,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1088,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1134,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1175,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1241,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1245,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1275,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1279,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1309,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1313,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1343,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1347,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1374,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1382,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1390,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1398,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1406,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1414,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1422,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1429,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1547,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1550,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1562,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1574,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1581,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1603,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1640,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1646,asym,EC is an error code here
+false alarm,mumble-voip/mumble,src/mumble/API_v_1_x_x.cpp,1671,asym,EC is an error code here
+missing,mumble-voip/mumble,scripts/generate-ffdhe.py,459,asym,the header of a file of Diffie-Hellman parameters (BEGIN DH PARAMETERS)
+missing,mumble-voip/mumble,src/crypto/CryptStateOCB2.h,14,AES128,the size of an AES key given in bits (AES_KEY_SIZE_BITS 128)
+missing,mumble-voip/mumble,src/murmur/Cert.cpp,77,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Cert.cpp,114,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Meta.cpp,27,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Meta.cpp,578,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Meta.cpp,630,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Server.cpp,1482,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Server.h,44,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+missing,mumble-voip/mumble,src/murmur/Server.h,169,asym,Diffie-Hellman in a build option of Qt (USE_QSSLDIFFIEHELLMANPARAMETERS)
+false alarm,wordpress-mobile/WordPress-iOS,Modules/Sources/WordPressKitObjC/NSString+MD5.m,4,MD5,the name of a function or of a type where it is defined
+false alarm,wordpress-mobile/WordPress-iOS,Modules/Sources/WordPressKitObjC/include/NSString+MD5.h,3,MD5,the name of a function or of a type where it is defined

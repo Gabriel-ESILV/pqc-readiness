@@ -102,6 +102,19 @@ def test_history_agrees_with_the_verdicts():
         assert real.CAP.get(h["round"], 15) in (15, 30)
 
 
+def test_the_errors_of_round_9_add_up():
+    """Round 9 sorted every finding and every name, not only the lines drawn: its errors are listed one by one, and agree with the verdicts."""
+    h = next(h for h in json.load(open(os.path.join(real.HERE, "history.json"))) if h["round"] == 9)
+    rows, place = real._table("round9_errors.csv"), lambda r: (r["repo"], r["file"], r["line"])
+    wrong, missing = ([r for r in rows if r["kind"] == k] for k in ("false alarm", "missing"))
+    assert len(wrong) + len(missing) == len(rows) and all(r["why"] and r["family"] in FAMILIES for r in rows)
+    assert (len(wrong), len(missing)) == (h["all_findings"]["wrong"], h["second_look"]["lines"] - h["second_look"]["found"]) and sum(h["all_findings"].values()) == h["findings"]
+    no, use = {(*place(r), r["family"]) for r in wrong}, {place(r) for r in missing}
+    for r in real.verdicts():
+        if r["round"] == "9":
+            assert (r["verdict"] == "no") == ((*place(r), r["family"]) in no) if r["kind"] == "finding" else (r["verdict"] == "use") == (place(r) in use), r
+
+
 def test_measure_counts_only_files_read_by_default(tmp_path, monkeypatch):
     p = {"round": 1, "repo": "a/b", "language": "Go", "tag": "v1", "commit": "0" * 40}
     monkeypatch.setattr(real, "projects", lambda: [p]); monkeypatch.setattr(real, "CACHE", str(tmp_path))
