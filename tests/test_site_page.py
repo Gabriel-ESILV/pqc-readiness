@@ -1,4 +1,4 @@
-"""The menu of the site: every entry leads to a chapter, in the order of the page, and all of them can be seen."""
+"""The page of the site: its menu leads to every chapter and can be seen whole; the demos keep their styles to themselves."""
 import os
 import re
 
@@ -29,3 +29,11 @@ def test_all_of_them_can_be_seen(page):
     assert sum(len(name) for _, name in entries) <= 80              # what fits on the line, 760 px wide
     assert re.search(r'<button class="menu"[^>]* aria-expanded="false" aria-controls="chapters">', nav) and '<ul id="chapters">' in nav
     assert f'<script src="{PAGES[page]}"></script>' in text         # on a phone, they fold behind that button
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_the_style_of_one_demo_does_not_reach_another(page):
+    """`.plain`, the giant letters of the message that Shor deciphers, also caught the message of the interception demo."""
+    text, _, _ = read(page)
+    style = re.search(r"<style>.*?</style>", text, re.S).group(0)
+    assert not re.search(r"^\.plain\b", style, re.M) and ":where(.plainbox) .plain {" in style
