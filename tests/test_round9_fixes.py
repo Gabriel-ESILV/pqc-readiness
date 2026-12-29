@@ -10,7 +10,7 @@ def _rules(tmp_path, name, text):
 
 def test_node_key_types(tmp_path):
     got = _rules(tmp_path, "k.js", 'const a = crypto.generateKeyPairSync("ec", { namedCurve: "P-384" });\n'
-                                   "crypto.generateKeyPair('dh', { group: 'modp14' }, cb);\nconst ec = 3;\n")
+                                   "crypto.generateKeyPair('dh', { group: 'modp14' }, cb);\nconst second = 3;\n")
     assert got == [(1, "ECDSA"), (2, "DH")]
 
 

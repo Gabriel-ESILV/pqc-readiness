@@ -31,7 +31,7 @@ CASES = [
     # a revision of git, in its own words
     ("h.ts", "const s = params.extended_sha1 || '';\nconst h = params.file_sha1;\n", [(2, "SHA1")]),
     # "EC": the keys of elliptic curves when the file speaks of them, Ecuador otherwise
-    ("i.ps1", JWK, [(2, "ECDSA"), (3, "ECDSA")]),
+    ("i.ps1", JWK, [(1, "ECDSA"), (2, "ECDSA"), (3, "ECDSA")]),
     ("j.java", "KeyFactory f = keyFactory(\"EC\");\nif (\"EC\".equalsIgnoreCase(algorithm)) {}\nString country = \"EC\";\n", [(1, "ECDSA"), (2, "ECDSA")]),
     ("k.ts", "export const COUNTRIES = {\n  EC: 'Ecuador',\n  codes: ['DZ', 'EC', 'EE'],\n};\n", []),
     ("l.php", "<?php\n$iso = ['DZ' => 'DZA', 'EC' => 'ECU', 'ZA' => 'RSA2'];\n", []),

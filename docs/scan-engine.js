@@ -34,7 +34,8 @@
   const IMPORT_START = new RegExp(RE.IMPORT_START), PROTOTYPE = new RegExp(RE.PROTOTYPE, "d"), MEMBER = new RegExp(RE.MEMBER, "d"), HEADER = new RegExp(RE.HEADER, "d"), TF_NAME = new RegExp(RE.TF_NAME), INITIALS = new RegExp(RE.INITIALS, "g");
   const LABEL = new RegExp(RE.LABEL), CHOICE = new RegExp(RE.CHOICE), VALUE = new RegExp("^" + RE.VALUE), USAGE = new RegExp(RE.USAGE, "g"), TEXT_AT = new RegExp(RE.TEMPLATE_LIT, "y"), SHORT = new RegExp(RE.SHORT, "g"), TOOL = new RegExp(RE.TOOL);
   const TRANSLATED = new RegExp(RE.TRANSLATED), SCREEN = new RegExp(RE.SCREEN), PS_DECL = new RegExp(RE.PS_DECL, "d");
-  const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), PROP_LABEL = new RegExp(RE.PROP_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), EC_NAME = new RegExp(RE.EC_NAME), CURVES = new RegExp(RE.CURVES), COUNTRY = new RegExp(RE.COUNTRY), CURVES_HERE = "␟";
+  const THROWN = new RegExp(RE.THROWN), ORDINARY = new RegExp(RE.ORDINARY), INNER_LABEL = new RegExp(RE.INNER_LABEL, "g"), PROP_LABEL = new RegExp(RE.PROP_LABEL, "g"), TEXT_NAME = new RegExp(RE.TEXT_NAME, "g"), COUNTRY = new RegExp(RE.COUNTRY), SYMMETRIC_BOX = new RegExp(RE.SYMMETRIC_BOX);
+  const SUBJECTS = R.subjects.map((s) => ({ ...s, name: new RegExp(s.name), about: new RegExp(s.about), unless: s.unless ? new RegExp(s.unless) : null }));
   const NUMBERED = new RegExp(RE.NUMBERED, "g"), OTHER_FISH = new RegExp(RE.OTHER_FISH), RELEASE = new RegExp(RE.RELEASE, "g"), RULED_OUT = new RegExp(RE.RULED_OUT, "g"), LISTED = new RegExp(RE.LISTED, "g");
   const FISH_NAME = new RegExp(RE.FISH_NAME), CIPHERS = new RegExp(RE.CIPHERS), CIPHERS_HERE = "␞";
   const MK = R.markup.re, VUE = new RegExp(MK.VUE, "gd"), SVELTE = new RegExp(MK.SVELTE, "gd"), ATTR = new RegExp(MK.ATTR, "gd"), EXPRESSION = new RegExp(MK.EXPRESSION, "g"), QUOTED = new RegExp(MK.QUOTED, "g"), INSERTED = new RegExp(MK.INSERTED, "g");
@@ -45,7 +46,7 @@
   const SCRIPT_TYPE = new RegExp(MK.SCRIPT_TYPE), IS_SCRIPT = full("IS_SCRIPT"), IS_TEMPLATE = new RegExp(MK.IS_TEMPLATE), STATEMENT = full("STATEMENT"), ARGUMENT = new RegExp(MK.ARGUMENT, "g"), BUTTON = new RegExp(MK.BUTTON), SHOWS_VALUE = full("SHOWS_VALUE");
   const PAGE_BOUND = start("PAGE_BOUND"), PAGE_SHOWN = full("PAGE_SHOWN"), PAGE_LINK = full("PAGE_LINK"), FOR_THIS_PAGE = full("FOR_THIS_PAGE"), PAGE_DATA = full("PAGE_DATA"), TEXT_VALUE = start("TEXT_VALUE"), DATA = new RegExp(MK.DATA), DRAWING = full("DRAWING");
   const THYMELEAF = start("THYMELEAF"), NOT_COMPUTED = new RegExp(MK.NOT_COMPUTED, "g"), COMPUTED = new RegExp(MK.COMPUTED, "g"), SLASH = new RegExp(MK.SLASH, "g");
-  const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g"), DEBHELPER = new RegExp(RE.DEBHELPER, "g");
+  const SELECTOR = new RegExp(`^(?:${RE.SELECTOR})$`), REQUEST = new RegExp(RE.REQUEST), EASY_RSA = new RegExp(RE.EASY_RSA, "g"), DEBHELPER = new RegExp(RE.DEBHELPER, "g"), REGISTERS = new RegExp(RE.REGISTERS, "g");
   const ON_PAGE = new RegExp(RE.ON_PAGE), TAG = new RegExp(RE.TAG, "g"), MARKUP_TEXT = new RegExp(RE.MARKUP_TEXT, "g"), REGEX_LIT = new RegExp(RE.REGEX_LIT, "y"), REGEX_AFTER = new RegExp(RE.REGEX_AFTER);
   // Dart, Scala and Groovy
   const TEST_SOURCES = new RegExp(RE.TEST_SOURCES), GO_IMPORT = new RegExp(RE.GO_IMPORT), DART_IMPORT = new RegExp(RE.DART_IMPORT), TYPED = new RegExp(RE.TYPED, "d"), CONSTRUCTOR = new RegExp(RE.CONSTRUCTOR, "d"), FIRST_PARAM = new RegExp(`^(?:${RE.FIRST_PARAM})`);
@@ -211,7 +212,7 @@
         out += line.slice(i, REGEX_LIT.lastIndex); i = REGEX_LIT.lastIndex; continue;
       } else if (SLASHES.has(ext) && c === "/" && nxt === "/") break;
       else if (SLASHES.has(ext) && c === "/" && nxt === "*") { inBlock = true; i += 2; continue; }
-      else if (HASH.has(ext) && c === "#") break;
+      else if (c === "#" && (HASH.has(ext) || (ext === ".php" && nxt !== "[" && (!out.trim() || (/\s$/.test(out) && " #".includes(nxt)))))) break;        // PHP has both; #[Route('/')] is an attribute
       else out += c;
       i++;
     }
@@ -255,11 +256,12 @@
     return SENTENCE.test(value) && isProse(value) && !COMMAND.test(value);
   }
   const depth = (code) => code.split("{").length - code.split("}").length;
-  const maskGit = (code) => (GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
+  const hasSha1 = (code) => code.toLowerCase().includes("sha1");
+  const maskGit = (code) => (hasSha1(code) && GIT_LINE.test(code) ? code.replace(GIT_ID, "_") : code);
   /** commit_names(): how a file writes the variable that holds a commit id, when nothing in it computes a hash or checks a file. */
-  const commitNames = (text) => (!GIT_LINE.test(text) || HASHED.test(text) ? []
-    : [...new Set(text.split("\n").filter((l) => GIT_LINE.test(l)).flatMap((l) => [...l.matchAll(GIT_ID)].map((m) => m[0])))].sort());
-  const maskCommit = (code) => (GIT_COMMAND.test(code) || GIT_LINE.test(code) ? code.replace(GIT_VAR, "_") : code);
+  const commitNames = (text) => (!hasSha1(text) || !GIT_LINE.test(text) || HASHED.test(text) ? []
+    : [...new Set(text.split("\n").filter((l) => hasSha1(l) && GIT_LINE.test(l)).flatMap((l) => [...l.matchAll(GIT_ID)].map((m) => m[0])))].sort());
+  const maskCommit = (code) => (hasSha1(code) && (GIT_COMMAND.test(code) || GIT_LINE.test(code)) ? code.replace(GIT_VAR, "_") : code);
   function maskDecl(code, ext, after, before) {
     code = code.replace(GO_RECEIVER, "$1");
     let m = ext === ".ps1" ? PS_DECL.exec(code) : ext === ".groovy" && GROOVY_VAR.test(code) ? null : DECL_NAME.exec(code);
@@ -282,9 +284,20 @@
     return out;
   }
   /** allowed() of pqc/rules.py: without the version numbers, the tools and the country named like an algorithm, the signature of a JAR, the names of keys written for people and what a list of ciphers rules out (HIGH:!aNULL:!MD5). */
-  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(PACKAGING, "_").replace(KEY_TITLE, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
+  const allowed = (t) => t.replace(EASY_RSA, "_").replace(DEBHELPER, "_").replace(REGISTERS, "_").replace(PACKAGING, "_").replace(KEY_TITLE, "_").replace(SOUTH_AFRICA, "_").replace(RELEASE, "_").replace(RULED_OUT, "_");
   /** without_lists(): the same lines, those of a list of forbidden algorithms emptied (BLACKLISTED_CIPHERS = listOf( and what follows). */
-  const withoutLists = (text) => text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); });
+  const withoutLists = (text) => (hasOne(text.toLowerCase(), R.listWords) ? text.replace(LISTED, (m) => { const L = m.split("\n"); return L[0] + "\n".repeat(L.length - 1); }) : text);
+  /** subjects() and in_context(): what a file is about, and the line with the marks of the subjects that give their meaning to its names ("EC", dh, DSS, pss, desKey). */
+  const subjects = (text, low) => {
+    const about = {};
+    return SUBJECTS.filter((s) => (about[s.words[0]] ??= hasOne(low, s.words) && s.about.test(text)) && s.name.test(text) && !(s.unless && s.unless.test(text)));
+  };
+  const inContext = (code, about) => {
+    const here = about.filter((s) => s.name.test(code));
+    if (!here.length || COUNTRY.test(code)) return code;
+    const said = new Set(rulesOf(code).map((r) => r.family));
+    return code + [...new Set(here.filter((s) => !said.has(s.family)).map((s) => s.mark))].join("");
+  };
   /** numbered(): rc4, arc4, md4, when the file has the third of the series; and gmd5, cmd5 after gmd3, cmd3. */
   const numbered = (text) => [...new Set([...text.matchAll(NUMBERED)].flatMap((m) => (m[1].length > 2 && m[1].endsWith("md") ? ["4", "5"] : ["4"]).map((n) => m[1] + n)))];
   // mask_url(): an address (quoted or not) and the path of an nginx / Apache `location` are not uses
@@ -311,6 +324,7 @@
     let text = lines.join("\n");
     const found = [], shown = lines, low = text.toLowerCase(), needles = EVERY.filter((n) => low.includes(n));
     if (!needles.length) return found;
+    const about = subjects(text, low);                                                           // of a page too: what its text speaks of tells what its code is about
     if (R.markup.kinds.includes(ext)) { text = codeOf(text, ext); lines = text.split("\n"); ext = ".ts"; }      // a Vue or Svelte component, an HTML page: its code
     const listed = withoutLists(text);
     if (listed !== text) lines = listed.split("\n");
@@ -319,14 +333,15 @@
     if (needles.includes("sha")) short.push(...commitNames(text));
     const cipher = needles.some((n) => FISH.includes(n)), fish = cipher && OTHER_FISH.test(text) ? RE.NOT_CIPHER : "";
     const quoted = cipher && !fish && FISH_NAME.test(text) && CIPHERS.test(text);
-    const names = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])${fish && "|" + fish}`, "g") : fish ? new RegExp(fish, "g") : null;
-    const curves = EC_NAME.test(text) && CURVES.test(text);
+    const initial = short.length ? new RegExp(`(?<![A-Za-z0-9_])(?:${short.join("|")})(?![A-Za-z0-9_])`).source : "";
+    const hidden = [initial, fish, SYMMETRIC_BOX.test(text) ? RE.SEALED_BOX : ""].filter(Boolean), names = hidden.length ? new RegExp(hidden.join("|"), "g") : null;
     const start = ext === ".dart" ? DART_IMPORT : BRACE_IMPORT.has(ext) || ext === ".go" ? IMPORT_START : null, [opens, closes] = ext === ".ps1" ? ["<#", "#>"] : ["/*", "*/"];
     const last = text.slice(0, text.lastIndexOf(closes) + 1).split("\n").length;                 // the line where the last comment closes
     let inBlock = false, importing = "", braces = 0;                                             // importing: what closes the imports of a Go or Dart file
     lines.forEach((raw, k) => {
       // nothing to find here, and nothing that changes how the next lines are read
-      if (!inBlock && !braces && !importing && !raw.includes(opens) && !hasOne(raw.toLowerCase(), needles) && !(start && start.test(raw))) return;
+      const named = about.length > 0 && raw.length <= R.minified && about.some((s) => s.name.test(raw));
+      if (!inBlock && !braces && !importing && !raw.includes(opens) && !named && !hasOne(raw.toLowerCase(), needles) && !(start && start.test(raw))) return;
       let code; [code, inBlock] = stripComment(raw, ext, inBlock);
       inBlock = inBlock && k + 1 < last;                       // never closed, it was not a comment but a path (static/*) in a text over several lines
       if (BRACE_IMPORT.has(ext)) {
@@ -339,7 +354,7 @@
         return;
       }
       if (ext === ".dockerfile") code = maskDocker(code);
-      if (!hasOne(code.toLowerCase(), needles) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code)) || ((ext === ".yaml" || ext === ".yml") && DEP_YAML.test(code))
+      if (!(named || hasOne(code.toLowerCase(), needles)) || IMPORT_LINE.test(code) || LINT.test(code) || (ext === ".json" && DEP_ENTRY.test(code)) || ((ext === ".yaml" || ext === ".yml") && DEP_YAML.test(code))
           || (PLAIN_EXT.has(ext) && plainProse(code)) || textLine(code)) return;
       const after = lines[k + 1] ?? "";
       code = maskLabel(allowed(code.replace(BLOB, "_").replace(TEXT_NAME, "_").replace(MARKUP_TEXT, "$1")), ext, after);
@@ -348,7 +363,7 @@
       if (raw.length > R.minified) code = code.replace(SHORT, "_");
       if (names) code = code.replace(names, "_");
       if (quoted && FISH_NAME.test(code)) code += CIPHERS_HERE;
-      if (curves && EC_NAME.test(code) && !COUNTRY.test(code)) code += CURVES_HERE;
+      if (named) code = inContext(code, about);
       const rules = rulesOf(code);
       if (rules.length) found.push({ line: k + 1, raw: shown[k], code, rules });
     });

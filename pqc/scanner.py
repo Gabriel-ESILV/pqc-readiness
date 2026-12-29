@@ -23,7 +23,7 @@ from datetime import date
 from . import markup
 from .coverage import HEAD, NAMELESS, NEARLY_ALL, UNREAD, read_weight, script_kind, share, share_text, unread_weight
 from .folders import Folders
-from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, about_curves, EC_NAME, CURVES, CURVES_HERE, LISTED, OTHER_FISH, NOT_CIPHER, FISH_NAME, CIPHERS, CIPHERS_HERE, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
+from .rules import route_like, matching, may_match, needles_in, allowed, without_lists, numbered, subjects, in_context, SYMMETRIC_BOX, SEALED_BOX, OTHER_FISH, NOT_CIPHER, FISH_NAME, CIPHERS, CIPHERS_HERE, NEEDLES, RULES, RULES_BY_ID, RISK_ORDER, CRITICAL, HIGH, MEDIUM, INFO, family
 from .ignore import EVERYTHING, MARK, Ignore, judge, load as load_ignore, rows as ignored_rows, summary as ignored_summary
 from .pyast import python_hits
 from .i18n import t, lang, add_lang_arg, set_lang
@@ -99,8 +99,9 @@ CODE_TEXT = re.compile(r"\)\s*[;{]|=>|[{,]\s*\\?[\"'][\w-]+\\?[\"']\s*:"
 # What comes before the string on the line says that it is a message: two words are enough there (errors.New("md5 not match"))
 MESSAGE = re.compile(r"\b(?:raise|throw|panic|die|puts|echo|abort|print(?:f|ln|_\w+)?|debugPrint|fprintf|warn(?:ing|f|ln)?|logg?(?:er|ing)?|LOG\w*|infof?|debugf?|fatalf?|\w*_log\w*"
                      r"|\w*(?:[Ee]rror|[Ee]xception|ERROR)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`]*$")
-# …and what an error carries is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK.", Scala's Left("Bad RSA key") (not "AUTH CRAM-MD5", a name)
-THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\())\b[^\"'`;{}]*$")
+# …and what an error carries, or a journal, is a text as soon as it has a space and one ordinary word: throw "Invalid RSA JWK.", Scala's Left("Bad RSA key"),
+# logger.info("ssh_rsa_verify: signature " + ok) (not "AUTH CRAM-MD5", a name)
+THROWN = re.compile(r"\b(?:raise|throw|panic|die|\w*(?:[Ee]rror|[Ee]xception)\w*|(?:Left|toRight|[Ff]ailure|Err)(?=\()|(?:logg?(?:er|ing)?|LOG(?:GER)?)(?=\.\w+\(|\(|::)|\w*(?:_log|[Ll]og)(?=\())\b[^\"'`;{}]*$")
 ORDINARY = re.compile(r"(?<![A-Za-z])[A-Za-z][a-z]{2,}(?![A-Za-z])")
 # A build file names libraries and classes, it does not use them: implementation 'net.i2p.crypto:eddsa:0.3.0', api(libs.jwks.rsa), Dependencies.curve25519, exclude module: 'eddsa' (Gradle),
 # "net.i2p.crypto" % "eddsa" % "0.3.0" (sbt), exclude[MissingClassProblem]("x.Sha1") (its check of compatibility), a class alone on its line, in a list; nor modules:
@@ -113,7 +114,7 @@ LIBRARY = re.compile(r"([\"'])[A-Za-z][\w-]*(?:\.[\w-]+)+:[\w.-]+(?::[^\"']*)?\1
 
 
 # What a translation function receives is a text of the interface, or its key, however short: $t('ssh.rsa.title'), _("RSA signatures")
-TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages)\(|message\(\s*code\s*:)\s*$")
+TRANSLATED = re.compile(r"(?<![A-Za-z0-9])(?:(?:\$?tc?|tr|_|__|\$?n?gettext|trans|translate|NSLocalizedString|Messages|sm\.getString)\(|message\(\s*code\s*:)\s*$")
 
 
 BEFORE = 400          # characters read before a string: enough for a call, and a file on a single line stays fast
@@ -137,8 +138,9 @@ DECL_NAME = re.compile(
     r"\b(?:function\*?|fn|fun|def)\s+(?:self\.)?([A-Za-z_]\w*)"              # JS/TS, Rust, Kotlin, Python, Ruby
     r"|\bfunc\s+(?=[A-Za-z_]\w*\s*[(<])([A-Za-z_]\w*)"                        # Swift
     r"|\bfunc\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"                              # Go (with or without receiver)
+    r"|^\s*([A-Za-z_$][\w$]*)\s*:\s*(?:async\s*)?function\b"                   # JS: md5Hex: function (text) {. In quotes it is the entry of a table: "secp256k1": function () {
     r"|^\s*(?:(?:public|private|protected|internal|static|final|override|async|abstract|virtual|sealed|export)\s+)+"
-    r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_]\w*)\s*\("                            # Java / C# / TS methods
+    r"(?:[\w<>\[\],.?]+\s+)?([A-Za-z_$][\w$]*)\s*\("                        # Java / C# / TS methods, EC_KEY_free$handle() in generated bindings
     r"|^(?:(?:static|inline|extern|const|unsigned|struct)\s+)*(?!(?:return|await|yield|throw|raise|new|delete|else|do|case|assert|puts|p|print(?:ln)?|echo|not|and|or|in|is|if|unless|while|until|when|typeof|sh|bat|error|log)\s)"
     r"[A-Za-z_][\w:]*(?:\s+|\s*\*+\s*)\**([A-Za-z_]\w*)\s*\([^;]*$"   # C: EVP_PKEY *make_rsa_key(void); C++: std::string make_md5(…)
     r"|^\s*\[\[\w+\]\]\s*(?:(?:static|inline|virtual|const|constexpr)\s+)*[A-Za-z_][\w:<>]*\s+[*&]?([A-Za-z_]\w*)\s*\("     # C++, in a header: [[nodiscard]] std::string make_md5(…);
@@ -331,11 +333,11 @@ GIT_VAR = re.compile(r"\$(?:sha1(?![A-Za-z0-9_])|\{sha1\})", re.IGNORECASE)
 
 def mask_commit(code: str) -> str:
     """Before mask_prose(), which would leave ${sha1} alone out of "git push origin ${sha1}"."""
-    return GIT_VAR.sub("_", code) if GIT_COMMAND.search(code) or GIT_LINE.search(code) else code
+    return GIT_VAR.sub("_", code) if "sha1" in code.lower() and (GIT_COMMAND.search(code) or GIT_LINE.search(code)) else code
 
 
 def mask_git(code: str) -> str:
-    return GIT_ID.sub("_", code) if GIT_LINE.search(code) else code
+    return GIT_ID.sub("_", code) if "sha1" in code.lower() and GIT_LINE.search(code) else code
 
 
 # …and in the whole file, once a line has said it (val sha1 = oid.getName) and when nothing there computes a hash or checks a file
@@ -344,9 +346,9 @@ HASHED = re.compile(r"sha-1|sha1\s*\(|sha1(?:sum|::|\.(?!(?:startsWith|substr(?:
 
 def commit_names(text: str) -> list:
     """How the file writes the variable that holds a commit id: sha1, Sha1."""
-    if not GIT_LINE.search(text) or HASHED.search(text):
+    if "sha1" not in text.lower() or not GIT_LINE.search(text) or HASHED.search(text):
         return []
-    return sorted({m.group(0) for line in text.split("\n") if GIT_LINE.search(line) for m in GIT_ID.finditer(line)})
+    return sorted({m.group(0) for line in text.split("\n") if "sha1" in line.lower() and GIT_LINE.search(line) for m in GIT_ID.finditer(line)})
 
 
 # An address is not a use, quoted or not: `DOCS_URL=https://…/md5-removal` in a .env, a link in a YAML value.
@@ -577,7 +579,7 @@ def strip_comment(line: str, ext: str, in_block: bool):
         elif ext in SLASH_COMMENT and c == "/" and nxt == "*":
             in_block, i = True, i + 2
             continue
-        elif ext in HASH_COMMENT and c == "#":
+        elif c == "#" and (ext in HASH_COMMENT or ext == ".php" and nxt != "[" and (not "".join(out).strip() or out[-1].isspace() and nxt in " #")):        # PHP has both; #[Route('/')] is an attribute
             break
         else:
             out.append(c)
@@ -647,11 +649,12 @@ def code_lines(lines, ext):
     needles = needles_in(text)
     if not needles:
         return
+    about = subjects(text)                     # of a page too: what its text speaks of tells what its code is about
     if ext in markup.KINDS:                    # a Vue or Svelte component, an HTML page: its code, read like TypeScript
         text = markup.code_of(text, ext)
         lines, ext = text.split("\n"), ".ts"
-    if LISTED.search(text):
-        lines = without_lists(text).split("\n")
+    if (listed := without_lists(text)) != text:
+        lines = listed.split("\n")
     names = initials(text) if any(n in INITIALS_OF for n in needles) else []
     if "rc4" in needles or "md4" in needles or "md5" in needles:
         names += numbered(text)
@@ -661,16 +664,18 @@ def code_lines(lines, ext):
     if fish and OTHER_FISH.search(text):
         names.append(NOT_CIPHER.pattern)
         fish = False
+    if SYMMETRIC_BOX.search(text):
+        names.append(SEALED_BOX.pattern)
     fish = fish and bool(FISH_NAME.search(text) and CIPHERS.search(text))
     names = re.compile("|".join(names)) if names else None
-    curves = bool(EC_NAME.search(text) and CURVES.search(text))
     in_block, importing, braces = False, "", 0                                    # importing: what closes the imports of a Go or Dart file
     start = DART_IMPORT if ext == ".dart" else IMPORT_START if ext in BRACE_IMPORT_EXT or ext == ".go" else None
     opens, closes = ("<#", "#>") if ext == ".ps1" else ("/*", "*/")
     last = text.count("\n", 0, text.rfind(closes) + 1) + 1                       # the line where the last comment closes
     for lineno, raw in enumerate(lines, 1):
         # nothing to find here, and nothing that changes how the next lines are read: no comment to open, no import over several lines
-        if not in_block and not braces and not importing and opens not in raw and not may_match(raw, needles) and not (start and start.match(raw)):
+        named = about and len(raw) <= MINIFIED and any(s.name.search(raw) for s in about)
+        if not in_block and not braces and not importing and opens not in raw and not named and not may_match(raw, needles) and not (start and start.match(raw)):
             continue
         code, in_block = strip_comment(raw, ext, in_block)
         in_block = in_block and lineno < last      # never closed, it was not a comment but a path (static/*) in a text over several lines
@@ -687,7 +692,7 @@ def code_lines(lines, ext):
             continue
         if ext == ".dockerfile":
             code = mask_docker(code)
-        if not may_match(code, needles) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) or (ext in (".yaml", ".yml") and DEP_YAML.match(code)) \
+        if not (named or may_match(code, needles)) or IMPORT_LINE.match(code) or LINT.match(code) or (ext == ".json" and DEP_ENTRY.match(code)) or (ext in (".yaml", ".yml") and DEP_YAML.match(code)) \
                 or (ext in PLAIN_EXT and plain_prose(code)) or text_line(code):
             continue
         after = lines[lineno] if lineno < len(lines) else ""
@@ -701,7 +706,7 @@ def code_lines(lines, ext):
             code = names.sub("_", code)
         if fish and FISH_NAME.search(code):
             code += CIPHERS_HERE
-        yield lineno, code + CURVES_HERE if curves and about_curves(code) else code
+        yield lineno, in_context(code, about) if named else code
 
 
 def regex_hits(lines, ext, entries=()):

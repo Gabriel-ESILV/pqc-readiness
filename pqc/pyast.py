@@ -12,7 +12,7 @@ import re
 import warnings
 
 from .ignore import judge
-from .rules import CIPHERS, CIPHERS_HERE, CURVES, CURVES_HERE, EASY_RSA, FORBIDDEN, OTHER_FISH, RULES, allowed, matching, numbered, route_like
+from .rules import CIPHERS, CIPHERS_HERE, EASY_RSA, FORBIDDEN, OTHER_FISH, RULES, allowed, family, in_context, matching, numbered, route_like, subjects
 
 # suffix of the call's fully qualified name -> rule id
 CALLS = {
@@ -44,6 +44,7 @@ STRINGS = {  # exact constants (JWT/JOSE algorithms, OpenSSL names)
     "ES256": "ECDSA", "ES384": "ECDSA", "ES512": "ECDSA", "ES256K": "ECDSA", "EdDSA": "ECDSA",
     "aes-128-gcm": "AES128", "aes-128-cbc": "AES128", "aes128": "AES128",
 }
+IN_CONTEXT = {"EC", "ec", "crv", "OKP", "DH", "DHE", "EDH", "DSS", "dss", "PSS", "pss"}          # strings that the rest of the file explains (SUBJECTS in rules.py)
 HASHLIB_NEW = {"md5": "MD5", "sha1": "SHA1", "md4": "MD4"}
 PQC_MODULES = ("ml_kem", "ml_dsa", "slh_dsa", "kyber", "dilithium", "oqs", "sphincs")
 PQC_NAME = next(r.pattern for r in RULES if r.id == "PQC")
@@ -117,7 +118,7 @@ def python_hits(source: str, entries=()):
     except (SyntaxError, ValueError):
         return None
 
-    aliases, hits, docs, curves, lines, numbers = {}, [], set(), bool(CURVES.search(source)), source.splitlines(), numbered(source)
+    aliases, hits, waiting, docs, about, lines, numbers = {}, [], [], set(), subjects(source), source.splitlines(), numbered(source)
     for node in ast.walk(tree):
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
             docs.add(id(node.value))             # a docstring, or a string used as a comment
@@ -135,8 +136,17 @@ def python_hits(source: str, entries=()):
         full = aliases.get(head, head)
         return f"{full}.{rest}" if rest else full
 
-    def tell(text, lineno, rules_of=matching):
-        hits.extend((rule_id, lineno, by) for rule_id, by in judge(EASY_RSA.sub("_", text), rules_of, entries))
+    def tell(text, lineno, rules_of=matching, to=hits, unless=None):
+        to.extend((rule_id, lineno, by or unless) for rule_id, by in judge(EASY_RSA.sub("_", text), rules_of, entries))
+
+    def tell_name(name, lineno, quoted=False):
+        """A name as the code writes it; one that only the rest of the file explains (an "EC", a dh) waits: it counts on the lines that no other name announces."""
+        bare = f'"{name}"' if quoted else name
+        if (named := in_context(bare, about)) != bare:
+            tell(named, lineno, to=waiting)
+        elif not quoted:                         # `nacl.public` in the project's list also covers SealedBox, imported from it
+            package = next((p for p in PACKAGES if entries and resolve(name).startswith(p + ".")), "")
+            tell(name, lineno, unless=next((e.label for e in entries if e.mask(package) != package), None))
 
     for node in ast.walk(tree):
         if id(node) in ruled_out:
@@ -168,13 +178,13 @@ def python_hits(source: str, entries=()):
             # not their resolved import path; imports never reach this point
             name = _dotted(node)
             if name and name not in numbers:
-                tell(name, node.lineno)
+                tell_name(name + " =" if isinstance(node.ctx, ast.Store) else name, node.lineno)
         elif isinstance(node, ast.arg):
             # a parameter named after the primitive (peer_x25519, peer_mlkem, rsa_key): same reading as a variable;
             # PQC included, since a parameter is never an import
-            tell(node.arg, node.lineno)
+            tell_name(node.arg, node.lineno)
         elif isinstance(node, ast.keyword) and node.arg:
-            tell(node.arg, node.lineno)              # Attachment(md5=tag): the field of a call is a name chosen for the algorithm too
+            tell_name(node.arg, node.lineno)              # Attachment(md5=tag): the field of a call is a name chosen for the algorithm too
         elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docs:
             m = PEM_KEY.search(node.value)           # a private key pasted in the source: KEY = """-----BEGIN RSA PRIVATE KEY-----…"""
             if m:
@@ -182,9 +192,8 @@ def python_hits(source: str, entries=()):
                 continue
             if _named(node.value):
                 tell(node.value, node.lineno, _named)
-            elif node.value == "EC":                 # an elliptic-curve key, or Ecuador
-                if curves:
-                    tell('"EC"' + CURVES_HERE, node.lineno)
+            elif node.value in IN_CONTEXT:           # "EC", an elliptic-curve key or Ecuador
+                tell_name(node.value, node.lineno, quoted=True)
             elif node.value.lower() == "blowfish":   # the cipher, the emoji or bcrypt: the rest of the line says it, or the file
                 if not OTHER_FISH.search(source):
                     tell(lines[node.lineno - 1] + (CIPHERS_HERE if CIPHERS.search(source) else ""), node.lineno, lambda s: [r for r in matching(s) if r == "BLOWFISH"])
@@ -193,4 +202,5 @@ def python_hits(source: str, entries=()):
                 tell(allowed(node.value), node.lineno)
             elif len(node.value) <= 300 and "\n" not in node.value and COMMAND.search(node.value) and len(WORD.findall(node.value)) < 5:
                 tell(node.value, node.lineno)
-    return hits
+    said = {(family(rule_id), lineno) for rule_id, lineno, _ in hits}
+    return hits + [h for h in waiting if (family(h[0]), h[1]) not in said]

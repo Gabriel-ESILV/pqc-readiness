@@ -14,17 +14,19 @@ first. Those 20 packages served to write the fixes, so they are not used below.
 
 ## Results
 
-| Round | Projects | Findings read | False alarms | Precision | Recall (at most) |
-|---|---|---|---|---|---|
-| 1 | 26: gin, Hugo, Caddy, Laravel, Composer, Rails, Jekyll, Jellyfin, ShareX, OkHttp, Nextcloud (Android), Jenkins, SDWebImage, Alamofire, Redis, nginx, Transmission, Excalidraw, Outline, webpack, Ansible, Tornado, Paperless-ngx, Vaultwarden, ripgrep, terraform-aws-eks | 521 | 85 | 0.84 | 0.96 |
-| 2 | 26: Prometheus, Traefik, Gitea, Symfony, phpMyAdmin, Discourse, fastlane, PowerShell, Umbraco, Ktor, NewPipe, Tomcat, AFNetworking, Vapor, curl, Git, qBittorrent, Strapi, Mermaid, Fastify, Salt, yt-dlp, Black, Meilisearch, Starship, terraform-aws-vpc | 553 | 86 | 0.84 | 0.96 |
-| 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 |
-| 4 | 26: Helm, Rclone, Moby, PrestaShop, Matomo, Redmine, Chatwoot, nopCommerce, Duplicati, Home Assistant (Android), WordPress (Android), Spring Boot, Nextcloud (iOS), Firebase iOS SDK, systemd, Mosquitto, Godot, n8n, Immich, Uptime Kuma, Zulip, aiohttp, NetBox, Deno, Alacritty, terraform-azurerm-aks | 311 | 32 | 0.90 | 0.96 |
+| Round | Projects | Findings read | False alarms | Precision | Recall, going by the lines drawn | Recall, going by all that is known since |
+|---|---|---|---|---|---|---|
+| 1 | 26: gin, Hugo, Caddy, Laravel, Composer, Rails, Jekyll, Jellyfin, ShareX, OkHttp, Nextcloud (Android), Jenkins, SDWebImage, Alamofire, Redis, nginx, Transmission, Excalidraw, Outline, webpack, Ansible, Tornado, Paperless-ngx, Vaultwarden, ripgrep, terraform-aws-eks | 521 | 85 | 0.84 | 0.96 | **0.87** |
+| 2 | 26: Prometheus, Traefik, Gitea, Symfony, phpMyAdmin, Discourse, fastlane, PowerShell, Umbraco, Ktor, NewPipe, Tomcat, AFNetworking, Vapor, curl, Git, qBittorrent, Strapi, Mermaid, Fastify, Salt, yt-dlp, Black, Meilisearch, Starship, terraform-aws-vpc | 553 | 86 | 0.84 | 0.96 | **0.89** |
+| 3 | 26: etcd, Syncthing, containerd, WordPress, Nextcloud, Mastodon, Homebrew, Sonarr, Orchard Core, Thunderbird (Android), AntennaPod, Kafka, Facebook iOS SDK, Kingfisher, PostgreSQL, HAProxy, OBS Studio, Nest, Directus, Ghost, certbot, Werkzeug, Poetry, bat, axum, terraform-google-kubernetes-engine | 299 | 38 | 0.87 | 0.98 | **0.75** |
+| 4 | 26: Helm, Rclone, Moby, PrestaShop, Matomo, Redmine, Chatwoot, nopCommerce, Duplicati, Home Assistant (Android), WordPress (Android), Spring Boot, Nextcloud (iOS), Firebase iOS SDK, systemd, Mosquitto, Godot, n8n, Immich, Uptime Kuma, Zulip, aiohttp, NetBox, Deno, Alacritty, terraform-azurerm-aks | 311 | 32 | 0.90 | 0.96 | **0.78** |
 
 All were measured on 23 December 2026. The precision rose slowly, although every error of a round was fixed before the next: a new project brings its own
 words. The rise is not proven either, the 95 % intervals overlap: 0.72 to 0.93, 0.75 to 0.93, 0.79 to 0.95 and 0.83 to 0.95. DSA is the Digital Services Act in Discourse and a shared memory area in PostgreSQL; `sha1` is a commit id in Git;
 `.ts` files are Qt translations in qBittorrent; `des` is a word in French and German; `rSA` is a security association in an IPsec implementation. That is also why
 false alarms come in clusters: in 14 of the 23 projects of round 3 with findings and in 12 of the 24 of round 4, none of the lines read was one.
+
+Both recalls are maxima. The first one, published with each round, was too kind: [the second look](#the-second-look-at-every-round-29-december-2026) says why, and by how much.
 
 What the rounds changed beyond single rules: test code is recognised by file name too (a fifth of the files read were tests), copies of third-party code,
 translation files and lock files are left out, and the report counts what was left out.
@@ -135,7 +137,7 @@ All 680 findings and all 500 candidate lines were then read or sorted: 37 findin
 **The recall of the draw was too kind.** Listing the identifiers that look like a key, a signature or a curve, on the lines where nothing had been found (`python -m bench.real names`), brought up 168 more uses that neither the scanner nor the
 broader pattern knew. 144 of them are in Waves, a blockchain whose nodes sign with BLS (`BlsPublicKey`) and check proofs on the curve BN254. The others: libsignal's class `Curve`, which is Curve25519; ed25519_edwards, a library imported under the
 name `ed` (`ed.PrivateKey`); and in Zulip, where the scan had found nothing at all, a sealed box of libsodium (`sodium.crypto.box.seal`). In all, 223 uses were missing for 643 found, a recall of 0.74 where the draw says 0.93 at most (0.88 without
-Waves). What is only called `PublicKey`, as in eclair, does not count as a miss: nothing on the line says which algorithm it is.
+Waves). What is only called `PublicKey`, as in eclair, does not count as a miss: nothing on the line says which algorithm it is. With the names learned since, the recall of this round is 0.66 (below).
 
 What it changed, for every language:
 
@@ -146,6 +148,50 @@ What it changed, for every language:
 
 In the 26 projects 30 of the 37 false alarms go and the 223 missing uses are found. Among the seven that stay: `'rc4' => 'weak_cipher'`, where a VPN client marks RC4 as weak, and `'crypto_box'`, the name a messenger gave to a box of its local storage.
 In the 182 projects of the earlier rounds 64 findings go, 56 of them commit ids in Git, Gitea and Discourse, and 18 come, the web keys of Keycloak (`ECPublicJWK`).
+
+### The second look at every round (29 December 2026)
+
+A miss could only show if the broader pattern knew the name, and the same person had written the pattern and the rules. Round 8 had shown the gap (0.93 going by the draw, 0.74 with the names listed afterwards), so the seven other rounds were searched again:
+
+1. the broader pattern of round 8, the widest, on every project: 9,301 lines without a finding in the 104 projects of rounds 1 to 4, sorted then read;
+2. then every identifier **one word of which is an algorithm, whatever the capitals** (`python -m bench.real names`): `desKey`, `pssSaltLength`, `MissingEcParameters`, `camelliaWithDSS`. It is the most useful of the two: nobody has to think of the name first.
+
+The scanner that each round measured was then run again on its projects, and compared with today's in the files that both open and for the algorithms it knew (`python -m bench.real since`). The first scanners also read some test code and third-party copies, which are left out by default today and not counted here:
+
+| Round | Lines known today | Found at the time | Recall | Files with a finding at the time | Projects where nothing was missing |
+|---|---|---|---|---|---|
+| 1 | 1,978 | 1,711 | **0.87** | 386 of 401 | 8 of 22 |
+| 2 | 11,290 | 10,090 | **0.89** | 1,731 of 1,811 | 7 of 23 |
+| 3 | 4,588 | 3,421 | **0.75** | 652 of 695 | 8 of 23 |
+| 4 | 8,273 | 6,416 | **0.78** | 954 of 1,002 | 11 of 24 |
+| 5: Vue, Svelte, PowerShell | 465 | 410 | **0.88** | 110 of 120 | 9 of 13 |
+| 6: RC4, MD4, Blowfish | 1,114 | 1,087 | **0.98** | 226 of 229 | 16 of 18 |
+| 7: HTML pages | 678 | 525 | **0.77** | 79 of 83 | 7 of 13 |
+| 8: Dart, Scala, Groovy | 983 | 650 | **0.66** | 216 of 282 | 11 of 21 |
+
+What was missing in the first four rounds:
+
+- **It is the asymmetric algorithms, those a quantum computer breaks.** MD5 was found on 99 % of its lines, SHA-1 on 98 %, AES-128 on 86 %, DES on 84 %; RSA, Diffie-Hellman and elliptic curves together on **67 %** (8,225 of 12,197). A hash has one name;
+  an elliptic curve is called `P-256`, `crv`, `EC_POINT`, `ecSpec`, `scalarmult`, `vapidPublicKey` or `ge_p3`.
+- **Lines rather than projects.** 95 % of the files concerned already had a finding for the same algorithms, and of the 292 times a project uses a kind of algorithm, 287 had been seen.
+- **Two thirds of the 4,491 lines are in five projects** that hold a copy or an interface of a cryptographic library: Deno (1,153), WordPress (548, its copy of libsodium), Tomcat (477, OpenSSL's cipher suites), HAProxy (425) and systemd (397).
+
+What that changes today: of the 130 projects cloned whole, 13 have another score and 4 another grade. Two lose about 30 points, Uptime Kuma (56 to 23) and Chatwoot (31 to 0), whose browser notifications rest on elliptic curves under names nobody had thought of (`vapidPublicKey`, `p256dh`);
+Matomo gains 24, since the code of a region (`'EDH'`) is no longer taken for Diffie-Hellman.
+
+360 of the lines that came up were drawn and read, 200 among those of the second look and 160 among all that the first four rounds had missed: about 3 in 100 were not uses, hardly more than among the others, and half of these are fixed since. The recall hardly depends on them.
+
+How the names met were judged: `named_curve`, `curveName`, `crv` and `CurvePreferences` say an elliptic curve, a bare `curve`, `point` or `key` does not. The arithmetic inside an implementation (`fe_mul`, `ge_add`) does not count, the multiplication of a point does.
+Web Push's keys (VAPID) are always on P-256, WireGuard's always on Curve25519, except its pre-shared key, a secret that protects from a quantum computer. Not counted, since the line does not say which algorithm it is: TLS groups, passkeys, HPKE, BIP 32.
+
+What it changed, for every language:
+
+- **Names that their file explains.** `"EC"`, `ec`, `dh`, `DSS`, `pss`, `crv`, `desKey` or `bf_init` mean nothing alone: Ecuador, an exit code, a directory, a payment standard, a share of memory, a curve on a drawing, the key of a destination, the B-frames of a video. They count in a file that speaks of their
+  subject, unless it also has another one of that name (Scala's `ec: ExecutionContext`).
+- **More than a hundred ways to write a name**, most of them of elliptic curves, Diffie-Hellman and the paddings of RSA.
+- **Fewer false alarms too:** a short message written to a journal (`log(INFO, "SSH_MSG_KEXDH_INIT sent")`), a `#` comment in PHP, the registers `AH, BH, CH, DH`, a function given to a member of an object (`md5: function (text) {`), the codes of regions.
+
+In the 208 projects 2,992 lines come and 82 go. All of these projects have now served to correct the scanner: only a new round will tell what it is worth on the next one.
 
 ## The share of the code that is read
 
@@ -179,7 +225,8 @@ Limits: a file whose extension is in no list is not counted at all, and a few ex
 4. **Read each line in its file** and decide with the rules of `bench/corpus/README.md`: does the code name or use the
    algorithm? The verdicts are in `verdicts.csv`, with a reason for every "no" and every miss.
 5. **Publish the raw result** (`history.json`), then fix what can be fixed. The published figure is the one measured before those fixes.
-6. **Look again, with another eye** (from round 8 on): `python -m bench.real names` lists what looks like a key, a signature or a curve where nothing was found. The uses it brings up are counted apart from the draw.
+6. **Look again, with another eye** (from round 8 on; the seven others on 29 December 2026): `python -m bench.real names` lists what looks like a key, a signature or a curve, and every name one word of which is an algorithm, where nothing
+   was found. The uses it brings up are counted apart from the draw. `python -m bench.real since` then runs again the scanner that each round measured, and counts what it had found of what today's finds in the same files.
 
 How doubtful cases are judged:
 
@@ -194,7 +241,7 @@ The scanner follows the same rule since. In the 26 projects of round 6, none of 
 
 ## Limits
 
-- A miss is only visible if the broader pattern knows the name. The recall is therefore an upper bound, and it can be far from the truth: 0.74 instead of 0.93 in round 8, once the names that no pattern knew were looked for. `bench/api_names` measures that blind spot from the other end, with the names
+- A miss is only visible if somebody knows the name. The recall is therefore an upper bound, the second look's as well: it went from 0.96 to 0.98 down to 0.75 to 0.89 in the first four rounds once more names were known. `bench/api_names` measures that blind spot from the other end, with the names
   of the libraries and of the standards; what it showed (`DH_new`, `EC_KEY`, `crypto_box`, `P-256`…) is in the broader pattern of the next rounds, and so is what round 7 showed (`algES256`).
 - One reader judged the lines, the same who wrote the rules.
 - Until the end of round 5 a folder called `build/` or `dist/` was skipped without a word: 597 and 573 files of the 130 projects, hand-written code for most of the first and

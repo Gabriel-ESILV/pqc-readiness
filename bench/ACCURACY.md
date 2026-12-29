@@ -4,22 +4,22 @@
 
 104 open-source projects the scanner had never seen, in 4 rounds. The list of a round is committed before any scan; lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).
 
-| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall (at most) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 26 | 30,105 | 2,400 | 521 | 85 | 0.84 | 0.82 | 298 | 63 | 0.96 |
-| 2 | 26 | 89,203 | 13,712 | 553 | 86 | 0.84 | 0.85 | 433 | 96 | 0.96 |
-| 3 | 26 | 56,472 | 8,240 | 299 | 38 | 0.87 | 0.78 | 225 | 14 | 0.98 |
-| 4 | 26 | 71,954 | 6,987 | 311 | 32 | 0.90 | 0.93 | 191 | 33 | 0.96 |
+| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall, lines drawn | Recall, second look |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 26 | 30,105 | 2,400 | 521 | 85 | 0.84 | 0.82 | 298 | 63 | 0.96 | **0.87** |
+| 2 | 26 | 89,203 | 13,712 | 553 | 86 | 0.84 | 0.85 | 433 | 96 | 0.96 | **0.89** |
+| 3 | 26 | 56,472 | 8,240 | 299 | 38 | 0.87 | 0.78 | 225 | 14 | 0.98 | **0.75** |
+| 4 | 26 | 71,954 | 6,987 | 311 | 32 | 0.90 | 0.93 | 191 | 33 | 0.96 | **0.78** |
 
-Over the 4 rounds, 241 of the 1,684 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.
+Over the 4 rounds, 241 of the 1,684 findings read were wrong: **about one in 7**. These are the honest figures, taken before the errors of a round are fixed. "Weighted" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, on 29 December 2026, by all that is known since: the scanners of these rounds had found 21,638 of the 26,129 lines that today's finds there, **83 %** ([how it was done](real_code/README.md#the-second-look-at-every-round-29-december-2026)).
 
-Round 5 read only the `.vue`, `.svelte`, `.ps1`, `.psm1` files of 26 other projects, as soon as the scanner could open them: 14,741 files, 423 findings, 158 of them read, 7 wrong, **precision 0.96**; 81 candidate lines read, 6 misses, recall at most 0.98.
+Round 5 read only the `.vue`, `.svelte`, `.ps1`, `.psm1` files of 26 other projects, as soon as the scanner could open them: 14,741 files, 423 findings, 158 of them read, 7 wrong, **precision 0.96**; 81 candidate lines read, 6 misses, recall at most 0.98 going by them, 0.88 with the names known since.
 
-Round 6 read only what the scanner says of RC4, MD4 and Blowfish, which no rule knew before, in 26 other projects: 57,074 files, 1,151 findings, 198 of them read, 23 wrong, **precision 0.88**; 201 candidate lines read, 3 misses, recall at most 0.98.
+Round 6 read only what the scanner says of RC4, MD4 and Blowfish, which no rule knew before, in 26 other projects: 57,074 files, 1,151 findings, 198 of them read, 23 wrong, **precision 0.88**; 201 candidate lines read, 3 misses, recall at most 0.98 going by them, 0.98 with the names known since.
 
-Round 7 read only the `.html`, `.htm`, `.xhtml` files of 26 other projects, as soon as the scanner could open them: 14,387 files, 555 findings, 147 of them read, 18 wrong, **precision 0.88**; 144 candidate lines read, 11 misses, recall at most 0.94.
+Round 7 read only the `.html`, `.htm`, `.xhtml` files of 26 other projects, as soon as the scanner could open them: 14,387 files, 555 findings, 147 of them read, 18 wrong, **precision 0.88**; 144 candidate lines read, 11 misses, recall at most 0.94 going by them, 0.77 with the names known since.
 
-Round 8 read only the `.dart`, `.scala`, `.groovy`, `.gradle`, `.sbt` files of 26 other projects, as soon as the scanner could open them: 18,730 files, 680 findings, 263 of them read, 21 wrong, **precision 0.92**; 158 candidate lines read, 22 misses, recall at most 0.93, 0.74 once the names that no pattern knew were looked for.
+Round 8 read only the `.dart`, `.scala`, `.groovy`, `.gradle`, `.sbt` files of 26 other projects, as soon as the scanner could open them: 18,730 files, 680 findings, 263 of them read, 21 wrong, **precision 0.92**; 158 candidate lines read, 22 misses, recall at most 0.93 going by them, 0.66 with the names known since.
 
 With today's rules the same lines must give at least 0.965 and 0.99 (`python -m bench.real --check`, every week in CI). That figure flatters the scanner: these lines served to correct it.
 

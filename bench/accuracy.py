@@ -120,19 +120,23 @@ def _real_code():
     names = lambda r: re.sub(r", (?=\w+$)", " and ", ", ".join(RULES_BY_ID[x].algorithm for x in r["about"].split()))
     what = lambda r: (f"Round {r['round']} read only the {', '.join(f'`{x}`' for x in r['only'].split())} files of {r['projects']} other projects, as soon as the scanner could open them: " if r.get("only") else
                       f"Round {r['round']} read only what the scanner says of {names(r)}, which no rule knew before, in {r['projects']} other projects: ")
+    again = lambda r: r["second_look"]["found"] / r["second_look"]["lines"]
     floor = json.load(open(os.path.join(HERE, "real_code", "floor.json"), encoding="utf-8"))
     read, false = sum(r["read"] for r in h), sum(r["false"] for r in h)
     lines = ["## On real projects", "",
              f"{sum(r['projects'] for r in h)} open-source projects the scanner had never seen, in {len(h)} rounds. The list of a round is committed before any scan; "
              "lines are then drawn at random and read one by one. Protocol, projects and the verdict on every line: [`bench/real_code/`](real_code/README.md).", "",
-             "| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall (at most) |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| Round | Projects | Files read | Findings | Findings read | False alarms | Precision | Weighted by project size | Candidate lines read | Misses | Recall, lines drawn | Recall, second look |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     lines += [f"| {r['round']} | {r['projects']} | {r['files']:,} | {r['findings']:,} | {r['read']} | {r['false']} | {r['precision']:.2f} | {r['precision_weighted']:.2f} | "
-              f"{r['candidates_read']} | {r['missed']} | {r['recall_estimated']:.2f} |" for r in h]
+              f"{r['candidates_read']} | {r['missed']} | {r['recall_estimated']:.2f} | **{again(r):.2f}** |" for r in h]
+    look = [sum(r["second_look"][k] for r in h) for k in ("found", "lines")]
     return lines + ["", f"Over the {len(h)} rounds, {false} of the {read:,} findings read were wrong: **about one in {round(read / false)}**. These are the honest figures, taken before the errors "
-                    "of a round are fixed. \"Weighted\" counts each project by its number of findings; recall is a maximum, since a miss only shows if a broader search knows the name.", "",
+                    "of a round are fixed. \"Weighted\" counts each project by its number of findings. Both recalls are maxima, since a miss only shows if somebody knows the name. The first one goes by the lines drawn; the second look, on 29 December 2026, "
+                    f"by all that is known since: the scanners of these rounds had found {look[0]:,} of the {look[1]:,} lines that today's finds there, **{100 * look[0] / look[1]:.0f} %** "
+                    "([how it was done](real_code/README.md#the-second-look-at-every-round-29-december-2026)).", "",
                     *(what(r) + f"{r['files']:,} files, {r['findings']:,} findings, {r['read']} of them read, {r['false']} wrong, **precision {r['precision']:.2f}**; {r['candidates_read']} candidate lines read, {r['missed']} misses, "
-                      f"recall at most {r['recall_estimated']:.2f}" + (f", {r['recall_second_look']:.2f} once the names that no pattern knew were looked for" if "recall_second_look" in r else "") + ".\n" for r in part),
+                      f"recall at most {r['recall_estimated']:.2f} going by them, {again(r):.2f} with the names known since.\n" for r in part),
                     f"With today's rules the same lines must give at least {floor['precision']:.3f} and {floor['recall']:.2f} (`python -m bench.real --check`, every week in CI). "
                     "That figure flatters the scanner: these lines served to correct it.", ""]
 

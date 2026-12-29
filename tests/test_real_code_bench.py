@@ -78,6 +78,9 @@ def test_history_agrees_with_the_verdicts():
         assert h["candidates_read"] == n["candidate", "use"] + n["candidate", "no"] and h["missed"] == n["candidate", "use"]
         assert round(1 - h["false"] / h["read"], 3) == h["precision"]
         assert max(Counter((r["repo"], r["kind"]) for r in mine).values()) <= real.CAP.get(h["round"], 15)
+        # once more names are known, the recall can only be lower than what the lines drawn say (`python -m bench.real since`)
+        s = h["second_look"]
+        assert round(s["found"] / s["lines"], 3) == h["recall_second_look"] <= h["recall_estimated"] and s["files_found"] <= s["files"] and re.fullmatch(r"[0-9a-f]{7}", h["scanner"])
         assert real.CAP.get(h["round"], 15) in (15, 30)
 
 
@@ -112,7 +115,25 @@ def test_a_second_look_lists_the_names_no_pattern_knows(tmp_path):
     """Round 8: 168 uses the broader pattern could not show, since nobody had thought of these names."""
     (tmp_path / "lib").mkdir()
     (tmp_path / "lib" / "a.dart").write_text("import 'package:keys/public_key.dart';\n/* PrivateKey */\nfinal k = box.PrivateKey(b);\nfinal c = other.PrivateKey(b);\nfinal d = box.PrivateKey(b);\nfinal pair = keyPair(RSAPrivateKey());\n"
-                                             "curve: Curves.easeIn, tween: CurveTween(),\nuse(md5, signature);\n")
+                                             "curve: Curves.easeIn, tween: CurveTween(),\nuse(md5, signature);\nfinal dh = box.height;\nshow(tabDsaNotice, destroy);\n")
     seen = real.names(str(tmp_path))
     assert seen["box.PrivateKey"] == (2, "lib/a.dart", 3) and seen["other.PrivateKey"][0] == 1
-    assert not {"RSAPrivateKey", "keyPair", "signature", "Curves.easeIn"} & set(seen)          # a line with a finding is known already
+    assert {"dh", "tabDsaNotice"} <= set(seen)                                                  # an algorithm is one word of the name: to be read, even when it means something else
+    assert not {"RSAPrivateKey", "keyPair", "signature", "Curves.easeIn", "destroy"} & set(seen)          # a line with a finding is known already
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(os.path.dirname(os.path.dirname(real.HERE)), ".git")), reason="not a git checkout")
+def test_the_scanner_of_a_round_is_run_again(tmp_path, monkeypatch):
+    """`bench.real since`: the scanner of a commit against today's, in the files and for the algorithms of the round."""
+    p = {"round": 7, "repo": "a/b", "language": "HTML", "tag": "v1", "commit": "0" * 40}
+    monkeypatch.setattr(real, "projects", lambda: [p]); monkeypatch.setattr(real, "CACHE", str(tmp_path))
+    os.makedirs(real.folder(p))
+    open(os.path.join(real.folder(p), "a.html"), "w").write("<script>\nconst h = md5(x);\nconst k = rsaKey;\n</script>\n")
+    open(os.path.join(real.folder(p), "a.go"), "w").write("h := md5.New()\n")
+    os.mkdir(os.path.join(real.folder(p), "tests"))
+    open(os.path.join(real.folder(p), "tests", "b.html"), "w").write("<script>\nconst h = md5(x);\n</script>\n")            # test code is left out by default
+    assert real.since(7, "HEAD") == [("a/b", "a.html", 2, "MD5", True), ("a/b", "a.html", 3, "asym", True)]            # round 7 is about pages only
+    p["round"] = 6
+    assert real.since(6, "HEAD") == []                                                                                    # round 6 about RC4, MD4 and Blowfish
+    with pytest.raises(SystemExit, match="unshallow"):
+        real.since(6, "0" * 40)

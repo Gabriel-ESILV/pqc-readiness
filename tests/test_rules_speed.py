@@ -10,7 +10,7 @@ except ImportError:            # Python 3.10
     import sre_parse as sre
 
 from pqc import scanner as S
-from pqc.rules import NEEDLES, RULES, may_match, matching
+from pqc.rules import NEEDLES, RULES, SUBJECTS, may_match, matching
 
 BREAK = "\0"                   # something unknown: no needle may be read across it
 
@@ -49,6 +49,13 @@ def test_every_way_through_a_pattern_contains_a_needle():
             assert any(n in w for n in NEEDLES[r.id]), (r.id, w.replace(BREAK, "·"))
 
 
+def test_no_subject_is_set_aside_by_mistake():
+    """The words looked for before the patterns of a subject: one of them is in every way to write the subject, or in every way to write its names."""
+    assert len({s.words[0] for s in SUBJECTS}) == len({s.words for s in SUBJECTS})          # the page tells the subjects apart by it
+    for s in SUBJECTS:
+        assert any(all(any(w in way for w in s.words) for way in ways(sre.parse(p.pattern, p.flags))) for p in (s.about, s.name)), s.words
+
+
 def test_the_proof_finds_a_missing_needle():
     way = ways(sre.parse(r"md5|(?:sha|SHB)-?1", re.IGNORECASE))
     assert way == ["md5", "sha-1", "sha1", "shb-1", "shb1"]
@@ -80,3 +87,10 @@ def test_a_message_is_still_recognised_from_what_comes_before(tmp_path):
     f = tmp_path / "a.go"
     f.write_text('x := f(a, b); return errors.New("md5 not match")\nreturn check("md5 not match")\n')
     assert [x["line"] for x in scan_file(str(f), str(tmp_path))] == [2]
+
+
+def test_a_list_of_forbidden_algorithms_always_holds_one_of_the_words_looked_for_first():
+    from pqc.rules import FORBIDDEN, LIST_WORDS, without_lists
+    assert all(any(w in way for w in LIST_WORDS) for way in ways(sre.parse(FORBIDDEN)))
+    text = 'BLACKLISTED_CIPHERS = [\n  "RC4-SHA",\n]\nused = "RC4-SHA"\n'
+    assert without_lists(text) == 'BLACKLISTED_CIPHERS = [\n\n]\nused = "RC4-SHA"\n' and without_lists("x = 1\n") == "x = 1\n"

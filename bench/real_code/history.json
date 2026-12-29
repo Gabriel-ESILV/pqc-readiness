@@ -11,7 +11,10 @@
   "missed": 63,
   "precision": 0.837,
   "recall_estimated": 0.959,
-  "precision_weighted": 0.824
+  "precision_weighted": 0.824,
+  "scanner": "384d7ff",
+  "recall_second_look": 0.865,
+  "second_look": {"date": "2026-12-29", "lines": 1978, "found": 1711, "files": 401, "files_found": 386}
  },
  {
   "round": 2,
@@ -25,7 +28,10 @@
   "missed": 96,
   "precision": 0.844,
   "recall_estimated": 0.964,
-  "precision_weighted": 0.852
+  "precision_weighted": 0.852,
+  "scanner": "30ba940",
+  "recall_second_look": 0.894,
+  "second_look": {"date": "2026-12-29", "lines": 11290, "found": 10090, "files": 1811, "files_found": 1731}
  },
  {
   "round": 3,
@@ -39,7 +45,10 @@
   "missed": 14,
   "precision": 0.873,
   "recall_estimated": 0.978,
-  "precision_weighted": 0.775
+  "precision_weighted": 0.775,
+  "scanner": "99c015e",
+  "recall_second_look": 0.746,
+  "second_look": {"date": "2026-12-29", "lines": 4588, "found": 3421, "files": 695, "files_found": 652}
  },
  {
   "round": 4,
@@ -53,7 +62,10 @@
   "missed": 33,
   "precision": 0.897,
   "recall_estimated": 0.959,
-  "precision_weighted": 0.927
+  "precision_weighted": 0.927,
+  "scanner": "d36a1ce",
+  "recall_second_look": 0.776,
+  "second_look": {"date": "2026-12-29", "lines": 8273, "found": 6416, "files": 1002, "files_found": 954}
  },
  {
   "round": 5,
@@ -68,7 +80,10 @@
   "missed": 6,
   "precision": 0.956,
   "recall_estimated": 0.976,
-  "precision_weighted": 0.978
+  "precision_weighted": 0.978,
+  "scanner": "33e0aa1",
+  "recall_second_look": 0.882,
+  "second_look": {"date": "2026-12-29", "lines": 465, "found": 410, "files": 120, "files_found": 110}
  },
  {
   "round": 6,
@@ -83,7 +98,10 @@
   "missed": 3,
   "precision": 0.884,
   "recall_estimated": 0.979,
-  "precision_weighted": 0.936
+  "precision_weighted": 0.936,
+  "scanner": "cdcf051",
+  "recall_second_look": 0.976,
+  "second_look": {"date": "2026-12-29", "lines": 1114, "found": 1087, "files": 229, "files_found": 226}
  },
  {
   "round": 7,
@@ -98,7 +116,10 @@
   "missed": 11,
   "precision": 0.878,
   "recall_estimated": 0.943,
-  "precision_weighted": 0.94
+  "precision_weighted": 0.94,
+  "scanner": "8c19658",
+  "recall_second_look": 0.774,
+  "second_look": {"date": "2026-12-29", "lines": 678, "found": 525, "files": 83, "files_found": 79}
  },
  {
   "round": 8,
@@ -114,6 +135,8 @@
   "precision": 0.92,
   "recall_estimated": 0.93,
   "precision_weighted": 0.957,
-  "recall_second_look": 0.74
+  "recall_second_look": 0.661,
+  "scanner": "9612652",
+  "second_look": {"date": "2026-12-29", "lines": 983, "found": 650, "files": 282, "files_found": 216}
  }
 ]

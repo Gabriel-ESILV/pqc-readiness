@@ -45,4 +45,4 @@ def test_a_python_class_is_known_by_the_package_it_comes_from():
 
 def test_the_projects_list_of_names_to_ignore_covers_the_package():
     hits = python_hits("from nacl.public import SealedBox\nb = SealedBox(k)\n", [entry("nacl.public")])
-    assert [(r, l, by is not None) for r, l, by in hits] == [("ECDH", 2, True)]
+    assert {(r, l, by) for r, l, by in hits} == {("ECDH", 2, "nacl.public")}              # by its package and by its own name: the entry covers both

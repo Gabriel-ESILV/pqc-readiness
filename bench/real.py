@@ -7,8 +7,11 @@ writing (git commit ids called `sha`, licence tables, generated files), so they 
                                   fetch --judged takes only the files that hold a verdict, enough for the measure
   python -m bench.real sample     print the lines to judge in the last round: a fixed random sample per project, of the findings
                                   and of the lines that name an algorithm but gave none (candidates for misses)
-  python -m bench.real names      list the identifiers of its projects that look like a key, a signature or a curve, on the lines
-                                  that gave nothing: what neither the rules nor the broader pattern know can only show there
+  python -m bench.real names      list the identifiers of its projects that look like a key, a signature or a curve, or one word of
+                                  which is an algorithm (desKey), on the lines that gave nothing: what neither the rules nor the
+                                  broader pattern know can only show there. `names 1 2` for the projects of other rounds
+  python -m bench.real since      run again the scanner that each round measured, taken out of the history of this repository, and
+                                  count what it had found of what today's finds: its recall, as far as is known now. `since 1 2`
   python -m bench.real            compare the scanner with the verdicts and print the measure
   python -m bench.real --check    same, exit code 1 if a project got worse than the recorded floor (weekly CI)
 
@@ -23,6 +26,7 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 
 from pqc import scanner as S
 from pqc.rules import family
@@ -176,10 +180,14 @@ def scan(p, candidates=False):
 # The broader pattern only knows the names somebody thought of. ed.PrivateKey, BlsSignature, Curve.generateKeyPair, sodium.crypto.box.seal do not say their algorithm
 LOOKS_LIKE = re.compile(r"(?i:key_?pair|(?:private|public|secret|generate)_?key|signature|(?<![a-z])curve(?!s?\.ease)|sodium|agreement|ephemeral|cipher)")
 IDENTIFIER = re.compile(r"(?<![\w.$])[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*){0,3}")
+# …and others hold it as one word among several, written as nobody had thought of: desKey, pssSaltLength, MissingEcParameters, camelliaWithDSS
+WORD = re.compile(r"[A-Z]+(?![a-z])\d*|[A-Z]?[a-z]+\d*")
+ALGORITHMS = frozenset("rsa dsa dss ecdsa ecdh ecdhe dh dhe edh ec ecc ecies eddsa ed25519 ed448 x25519 x448 curve25519 secp p256 p384 p521 oaep pss elgamal schnorr bls srp spake spake2 jpake mqv sm2 gost "
+                       "es256 es384 es512 rs256 ps256 modp crv okp md5 sha1 des des3 tripledes rc4 arcfour md4 blowfish aes128".split())
 
 
 def names(root):
-    """{identifier: (number of times, file, line)} of those that look like a key, a signature or a curve, on the lines of a project without any finding."""
+    """{identifier: (number of times, file, line)} of those that look like a key, a signature or a curve, or one word of which is an algorithm, on the lines of a project without any finding."""
     out = {}
     for path in S.iter_files(root):
         rel, ext, block = os.path.relpath(path, root).replace(os.sep, "/"), S.kind_of(path), False
@@ -188,9 +196,45 @@ def names(root):
             code, block = S.strip_comment(raw, ext, block)
             if i not in found and not S.IMPORT_LINE.search(code):
                 for name in IDENTIFIER.findall(code):
-                    if LOOKS_LIKE.search(name):
+                    if LOOKS_LIKE.search(name) or any(w.lower() in ALGORITHMS for w in WORD.findall(name)):
                         n, *place = out.get(name, (0, rel, i))
                         out[name] = (n + 1, *place)
+    return out
+
+
+# Run with the scanner of a round: the files it opens, the families it knows, what it finds
+_THEN = """
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from pqc import scanner as S
+from pqc.rules import RULES, family
+out = {}
+for root in sys.argv[2:]:
+    files = {os.path.relpath(p, root).replace(os.sep, "/"): p for p in S.iter_files(root)}
+    out[root] = {f: sorted({(x["line"], family(x["rule"])) for x in S.scan_file(p, root)}) for f, p in files.items()}
+json.dump({"families": sorted({family(r.id) for r in RULES}), "found": out}, sys.stdout)
+"""
+
+
+def since(n, commit=None):
+    """What today's scanner reports in the projects of a round, in the files opened and for the algorithms known at the time: [(repo, file, line, family, found then?)].
+    The scanner of the time is the one of the commit that history.json names. The first three also opened test code and third-party copies, which are not counted."""
+    commit = commit or next(h["scanner"] for h in json.load(open(os.path.join(HERE, "history.json"), encoding="utf-8")) if h["round"] == n)
+    mine = [p for p in projects() if p["round"] == n and os.path.isdir(folder(p))]
+    with tempfile.TemporaryDirectory() as d:
+        then = subprocess.run(["git", "-C", os.path.dirname(os.path.dirname(HERE)), "archive", commit, "pqc"], capture_output=True)
+        if then.returncode:
+            raise SystemExit(f"commit {commit} is not in this copy of the repository: git fetch --unshallow")
+        subprocess.run(["tar", "-x", "-C", d], input=then.stdout, check=True)
+        then = json.loads(subprocess.run([sys.executable, "-c", _THEN, d, *map(folder, mine)], check=True, capture_output=True, text=True).stdout)
+    known, out = set(ABOUT.get(n, then["families"])), []
+    for p in mine:
+        root = folder(p)
+        now = {os.path.relpath(x, root).replace(os.sep, "/") for x in S.iter_files(root)}
+        for f, before in then["found"][root].items():
+            if f in now and f.lower().endswith(ONLY.get(n, "")):
+                before = {tuple(x) for x in before}
+                out += [(p["repo"], f, l, fam, (l, fam) in before) for l, fam in sorted({(x["line"], family(x["rule"])) for x in S.scan_file(os.path.join(root, f), root)}) if fam in known]
     return out
 
 
@@ -248,6 +292,8 @@ def total(m):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
+    if args[:1] in (["-h"], ["--help"]):
+        return print(__doc__)
     if args[:1] == ["fetch"]:
         return fetch(judged="--judged" in args)
     if args[:1] == ["sample"]:
@@ -262,12 +308,23 @@ def main(argv=None):
                     print(f"{kind[0].upper()} {fam:6s} {rel}:{l}\t{text[(rel, l)][:200]}")
         return None
     if args[:1] == ["names"]:
+        rounds = {int(x) for x in args[1:]} or {max(p["round"] for p in projects())}
         for p in projects():
-            if p["round"] == max(p["round"] for p in projects()):
+            if p["round"] in rounds:
                 seen = names(folder(p))
                 print(f"\n######## {p['repo']} ({p['language']}, {p['tag']}): {len(seen)} names")
-                for name, (n, rel, l) in sorted(seen.items(), key=lambda x: (-x[1][0], x[0]))[:60]:
+                for name, (n, rel, l) in sorted(seen.items(), key=lambda x: (-x[1][0], x[0]))[:120]:
                     print(f"{n:5d} {name:50s} {rel}:{l}")
+        return None
+    if args[:1] == ["since"]:
+        for n in [int(x) for x in args[1:]] or sorted({p["round"] for p in projects()}):
+            rows = since(n)
+            count = lambda xs: (len({x[:-1] for x in xs if x[-1]}), len({x[:-1] for x in xs}))
+            part = lambda xs: "{} of {} ({:.3f})".format(*count(xs), ratio(*count(xs)))
+            missed = {r[0] for r in rows if not r[-1]}
+            print(f"ROUND {n} {part(rows)} lines, {part([(r[0], r[1], r[3], r[4]) for r in rows])} files, {part([(r[0], r[3], r[4]) for r in rows])} algorithms of a project; "
+                  f"nothing missing in {len({r[0] for r in rows} - missed)} of the {len({r[0] for r in rows})} projects with something to find")
+            print("        " + "  ".join(f"{fam} {part([r for r in rows if r[3] == fam])}" for fam in sorted({r[3] for r in rows})), flush=True)
         return None
     m = measure()
     for repo, c in m.items():
