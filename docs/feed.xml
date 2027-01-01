@@ -5,8 +5,15 @@
   <link rel="self" type="application/atom+xml" href="https://gabriel-esilv.github.io/pqc-readiness/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://gabriel-esilv.github.io/pqc-readiness/#observatoire"/>
   <id>https://gabriel-esilv.github.io/pqc-readiness/feed.xml</id>
-  <updated>2026-12-09T12:16:32Z</updated>
+  <updated>2027-01-01T15:02:11Z</updated>
   <author><name>pqc-readiness</name></author>
+  <entry>
+    <title>January 2027: 321 of 457 French sites protected (70%)</title>
+    <link rel="alternate" type="text/html" href="https://gabriel-esilv.github.io/pqc-readiness/#observatoire"/>
+    <id>https://gabriel-esilv.github.io/pqc-readiness/observatory/en/2027-01</id>
+    <updated>2027-01-01T15:02:11Z</updated>
+    <content type="html">&lt;p&gt;&lt;b&gt;321 of 457&lt;/b&gt; reachable French sites accept the hybrid post-quantum key exchange X25519MLKEM768 (70%).&lt;/p&gt;&lt;p&gt;Change since December 2026: +2 percentage points.&lt;/p&gt;&lt;p&gt;Switched to post-quantum: all.accor.com, www.courdecassation.fr, www.culture.gouv.fr, www.dauphine.psl.eu, www.marseille.fr, www.pasteur.fr, www.prefecturedepolice.interieur.gouv.fr, www.reims.fr, www.servier.fr, www.univ-nantes.fr, www.univ-tlse3.fr, www.vie-publique.fr&lt;/p&gt;&lt;p&gt;Lost post-quantum protection: www.crous-paris.fr, www.insa-lyon.fr&lt;/p&gt;&lt;p&gt;World top 10,000: 66% protected.&lt;/p&gt;&lt;p&gt;Top 500 sites of each national extension: Belgium 64%, Netherlands 62%, Spain 59%, Germany 55%, Italy 54%, France 53%.&lt;/p&gt;&lt;p&gt;Half-protected sites (one name protected, not the other): 82, 3 fixed since last month.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://gabriel-esilv.github.io/pqc-readiness/#observatoire&quot;&gt;See the observatory&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>December 2026: 311 of 460 French sites protected (68%)</title>
     <link rel="alternate" type="text/html" href="https://gabriel-esilv.github.io/pqc-readiness/#observatoire"/>
